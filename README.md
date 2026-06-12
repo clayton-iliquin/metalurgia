@@ -1,0 +1,86 @@
+# metalurgia
+
+<!-- Badges -->
+<!-- [![PyPI version](https://badge.fury.io/py/metalurgia.svg)](https://pypi.org/project/metalurgia/) -->
+<!-- [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) -->
+
+Metallurgical engineering and mineral processing calculations library for Python.
+
+## Installation
+
+Install from PyPI:
+
+```bash
+pip install metalurgia
+```
+
+For development (editable install):
+
+```bash
+pip install -e .
+```
+
+## Quick Start
+
+### Solids-to-density conversion
+
+```python
+from metalurgia.conversions import solids_to_density
+
+density = solids_to_density(specific_gravity=2.7, percent_solids=45)
+print(density)
+```
+
+### Metal recovery
+
+```python
+from metalurgia.recovery import metal_recovery
+
+recovery = metal_recovery(feed_assay=1.5, tail_assay=0.15, concentrate_assay=30.0)
+print(recovery)
+```
+
+### Hydrocyclone balance with DataFrame output
+
+```python
+from metalurgia.hydrocyclone import hydrocyclone_balance
+
+result = hydrocyclone_balance(
+    feed_tph=500,
+    specific_gravity=2.7,
+    sol_feed=65,
+    sol_underflow=75,
+    sol_overflow=35,
+)
+
+df = result.to_dataframe()
+print(df)
+```
+
+All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame.
+
+## Available Modules
+
+| Module | Description | Key Functions |
+|--------|-------------|---------------|
+| `conversions` | Unit conversions for pulp density, solids content, and mill geometry | `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `recovery` | Metallurgical recovery calculations | `metal_recovery` |
+| `hydrocyclone` | Hydrocyclone mass balance and circulating load | `circulating_load`, `hydrocyclone_balance` |
+| `concentration` | Concentrate mass balance for single and multi-product circuits | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
+| `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
+
+## Documentation
+
+Detailed documentation is available in the [`docs/en/`](docs/en/) directory.
+
+## Contributing
+
+Contributions are welcome. Please open an issue or submit a pull request. Make sure to add or update tests for any new functionality.
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+---
+
+[Documentacion en espanol](README.es.md)

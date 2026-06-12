@@ -1,0 +1,673 @@
+# API Reference
+
+Complete reference for every public function and dataclass in the Metalurgia library.
+
+---
+
+## conversions
+
+Utility functions for common metallurgical unit conversions.
+
+### `solids_to_density`
+
+```python
+solids_to_density(specific_gravity: float, percent_solids: float) -> float
+```
+
+Calculate the pulp density given the ore specific gravity and the percent solids by weight.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `specific_gravity` | `float` | Specific gravity of the solid material |
+| `percent_solids` | `float` | Percent solids by weight (0-100) |
+
+**Returns:** `float` -- Pulp density in t/m3.
+
+```python
+from metalurgia import solids_to_density
+
+density = solids_to_density(2.7, 65)
+```
+
+---
+
+### `density_to_solids`
+
+```python
+density_to_solids(specific_gravity: float, pulp_density: float) -> float
+```
+
+Calculate the percent solids by weight given the ore specific gravity and the measured pulp density.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `specific_gravity` | `float` | Specific gravity of the solid material |
+| `pulp_density` | `float` | Measured pulp density in t/m3 |
+
+**Returns:** `float` -- Percent solids by weight.
+
+```python
+from metalurgia import density_to_solids
+
+solids = density_to_solids(2.7, 1.8)
+```
+
+---
+
+### `mill_charge_level`
+
+```python
+mill_charge_level(free_height: float, diameter: float) -> float
+```
+
+Calculate the mill charge level (percent of mill volume occupied by the charge) from the free height measurement and the mill internal diameter.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `free_height` | `float` | Free height measured from the top of the charge to the mill shell (m) |
+| `diameter` | `float` | Internal mill diameter (m) |
+
+**Returns:** `float` -- Charge level as a percentage of mill volume.
+
+```python
+from metalurgia import mill_charge_level
+
+level = mill_charge_level(1.2, 3.6)
+```
+
+---
+
+## recovery
+
+Metal recovery calculations using the two-product formula.
+
+### `metal_recovery`
+
+```python
+metal_recovery(feed_assay: float, tail_assay: float, concentrate_assay: float) -> float
+```
+
+Calculate metal recovery using the two-product formula based on feed, tail, and concentrate assays.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `feed_assay` | `float` | Head grade / feed assay (%) |
+| `tail_assay` | `float` | Tail assay (%) |
+| `concentrate_assay` | `float` | Concentrate assay (%) |
+
+**Returns:** `float` -- Metal recovery as a percentage.
+
+```python
+from metalurgia import metal_recovery
+
+recovery = metal_recovery(1.5, 0.1, 25.0)
+```
+
+---
+
+## hydrocyclone
+
+Hydrocyclone mass balance and circulating load calculations.
+
+### `circulating_load`
+
+```python
+circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float) -> float
+```
+
+Calculate the circulating load ratio from percent-solids readings around a hydrocyclone.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `sol_overflow` | `float` | Percent solids in the overflow stream |
+| `sol_underflow` | `float` | Percent solids in the underflow stream |
+| `sol_feed` | `float` | Percent solids in the feed stream |
+
+**Returns:** `float` -- Circulating load as a percentage.
+
+```python
+from metalurgia import circulating_load
+
+cl = circulating_load(30, 70, 45)
+```
+
+---
+
+### `hydrocyclone_balance`
+
+```python
+hydrocyclone_balance(
+    feed_tph: float,
+    specific_gravity: float,
+    sol_feed: float,
+    sol_underflow: float,
+    sol_overflow: float,
+) -> HydrocycloneResult
+```
+
+Perform a complete mass and water balance around a hydrocyclone, returning flow rates, densities, and volumetric data for each stream.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `feed_tph` | `float` | Dry solids feed rate (t/h) |
+| `specific_gravity` | `float` | Specific gravity of the solid material |
+| `sol_feed` | `float` | Percent solids in the feed stream |
+| `sol_underflow` | `float` | Percent solids in the underflow stream |
+| `sol_overflow` | `float` | Percent solids in the overflow stream |
+
+**Returns:** [`HydrocycloneResult`](#hydrocycloneresult)
+
+```python
+from metalurgia import hydrocyclone_balance
+
+result = hydrocyclone_balance(100, 2.7, 45, 70, 30)
+print(result.circulating_load)
+df = result.to_dataframe()
+```
+
+---
+
+## concentration
+
+Mass balance calculations for single and multi-element concentration circuits with one, two, or three concentrate products.
+
+### `balance_1_concentrate`
+
+```python
+balance_1_concentrate(
+    feed_tons: float,
+    feed_humidity: float,
+    element: str,
+    feed_assay: float,
+    concentrate_assay: float,
+    tail_assay: float,
+) -> ConcentrateResult
+```
+
+Compute a single-element mass balance for a circuit producing one concentrate and one tail stream.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `feed_tons` | `float` | Wet feed tonnage |
+| `feed_humidity` | `float` | Feed moisture content (%) |
+| `element` | `str` | Element symbol (e.g. `"Cu"`, `"Zn"`) |
+| `feed_assay` | `float` | Feed assay for the element (%) |
+| `concentrate_assay` | `float` | Concentrate assay for the element (%) |
+| `tail_assay` | `float` | Tail assay for the element (%) |
+
+**Returns:** [`ConcentrateResult`](#concentrateresult)
+
+```python
+from metalurgia import balance_1_concentrate
+
+result = balance_1_concentrate(1000, 8, "Cu", 1.5, 25.0, 0.1)
+df = result.to_dataframe()
+```
+
+---
+
+### `balance_2_concentrates`
+
+```python
+balance_2_concentrates(
+    feed_tons: float,
+    feed_humidity: float,
+    elements: tuple[str, str],
+    feed_assays: tuple[float, float],
+    conc1_assays: tuple[float, float],
+    conc2_assays: tuple[float, float],
+    tail_assays: tuple[float, float],
+) -> ConcentrateResult
+```
+
+Compute a two-element mass balance for a circuit producing two concentrates and one tail stream. Each tuple is ordered to match the two elements.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `feed_tons` | `float` | Wet feed tonnage |
+| `feed_humidity` | `float` | Feed moisture content (%) |
+| `elements` | `tuple[str, str]` | Pair of element symbols |
+| `feed_assays` | `tuple[float, float]` | Feed assays for each element (%) |
+| `conc1_assays` | `tuple[float, float]` | Concentrate 1 assays for each element (%) |
+| `conc2_assays` | `tuple[float, float]` | Concentrate 2 assays for each element (%) |
+| `tail_assays` | `tuple[float, float]` | Tail assays for each element (%) |
+
+**Returns:** [`ConcentrateResult`](#concentrateresult)
+
+```python
+from metalurgia import balance_2_concentrates
+
+result = balance_2_concentrates(
+    feed_tons=5000,
+    feed_humidity=6,
+    elements=("Cu", "Zn"),
+    feed_assays=(1.2, 3.5),
+    conc1_assays=(25.0, 2.0),
+    conc2_assays=(1.0, 52.0),
+    tail_assays=(0.1, 0.3),
+)
+df = result.to_dataframe()
+```
+
+---
+
+### `balance_3_concentrates`
+
+```python
+balance_3_concentrates(
+    feed_tons: float,
+    elements: tuple[str, str, str],
+    feed_assays: tuple[float, float, float],
+    conc1_assays: tuple[float, float, float],
+    conc2_assays: tuple[float, float, float],
+    conc3_assays: tuple[float, float, float],
+    tail_assays: tuple[float, float, float],
+) -> ConcentrateResult
+```
+
+Compute a three-element mass balance for a circuit producing three concentrates and one tail stream. Each tuple is ordered to match the three elements.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `feed_tons` | `float` | Dry feed tonnage |
+| `elements` | `tuple[str, str, str]` | Triple of element symbols |
+| `feed_assays` | `tuple[float, float, float]` | Feed assays for each element (%) |
+| `conc1_assays` | `tuple[float, float, float]` | Concentrate 1 assays for each element (%) |
+| `conc2_assays` | `tuple[float, float, float]` | Concentrate 2 assays for each element (%) |
+| `conc3_assays` | `tuple[float, float, float]` | Concentrate 3 assays for each element (%) |
+| `tail_assays` | `tuple[float, float, float]` | Tail assays for each element (%) |
+
+**Returns:** [`ConcentrateResult`](#concentrateresult)
+
+```python
+from metalurgia import balance_3_concentrates
+
+result = balance_3_concentrates(
+    feed_tons=10000,
+    elements=("Cu", "Pb", "Zn"),
+    feed_assays=(0.8, 2.5, 5.0),
+    conc1_assays=(22.0, 1.5, 3.0),
+    conc2_assays=(0.5, 65.0, 4.0),
+    conc3_assays=(1.0, 2.0, 55.0),
+    tail_assays=(0.05, 0.2, 0.3),
+)
+df = result.to_dataframe()
+```
+
+---
+
+## grinding
+
+Mass and water balances for grinding circuits: direct, reverse, and SAG configurations.
+
+### `direct_circuit_balance`
+
+```python
+direct_circuit_balance(
+    fresh_feed,
+    moisture,
+    specific_gravity,
+    sol_overflow,
+    sol_underflow,
+    sol_feed,
+    sol_discharge,
+) -> GrindingCircuitResult
+```
+
+Compute the mass and water balance for a direct grinding circuit (ball mill discharging into a hydrocyclone, with underflow returning to the mill).
+
+| Parameter | Type | Description |
+|---|---|---|
+| `fresh_feed` | `float` | Fresh dry ore feed rate (t/h) |
+| `moisture` | `float` | Feed moisture content (%) |
+| `specific_gravity` | `float` | Specific gravity of the ore |
+| `sol_overflow` | `float` | Percent solids in hydrocyclone overflow |
+| `sol_underflow` | `float` | Percent solids in hydrocyclone underflow |
+| `sol_feed` | `float` | Percent solids in hydrocyclone feed |
+| `sol_discharge` | `float` | Percent solids in ball mill discharge |
+
+**Returns:** [`GrindingCircuitResult`](#grindingcircuitresult)
+
+```python
+from metalurgia import direct_circuit_balance
+
+result = direct_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+df = result.to_dataframe()
+print(f"Circulating load: {result.circulating_load:.1f}%")
+```
+
+---
+
+### `reverse_circuit_balance`
+
+```python
+reverse_circuit_balance(
+    fresh_feed,
+    moisture,
+    specific_gravity,
+    sol_overflow,
+    sol_underflow,
+    sol_feed,
+    sol_discharge,
+) -> GrindingCircuitResult
+```
+
+Compute the mass and water balance for a reverse grinding circuit (fresh feed goes to the hydrocyclone first, with underflow feeding the ball mill).
+
+| Parameter | Type | Description |
+|---|---|---|
+| `fresh_feed` | `float` | Fresh dry ore feed rate (t/h) |
+| `moisture` | `float` | Feed moisture content (%) |
+| `specific_gravity` | `float` | Specific gravity of the ore |
+| `sol_overflow` | `float` | Percent solids in hydrocyclone overflow |
+| `sol_underflow` | `float` | Percent solids in hydrocyclone underflow |
+| `sol_feed` | `float` | Percent solids in hydrocyclone feed |
+| `sol_discharge` | `float` | Percent solids in ball mill discharge |
+
+**Returns:** [`GrindingCircuitResult`](#grindingcircuitresult)
+
+```python
+from metalurgia import reverse_circuit_balance
+
+result = reverse_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+df = result.to_dataframe()
+```
+
+---
+
+### `sag_circuit_balance`
+
+```python
+sag_circuit_balance(
+    fresh_charge,
+    moisture,
+    specific_gravity,
+    sag_solid_discharge,
+    cc_pebbles,
+    moisture_pebbles,
+    sol_overflow,
+    sol_underflow,
+    sol_feed,
+    sol_discharge,
+) -> GrindingCircuitResult
+```
+
+Compute the mass and water balance for a SAG mill circuit (SAG mill followed by a ball mill with hydrocyclone classification and a pebble crusher recycle).
+
+| Parameter | Type | Description |
+|---|---|---|
+| `fresh_charge` | `float` | Fresh dry ore charge rate to the SAG mill (t/h) |
+| `moisture` | `float` | Feed moisture content (%) |
+| `specific_gravity` | `float` | Specific gravity of the ore |
+| `sag_solid_discharge` | `float` | Percent solids in SAG mill discharge |
+| `cc_pebbles` | `float` | Pebble recycle rate (t/h) |
+| `moisture_pebbles` | `float` | Pebble moisture content (%) |
+| `sol_overflow` | `float` | Percent solids in hydrocyclone overflow |
+| `sol_underflow` | `float` | Percent solids in hydrocyclone underflow |
+| `sol_feed` | `float` | Percent solids in hydrocyclone feed |
+| `sol_discharge` | `float` | Percent solids in ball mill discharge |
+
+**Returns:** [`GrindingCircuitResult`](#grindingcircuitresult)
+
+```python
+from metalurgia import sag_circuit_balance
+
+result = sag_circuit_balance(
+    fresh_charge=500,
+    moisture=6,
+    specific_gravity=2.8,
+    sag_solid_discharge=80,
+    cc_pebbles=50,
+    moisture_pebbles=3,
+    sol_overflow=30,
+    sol_underflow=70,
+    sol_feed=45,
+    sol_discharge=75,
+)
+df = result.to_dataframe()
+```
+
+---
+
+## Dataclasses
+
+### `StreamBalance`
+
+Represents the mass and volumetric balance of a single process stream.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `ore_tph` | `float` | Dry ore flow rate (t/h) |
+| `water_m3h` | `float` | Water flow rate (m3/h) |
+| `slurry_tph` | `float` | Total slurry mass flow rate (t/h) |
+| `slurry_m3h` | `float` | Total slurry volumetric flow rate (m3/h) |
+| `density` | `float` | Slurry density (t/m3) |
+| `solids_vv` | `float` | Solids concentration by volume (%) |
+| `solids_ww` | `float` | Solids concentration by weight (%) |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_series(name: str)` | `pandas.Series` | Convert the stream to a named pandas Series |
+
+---
+
+### `HydrocycloneResult`
+
+Result of a hydrocyclone mass balance calculation.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `feed` | `StreamBalance` | Feed stream balance |
+| `overflow` | `StreamBalance` | Overflow stream balance |
+| `underflow` | `StreamBalance` | Underflow stream balance |
+| `circulating_load` | `float` | Circulating load (%) |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_dataframe()` | `pandas.DataFrame` | All streams as rows in a DataFrame |
+
+---
+
+### `ConcentrateStream`
+
+Represents a single stream (feed, concentrate, or tail) in a concentration mass balance.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `name` | `str` | Stream name (e.g. `"Feed"`, `"Concentrate 1"`, `"Tail"`) |
+| `mass_tons` | `float` | Dry mass (tons) |
+| `assays` | `dict` | Assay values keyed by element symbol |
+| `element_masses` | `dict` | Contained element mass (tons) keyed by element symbol |
+| `distributions` | `dict` | Distribution percentages keyed by element symbol |
+| `ratio` | `float` | Concentration ratio relative to feed |
+
+---
+
+### `ConcentrateResult`
+
+Result of a concentration mass balance calculation.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `streams` | `list[ConcentrateStream]` | All streams (feed, concentrates, tail) |
+| `feed_tons_dry` | `float` | Dry feed tonnage |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_dataframe()` | `pandas.DataFrame` | All streams and element data as a DataFrame |
+
+---
+
+### `GrindingCircuitResult`
+
+Result of a grinding circuit mass balance calculation.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `streams` | `dict[str, StreamBalance]` | Named streams in the circuit |
+| `circulating_load` | `float` | Circulating load (%) |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_dataframe()` | `pandas.DataFrame` | All streams as rows in a DataFrame |
+
+---
+
+## granulometry
+
+Particle size distribution analysis: curve representation, Rosin-Rammler and Gaudin-Schumann model fitting, and log-log PSD plotting.
+
+### `GranulometricCurve`
+
+```python
+GranulometricCurve(sizes: list[float], cum_passing: list[float])
+```
+
+Particle size distribution as cumulative percent passing. Accepts 3-25 mesh sizes. Auto-sorts by size ascending.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `sizes` | `list[float]` | Particle sizes in microns |
+| `cum_passing` | `list[float]` | Cumulative percent passing for each size (0-100) |
+
+Raises `ValueError` if fewer than 3 or more than 25 meshes, mismatched lengths, negative sizes, or values out of range.
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_dataframe()` | `pandas.DataFrame` | Sizes and cumulative passing as a DataFrame |
+
+---
+
+### `fit_rosin_rammler`
+
+```python
+fit_rosin_rammler(curve: GranulometricCurve) -> RosinRammlerResult
+```
+
+Fit a Rosin-Rammler model: F(x) = 100 * (1 - exp(-(x/k)^n))
+
+| Parameter | Type | Description |
+|---|---|---|
+| `curve` | `GranulometricCurve` | Input particle size distribution |
+
+**Returns:** [`RosinRammlerResult`](#rosinrammlerresult)
+
+```python
+from metalurgia import GranulometricCurve, fit_rosin_rammler
+
+curve = GranulometricCurve(
+    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+result = fit_rosin_rammler(curve)
+print(f"k={result.k:.1f}, n={result.n:.3f}, R²={result.r_squared:.4f}")
+```
+
+---
+
+### `fit_gaudin_schumann`
+
+```python
+fit_gaudin_schumann(curve: GranulometricCurve) -> GaudinSchumannResult
+```
+
+Fit a Gaudin-Schumann model: F(x) = 100 * (x/k)^m
+
+| Parameter | Type | Description |
+|---|---|---|
+| `curve` | `GranulometricCurve` | Input particle size distribution |
+
+**Returns:** [`GaudinSchumannResult`](#gaudinschumannresult)
+
+```python
+from metalurgia import GranulometricCurve, fit_gaudin_schumann
+
+curve = GranulometricCurve(
+    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+result = fit_gaudin_schumann(curve)
+print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
+```
+
+---
+
+### `GranulometryPlot`
+
+```python
+GranulometryPlot(title: str = "Particle Size Distribution", figsize: tuple = (10, 7))
+```
+
+Builder for log-log PSD plots. Supports multiple curves with optional RR/GGS overlays.
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `add_curve(curve, label="Exp", rr=False, ggs=False, color=None, marker=None)` | `self` | Add a curve |
+| `add_hline(y, color="blue", linestyle="-", alpha=0.7)` | `self` | Add horizontal reference line |
+| `add_vline(x, color="blue", linestyle="-", alpha=0.7)` | `self` | Add vertical reference line |
+| `figure()` | `matplotlib.Figure` | Build and return matplotlib Figure |
+
+```python
+from metalurgia import GranulometricCurve, GranulometryPlot
+
+curve = GranulometricCurve(
+    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+plot = GranulometryPlot()
+plot.add_curve(curve, label="Sample", rr=True, ggs=True)
+fig = plot.figure()
+fig.savefig("psd.png")
+```
+
+---
+
+### `RosinRammlerResult`
+
+Result of a Rosin-Rammler model fit.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `k` | `float` | Size modulus (microns) |
+| `n` | `float` | Distribution modulus |
+| `sizes` | `list[float]` | Particle sizes |
+| `fitted_values` | `list[float]` | Fitted cumulative % passing |
+| `r_squared` | `float` | Coefficient of determination |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |
+
+---
+
+### `GaudinSchumannResult`
+
+Result of a Gaudin-Schumann model fit.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `k` | `float` | Maximum particle size (microns) |
+| `m` | `float` | Distribution modulus |
+| `sizes` | `list[float]` | Particle sizes |
+| `fitted_values` | `list[float]` | Fitted cumulative % passing |
+| `r_squared` | `float` | Coefficient of determination |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |
