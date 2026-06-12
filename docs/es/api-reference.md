@@ -14,6 +14,8 @@ Documentacion completa de todas las funciones y clases publicas de la biblioteca
   - [Circuito directo](#circuito-directo)
   - [Circuito inverso](#circuito-inverso)
   - [Circuito SAG](#circuito-sag)
+- [Modulo comminution](#modulo-comminution)
+- [Modulo granulometry](#modulo-granulometry)
 - [Dataclasses](#dataclasses)
   - [StreamBalance](#streambalance)
   - [HydrocycloneResult](#hydrocycloneresult)
@@ -507,6 +509,151 @@ resultado = sag_circuit_balance(
 )
 df = resultado.to_dataframe()
 ```
+
+---
+
+## Modulo comminution
+
+Indice de trabajo de Bond, energia de molienda y potencia de molinos. Las formulas siguen la guia GMG *Determining the Bond Efficiency of Industrial Grinding Circuits* (rev. 2021), Bond (1961) y Rowland & Kjos (Allis-Chalmers). Unidades: tamanos en micrones, energia en kWh/t (metrica), potencia en kW, tonelaje en t/h, dimensiones de molino en metros.
+
+### `bond_specific_energy`
+
+```python
+bond_specific_energy(work_index: float, f80: float, p80: float) -> float
+```
+
+Energia especifica para moler de F80 a P80 (tercera teoria de Bond): W = Wi·(10/√P80 − 10/√F80).
+
+| Parametro | Tipo | Descripcion |
+|---|---|---|
+| `work_index` | `float` | Indice de trabajo de Bond Wi (kWh/t, metrico) |
+| `f80` | `float` | Tamano al 80% pasante de la alimentacion (micrones) |
+| `p80` | `float` | Tamano al 80% pasante del producto (micrones) |
+
+**Retorno:** `float` — Energia especifica W (kWh/t).
+
+```python
+from metalurgia import bond_specific_energy
+
+w = bond_specific_energy(work_index=16.1, f80=1000, p80=212)  # 5.97 kWh/t
+```
+
+---
+
+### `bond_mill_power`
+
+```python
+bond_mill_power(work_index: float, f80: float, p80: float, throughput_tph: float) -> float
+```
+
+Potencia de molienda requerida para un tonelaje dado: P (kW) = W (kWh/t) × T (t/h).
+
+**Retorno:** `float` — Potencia en el pinon del molino (kW).
+
+---
+
+### `specific_energy_from_power`
+
+```python
+specific_energy_from_power(power_kw: float, throughput_tph: float) -> float
+```
+
+Energia especifica de un circuito en operacion (GMG ec. 1): W = P / T.
+
+---
+
+### `operating_work_index`
+
+```python
+operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80: float) -> float
+```
+
+Indice de trabajo operativo real de un circuito (GMG ec. 2): Wio = W / (10/√P80 − 10/√F80).
+
+```python
+from metalurgia import operating_work_index
+
+wio = operating_work_index(3150, 450, f80=2500, p80=212)  # 14.4 kWh/t
+```
+
+---
+
+### `wi_efficiency_ratio`
+
+```python
+wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float
+```
+
+Razon de eficiencia del indice de trabajo (GMG ec. 4): WiSTD / WioACT. Una razon de 1.0 significa que el circuito rinde igual que el circuito estandar de Bond; debajo de 1.0 consume mas energia por tonelada.
+
+---
+
+### `bond_ball_mill_work_index`
+
+```python
+bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
+```
+
+Indice de trabajo de molino de bolas a partir del ensayo estandar de moliendabilidad (GMG ec. 13): WiBM = 1.1023×44.5 / (P100^0.23 · gpr^0.82 · (10/√P80 − 10/√F80)). Resultado en base tonelada metrica; dividir entre 1.1023 para toneladas cortas.
+
+| Parametro | Tipo | Descripcion |
+|---|---|---|
+| `p100` | `float` | Abertura de la malla de corte del ensayo (micrones) |
+| `gpr` | `float` | Gramos netos de finos producidos por revolucion en equilibrio |
+| `f80` | `float` | Tamano al 80% pasante de la alimentacion del ensayo (micrones) |
+| `p80` | `float` | Tamano al 80% pasante del producto del ensayo (micrones) |
+
+```python
+from metalurgia import bond_ball_mill_work_index
+
+wi = bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80)  # 11.0 kWh/t
+```
+
+---
+
+### `bond_rod_mill_work_index`
+
+```python
+bond_rod_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
+```
+
+Indice de trabajo de molino de barras a partir del ensayo estandar (GMG ec. 12): WiRM = 1.1023×62 / (P100^0.23 · gpr^0.625 · (10/√P80 − 10/√F80)).
+
+---
+
+### `mill_critical_speed`
+
+```python
+mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float
+```
+
+Velocidad critica de un molino rotatorio: Nc = 42.3/√(D − d) rpm. Los molinos operan tipicamente al 65–80% de la velocidad critica.
+
+```python
+from metalurgia import mill_critical_speed
+
+nc = mill_critical_speed(diameter=0.5, media_diameter=0.04)  # 62.4 rpm
+```
+
+---
+
+### `ball_mill_power_per_tonne_balls`
+
+```python
+ball_mill_power_per_tonne_balls(diameter: float, charge_fraction: float, fraction_critical: float) -> float
+```
+
+Potencia de un molino de bolas de rebose humedo por tonelada de bolas (Bond, segun Wills / AMIT 135): PM/MB = 15.6·D^0.3·Cs·(1 − 0.937·J)·(1 − 0.1/2^(9−10·Cs)) kW/t. Multiplicar por la masa de la carga de bolas (t) para la potencia total en el pinon.
+
+---
+
+### `rod_mill_power_per_tonne_rods`
+
+```python
+rod_mill_power_per_tonne_rods(diameter: float, charge_fraction: float, fraction_critical: float) -> float
+```
+
+Potencia de un molino de barras por tonelada de barras (Rowland & Kjos): PM/MR = 1.752·D^(1/3)·(6.3 − 5.4·J)·Cs kW/t.
 
 ---
 

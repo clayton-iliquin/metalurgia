@@ -77,6 +77,19 @@ print(f"P80 = {curva.d80():.0f} um")
 print(f"D50 = {curva.d50():.0f} um")
 ```
 
+### Energia Bond y potencia de molino
+
+```python
+from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
+
+# Energia para moler de F80 = 2500 um a P80 = 212 um con Wi = 14.4 kWh/t
+energia = bond_specific_energy(work_index=14.4, f80=2500, p80=212)   # kWh/t
+potencia = bond_mill_power(14.4, 2500, 212, throughput_tph=450)      # kW
+
+nc = mill_critical_speed(diameter=4.5)  # rpm
+print(f"W = {energia:.1f} kWh/t, P = {potencia:.0f} kW, Nc = {nc:.1f} rpm")
+```
+
 ## Modulos disponibles
 
 | Modulo | Descripcion | Funciones principales |
@@ -84,6 +97,7 @@ print(f"D50 = {curva.d50():.0f} um")
 | `conversions` | Conversiones de pulpa y carga de molino | `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Recuperacion metalurgica | `metal_recovery` |
 | `hydrocyclone` | Carga circulante y balance de hidrociclones | `circulating_load`, `hydrocyclone_balance` |
+| `comminution` | Indice de trabajo de Bond, energia de molienda y potencia de molinos | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Balances de concentracion | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
 

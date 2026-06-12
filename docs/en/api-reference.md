@@ -429,6 +429,151 @@ df = result.to_dataframe()
 
 ---
 
+## comminution
+
+Bond work index, grinding energy, and mill power calculations. Formulas follow the GMG guideline *Determining the Bond Efficiency of Industrial Grinding Circuits* (rev. 2021), Bond (1961), and Rowland & Kjos (Allis-Chalmers). Units: sizes in microns, energy in kWh/t (metric), power in kW, throughput in t/h, mill dimensions in meters.
+
+### `bond_specific_energy`
+
+```python
+bond_specific_energy(work_index: float, f80: float, p80: float) -> float
+```
+
+Specific energy to grind from F80 to P80 (Bond's third theory): W = Wi·(10/√P80 − 10/√F80).
+
+| Parameter | Type | Description |
+|---|---|---|
+| `work_index` | `float` | Bond work index Wi (kWh/t, metric) |
+| `f80` | `float` | 80% passing size of the feed (microns) |
+| `p80` | `float` | 80% passing size of the product (microns) |
+
+**Returns:** `float` — Specific energy W (kWh/t).
+
+```python
+from metalurgia import bond_specific_energy
+
+w = bond_specific_energy(work_index=16.1, f80=1000, p80=212)  # 5.97 kWh/t
+```
+
+---
+
+### `bond_mill_power`
+
+```python
+bond_mill_power(work_index: float, f80: float, p80: float, throughput_tph: float) -> float
+```
+
+Grinding power required for a given throughput: P (kW) = W (kWh/t) × T (t/h).
+
+**Returns:** `float` — Power at the mill pinion (kW).
+
+---
+
+### `specific_energy_from_power`
+
+```python
+specific_energy_from_power(power_kw: float, throughput_tph: float) -> float
+```
+
+Specific energy input of an operating circuit (GMG eq. 1): W = P / T.
+
+---
+
+### `operating_work_index`
+
+```python
+operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80: float) -> float
+```
+
+Actual operating Bond work index of a circuit (GMG eq. 2): Wio = W / (10/√P80 − 10/√F80).
+
+```python
+from metalurgia import operating_work_index
+
+wio = operating_work_index(3150, 450, f80=2500, p80=212)  # 14.4 kWh/t
+```
+
+---
+
+### `wi_efficiency_ratio`
+
+```python
+wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float
+```
+
+Bond work index efficiency ratio (GMG eq. 4): WiSTD / WioACT. A ratio of 1.0 means the circuit performs like the Bond standard circuit; below 1.0 it consumes more energy per tonne.
+
+---
+
+### `bond_ball_mill_work_index`
+
+```python
+bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
+```
+
+Bond ball mill work index from the standard grindability test (GMG eq. 13): WiBM = 1.1023×44.5 / (P100^0.23 · gpr^0.82 · (10/√P80 − 10/√F80)). Result on metric tonne basis; divide by 1.1023 for short tons.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `p100` | `float` | Closing screen aperture of the test (microns) |
+| `gpr` | `float` | Equilibrium net grams of undersize per mill revolution |
+| `f80` | `float` | 80% passing size of the test feed (microns) |
+| `p80` | `float` | 80% passing size of the test product (microns) |
+
+```python
+from metalurgia import bond_ball_mill_work_index
+
+wi = bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80)  # 11.0 kWh/t
+```
+
+---
+
+### `bond_rod_mill_work_index`
+
+```python
+bond_rod_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
+```
+
+Bond rod mill work index from the standard grindability test (GMG eq. 12): WiRM = 1.1023×62 / (P100^0.23 · gpr^0.625 · (10/√P80 − 10/√F80)).
+
+---
+
+### `mill_critical_speed`
+
+```python
+mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float
+```
+
+Critical rotational speed of a tumbling mill: Nc = 42.3/√(D − d) rpm. Mills typically operate at 65–80% of critical speed.
+
+```python
+from metalurgia import mill_critical_speed
+
+nc = mill_critical_speed(diameter=0.5, media_diameter=0.04)  # 62.4 rpm
+```
+
+---
+
+### `ball_mill_power_per_tonne_balls`
+
+```python
+ball_mill_power_per_tonne_balls(diameter: float, charge_fraction: float, fraction_critical: float) -> float
+```
+
+Power draw of a wet overflow ball mill per tonne of grinding balls (Bond, as presented in Wills / AMIT 135): PM/MB = 15.6·D^0.3·Cs·(1 − 0.937·J)·(1 − 0.1/2^(9−10·Cs)) kW/t. Multiply by the ball charge mass (t) for total pinion power.
+
+---
+
+### `rod_mill_power_per_tonne_rods`
+
+```python
+rod_mill_power_per_tonne_rods(diameter: float, charge_fraction: float, fraction_critical: float) -> float
+```
+
+Power draw of a rod mill per tonne of rods (Rowland & Kjos): PM/MR = 1.752·D^(1/3)·(6.3 − 5.4·J)·Cs kW/t.
+
+---
+
 ## Dataclasses
 
 ### `StreamBalance`

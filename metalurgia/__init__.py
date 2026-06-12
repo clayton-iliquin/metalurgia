@@ -1,5 +1,17 @@
 """Metalurgia — Metallurgical engineering calculations library."""
 
+from metalurgia.comminution import (
+    ball_mill_power_per_tonne_balls,
+    bond_ball_mill_work_index,
+    bond_mill_power,
+    bond_rod_mill_work_index,
+    bond_specific_energy,
+    mill_critical_speed,
+    operating_work_index,
+    rod_mill_power_per_tonne_rods,
+    specific_energy_from_power,
+    wi_efficiency_ratio,
+)
 from metalurgia.concentration import (
     balance_1_concentrate,
     balance_2_concentrates,
@@ -32,6 +44,17 @@ __all__ = [
     # Hydrocyclone
     "circulating_load",
     "hydrocyclone_balance",
+    # Comminution (Bond / mill power)
+    "bond_specific_energy",
+    "bond_mill_power",
+    "specific_energy_from_power",
+    "operating_work_index",
+    "wi_efficiency_ratio",
+    "bond_ball_mill_work_index",
+    "bond_rod_mill_work_index",
+    "mill_critical_speed",
+    "ball_mill_power_per_tonne_balls",
+    "rod_mill_power_per_tonne_rods",
     # Concentration
     "balance_1_concentrate",
     "balance_2_concentrates",

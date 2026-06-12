@@ -108,6 +108,30 @@ El P80 es el descriptor de tamano estandar en conminucion: las ecuaciones de ene
 
 ---
 
+## Energia de Conminucion (Ley de Bond)
+
+**Conminucion** es el nombre colectivo del chancado y la molienda — romper la roca en particulas mas pequenas. Es el mayor consumidor de energia de una planta concentradora, y por eso predecir su demanda energetica es tan importante.
+
+La **tercera teoria de Bond** (Fred Bond, 1952/1961) establece que la energia necesaria para moler una tonelada de mineral es proporcional a la diferencia de los inversos de las raices cuadradas de los tamanos de producto y alimentacion:
+
+> W = Wi × (10/√P80 − 10/√F80)
+
+donde W es la energia especifica (kWh/t), y F80/P80 son los tamanos al 80% pasante de la alimentacion y el producto en micrones.
+
+### Indice de trabajo (Wi)
+
+El **indice de trabajo de Bond** es la resistencia del mineral a la molienda, expresada en kWh/t. Conceptualmente es la energia para reducir el mineral desde tamano infinito hasta P80 = 100 µm. Se mide con ensayos de laboratorio estandarizados (molino de bolas de Bond, molino de barras y ensayo de impacto), cada uno valido en un rango de tamano distinto.
+
+- **Indice de trabajo de ensayo (WiBM, WiRM):** medido en laboratorio con un ensayo de moliendabilidad.
+- **Indice de trabajo operativo (Wio):** retro-calculado a partir de la potencia real de planta, el tonelaje, F80 y P80.
+- **Razon de eficiencia Wi (WiSTD/Wio):** comparar ambos indica que tan eficientemente un circuito usa la energia frente al circuito estandar de Bond (guia GMG, 2021).
+
+### Potencia de molino
+
+La potencia que consume un molino rotatorio depende de su diametro, del volumen ocupado por la carga moledora y de que tan rapido gira respecto a la **velocidad critica** — la velocidad a la que la fuerza centrifuga pega los medios de molienda contra el casco (Nc = 42.3/√D rpm, D en metros) y la molienda se detiene. Los molinos operan al 65–80% de la critica. Las ecuaciones de Bond / Rowland-Kjos en `comminution.py` estiman la potencia por tonelada de medios de molienda.
+
+---
+
 ## Convencion de Unidades
 
 | Cantidad | Unidad | Notas |

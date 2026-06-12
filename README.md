@@ -71,6 +71,19 @@ print(f"P80 = {curve.d80():.0f} um")
 print(f"D50 = {curve.d50():.0f} um")
 ```
 
+### Bond energy and mill power
+
+```python
+from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
+
+# Energy to grind from F80 = 2500 um to P80 = 212 um with Wi = 14.4 kWh/t
+energy = bond_specific_energy(work_index=14.4, f80=2500, p80=212)   # kWh/t
+power = bond_mill_power(14.4, 2500, 212, throughput_tph=450)        # kW
+
+nc = mill_critical_speed(diameter=4.5)  # rpm
+print(f"W = {energy:.1f} kWh/t, P = {power:.0f} kW, Nc = {nc:.1f} rpm")
+```
+
 All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame.
 
 ## Available Modules
@@ -80,6 +93,7 @@ All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `C
 | `conversions` | Unit conversions for pulp density, solids content, and mill geometry | `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Metallurgical recovery calculations | `metal_recovery` |
 | `hydrocyclone` | Hydrocyclone mass balance and circulating load | `circulating_load`, `hydrocyclone_balance` |
+| `comminution` | Bond work index, grinding energy, and mill power | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Concentrate mass balance for single and multi-product circuits | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
 

@@ -108,6 +108,30 @@ The P80 is the standard size descriptor in comminution: Bond's energy equations 
 
 ---
 
+## Comminution Energy (Bond's Law)
+
+**Comminution** is the collective name for crushing and grinding — breaking rock into smaller particles. It is the largest energy consumer in a concentrator plant, which is why predicting its energy demand matters so much.
+
+**Bond's third theory** (Fred Bond, 1952/1961) states that the energy needed to grind a tonne of ore is proportional to the difference of the inverse square roots of the product and feed sizes:
+
+> W = Wi × (10/√P80 − 10/√F80)
+
+where W is the specific energy (kWh/t), and F80/P80 are the feed and product 80% passing sizes in microns.
+
+### Work index (Wi)
+
+The **Bond work index** is the ore's resistance to grinding, expressed as kWh/t. Conceptually it is the energy to reduce the ore from infinite size down to P80 = 100 µm. It is measured in standardized laboratory tests (Bond ball mill, rod mill, and impact crushing tests), each valid over a different size range.
+
+- **Test work index (WiBM, WiRM):** measured in the lab from a grindability test.
+- **Operating work index (Wio):** back-calculated from actual plant power, tonnage, F80 and P80.
+- **Wi efficiency ratio (WiSTD/Wio):** comparing the two benchmarks how efficiently a circuit uses energy versus the Bond standard circuit (GMG guideline, 2021).
+
+### Mill power
+
+The power a tumbling mill draws depends on its diameter, the volume occupied by the grinding charge, and how fast it turns relative to the **critical speed** — the speed at which centrifugal force pins the media against the shell (Nc = 42.3/√D rpm, D in meters) and grinding stops. Mills run at 65–80% of critical. The Bond / Rowland-Kjos equations in `comminution.py` estimate power per tonne of grinding media.
+
+---
+
 ## Units Convention
 
 | Quantity | Unit | Notes |
