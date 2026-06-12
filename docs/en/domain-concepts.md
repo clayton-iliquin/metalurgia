@@ -108,6 +108,23 @@ The P80 is the standard size descriptor in comminution: Bond's energy equations 
 
 ---
 
+## Flotation Kinetics
+
+**Froth flotation** is the main concentration process for sulfide ores: air bubbles are dispersed in the pulp and chemically conditioned valuable particles attach to them and float to the surface as froth, which is skimmed off as concentrate.
+
+Recovery is not instantaneous — it builds up over time, fast at first and then leveling off. Batch laboratory tests measure cumulative recovery at increasing flotation times, and **kinetics models** are fitted to that data:
+
+- **Garcia-Zuniga (1935), classical first-order:** R(t) = Rmax·(1 − e^(−kt)). The oldest and simplest model, proposed in Chile.
+- **Klimpel (1984), rectangular distribution:** R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Assumes particles have a spread of floatabilities instead of a single rate constant; often fits real data better.
+
+The two fitted parameters are what metallurgists compare between reagent schemes, grinds, and ore types: **Rmax** (ultimate recovery, %) tells *how much* can be recovered, and **k** (rate constant, 1/min) tells *how fast*.
+
+### From the lab to the plant
+
+Industrial flotation happens in a **bank**: a row of cells connected in series, where the tails of one cell feed the next. Each cell behaves approximately as a perfectly mixed reactor, so for the same total residence time, more cells in series recover more (the tanks-in-series model, approaching plug flow as N grows). This is why plants use many small cells instead of one big one — see `bank_recovery()`.
+
+---
+
 ## Comminution Energy (Bond's Law)
 
 **Comminution** is the collective name for crushing and grinding — breaking rock into smaller particles. It is the largest energy consumer in a concentrator plant, which is why predicting its energy demand matters so much.

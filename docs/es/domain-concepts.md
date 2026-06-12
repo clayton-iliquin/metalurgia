@@ -108,6 +108,23 @@ El P80 es el descriptor de tamano estandar en conminucion: las ecuaciones de ene
 
 ---
 
+## Cinetica de Flotacion
+
+La **flotacion por espumas** es el principal proceso de concentracion para minerales sulfurados: se dispersan burbujas de aire en la pulpa y las particulas valiosas, acondicionadas quimicamente, se adhieren a ellas y flotan a la superficie como espuma, que se retira como concentrado.
+
+La recuperacion no es instantanea — crece con el tiempo, rapido al inicio y luego se estabiliza. Los ensayos batch de laboratorio miden la recuperacion acumulada a tiempos crecientes de flotacion, y a esos datos se ajustan **modelos cineticos**:
+
+- **Garcia-Zuniga (1935), primer orden clasico:** R(t) = Rmax·(1 − e^(−kt)). El modelo mas antiguo y simple, propuesto en Chile.
+- **Klimpel (1984), distribucion rectangular:** R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Asume que las particulas tienen un rango de flotabilidades en lugar de una sola constante; suele ajustar mejor los datos reales.
+
+Los dos parametros ajustados son los que el metalurgista compara entre esquemas de reactivos, granulometrias y tipos de mineral: **Rmax** (recuperacion maxima, %) dice *cuanto* se puede recuperar, y **k** (constante de velocidad, 1/min) dice *que tan rapido*.
+
+### Del laboratorio a la planta
+
+La flotacion industrial ocurre en un **banco**: una fila de celdas conectadas en serie, donde los relaves de una celda alimentan a la siguiente. Cada celda se comporta aproximadamente como un reactor perfectamente mezclado, asi que para el mismo tiempo de residencia total, mas celdas en serie recuperan mas (modelo tanks-in-series, que se aproxima al flujo piston cuando N crece). Por eso las plantas usan muchas celdas pequenas en lugar de una sola grande — ver `bank_recovery()`.
+
+---
+
 ## Energia de Conminucion (Ley de Bond)
 
 **Conminucion** es el nombre colectivo del chancado y la molienda — romper la roca en particulas mas pequenas. Es el mayor consumidor de energia de una planta concentradora, y por eso predecir su demanda energetica es tan importante.

@@ -262,3 +262,41 @@ class GaudinSchumannResult:
     def d50(self) -> float:
         """Model median size: k * 0.5^(1/m)."""
         return self.d_size(50.0)
+
+
+@dataclass
+class FlotationKineticsResult:
+    """Result of fitting a batch flotation kinetics model.
+
+    Attributes:
+        model: Model name ('Garcia-Zuniga (first-order)' or 'Klimpel').
+        r_max: Ultimate recovery R-infinity (%).
+        k: Flotation rate constant (1/min).
+        times: Flotation times used for fitting (min).
+        fitted_values: Fitted cumulative recovery values (%).
+        r_squared: Coefficient of determination (R^2).
+    """
+
+    model: str
+    r_max: float
+    k: float
+    times: list[float]
+    fitted_values: list[float]
+    r_squared: float
+
+    def recovery_at(self, time: float) -> float:
+        """Cumulative recovery (%) predicted by the fitted model at a time (min)."""
+        if time < 0:
+            raise ValueError(f"time must be >= 0, got {time}")
+        if time == 0:
+            return 0.0
+        kt = self.k * time
+        if self.model.startswith("Klimpel"):
+            return self.r_max * (1.0 - (1.0 - math.exp(-kt)) / kt)
+        return self.r_max * (1.0 - math.exp(-kt))
+
+    def to_dataframe(self) -> pd.DataFrame:
+        return pd.DataFrame({
+            "Time (min)": self.times,
+            "% Recovery (fitted)": self.fitted_values,
+        })

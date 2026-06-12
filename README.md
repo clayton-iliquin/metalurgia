@@ -84,6 +84,22 @@ nc = mill_critical_speed(diameter=4.5)  # rpm
 print(f"W = {energy:.1f} kWh/t, P = {power:.0f} kW, Nc = {nc:.1f} rpm")
 ```
 
+### Flotation kinetics
+
+```python
+from metalurgia import fit_garcia_zuniga, bank_recovery
+
+times = [0.5, 1, 2, 4, 8, 12]            # min
+recoveries = [28, 45, 65, 80, 86, 87.5]  # cumulative %
+
+fit = fit_garcia_zuniga(times, recoveries)
+print(f"Rmax = {fit.r_max:.1f} %, k = {fit.k:.2f} 1/min, R2 = {fit.r_squared:.4f}")
+
+# Recovery of a bank of 6 cells in series, 10 min total residence time
+plant = bank_recovery(fit.k, residence_time=10, n_cells=6)
+print(f"Bank recovery = {plant:.1f} %")
+```
+
 All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame.
 
 ## Available Modules
@@ -96,6 +112,7 @@ All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `C
 | `comminution` | Bond work index, grinding energy, and mill power | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Concentrate mass balance for single and multi-product circuits | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
+| `flotation` | Batch flotation kinetics and bank recovery | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
 
 ## Documentation
 

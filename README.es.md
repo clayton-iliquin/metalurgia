@@ -90,6 +90,22 @@ nc = mill_critical_speed(diameter=4.5)  # rpm
 print(f"W = {energia:.1f} kWh/t, P = {potencia:.0f} kW, Nc = {nc:.1f} rpm")
 ```
 
+### Cinetica de flotacion
+
+```python
+from metalurgia import fit_garcia_zuniga, bank_recovery
+
+tiempos = [0.5, 1, 2, 4, 8, 12]              # min
+recuperaciones = [28, 45, 65, 80, 86, 87.5]  # % acumulado
+
+ajuste = fit_garcia_zuniga(tiempos, recuperaciones)
+print(f"Rmax = {ajuste.r_max:.1f} %, k = {ajuste.k:.2f} 1/min, R2 = {ajuste.r_squared:.4f}")
+
+# Recuperacion de un banco de 6 celdas en serie, 10 min de residencia total
+planta = bank_recovery(ajuste.k, residence_time=10, n_cells=6)
+print(f"Recuperacion del banco = {planta:.1f} %")
+```
+
 ## Modulos disponibles
 
 | Modulo | Descripcion | Funciones principales |
@@ -100,6 +116,7 @@ print(f"W = {energia:.1f} kWh/t, P = {potencia:.0f} kW, Nc = {nc:.1f} rpm")
 | `comminution` | Indice de trabajo de Bond, energia de molienda y potencia de molinos | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Balances de concentracion | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
+| `flotation` | Cinetica de flotacion batch y recuperacion de bancos | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
 
 ### Tipos de resultado
 

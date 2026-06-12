@@ -574,6 +574,61 @@ Power draw of a rod mill per tonne of rods (Rowland & Kjos): PM/MR = 1.752·D^(1
 
 ---
 
+## flotation
+
+Batch flotation kinetics models and flotation bank (cells-in-series) recovery. Times in minutes, recoveries in percent, rate constants in 1/min.
+
+### `fit_garcia_zuniga`
+
+```python
+fit_garcia_zuniga(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
+```
+
+Fit the Garcia-Zuniga (1935) classical first-order model to batch flotation data: R(t) = Rmax·(1 − e^(−kt)). Rmax is constrained to the physical limit of 100%.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `times` | `list[float]` | Cumulative flotation times (min), strictly increasing |
+| `recoveries` | `list[float]` | Cumulative recoveries (%) at each time |
+
+**Returns:** [`FlotationKineticsResult`](#flotationkineticsresult)
+
+```python
+from metalurgia import fit_garcia_zuniga
+
+fit = fit_garcia_zuniga([0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5])
+print(f"Rmax={fit.r_max:.1f}%, k={fit.k:.2f} 1/min, R2={fit.r_squared:.4f}")
+```
+
+---
+
+### `fit_klimpel`
+
+```python
+fit_klimpel(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
+```
+
+Fit the Klimpel (1984) model — first-order with a rectangular distribution of rate constants: R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Often fits batch data better than the single-rate-constant model.
+
+---
+
+### `bank_recovery`
+
+```python
+bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
+```
+
+Recovery of a bank of N perfectly mixed flotation cells in series (tanks-in-series model): R = 1 − (1 + k·τ/N)^(−N), where τ is the **total** bank residence time. For one cell this reduces to R = kτ/(1+kτ); as N grows it approaches the plug-flow limit 1 − e^(−kτ).
+
+```python
+from metalurgia import bank_recovery
+
+r1 = bank_recovery(k=1.0, residence_time=4.0)            # 80.0 %
+r4 = bank_recovery(k=1.0, residence_time=4.0, n_cells=4)  # 93.75 %
+```
+
+---
+
 ## Dataclasses
 
 ### `StreamBalance`
@@ -839,3 +894,25 @@ Result of a Gaudin-Schumann model fit.
 | `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k·(F/100)^(1/m) |
 | `d80()` | `float` | Model 80% passing size: k·0.8^(1/m) |
 | `d50()` | `float` | Model median size: k·0.5^(1/m) |
+
+---
+
+### `FlotationKineticsResult`
+
+Result of fitting a batch flotation kinetics model.
+
+| Attribute | Type | Description |
+|---|---|---|
+| `model` | `str` | Model name ('Garcia-Zuniga (first-order)' or 'Klimpel') |
+| `r_max` | `float` | Ultimate recovery R∞ (%) |
+| `k` | `float` | Flotation rate constant (1/min) |
+| `times` | `list[float]` | Flotation times used for fitting (min) |
+| `fitted_values` | `list[float]` | Fitted cumulative recovery values (%) |
+| `r_squared` | `float` | Coefficient of determination |
+
+#### Methods
+
+| Method | Returns | Description |
+|---|---|---|
+| `recovery_at(time)` | `float` | Recovery (%) predicted by the fitted model at a time (min) |
+| `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |

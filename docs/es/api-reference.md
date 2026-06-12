@@ -15,6 +15,7 @@ Documentacion completa de todas las funciones y clases publicas de la biblioteca
   - [Circuito inverso](#circuito-inverso)
   - [Circuito SAG](#circuito-sag)
 - [Modulo comminution](#modulo-comminution)
+- [Modulo flotation](#modulo-flotation)
 - [Modulo granulometry](#modulo-granulometry)
 - [Dataclasses](#dataclasses)
   - [StreamBalance](#streambalance)
@@ -657,6 +658,61 @@ Potencia de un molino de barras por tonelada de barras (Rowland & Kjos): PM/MR =
 
 ---
 
+## Modulo flotation
+
+Modelos de cinetica de flotacion batch y recuperacion de bancos de celdas en serie. Tiempos en minutos, recuperaciones en porcentaje, constantes de velocidad en 1/min.
+
+### `fit_garcia_zuniga`
+
+```python
+fit_garcia_zuniga(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
+```
+
+Ajusta el modelo clasico de primer orden de Garcia-Zuniga (1935) a datos de flotacion batch: R(t) = Rmax·(1 − e^(−kt)). Rmax esta restringido al limite fisico de 100%.
+
+| Parametro | Tipo | Descripcion |
+|---|---|---|
+| `times` | `list[float]` | Tiempos acumulados de flotacion (min), estrictamente crecientes |
+| `recoveries` | `list[float]` | Recuperaciones acumuladas (%) en cada tiempo |
+
+**Retorno:** [`FlotationKineticsResult`](#flotationkineticsresult)
+
+```python
+from metalurgia import fit_garcia_zuniga
+
+ajuste = fit_garcia_zuniga([0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5])
+print(f"Rmax={ajuste.r_max:.1f}%, k={ajuste.k:.2f} 1/min, R2={ajuste.r_squared:.4f}")
+```
+
+---
+
+### `fit_klimpel`
+
+```python
+fit_klimpel(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
+```
+
+Ajusta el modelo de Klimpel (1984) — primer orden con distribucion rectangular de constantes de velocidad: R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Suele ajustar mejor los datos batch que el modelo de constante unica.
+
+---
+
+### `bank_recovery`
+
+```python
+bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
+```
+
+Recuperacion de un banco de N celdas de flotacion perfectamente mezcladas en serie (modelo tanks-in-series): R = 1 − (1 + k·τ/N)^(−N), donde τ es el tiempo de residencia **total** del banco. Para una celda se reduce a R = kτ/(1+kτ); al crecer N se aproxima al limite de flujo piston 1 − e^(−kτ).
+
+```python
+from metalurgia import bank_recovery
+
+r1 = bank_recovery(k=1.0, residence_time=4.0)             # 80.0 %
+r4 = bank_recovery(k=1.0, residence_time=4.0, n_cells=4)  # 93.75 %
+```
+
+---
+
 ## Dataclasses
 
 Clases de datos utilizadas como valores de retorno por las funciones de balance.
@@ -1035,3 +1091,25 @@ from metalurgia._types import GaudinSchumannResult
 | `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k·(F/100)^(1/m) |
 | `d80()` | `float` | Tamano al 80% pasante del modelo: k·0.8^(1/m) |
 | `d50()` | `float` | Tamano mediano del modelo: k·0.5^(1/m) |
+
+---
+
+### `FlotationKineticsResult`
+
+Resultado del ajuste de un modelo de cinetica de flotacion batch.
+
+| Atributo | Tipo | Descripcion |
+|---|---|---|
+| `model` | `str` | Nombre del modelo ('Garcia-Zuniga (first-order)' o 'Klimpel') |
+| `r_max` | `float` | Recuperacion maxima R∞ (%) |
+| `k` | `float` | Constante de velocidad de flotacion (1/min) |
+| `times` | `list[float]` | Tiempos de flotacion usados en el ajuste (min) |
+| `fitted_values` | `list[float]` | Recuperaciones acumuladas ajustadas (%) |
+| `r_squared` | `float` | Coeficiente de determinacion |
+
+**Metodos:**
+
+| Metodo | Retorno | Descripcion |
+|---|---|---|
+| `recovery_at(time)` | `float` | Recuperacion (%) predicha por el modelo ajustado a un tiempo (min) |
+| `to_dataframe()` | `pandas.DataFrame` | Convierte el resultado en un DataFrame de pandas |
