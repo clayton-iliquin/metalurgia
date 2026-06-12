@@ -100,6 +100,12 @@ Dos modelos empiricos se usan comunmente para ajustar datos granulometricos:
 
 Ambos se ajustan linealizando la ecuacion y aplicando regresion por minimos cuadrados (ver `granulometry/models.py`).
 
+### Tamanos caracteristicos (D80, P80, F80, D50)
+
+Un solo numero se usa frecuentemente para resumir toda la distribucion: el **tamano al 80% pasante** es la abertura de malla por la que pasaria el 80% de la masa. Se llama **F80** cuando describe la alimentacion, **P80** para el producto, y **D80** de forma generica. El **D50** (tamano mediano) divide la masa en dos mitades.
+
+El P80 es el descriptor de tamano estandar en conminucion: las ecuaciones de energia de Bond y la mayoria de los metodos de eficiencia de circuito usan F80 y P80 como entradas. En la practica se obtiene interpolando entre los dos tamices que encierran el 80% pasante. No existe un metodo de interpolacion unico obligatorio — la guia GMG de Eficiencia Bond (2021) lo deja a criterio de cada laboratorio — por eso esta libreria permite elegir el espacio de interpolacion explicitamente (log-log por defecto, siguiendo la tradicion Bond / Gaudin-Schumann de graficar las distribuciones como rectas en papel log-log). Ver `GranulometricCurve.d_size()`.
+
 ---
 
 ## Convencion de Unidades

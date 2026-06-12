@@ -100,6 +100,12 @@ Two empirical models are commonly used to fit granulometric data:
 
 Both are fitted by linearizing the equation and applying least-squares regression (see `granulometry/models.py`).
 
+### Characteristic sizes (D80, P80, F80, D50)
+
+A single number is often used to summarize the whole distribution: the **80% passing size** is the screen size through which 80% of the mass would pass. It is called **F80** when describing a feed stream, **P80** for a product stream, and **D80** generically. The **D50** (median size) splits the mass in half.
+
+The P80 is the standard size descriptor in comminution: Bond's energy equations and most circuit-efficiency methods take F80 and P80 as inputs. In practice it is found by interpolating between the two sieves that bracket 80% passing. There is no single mandated interpolation method — the GMG Bond Efficiency guideline (2021) leaves it to each laboratory — so this library lets you choose the interpolation space explicitly (log-log by default, following the Bond / Gaudin-Schumann tradition of PSDs plotting as straight lines on log-log paper). See `GranulometricCurve.d_size()`.
+
 ---
 
 ## Units Convention

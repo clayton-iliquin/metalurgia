@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional
 
@@ -182,6 +183,33 @@ class RosinRammlerResult:
             "% Passing (RR)": self.fitted_values,
         })
 
+    def d_size(self, percent_passing: float) -> float:
+        """Size at a given cumulative percent passing, from the fitted model.
+
+        Analytic inverse of F(x) = 100*(1 - exp(-(x/k)^n)):
+            x = k * (ln(100 / (100 - F)))^(1/n)
+        At x = k the model passes 63.2% (the classic Rosin-Rammler property).
+
+        Args:
+            percent_passing: Target cumulative percent passing (0-100).
+
+        Returns:
+            Particle size (microns) predicted by the fitted model.
+        """
+        if not (0 < percent_passing < 100):
+            raise ValueError(
+                f"percent_passing must be in (0, 100), got {percent_passing}"
+            )
+        return self.k * math.log(100.0 / (100.0 - percent_passing)) ** (1.0 / self.n)
+
+    def d80(self) -> float:
+        """Model 80% passing size: k * (ln 5)^(1/n)."""
+        return self.d_size(80.0)
+
+    def d50(self) -> float:
+        """Model median size: k * (ln 2)^(1/n)."""
+        return self.d_size(50.0)
+
 
 @dataclass
 class GaudinSchumannResult:
@@ -206,3 +234,31 @@ class GaudinSchumannResult:
             "Size (microns)": self.sizes,
             "% Passing (GGS)": self.fitted_values,
         })
+
+    def d_size(self, percent_passing: float) -> float:
+        """Size at a given cumulative percent passing, from the fitted model.
+
+        Analytic inverse of F(x) = 100*(x/k)^m:
+            x = k * (F/100)^(1/m)
+        e.g. P80 = k * 0.8^(1/m) (myengineeringtools.com, Gaudin-Schuhmann
+        distribution parameters reference sheet).
+
+        Args:
+            percent_passing: Target cumulative percent passing (0-100).
+
+        Returns:
+            Particle size (microns) predicted by the fitted model.
+        """
+        if not (0 < percent_passing < 100):
+            raise ValueError(
+                f"percent_passing must be in (0, 100), got {percent_passing}"
+            )
+        return self.k * (percent_passing / 100.0) ** (1.0 / self.m)
+
+    def d80(self) -> float:
+        """Model 80% passing size: k * 0.8^(1/m)."""
+        return self.d_size(80.0)
+
+    def d50(self) -> float:
+        """Model median size: k * 0.5^(1/m)."""
+        return self.d_size(50.0)

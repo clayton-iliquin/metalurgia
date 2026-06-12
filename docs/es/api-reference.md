@@ -710,6 +710,23 @@ Lanza `ValueError` si hay menos de 3 o mas de 25 mallas, longitudes diferentes, 
 | Metodo | Retorno | Descripcion |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Convierte la curva granulometrica en un DataFrame de pandas |
+| `d_size(percent_passing, method="loglog")` | `float` | Tamano (micrones) al porcentaje acumulado pasante indicado, interpolado entre los dos puntos que lo encierran |
+| `d80(method="loglog")` | `float` | Tamano al 80% pasante (F80 para alimentacion, P80 para producto) |
+| `d50(method="loglog")` | `float` | Tamano mediano (50% pasante) |
+
+`method` selecciona el espacio de interpolacion: `"loglog"` (por defecto — lineal en log tamano vs log porcentaje pasante, consistente con la tradicion Bond / Gaudin-Schumann de graficar las distribuciones como rectas en papel log-log), `"semilog"` (log tamano vs porcentaje) o `"linear"`. La guia GMG de Eficiencia Bond (2021) deja el metodo de interpolacion a criterio de cada laboratorio, por eso aqui la eleccion es explicita. Extrapolar fuera del rango medido lanza `ValueError`.
+
+```python
+from metalurgia import GranulometricCurve
+
+curve = GranulometricCurve(
+    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+print(f"P80 = {curve.d80():.0f} um")
+print(f"D50 = {curve.d50():.0f} um")
+print(f"D25 = {curve.d_size(25):.0f} um")
+```
 
 ---
 
@@ -839,6 +856,9 @@ from metalurgia._types import RosinRammlerResult
 | Metodo | Retorno | Descripcion |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Convierte el resultado en un DataFrame de pandas |
+| `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k·(ln(100/(100−F)))^(1/n) |
+| `d80()` | `float` | Tamano al 80% pasante del modelo: k·(ln 5)^(1/n) |
+| `d50()` | `float` | Tamano mediano del modelo: k·(ln 2)^(1/n) |
 
 ---
 
@@ -865,3 +885,6 @@ from metalurgia._types import GaudinSchumannResult
 | Metodo | Retorno | Descripcion |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Convierte el resultado en un DataFrame de pandas |
+| `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k·(F/100)^(1/m) |
+| `d80()` | `float` | Tamano al 80% pasante del modelo: k·0.8^(1/m) |
+| `d50()` | `float` | Tamano mediano del modelo: k·0.5^(1/m) |

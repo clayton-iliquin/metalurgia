@@ -63,6 +63,20 @@ df = resultado.to_dataframe()
 print(df)
 ```
 
+### P80 / D50 de una curva granulometrica
+
+```python
+from metalurgia import GranulometricCurve
+
+curva = GranulometricCurve(
+    sizes=[9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    cum_passing=[99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+
+print(f"P80 = {curva.d80():.0f} um")
+print(f"D50 = {curva.d50():.0f} um")
+```
+
 ## Modulos disponibles
 
 | Modulo | Descripcion | Funciones principales |

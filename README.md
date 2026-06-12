@@ -57,6 +57,20 @@ df = result.to_dataframe()
 print(df)
 ```
 
+### P80 / D50 from a granulometric curve
+
+```python
+from metalurgia import GranulometricCurve
+
+curve = GranulometricCurve(
+    sizes=[9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    cum_passing=[99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+
+print(f"P80 = {curve.d80():.0f} um")
+print(f"D50 = {curve.d50():.0f} um")
+```
+
 All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame.
 
 ## Available Modules

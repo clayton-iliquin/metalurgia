@@ -545,6 +545,23 @@ Raises `ValueError` if fewer than 3 or more than 25 meshes, mismatched lengths, 
 | Method | Returns | Description |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Sizes and cumulative passing as a DataFrame |
+| `d_size(percent_passing, method="loglog")` | `float` | Size (microns) at the given cumulative percent passing, interpolated between the two bracketing data points |
+| `d80(method="loglog")` | `float` | 80% passing size (F80 for a feed stream, P80 for a product stream) |
+| `d50(method="loglog")` | `float` | Median size (50% passing) |
+
+`method` selects the interpolation space: `"loglog"` (default — linear in log size vs log percent passing, consistent with the Bond / Gaudin-Schumann tradition of PSDs plotting as straight lines on log-log paper), `"semilog"` (log size vs percent), or `"linear"`. The GMG Bond Efficiency guideline (2021) leaves the interpolation method to each laboratory, so the choice is explicit here. Extrapolation outside the measured range raises `ValueError`.
+
+```python
+from metalurgia import GranulometricCurve
+
+curve = GranulometricCurve(
+    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+)
+print(f"P80 = {curve.d80():.0f} um")
+print(f"D50 = {curve.d50():.0f} um")
+print(f"D25 = {curve.d_size(25):.0f} um")
+```
 
 ---
 
@@ -651,6 +668,9 @@ Result of a Rosin-Rammler model fit.
 | Method | Returns | Description |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |
+| `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k·(ln(100/(100−F)))^(1/n) |
+| `d80()` | `float` | Model 80% passing size: k·(ln 5)^(1/n) |
+| `d50()` | `float` | Model median size: k·(ln 2)^(1/n) |
 
 ---
 
@@ -671,3 +691,6 @@ Result of a Gaudin-Schumann model fit.
 | Method | Returns | Description |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |
+| `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k·(F/100)^(1/m) |
+| `d80()` | `float` | Model 80% passing size: k·0.8^(1/m) |
+| `d50()` | `float` | Model median size: k·0.5^(1/m) |
