@@ -14,10 +14,16 @@ Install from PyPI:
 pip install metalurgia
 ```
 
+Plotting (`GranulometryPlot`) uses matplotlib, which is an optional dependency. To include it:
+
+```bash
+pip install "metalurgia[plot]"
+```
+
 For development (editable install):
 
 ```bash
-pip install -e .
+pip install -e ".[dev]"
 ```
 
 ## Quick Start
@@ -117,6 +123,10 @@ All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `C
 ## Documentation
 
 Detailed documentation is available in the [`docs/en/`](docs/en/) directory.
+
+## Examples
+
+A complete worked example — from sieve analysis to Bond energy and mill power — is available as a Jupyter notebook in [`examples/comminution_workflow.ipynb`](examples/comminution_workflow.ipynb).
 
 ## Contributing
 

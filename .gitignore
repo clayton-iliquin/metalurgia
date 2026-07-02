@@ -20,6 +20,9 @@ ENV/
 *.swp
 *.swo
 
+# Jupyter
+.ipynb_checkpoints/
+
 # Testing / tooling caches
 .pytest_cache/
 .mypy_cache/

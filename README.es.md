@@ -16,12 +16,18 @@ Todos los resultados se devuelven como dataclasses tipadas que incluyen un metod
 pip install metalurgia
 ```
 
+Los graficos (`GranulometryPlot`) usan matplotlib, que es una dependencia opcional. Para incluirla:
+
+```bash
+pip install "metalurgia[plot]"
+```
+
 Para desarrollo local:
 
 ```bash
 git clone <repo-url>
 cd metalurgia
-pip install -e .
+pip install -e ".[dev]"
 ```
 
 ## Inicio rapido
@@ -131,6 +137,10 @@ Los resultados se devuelven como dataclasses que incluyen el metodo `.to_datafra
 ## Documentacion
 
 La documentacion detallada se encuentra en [`docs/es/`](docs/es/).
+
+## Ejemplos
+
+Un ejemplo completo — desde el analisis granulometrico hasta la energia de Bond y la potencia del molino — esta disponible como notebook de Jupyter en [`examples/comminution_workflow.ipynb`](examples/comminution_workflow.ipynb).
 
 ## Contribuciones
 

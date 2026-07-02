@@ -112,8 +112,18 @@ class GranulometryPlot:
 
         Returns:
             matplotlib.figure.Figure with the configured plot.
+
+        Raises:
+            ImportError: If matplotlib is not installed (it is an optional
+                dependency; install it with ``pip install "metalurgia[plot]"``).
         """
-        import matplotlib.pyplot as plt
+        try:
+            import matplotlib.pyplot as plt
+        except ImportError as exc:
+            raise ImportError(
+                "matplotlib is required for plotting but is not installed. "
+                'Install it with: pip install "metalurgia[plot]"'
+            ) from exc
 
         fig, ax = plt.subplots(figsize=self._figsize)
 
