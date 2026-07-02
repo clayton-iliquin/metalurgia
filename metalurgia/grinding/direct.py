@@ -5,12 +5,14 @@ from metalurgia.grinding.common import (
     circulating_load,
     compute_stream,
     fresh_feed_stream,
+    validate_circuit_inputs,
     water_stream,
 )
 
 
 def direct_circuit_balance(
     fresh_feed: float,
+    *,
     moisture: float,
     specific_gravity: float,
     sol_overflow: float,
@@ -21,6 +23,10 @@ def direct_circuit_balance(
     """Calculate the mass balance of a direct grinding circuit.
 
     In a direct circuit, fresh feed enters the mill directly.
+
+    All arguments except ``fresh_feed`` are keyword-only: the percent-solids
+    inputs are easy to transpose, and a swapped pair would produce a
+    plausible-looking but wrong balance.
 
     Args:
         fresh_feed: Fresh feed (ton/hr wet).
@@ -33,7 +39,13 @@ def direct_circuit_balance(
 
     Returns:
         GrindingCircuitResult with 8 streams and circulating load.
+
+    Raises:
+        ValueError: If an input is outside its physical range, or if the
+            percent solids are inconsistent (would require a negative
+            water addition).
     """
+    validate_circuit_inputs(fresh_feed, moisture, specific_gravity, sol_discharge)
     sg = specific_gravity
 
     # Direct circuit flow: Fresh Feed → Mill → Cyclone → product (overflow)
@@ -96,11 +108,14 @@ def direct_circuit_balance(
 
     # Water additions are computed by difference (water balance):
     # water_to_mill = water in discharge - water in mill feed
-    water_to_mill = water_stream(discharge.water_m3h - mill_feed.water_m3h)
+    water_to_mill = water_stream(
+        discharge.water_m3h - mill_feed.water_m3h, "Water to Mill"
+    )
 
     # water_to_discharge = total system water added - water_to_mill
     water_to_discharge = water_stream(
-        overflow.water_m3h - ff.water_m3h - (discharge.water_m3h - mill_feed.water_m3h)
+        overflow.water_m3h - ff.water_m3h - (discharge.water_m3h - mill_feed.water_m3h),
+        "Water to Discharge",
     )
 
     streams = {

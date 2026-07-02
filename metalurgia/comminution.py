@@ -232,6 +232,11 @@ def ball_mill_power_per_tonne_balls(
     4.879 * D^0.3 * (3.2 - 3*J) * Cs * (...). Multiply the result by the
     ball charge mass (tonnes) for total power at the pinion.
 
+    Note: the Rowland & Kjos ball-size correction term (Ss), which adds a
+    small amount of power for mills larger than 3.3 m diameter with large
+    top-size balls, is not included; for such mills this equation
+    underpredicts power draw by a few percent.
+
     Args:
         diameter: Mill effective internal diameter D (m).
         charge_fraction: Fraction of mill volume occupied by the ball

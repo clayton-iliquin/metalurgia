@@ -37,6 +37,26 @@ class TestHydrocycloneBalance:
             result.overflow.water_m3h + result.underflow.water_m3h, rel=1e-6
         )
 
+    def test_rejects_positional_args(self):
+        # Solo feed_tph puede ser posicional: los % de sólidos transpuestos
+        # darían un balance plausible pero incorrecto.
+        with pytest.raises(TypeError):
+            hydrocyclone_balance(100, 2.7, 55, 76, 40)
+
+    def test_invalid_feed_tph(self):
+        with pytest.raises(ValueError, match="feed_tph"):
+            hydrocyclone_balance(
+                0, specific_gravity=2.7,
+                sol_feed=55, sol_underflow=76, sol_overflow=40,
+            )
+
+    def test_invalid_specific_gravity(self):
+        with pytest.raises(ValueError, match="specific_gravity"):
+            hydrocyclone_balance(
+                100, specific_gravity=0,
+                sol_feed=55, sol_underflow=76, sol_overflow=40,
+            )
+
     def test_to_dataframe_shape(self):
         result = hydrocyclone_balance(
             feed_tph=100, specific_gravity=2.7,

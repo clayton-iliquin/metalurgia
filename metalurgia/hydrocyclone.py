@@ -59,12 +59,17 @@ def _stream_balance(
 
 def hydrocyclone_balance(
     feed_tph: float,
+    *,
     specific_gravity: float,
     sol_feed: float,
     sol_underflow: float,
     sol_overflow: float,
 ) -> HydrocycloneResult:
     """Calculate the full mass balance of a hydrocyclone.
+
+    All arguments except ``feed_tph`` are keyword-only: the percent-solids
+    inputs are easy to transpose, and a swapped pair would produce a
+    plausible-looking but wrong balance.
 
     Args:
         feed_tph: Dry ore in feed (ton/hr).
@@ -76,6 +81,10 @@ def hydrocyclone_balance(
     Returns:
         HydrocycloneResult with feed, overflow, and underflow balances.
     """
+    if feed_tph <= 0:
+        raise ValueError(f"feed_tph must be > 0, got {feed_tph}")
+    if specific_gravity <= 0:
+        raise ValueError(f"specific_gravity must be > 0, got {specific_gravity}")
     cc = circulating_load(sol_overflow, sol_underflow, sol_feed)
 
     # Split feed ore between overflow and underflow using CC:

@@ -1,12 +1,17 @@
 """Mass balance for D-SAG circuit (SAG mill + ball mill)."""
 
 from metalurgia._types import GrindingCircuitResult, StreamBalance
-from metalurgia.grinding.common import fresh_feed_stream, water_stream
+from metalurgia.grinding.common import (
+    fresh_feed_stream,
+    validate_circuit_inputs,
+    water_stream,
+)
 from metalurgia.grinding.reverse import reverse_circuit_balance
 
 
 def sag_circuit_balance(
     fresh_charge: float,
+    *,
     moisture: float,
     specific_gravity: float,
     sag_solid_discharge: float,
@@ -22,6 +27,10 @@ def sag_circuit_balance(
     Circuit: SAG Mill -> Trommel -> Ball Mill -> Cyclone.
     Pebbles (trommel oversize) recirculate to the SAG.
 
+    All arguments except ``fresh_charge`` are keyword-only: the percent-solids
+    inputs are easy to transpose, and a swapped pair would produce a
+    plausible-looking but wrong balance.
+
     Args:
         fresh_charge: Fresh feed to the SAG (ton/hr wet).
         moisture: Feed moisture (%).
@@ -36,7 +45,26 @@ def sag_circuit_balance(
 
     Returns:
         GrindingCircuitResult with 12 streams and cyclone circulating load.
+
+    Raises:
+        ValueError: If an input is outside its physical range, or if the
+            percent solids are inconsistent (would require a negative
+            water addition).
     """
+    validate_circuit_inputs(
+        fresh_charge, moisture, specific_gravity, sol_discharge,
+        feed_name="fresh_charge",
+    )
+    if not (0 < sag_solid_discharge <= 100):
+        raise ValueError(
+            f"sag_solid_discharge must be in (0, 100], got {sag_solid_discharge}"
+        )
+    if cc_pebbles < 0:
+        raise ValueError(f"cc_pebbles must be >= 0, got {cc_pebbles}")
+    if not (0 <= moisture_pebbles < 100):
+        raise ValueError(
+            f"moisture_pebbles must be in [0, 100), got {moisture_pebbles}"
+        )
     sg = specific_gravity
 
     # D-SAG circuit flow:
@@ -50,7 +78,13 @@ def sag_circuit_balance(
     # The ball mill section operates as a reverse circuit (see reverse.py).
     # It receives the trommel undersize (fines) as its fresh feed.
     ball_mill = reverse_circuit_balance(
-        fresh_charge, moisture, sg, sol_overflow, sol_underflow, sol_feed, sol_discharge
+        fresh_charge,
+        moisture=moisture,
+        specific_gravity=sg,
+        sol_overflow=sol_overflow,
+        sol_underflow=sol_underflow,
+        sol_feed=sol_feed,
+        sol_discharge=sol_discharge,
     )
 
     # Pebbles: oversize rocks from the trommel screen that return to the SAG.
@@ -95,6 +129,13 @@ def sag_circuit_balance(
     # Ore mass = SAG discharge ore - pebbles ore = fresh feed ore (mass conservation).
     ut_ore = ff.ore_tph
     ut_water = sag_water - pebbles_water
+    if ut_water < 0:
+        raise ValueError(
+            f"Under Trommel water would be negative ({ut_water:.3f} m³/hr): "
+            "the SAG discharge percent solids and the pebbles moisture are "
+            "inconsistent (the pebbles would carry more water than the SAG "
+            "discharge contains)."
+        )
     ut_slurry = ut_water + ut_ore
     ut_vol = ut_ore / sg + ut_water
     ut_ww = ut_ore / ut_slurry * 100 if ut_slurry != 0 else 0.0
@@ -113,7 +154,19 @@ def sag_circuit_balance(
 
     # Water to SAG
     water_to_sag_vol = sag_vol - (ff.slurry_m3h + over_trommel.slurry_m3h)
-    water_to_sag = water_stream(water_to_sag_vol)
+    water_to_sag = water_stream(water_to_sag_vol, "Water to SAG")
+
+    # Water to discharge (cyclone feed sump dilution): the ball mill
+    # sub-circuit computed it assuming its feed carries only the fresh feed
+    # moisture, but here the stream reaching the sump is the trommel
+    # undersize, which already carries the SAG dilution water. Recompute it
+    # against the under-trommel water so the circuit water balance closes.
+    water_to_discharge = water_stream(
+        ball_mill.streams["Cyclone Overflow"].water_m3h
+        - under_trommel.water_m3h
+        - ball_mill.streams["Water to Mill"].water_m3h,
+        "Water to Discharge",
+    )
 
     # Build result with all streams
     streams = {
@@ -124,10 +177,12 @@ def sag_circuit_balance(
         "Under Trommel": under_trommel,
     }
 
-    # Add ball mill streams
+    # Add ball mill streams (Water to Discharge is replaced by the
+    # corrected stream computed above)
     for name, stream in ball_mill.streams.items():
         if name != "Fresh Feed":
             streams[name] = stream
+    streams["Water to Discharge"] = water_to_discharge
 
     return GrindingCircuitResult(
         streams=streams,

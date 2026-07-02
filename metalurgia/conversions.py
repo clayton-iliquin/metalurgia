@@ -63,7 +63,8 @@ def mill_charge_level(free_height: float, diameter: float) -> float:
         raise ValueError(
             f"free_height ({free_height}) cannot exceed diameter ({diameter})"
         )
-    # Allis-Chalmers empirical formula: charge_level ≈ 113 - 126 * (H/D)
-    # where H is the free height (empty space above the charge)
-    # and D is the internal mill diameter.
+    # Bond's empirical formula (from his Allis-Chalmers work):
+    # charge_level ≈ 113 - 126 * (H/D), where H is the free height
+    # (empty space above the charge) and D is the internal mill diameter.
+    # Reliable for charge levels above roughly 20% (AMIT 135, lesson 7).
     return (1.13 - 1.26 * (free_height / diameter)) * 100

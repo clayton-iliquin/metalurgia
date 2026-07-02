@@ -58,6 +58,29 @@ class TestBalance1Concentrate:
         assert conc.ratio == pytest.approx(feed.mass_tons / conc.mass_tons)
 
 
+class TestKeywordOnlyArguments:
+    """Los balances rechazan argumentos posicionales (excepto feed_tons):
+    las leyes transpuestas darían un balance plausible pero incorrecto."""
+
+    def test_balance_1_rejects_positional(self):
+        with pytest.raises(TypeError):
+            balance_1_concentrate(1000, 5, "Cu", 1.0, 25.0, 0.1)
+
+    def test_balance_2_rejects_positional(self):
+        with pytest.raises(TypeError):
+            balance_2_concentrates(
+                1000, 5, ("Cu", "Pb"), (1.5, 3.0), (25.0, 1.0), (0.5, 60.0), (0.1, 0.2)
+            )
+
+    def test_balance_3_rejects_positional(self):
+        with pytest.raises(TypeError):
+            balance_3_concentrates(
+                1000, 5, ("Cu", "Pb", "Zn"),
+                (1.0, 2.0, 3.0), (25.0, 1.0, 2.0), (0.5, 55.0, 2.0),
+                (0.5, 1.0, 50.0), (0.1, 0.2, 0.3),
+            )
+
+
 class TestBalance2Concentrates:
     def test_mass_conservation(self):
         result = balance_2_concentrates(

@@ -10,6 +10,7 @@ from metalurgia._types import ConcentrateResult, ConcentrateStream
 
 def balance_1_concentrate(
     feed_tons: float,
+    *,
     feed_humidity: float,
     element: str,
     feed_assay: float,
@@ -17,6 +18,10 @@ def balance_1_concentrate(
     tail_assay: float,
 ) -> ConcentrateResult:
     """Metallurgical balance with one concentrate and one element (lever rule).
+
+    All arguments except ``feed_tons`` are keyword-only: the assay inputs
+    are easy to transpose, and a swapped pair would produce a
+    plausible-looking but wrong balance.
 
     Args:
         feed_tons: Wet feed tons.
@@ -77,6 +82,7 @@ def balance_1_concentrate(
 
 def balance_2_concentrates(
     feed_tons: float,
+    *,
     feed_humidity: float,
     elements: tuple[str, str],
     feed_assays: tuple[float, float],
@@ -86,7 +92,8 @@ def balance_2_concentrates(
 ) -> ConcentrateResult:
     """Metallurgical balance with two concentrates and two elements.
 
-    Solves the 3x3 system using linear algebra.
+    Solves the 3x3 system using linear algebra. All arguments except
+    ``feed_tons`` are keyword-only to prevent transposed assay tuples.
 
     Args:
         feed_tons: Wet feed tons.
@@ -155,6 +162,7 @@ def balance_2_concentrates(
 
 def balance_3_concentrates(
     feed_tons: float,
+    *,
     feed_humidity: float,
     elements: tuple[str, str, str],
     feed_assays: tuple[float, float, float],
@@ -165,7 +173,8 @@ def balance_3_concentrates(
 ) -> ConcentrateResult:
     """Metallurgical balance with three concentrates and three elements.
 
-    Solves the 4x4 system using linear algebra.
+    Solves the 4x4 system using linear algebra. All arguments except
+    ``feed_tons`` are keyword-only to prevent transposed assay tuples.
 
     Args:
         feed_tons: Wet feed tons.
