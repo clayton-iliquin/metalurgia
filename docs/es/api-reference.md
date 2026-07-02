@@ -184,6 +184,7 @@ Realiza el balance completo de masa y agua de un hidrociclon, retornando los flu
 ```python
 def hydrocyclone_balance(
     feed_tph: float,
+    *,
     specific_gravity: float,
     sol_feed: float,
     sol_underflow: float,
@@ -206,7 +207,9 @@ def hydrocyclone_balance(
 **Ejemplo:**
 
 ```python
-resultado = hydrocyclone_balance(100, 2.7, 45, 70, 30)
+resultado = hydrocyclone_balance(
+    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+)
 print(resultado.circulating_load)
 df = resultado.to_dataframe()
 ```
@@ -232,6 +235,7 @@ Realiza el balance metalurgico para una planta que produce un solo concentrado.
 ```python
 def balance_1_concentrate(
     feed_tons: float,
+    *,
     feed_humidity: float,
     element: str,
     feed_assay: float,
@@ -256,7 +260,10 @@ def balance_1_concentrate(
 **Ejemplo:**
 
 ```python
-resultado = balance_1_concentrate(1000, 8, "Cu", 1.5, 25.0, 0.1)
+resultado = balance_1_concentrate(
+    1000, feed_humidity=8, element="Cu",
+    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+)
 df = resultado.to_dataframe()
 ```
 
@@ -269,6 +276,7 @@ Realiza el balance metalurgico para una planta que produce dos concentrados a pa
 ```python
 def balance_2_concentrates(
     feed_tons: float,
+    *,
     feed_humidity: float,
     elements: tuple[str, str],
     feed_assays: tuple[float, float],
@@ -316,6 +324,8 @@ Realiza el balance metalurgico para una planta que produce tres concentrados a p
 ```python
 def balance_3_concentrates(
     feed_tons: float,
+    *,
+    feed_humidity: float,
     elements: tuple[str, str, str],
     feed_assays: tuple[float, float, float],
     conc1_assays: tuple[float, float, float],
@@ -373,6 +383,7 @@ Realiza el balance de masa y agua de un circuito de molienda directo (molino de 
 ```python
 def direct_circuit_balance(
     fresh_feed,
+    *,
     moisture,
     specific_gravity,
     sol_overflow,
@@ -399,7 +410,10 @@ def direct_circuit_balance(
 **Ejemplo:**
 
 ```python
-resultado = direct_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+resultado = direct_circuit_balance(
+    200, moisture=5, specific_gravity=2.7,
+    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+)
 print(resultado.circulating_load)
 df = resultado.to_dataframe()
 ```
@@ -419,6 +433,7 @@ Realiza el balance de masa y agua de un circuito de molienda inverso (clasificac
 ```python
 def reverse_circuit_balance(
     fresh_feed,
+    *,
     moisture,
     specific_gravity,
     sol_overflow,
@@ -445,7 +460,10 @@ def reverse_circuit_balance(
 **Ejemplo:**
 
 ```python
-resultado = reverse_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+resultado = reverse_circuit_balance(
+    200, moisture=5, specific_gravity=2.7,
+    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+)
 df = resultado.to_dataframe()
 ```
 
@@ -464,6 +482,7 @@ Realiza el balance de masa y agua de un circuito SAG (molino SAG + molino de bol
 ```python
 def sag_circuit_balance(
     fresh_charge,
+    *,
     moisture,
     specific_gravity,
     sag_solid_discharge,
@@ -767,7 +786,7 @@ from metalurgia._types import HydrocycloneResult
 | `feed` | `StreamBalance` | Flujo de alimentacion al hidrociclon |
 | `overflow` | `StreamBalance` | Flujo de overflow (producto fino) |
 | `underflow` | `StreamBalance` | Flujo de underflow (producto grueso) |
-| `circulating_load` | `float` | Carga circulante (%) |
+| `circulating_load` | `float` | Carga circulante (razon adimensional) |
 
 **Metodos:**
 
@@ -778,7 +797,9 @@ from metalurgia._types import HydrocycloneResult
 **Ejemplo:**
 
 ```python
-resultado = hydrocyclone_balance(100, 2.7, 45, 70, 30)
+resultado = hydrocyclone_balance(
+    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+)
 df = resultado.to_dataframe()
 print(df)
 ```
@@ -808,7 +829,9 @@ from metalurgia._types import ConcentrateStream
 
 ```python
 for stream in resultado.streams:
-    print(f"{stream.name}: {stream.mass_tons:.1f} t, Razon: {stream.ratio:.2f}")
+    # ratio es None para la alimentacion (Feed) y la cola (Tail)
+    razon = f", Razon: {stream.ratio:.2f}" if stream.ratio is not None else ""
+    print(f"{stream.name}: {stream.mass_tons:.1f} t{razon}")
     for elem, ley in stream.assays.items():
         print(f"  {elem}: {ley:.2f}% (Dist: {stream.distributions[elem]:.1f}%)")
 ```
@@ -839,7 +862,10 @@ from metalurgia._types import ConcentrateResult
 **Ejemplo:**
 
 ```python
-resultado = balance_1_concentrate(1000, 8, "Cu", 1.5, 25.0, 0.1)
+resultado = balance_1_concentrate(
+    1000, feed_humidity=8, element="Cu",
+    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+)
 df = resultado.to_dataframe()
 print(df)
 ```
@@ -859,7 +885,7 @@ from metalurgia._types import GrindingCircuitResult
 | Atributo | Tipo | Descripcion |
 |---|---|---|
 | `streams` | `dict[str, StreamBalance]` | Diccionario de flujos del circuito, indexados por nombre (por ejemplo, `"fresh_feed"`, `"mill_discharge"`, `"cyclone_feed"`, `"overflow"`, `"underflow"`) |
-| `circulating_load` | `float` | Carga circulante del circuito (%) |
+| `circulating_load` | `float` | Carga circulante del circuito (razon adimensional) |
 
 **Metodos:**
 
@@ -870,10 +896,13 @@ from metalurgia._types import GrindingCircuitResult
 **Ejemplo:**
 
 ```python
-resultado = direct_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+resultado = direct_circuit_balance(
+    200, moisture=5, specific_gravity=2.7,
+    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+)
 
 # Acceder a un flujo especifico
-descarga = resultado.streams["mill_discharge"]
+descarga = resultado.streams["Mill Discharge"]
 print(f"Descarga del molino: {descarga.ore_tph:.1f} tph, Densidad: {descarga.density:.2f} t/m3")
 
 # Balance completo

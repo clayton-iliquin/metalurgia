@@ -10,6 +10,12 @@ Bienvenido a **metalurgia**, una biblioteca de Python para calculos de ingenieri
 pip install metalurgia
 ```
 
+Los graficos (`GranulometryPlot`) usan matplotlib, que es una dependencia opcional:
+
+```bash
+pip install "metalurgia[plot]"
+```
+
 ### Instalacion en modo desarrollo
 
 Si desea contribuir o modificar el codigo fuente, clone el repositorio e instale en modo editable con las dependencias de desarrollo:
@@ -73,10 +79,14 @@ from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
 # Balance completo del hidrociclon
 # Alimentacion: 100 tph, Gravedad especifica: 2.7
 # Solidos alimentacion: 45%, Solidos underflow: 70%, Solidos overflow: 30%
-resultado = hydrocyclone_balance(100, 2.7, 45, 70, 30)
+resultado = hydrocyclone_balance(
+    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+)
 
 # Acceder a la carga circulante
-print(f"Carga circulante: {resultado.circulating_load:.1f}%")
+# La carga circulante es una razon adimensional (p. ej. 2.5 significa que
+# recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
+print(f"Carga circulante: {resultado.circulating_load:.2f}")
 
 # Acceder a los flujos individuales
 print(f"Alimentacion - Mineral seco: {resultado.feed.ore_tph:.1f} tph")
@@ -100,7 +110,10 @@ from metalurgia.concentration import balance_1_concentrate
 # Balance con un concentrado
 # Alimentacion: 1000 toneladas, Humedad: 8%
 # Elemento: Cu, Ley alimentacion: 1.5%, Ley concentrado: 25.0%, Ley cola: 0.1%
-resultado = balance_1_concentrate(1000, 8, "Cu", 1.5, 25.0, 0.1)
+resultado = balance_1_concentrate(
+    1000, feed_humidity=8, element="Cu",
+    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+)
 
 # Acceder a los flujos del balance
 for stream in resultado.streams:
@@ -127,10 +140,15 @@ from metalurgia.grinding.direct import direct_circuit_balance
 # Alimentacion fresca: 200 tph, Humedad: 5%, Gravedad especifica: 2.7
 # Solidos overflow: 30%, Solidos underflow: 70%
 # Solidos alimentacion ciclon: 45%, Solidos descarga molino: 75%
-resultado = direct_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+resultado = direct_circuit_balance(
+    200, moisture=5, specific_gravity=2.7,
+    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+)
 
 # Carga circulante del circuito
-print(f"Carga circulante: {resultado.circulating_load:.1f}%")
+# La carga circulante es una razon adimensional (p. ej. 2.5 significa que
+# recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
+print(f"Carga circulante: {resultado.circulating_load:.2f}")
 
 # Acceder a flujos individuales
 for nombre, flujo in resultado.streams.items():
@@ -152,7 +170,9 @@ Todas las funciones de balance retornan objetos con estructura consistente que f
 Todos los objetos de resultado incluyen el metodo `.to_dataframe()` que retorna un `pandas.DataFrame` listo para analisis o exportacion:
 
 ```python
-resultado = hydrocyclone_balance(100, 2.7, 45, 70, 30)
+resultado = hydrocyclone_balance(
+    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+)
 df = resultado.to_dataframe()
 
 # Exportar a Excel

@@ -10,6 +10,12 @@ Install the latest release from PyPI:
 pip install metalurgia
 ```
 
+Plotting (`GranulometryPlot`) uses matplotlib, which is an optional dependency:
+
+```bash
+pip install "metalurgia[plot]"
+```
+
 For development (includes testing and linting dependencies):
 
 ```bash
@@ -64,7 +70,9 @@ result = hydrocyclone_balance(
 print(f"Feed slurry: {result.feed.slurry_tph:.1f} tph")
 print(f"Overflow slurry: {result.overflow.slurry_tph:.1f} tph")
 print(f"Underflow slurry: {result.underflow.slurry_tph:.1f} tph")
-print(f"Circulating load: {result.circulating_load:.1f}%")
+# Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
+# carries 2.5 tons per ton of overflow product), not a percentage.
+print(f"Circulating load: {result.circulating_load:.2f}")
 
 # Export all streams to a pandas DataFrame
 df = result.to_dataframe()
@@ -90,9 +98,10 @@ result = balance_1_concentrate(
 df = result.to_dataframe()
 print(df)
 
-# Access individual streams
+# Access individual streams (ratio is None for the Feed and Tail streams)
 for stream in result.streams:
-    print(f"{stream.name}: {stream.mass_tons:.1f} dry tons, ratio {stream.ratio:.2f}")
+    ratio = f", ratio {stream.ratio:.2f}" if stream.ratio is not None else ""
+    print(f"{stream.name}: {stream.mass_tons:.1f} dry tons{ratio}")
 ```
 
 ### Grinding Circuit Balance
@@ -115,7 +124,9 @@ result = direct_circuit_balance(
 for name, stream in result.streams.items():
     print(f"{name}: {stream.ore_tph:.1f} tph ore, {stream.water_m3h:.1f} m3/h water")
 
-print(f"Circulating load: {result.circulating_load:.1f}%")
+# Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
+# carries 2.5 tons per ton of overflow product), not a percentage.
+print(f"Circulating load: {result.circulating_load:.2f}")
 
 # Export to DataFrame
 df = result.to_dataframe()
@@ -131,7 +142,12 @@ Most high-level functions return structured result objects that share common pat
 Every `StreamBalance` object exposes the following properties:
 
 ```python
-stream = result.feed  # e.g. from hydrocyclone_balance
+result = hydrocyclone_balance(
+    feed_tph=100, specific_gravity=2.7,
+    sol_feed=45, sol_underflow=70, sol_overflow=30,
+)
+
+stream = result.feed
 print(stream.ore_tph)     # Dry ore flow rate (t/h)
 print(stream.water_m3h)   # Water flow rate (m3/h)
 print(stream.slurry_tph)  # Total slurry mass flow (t/h)

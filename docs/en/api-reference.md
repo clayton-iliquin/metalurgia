@@ -138,6 +138,7 @@ cl = circulating_load(30, 70, 45)
 ```python
 hydrocyclone_balance(
     feed_tph: float,
+    *,
     specific_gravity: float,
     sol_feed: float,
     sol_underflow: float,
@@ -160,7 +161,9 @@ Perform a complete mass and water balance around a hydrocyclone, returning flow 
 ```python
 from metalurgia import hydrocyclone_balance
 
-result = hydrocyclone_balance(100, 2.7, 45, 70, 30)
+result = hydrocyclone_balance(
+    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+)
 print(result.circulating_load)
 df = result.to_dataframe()
 ```
@@ -176,6 +179,7 @@ Mass balance calculations for single and multi-element concentration circuits wi
 ```python
 balance_1_concentrate(
     feed_tons: float,
+    *,
     feed_humidity: float,
     element: str,
     feed_assay: float,
@@ -200,7 +204,10 @@ Compute a single-element mass balance for a circuit producing one concentrate an
 ```python
 from metalurgia import balance_1_concentrate
 
-result = balance_1_concentrate(1000, 8, "Cu", 1.5, 25.0, 0.1)
+result = balance_1_concentrate(
+    1000, feed_humidity=8, element="Cu",
+    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+)
 df = result.to_dataframe()
 ```
 
@@ -211,6 +218,7 @@ df = result.to_dataframe()
 ```python
 balance_2_concentrates(
     feed_tons: float,
+    *,
     feed_humidity: float,
     elements: tuple[str, str],
     feed_assays: tuple[float, float],
@@ -256,6 +264,8 @@ df = result.to_dataframe()
 ```python
 balance_3_concentrates(
     feed_tons: float,
+    *,
+    feed_humidity: float,
     elements: tuple[str, str, str],
     feed_assays: tuple[float, float, float],
     conc1_assays: tuple[float, float, float],
@@ -305,6 +315,7 @@ Mass and water balances for grinding circuits: direct, reverse, and SAG configur
 ```python
 direct_circuit_balance(
     fresh_feed,
+    *,
     moisture,
     specific_gravity,
     sol_overflow,
@@ -318,7 +329,7 @@ Compute the mass and water balance for a direct grinding circuit (ball mill disc
 
 | Parameter | Type | Description |
 |---|---|---|
-| `fresh_feed` | `float` | Fresh dry ore feed rate (t/h) |
+| `fresh_feed` | `float` | Wet fresh feed rate (t/h); moisture is deducted internally |
 | `moisture` | `float` | Feed moisture content (%) |
 | `specific_gravity` | `float` | Specific gravity of the ore |
 | `sol_overflow` | `float` | Percent solids in hydrocyclone overflow |
@@ -331,9 +342,14 @@ Compute the mass and water balance for a direct grinding circuit (ball mill disc
 ```python
 from metalurgia import direct_circuit_balance
 
-result = direct_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+result = direct_circuit_balance(
+    200, moisture=5, specific_gravity=2.7,
+    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+)
 df = result.to_dataframe()
-print(f"Circulating load: {result.circulating_load:.1f}%")
+# Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
+# carries 2.5 tons per ton of overflow product), not a percentage.
+print(f"Circulating load: {result.circulating_load:.2f}")
 ```
 
 ---
@@ -343,6 +359,7 @@ print(f"Circulating load: {result.circulating_load:.1f}%")
 ```python
 reverse_circuit_balance(
     fresh_feed,
+    *,
     moisture,
     specific_gravity,
     sol_overflow,
@@ -356,7 +373,7 @@ Compute the mass and water balance for a reverse grinding circuit (fresh feed go
 
 | Parameter | Type | Description |
 |---|---|---|
-| `fresh_feed` | `float` | Fresh dry ore feed rate (t/h) |
+| `fresh_feed` | `float` | Wet fresh feed rate (t/h); moisture is deducted internally |
 | `moisture` | `float` | Feed moisture content (%) |
 | `specific_gravity` | `float` | Specific gravity of the ore |
 | `sol_overflow` | `float` | Percent solids in hydrocyclone overflow |
@@ -369,7 +386,10 @@ Compute the mass and water balance for a reverse grinding circuit (fresh feed go
 ```python
 from metalurgia import reverse_circuit_balance
 
-result = reverse_circuit_balance(200, 5, 2.7, 30, 70, 45, 75)
+result = reverse_circuit_balance(
+    200, moisture=5, specific_gravity=2.7,
+    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+)
 df = result.to_dataframe()
 ```
 
@@ -380,6 +400,7 @@ df = result.to_dataframe()
 ```python
 sag_circuit_balance(
     fresh_charge,
+    *,
     moisture,
     specific_gravity,
     sag_solid_discharge,
@@ -396,7 +417,7 @@ Compute the mass and water balance for a SAG mill circuit (SAG mill followed by 
 
 | Parameter | Type | Description |
 |---|---|---|
-| `fresh_charge` | `float` | Fresh dry ore charge rate to the SAG mill (t/h) |
+| `fresh_charge` | `float` | Wet fresh charge to the SAG mill (t/h); moisture is deducted internally |
 | `moisture` | `float` | Feed moisture content (%) |
 | `specific_gravity` | `float` | Specific gravity of the ore |
 | `sag_solid_discharge` | `float` | Percent solids in SAG mill discharge |
@@ -662,7 +683,7 @@ Result of a hydrocyclone mass balance calculation.
 | `feed` | `StreamBalance` | Feed stream balance |
 | `overflow` | `StreamBalance` | Overflow stream balance |
 | `underflow` | `StreamBalance` | Underflow stream balance |
-| `circulating_load` | `float` | Circulating load (%) |
+| `circulating_load` | `float` | Circulating load (dimensionless ratio) |
 
 #### Methods
 
@@ -711,7 +732,7 @@ Result of a grinding circuit mass balance calculation.
 | Attribute | Type | Description |
 |---|---|---|
 | `streams` | `dict[str, StreamBalance]` | Named streams in the circuit |
-| `circulating_load` | `float` | Circulating load (%) |
+| `circulating_load` | `float` | Circulating load (dimensionless ratio) |
 
 #### Methods
 
