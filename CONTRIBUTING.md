@@ -42,6 +42,7 @@ pytest                              # all tests, including doctests
 pytest -m invariants                # one test layer across the library
 pytest -m "not legacy"              # v2 tests only
 ruff check metalurgia tests tools
+ruff format metalurgia tests tools   # CI runs ruff format --check
 mypy metalurgia
 pytest --cov=metalurgia --cov-report=term-missing
 ```
@@ -68,7 +69,7 @@ Each iteration follows ROADMAP section 7:
 An iteration is done (ROADMAP 7.3) when:
 
 - every model in the iteration meets the model definition of done (ROADMAP 7.2);
-- CI is green (tests, ruff, mypy, coverage);
+- CI is green (tests, ruff check, ruff format --check, mypy, coverage);
 - `CHANGELOG.md` has an entry;
 - the ROADMAP status table is updated;
 - decisions are recorded in `docs/decisions/`;

@@ -34,6 +34,9 @@ jobs:
       - name: Lint with ruff
         run: ruff check metalurgia tests tools
 
+      - name: Check formatting with ruff
+        run: ruff format --check metalurgia tests tools
+
       - name: Type-check with mypy
         run: mypy metalurgia
 

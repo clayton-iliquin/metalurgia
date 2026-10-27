@@ -41,8 +41,9 @@ pip install -e ".[dev,pandas]"       # desde la raíz del repositorio
 - Docstrings estilo Google: `Args`, `Returns`, `Raises`, `Examples` y, en todo modelo,
   `References` con las claves de [`docs/references.md`](../references.md), las unidades y
   el rango de validez.
-- `ruff` con línea de 100 caracteres (`ruff check metalurgia tests tools`) y
-  `mypy metalurgia` sin errores.
+- `ruff` con línea de 100 caracteres: `ruff check metalurgia tests tools` sin errores y
+  código formateado con `ruff format metalurgia tests tools` (CI corre
+  `ruff format --check`). `mypy metalurgia` sin errores.
 - La librería no grafica ni depende de librerías gráficas (ROADMAP 1). Los ejemplos sí
   pueden usar matplotlib.
 
@@ -156,7 +157,7 @@ Se siguen en orden los pasos de ROADMAP 7.1. La definición de terminado está e
 Una iteración está terminada (ROADMAP 7.3) cuando:
 
 - todos los modelos de la iteración cumplen 7.2;
-- CI está en verde (tests, `ruff`, `mypy`, cobertura);
+- CI está en verde (tests, `ruff check`, `ruff format --check`, `mypy`, cobertura);
 - `CHANGELOG.md` tiene su entrada;
 - la tabla de estado de ROADMAP está actualizada;
 - las decisiones tomadas están registradas en `docs/decisions/` (plantilla
