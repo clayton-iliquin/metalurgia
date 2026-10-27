@@ -255,7 +255,7 @@ Las estrategias de hypothesis se definen en el módulo de test que las usa; pasa
 
 - **Claves de tolerancia permitidas**: `rel` (casos con una sola tolerancia relativa para
   todas las salidas), `flows_rel`, `psd_abs_pct`, `p80_rel`, `power_rel`. Una clave nueva se
-  agrega aquí antes de usarla.
+  agrega aquí antes de usarla, y en `TOLERANCE_KEYS` de `tools/oracle/extract_molycop.py`.
 - **`source_cells`** (opcional): procedencia de cada valor. Moly-Cop: hoja!celda de cada
   valor.
 
@@ -474,7 +474,7 @@ detalles de la API antigua se descartan.
 
 ---
 
-## 10. Decisiones abiertas
+## 10. Decisiones
 
 | # | Decisión | Recomendación | Cuándo | Estado |
 |---|---|---|---|---|

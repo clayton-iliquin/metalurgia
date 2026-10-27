@@ -56,6 +56,38 @@ class ExtractionError(Exception):
     """The spec is invalid or a named cell does not hold a usable number."""
 
 
+def validate_tolerances(tolerances: Any, where: str) -> None:
+    """Check that ``tolerances`` is a non-empty mapping of allowed keys to positive numbers.
+
+    Shared by this tool (specs) and ``tests/conftest.py`` (stored cases), so both use the
+    same vocabulary (:data:`TOLERANCE_KEYS`, ROADMAP 6.3).
+
+    Args:
+        tolerances: The ``tolerances`` value read from a spec or a case.
+        where: Description of its origin, used in error messages.
+
+    Raises:
+        ExtractionError: If it is not a non-empty mapping, has a key outside
+            :data:`TOLERANCE_KEYS`, or a value that is not a finite number > 0.
+    """
+    if not isinstance(tolerances, Mapping) or not tolerances:
+        raise ExtractionError(
+            f"{where}: tolerances must be a non-empty mapping of tolerance keys to "
+            f"positive numbers, got {tolerances!r}"
+        )
+    unknown = set(tolerances) - TOLERANCE_KEYS
+    if unknown:
+        raise ExtractionError(
+            f"{where}: unknown tolerance keys {sorted(unknown)}; allowed: {sorted(TOLERANCE_KEYS)}"
+        )
+    for key, value in tolerances.items():
+        is_number = isinstance(value, (int, float)) and not isinstance(value, bool)
+        if not is_number or not math.isfinite(value) or value <= 0:
+            raise ExtractionError(
+                f"{where}: tolerance {key!r} must be a finite number > 0, got {value!r}"
+            )
+
+
 def load_spec(path: Path) -> dict[str, Any]:
     """Read and validate a spec file.
 
@@ -66,19 +98,14 @@ def load_spec(path: Path) -> dict[str, Any]:
         The spec as a dictionary.
 
     Raises:
-        ExtractionError: If a required key is missing, a tolerance key is not allowed or a
-            cell reference is malformed.
+        ExtractionError: If a required key is missing, the tolerances are invalid (see
+            :func:`validate_tolerances`) or a cell reference is malformed.
     """
     spec = json.loads(path.read_text(encoding="utf-8"))
     missing = [key for key in _REQUIRED_SPEC_KEYS if key not in spec]
     if missing:
         raise ExtractionError(f"spec {path} is missing keys: {missing}")
-    unknown = set(spec["tolerances"]) - TOLERANCE_KEYS
-    if unknown:
-        raise ExtractionError(
-            f"spec {path} has unknown tolerance keys {sorted(unknown)}; "
-            f"allowed: {sorted(TOLERANCE_KEYS)}"
-        )
+    validate_tolerances(spec["tolerances"], f"spec {path}")
     for group in ("inputs", "expected"):
         refs = spec[group]
         if not isinstance(refs, Mapping) or not refs:

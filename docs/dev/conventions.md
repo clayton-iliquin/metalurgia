@@ -131,12 +131,10 @@ declara sus tolerancias en el propio JSON.
 
 ### 6.5 Cobertura
 
-- Regla (ROADMAP 6.5): **≥ 90 % de líneas en cada módulo nuevo**. CI todavía no puede
-  verificarla módulo por módulo, así que se revisa en cada PR con
-  `pytest --cov=metalurgia --cov-report=term-missing`.
-- La regla que obliga es la de **≥ 90 % por módulo nuevo** (ROADMAP 6.5), y se revisa
-  en cada PR. El piso global de CI (`--cov-fail-under` en
-  `.github/workflows/tests.yml`) es 90.
+- La regla que obliga es **≥ 90 % de líneas en cada módulo nuevo** (ROADMAP 6.5). CI
+  todavía no puede verificarla módulo por módulo, así que se revisa en cada PR con
+  `pytest --cov=metalurgia --cov-report=term-missing`. El piso global de CI
+  (`--cov-fail-under`) es 90.
 
 ## 7. Cómo agregar un modelo
 

@@ -5,10 +5,12 @@ See docs/dev/conventions.md for how the test layers are organised and run.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 import pytest
@@ -52,9 +54,22 @@ ORACLE_CASE_KEYS = frozenset(
         "notes",
     }
 )
-# Tolerance keys allowed in an oracle case (ROADMAP 6.3): `rel` for a single relative
-# tolerance on every output, or the per-quantity keys.
-ORACLE_TOLERANCE_KEYS = frozenset({"rel", "flows_rel", "psd_abs_pct", "p80_rel", "power_rel"})
+
+
+def _load_extract_tool() -> ModuleType:
+    # tools/ is not a package; load the extraction script by path. It imports only the
+    # standard library at module level (openpyxl is imported lazily).
+    path = TESTS_DIR.parent / "tools" / "oracle" / "extract_molycop.py"
+    spec = importlib.util.spec_from_file_location("extract_molycop", path)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_EXTRACT_TOOL = _load_extract_tool()
+# Single source for the tolerance vocabulary (ROADMAP 6.3): the extraction tool.
+ORACLE_TOLERANCE_KEYS: frozenset[str] = _EXTRACT_TOOL.TOLERANCE_KEYS
 
 # --------------------------------------------------------------------------- hypothesis
 # `dev` keeps the local loop fast; `ci` explores more and never fails on timing.
@@ -85,7 +100,9 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 
 
 # ------------------------------------------------------------------------- oracle cases
-def load_oracle_cases(tool: str, model_id: str | None = None) -> list[dict[str, Any]]:
+def load_oracle_cases(
+    tool: str, model_id: str | None = None, *, root: Path = ORACLE_DIR
+) -> list[dict[str, Any]]:
     """Load the oracle cases stored as JSON under ``tests/data/oracle/<tool>/``.
 
     Files whose name starts with ``_`` (templates) are skipped.
@@ -93,25 +110,27 @@ def load_oracle_cases(tool: str, model_id: str | None = None) -> list[dict[str, 
     Args:
         tool: Sub-directory of ``tests/data/oracle`` (e.g. ``"molycop"``).
         model_id: If given, keep only the cases whose ``model_id`` matches.
+        root: Directory holding one sub-directory per tool (tests override it).
 
     Returns:
         The cases, sorted by file name.
 
     Raises:
-        ValueError: If a case file lacks one of the keys required by ROADMAP 6.3 or uses
-            a tolerance key that is not allowed.
+        ValueError: If a case file lacks one of the keys required by ROADMAP 6.3 or its
+            tolerances are not a non-empty mapping of allowed keys to positive numbers.
     """
     cases = []
-    for path in sorted((ORACLE_DIR / tool).glob("*.json")):
+    for path in sorted((root / tool).glob("*.json")):
         if path.name.startswith("_"):
             continue
         case = json.loads(path.read_text(encoding="utf-8"))
         missing = ORACLE_CASE_KEYS - case.keys()
         if missing:
             raise ValueError(f"oracle case {path} is missing keys: {sorted(missing)}")
-        unknown = set(case["tolerances"]) - ORACLE_TOLERANCE_KEYS
-        if unknown:
-            raise ValueError(f"oracle case {path} has unknown tolerance keys: {sorted(unknown)}")
+        try:
+            _EXTRACT_TOOL.validate_tolerances(case["tolerances"], f"oracle case {path}")
+        except _EXTRACT_TOOL.ExtractionError as exc:
+            raise ValueError(str(exc)) from exc
         if model_id is None or case["model_id"] == model_id:
             cases.append(case)
     return cases

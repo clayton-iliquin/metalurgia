@@ -134,6 +134,14 @@ class TestLoadSpec:
         with pytest.raises(tool.ExtractionError, match="inputs.x"):
             tool.load_spec(_write_spec(tmp_path, spec))
 
+    @pytest.mark.parametrize(
+        "tolerances",
+        [1e-6, {}, [1e-6], {"rel": 0}, {"rel": -1e-6}, {"rel": "1e-6"}, {"rel": True}],
+    )
+    def test_invalid_tolerances(self, tmp_path: Path, tolerances: Any) -> None:
+        with pytest.raises(tool.ExtractionError, match="tolerance"):
+            tool.load_spec(_write_spec(tmp_path, _spec(tolerances=tolerances)))
+
     def test_unknown_tolerance_key(self, tmp_path: Path) -> None:
         spec = _spec(tolerances={"abs": 1e-6})
         with pytest.raises(tool.ExtractionError, match="unknown tolerance keys"):
@@ -175,3 +183,10 @@ class TestCli:
         assert tool.main([str(workbook), str(spec_path), "-o", str(tmp_path / "o.json")]) == 1
         assert "does not hold a number" in capsys.readouterr().err
         assert not (tmp_path / "o.json").exists()
+
+    def test_invalid_tolerances_exit_code(
+        self, workbook: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        spec_path = _write_spec(tmp_path, _spec(tolerances=1e-6))
+        assert tool.main([str(workbook), str(spec_path), "-o", str(tmp_path / "o.json")]) == 1
+        assert capsys.readouterr().err.startswith("error: ")
