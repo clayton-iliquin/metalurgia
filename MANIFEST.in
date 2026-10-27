@@ -1,0 +1,6 @@
+# Source distribution = the library only. Tests (including oracle data extracted from
+# proprietary software, decision record 004), tools, docs and examples stay in the repo.
+prune tests
+prune tools
+prune docs
+prune examples

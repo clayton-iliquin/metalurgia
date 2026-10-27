@@ -31,30 +31,67 @@ classifiers = [
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",
     "Typing :: Typed",
 ]
 dependencies = [
     "numpy>=1.24",
-    "pandas>=2.0",
+    "scipy>=1.10",
 ]
 
 [project.optional-dependencies]
-plot = [
-    "matplotlib>=3.7",
+# DataFrame export (`to_dataframe()`, `to_series()`); see docs/decisions/001.
+pandas = [
+    "pandas>=2.0",
 ]
 dev = [
     "pytest>=7.0",
+    "pytest-cov>=4.0",
+    "hypothesis>=6.0",
     "ruff>=0.4",
     "mypy>=1.10",
-    "matplotlib>=3.7",
+    # Only for tools/oracle (oracle-case extraction); never imported by the package.
+    "openpyxl>=3.1",
 ]
 
 [tool.setuptools.dynamic]
 version = { attr = "metalurgia.__version__" }
 
+[tool.setuptools.packages.find]
+# Only the library is distributed: tests/ (incl. oracle data, decision D4), tools/,
+# docs/ and examples/ never enter the wheel or the sdist build.
+include = ["metalurgia", "metalurgia.*"]
+
 [tool.setuptools.package-data]
 metalurgia = ["py.typed"]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+testpaths = ["tests", "metalurgia"]
+addopts = [
+    "--strict-markers",
+    "--doctest-modules",
+    "--import-mode=importlib",
+]
+markers = [
+    "invariants: physical laws checked on random inputs (hypothesis)",
+    "reference: published worked examples (F1/F2 sources)",
+    "oracle: cases run in reference software (JKSimMet, Moly-Cop, ModSim)",
+    "validity: out-of-range reporting and invalid-input errors",
+    "regression: full circuits against previously approved results",
+    "docs: documentation examples (doctests)",
+    "slow: long-running tests",
+    "legacy: v0.1 tests, kept until the code they cover is ported",
+]
+
+[tool.coverage.run]
+source = ["metalurgia"]
+branch = false
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
 
 [tool.ruff]
 line-length = 100

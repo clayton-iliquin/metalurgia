@@ -2,8 +2,14 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
-import pandas as pd
+
+from metalurgia._optional import import_pandas
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 class GranulometricCurve:
@@ -42,7 +48,8 @@ class GranulometricCurve:
         self.cum_passing: np.ndarray = cum_passing[order]
 
     def to_dataframe(self) -> pd.DataFrame:
-        """Return the size distribution as a pandas DataFrame."""
+        """Return the size distribution as a pandas DataFrame (needs ``metalurgia[pandas]``)."""
+        pd = import_pandas()
         return pd.DataFrame({
             "Size (microns)": self.sizes,
             "% Passing": self.cum_passing,

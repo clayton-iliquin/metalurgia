@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Optional
+from typing import TYPE_CHECKING, Optional
 
-import pandas as pd
+from metalurgia._optional import import_pandas
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 @dataclass
@@ -32,6 +35,7 @@ class StreamBalance:
     solids_ww: float
 
     def to_series(self, name: str = "") -> pd.Series:
+        pd = import_pandas()
         labels = [
             "Ore (ton/hr)",
             "Water (m3/hr)",
@@ -70,6 +74,7 @@ class HydrocycloneResult:
     circulating_load: float
 
     def to_dataframe(self) -> pd.DataFrame:
+        pd = import_pandas()
         return pd.DataFrame(
             {
                 "Feed": self.feed.to_series(),
@@ -113,6 +118,7 @@ class ConcentrateResult:
     feed_tons_dry: float
 
     def to_dataframe(self) -> pd.DataFrame:
+        pd = import_pandas()
         if not self.streams:
             return pd.DataFrame()
 
@@ -154,6 +160,7 @@ class GrindingCircuitResult:
     circulating_load: float
 
     def to_dataframe(self) -> pd.DataFrame:
+        pd = import_pandas()
         return pd.DataFrame(
             {name: stream.to_series() for name, stream in self.streams.items()}
         )
@@ -178,6 +185,7 @@ class RosinRammlerResult:
     r_squared: float
 
     def to_dataframe(self) -> pd.DataFrame:
+        pd = import_pandas()
         return pd.DataFrame({
             "Size (microns)": self.sizes,
             "% Passing (RR)": self.fitted_values,
@@ -230,6 +238,7 @@ class GaudinSchumannResult:
     r_squared: float
 
     def to_dataframe(self) -> pd.DataFrame:
+        pd = import_pandas()
         return pd.DataFrame({
             "Size (microns)": self.sizes,
             "% Passing (GGS)": self.fitted_values,
@@ -296,6 +305,7 @@ class FlotationKineticsResult:
         return self.r_max * (1.0 - math.exp(-kt))
 
     def to_dataframe(self) -> pd.DataFrame:
+        pd = import_pandas()
         return pd.DataFrame({
             "Time (min)": self.times,
             "% Recovery (fitted)": self.fitted_values,
