@@ -1,0 +1,20 @@
+{
+  "id": "MC3-Slurries-Intensive-001",
+  "source_file": "Utilities/Utilities_Slurries.xlsx",
+  "model_id": "conversions.slurry",
+  "description": "Intensive slurry properties, workbook base case: percent solids from pulp density and pulp density from percent solids",
+  "inputs": {
+    "solids_density_tm3": {"sheet": "Intensive Properties", "cell": "K6"},
+    "pulp_density_tm3": {"sheet": "Intensive Properties", "cell": "E12"},
+    "solids_pct": {"sheet": "Intensive Properties", "cell": "I14"}
+  },
+  "expected": {
+    "solids_pct_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E14"},
+    "solids_vol_pct_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E13"},
+    "solids_gpl_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E15"},
+    "pulp_density_tm3_given_solids_pct": {"sheet": "Intensive Properties", "cell": "I12"},
+    "solids_vol_pct_given_solids_pct": {"sheet": "Intensive Properties", "cell": "I13"}
+  },
+  "tolerances": {"rel": 1e-6},
+  "notes": "Explicit calculation, so the Moly-Cop explicit-calculation tolerance applies (ROADMAP 6.4). Volume percent and solids concentration (g/L) have no v0.1 function yet; they are kept for the H1 slurry properties of Stream."
+}

@@ -1,0 +1,231 @@
+"""Extract an oracle case from a Moly-Cop Tools workbook into a JSON test case.
+
+The workbook is read with ``openpyxl`` in ``data_only`` mode, i.e. the values Excel
+cached the last time the workbook was saved. Only the numbers at the cells named in the
+spec file are copied; formulas, labels and any other text are never read into the case
+(ROADMAP section 4.2). A named cell that is empty, holds text or an Excel error, or has
+no cached value makes the extraction fail.
+
+Usage::
+
+    python tools/oracle/extract_molycop.py WORKBOOK SPEC [-o OUT] [--id ID]
+        [--description TEXT] [--extracted-on YYYY-MM-DD]
+
+``WORKBOOK`` is the path to the Moly-Cop workbook (it stays outside the repository);
+``SPEC`` is a JSON file in ``tools/oracle/specs/``. The case is written to ``OUT``, or
+by default to ``tests/data/oracle/molycop/<id>.json``. See docs/dev/oraculos.md.
+
+Spec format::
+
+    {
+      "id": "MC3-Slurries-001",
+      "source_file": "Utilities/Utilities_Slurries.xlsx",
+      "model_id": "conversions.slurry",
+      "description": "...",
+      "inputs":   {"<name>": {"sheet": "<sheet title>", "cell": "K6"}, ...},
+      "expected": {"<name>": {"sheet": "<sheet title>", "cell": "E14"}, ...},
+      "tolerances": {"rel": 1e-6},
+      "notes": ""
+    }
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import math
+import sys
+from collections.abc import Mapping, Sequence
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+TOOL = "Moly-Cop Tools"
+TOOL_VERSION = "3.0"
+EXTRACTION = "openpyxl data_only (valores cacheados de la planilla)"
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUT_DIR = REPO_ROOT / "tests" / "data" / "oracle" / "molycop"
+
+_REQUIRED_SPEC_KEYS = ("id", "source_file", "model_id", "inputs", "expected", "tolerances")
+
+
+class ExtractionError(Exception):
+    """The spec is invalid or a named cell does not hold a usable number."""
+
+
+def load_spec(path: Path) -> dict[str, Any]:
+    """Read and validate a spec file.
+
+    Args:
+        path: Path to the JSON spec.
+
+    Returns:
+        The spec as a dictionary.
+
+    Raises:
+        ExtractionError: If a required key is missing or a cell reference is malformed.
+    """
+    spec = json.loads(path.read_text(encoding="utf-8"))
+    missing = [key for key in _REQUIRED_SPEC_KEYS if key not in spec]
+    if missing:
+        raise ExtractionError(f"spec {path} is missing keys: {missing}")
+    for group in ("inputs", "expected"):
+        refs = spec[group]
+        if not isinstance(refs, Mapping) or not refs:
+            raise ExtractionError(f"spec {group!r} must be a non-empty mapping of names to cells")
+        for name, ref in refs.items():
+            if not isinstance(ref, Mapping) or set(ref) != {"sheet", "cell"}:
+                raise ExtractionError(
+                    f"spec {group}.{name} must be {{'sheet': ..., 'cell': ...}}, got {ref!r}"
+                )
+    return spec
+
+
+def read_number(workbook: Any, sheet: str, cell: str) -> float:
+    """Return the cached numeric value of one cell.
+
+    Args:
+        workbook: An ``openpyxl`` workbook opened with ``data_only=True``.
+        sheet: Sheet title.
+        cell: Cell coordinate, e.g. ``"K6"``.
+
+    Returns:
+        The value as a float.
+
+    Raises:
+        ExtractionError: If the sheet does not exist, or the cell is empty, holds text
+            (including Excel errors such as ``#DIV/0!``) or a non-finite number.
+    """
+    if sheet not in workbook.sheetnames:
+        raise ExtractionError(f"sheet {sheet!r} not found; available: {workbook.sheetnames}")
+    value = workbook[sheet][cell].value
+    where = f"{sheet}!{cell}"
+    if value is None:
+        raise ExtractionError(
+            f"{where} is empty or has no cached value; open the workbook in Excel, "
+            "recalculate and save it before extracting"
+        )
+    # bool is a subclass of int, but a TRUE/FALSE cell is not a measurement.
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ExtractionError(
+            f"{where} does not hold a number (got {type(value).__name__}); "
+            "only numeric cells can be extracted"
+        )
+    number = float(value)
+    if not math.isfinite(number):
+        raise ExtractionError(f"{where} holds a non-finite number")
+    return number
+
+
+def extract_case(
+    workbook_path: Path,
+    spec: Mapping[str, Any],
+    *,
+    case_id: str | None = None,
+    description: str | None = None,
+    extracted_on: dt.date | None = None,
+) -> dict[str, Any]:
+    """Build an oracle case (ROADMAP 6.3 format) from a workbook and a spec.
+
+    Args:
+        workbook_path: Path to the Moly-Cop workbook.
+        spec: Validated spec (see :func:`load_spec`).
+        case_id: Overrides ``spec["id"]`` (use it for new cases from edited inputs).
+        description: Overrides ``spec["description"]``.
+        extracted_on: Extraction date; defaults to today.
+
+    Returns:
+        The case as a JSON-serialisable dictionary.
+
+    Raises:
+        ExtractionError: If the workbook name does not match ``spec["source_file"]`` or
+            a named cell is unusable.
+    """
+    import openpyxl  # dev-only dependency, imported lazily so --help works without it
+
+    expected_name = PurePosixPath(spec["source_file"]).name
+    if workbook_path.name != expected_name:
+        raise ExtractionError(
+            f"workbook {workbook_path.name!r} does not match spec source_file "
+            f"{spec['source_file']!r}"
+        )
+
+    workbook = openpyxl.load_workbook(workbook_path, data_only=True, read_only=False)
+    try:
+        values = {
+            group: {
+                name: read_number(workbook, ref["sheet"], ref["cell"])
+                for name, ref in spec[group].items()
+            }
+            for group in ("inputs", "expected")
+        }
+    finally:
+        workbook.close()
+
+    source_cells = {
+        group: {name: f"{ref['sheet']}!{ref['cell']}" for name, ref in spec[group].items()}
+        for group in ("inputs", "expected")
+    }
+    return {
+        "id": case_id or spec["id"],
+        "tool": TOOL,
+        "tool_version": TOOL_VERSION,
+        "source_file": spec["source_file"],
+        "extracted_on": (extracted_on or dt.date.today()).isoformat(),
+        "extraction": EXTRACTION,
+        "model_id": spec["model_id"],
+        "description": description if description is not None else spec.get("description", ""),
+        "inputs": values["inputs"],
+        "expected": values["expected"],
+        "tolerances": dict(spec["tolerances"]),
+        "notes": spec.get("notes", ""),
+        "source_cells": source_cells,
+    }
+
+
+def write_case(case: Mapping[str, Any], out: Path) -> None:
+    """Write a case as pretty-printed UTF-8 JSON (trailing newline)."""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(case, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Extract a Moly-Cop Tools oracle case (cached cell values) to JSON."
+    )
+    parser.add_argument("workbook", type=Path, help="path to the Moly-Cop .xlsx workbook")
+    parser.add_argument("spec", type=Path, help="spec JSON (tools/oracle/specs/*.json)")
+    parser.add_argument("-o", "--out", type=Path, help="output JSON path")
+    parser.add_argument("--id", dest="case_id", help="case id (overrides the spec id)")
+    parser.add_argument("--description", help="case description (overrides the spec)")
+    parser.add_argument(
+        "--extracted-on",
+        type=dt.date.fromisoformat,
+        help="extraction date YYYY-MM-DD (default: today)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    """Command-line entry point. Returns the process exit code."""
+    args = _parse_args(argv)
+    try:
+        spec = load_spec(args.spec)
+        case = extract_case(
+            args.workbook,
+            spec,
+            case_id=args.case_id,
+            description=args.description,
+            extracted_on=args.extracted_on,
+        )
+    except (ExtractionError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    out = args.out or DEFAULT_OUT_DIR / f"{case['id']}.json"
+    write_case(case, out)
+    print(f"wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
