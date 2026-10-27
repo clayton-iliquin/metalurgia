@@ -1,4 +1,9 @@
-"""Metalurgia — Metallurgical engineering calculations library."""
+"""Metalurgia — Metallurgical engineering calculations library.
+
+Version 2 is being built around process streams (see ROADMAP.md). The v0.1 scalar
+functions exported below keep working until they are ported to the new subpackages
+(``core``, ``units``, ``flowsheet``, ``balance``, ``fitting``, ``calc``).
+"""
 
 from metalurgia.comminution import (
     ball_mill_power_per_tonne_balls,
@@ -18,6 +23,7 @@ from metalurgia.concentration import (
     balance_3_concentrates,
 )
 from metalurgia.conversions import density_to_solids, mill_charge_level, solids_to_density
+from metalurgia.errors import ConvergenceError, ModelRangeWarning
 from metalurgia.flotation import bank_recovery, fit_garcia_zuniga, fit_klimpel
 from metalurgia.granulometry import (
     GranulometricCurve,
@@ -35,6 +41,9 @@ from metalurgia.recovery import metal_recovery
 __version__ = "0.2.0.dev0"
 
 __all__ = [
+    # Errors and warnings
+    "ModelRangeWarning",
+    "ConvergenceError",
     # Conversions
     "solids_to_density",
     "density_to_solids",
