@@ -1,6 +1,6 @@
 # Guia de Inicio - metalurgia
 
-Bienvenido a **metalurgia**, una biblioteca de Python para calculos de ingenieria metalurgica y procesamiento de minerales.
+Bienvenido a **metalurgia**, una biblioteca de Python para calculos de ingenieria metalurgica y procesamiento de minerales. Todos los ejemplos de esta pagina los ejecuta la suite de tests (`pytest -m docs`).
 
 ## Instalacion
 
@@ -28,27 +28,126 @@ pip install -e .[dev]
 
 ---
 
-## Ejemplos por modulo
+## Corrientes de proceso (nucleo v2)
+
+La version 2 se construye alrededor de la **corriente de proceso**,
+`metalurgia.core.Stream`. Una corriente guarda solo magnitudes primarias: solidos secos
+por clase de tamano (t/h), agua (m3/h), densidad de solidos (t/m3) y, opcionalmente,
+leyes por clase de tamano y por elemento. Todo lo demas (% solidos, densidad de pulpa,
+P80, leyes globales, finos) se calcula a partir de ellas, asi que una corriente nunca
+queda inconsistente. Las corrientes son inmutables: toda operacion devuelve corrientes
+nuevas.
+
+Todas las corrientes de un circuito comparten una `SizeSeries`: aberturas de malla en
+um, de mayor a menor. `n` mallas definen `n + 1` clases de tamano; la ultima es el fino
+bajo la malla menor.
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream, mix
+>>> mallas = SizeSeries.sqrt2(top_um=1700, n_sieves=6)
+>>> print([round(malla) for malla in mallas.sizes_um])
+[1700, 1202, 850, 601, 425, 301]
+>>> alimentacion = Stream.from_passing(
+...     size_series=mallas,
+...     passing_pct=[98.0, 90.0, 78.0, 64.0, 50.0, 38.0],  # % pasante acumulado en cada malla
+...     solids_tph=400.0,
+...     solids_pct=65.0,
+...     solids_density_tm3=2.7,
+...     assays={"Cu": Assay(unit="%", values=[0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.1])},
+... )
+>>> print(f"agua {alimentacion.water_m3h:.1f} m3/h, pulpa {alimentacion.pulp_density_tm3:.3f} t/m3")
+agua 215.4 m3/h, pulpa 1.693 t/m3
+>>> print(f"P80 {alimentacion.p80_um:.0f} um, Cu {alimentacion.assay('Cu'):.3f} %, "
+...       f"{alimentacion.metal_tph('Cu'):.2f} t/h de Cu")
+P80 904 um, Cu 0.941 %, 3.76 t/h de Cu
+
+```
+
+Operaciones: mezclar corrientes, dividirlas por una fraccion o por una curva de
+particion (la fraccion de cada clase de tamano que va al primer producto) y agregar o
+quitar agua.
+
+```pycon
+>>> division = alimentacion.split_by_partition(
+...     partition_frac=[1.0, 0.95, 0.85, 0.7, 0.5, 0.3, 0.15], water_frac=0.3
+... )
+>>> grueso, fino = division.first, division.second
+>>> print(f"grueso {grueso.total_solids_tph:.1f} t/h, fino {fino.total_solids_tph:.1f} t/h")
+grueso 183.6 t/h, fino 216.4 t/h
+>>> print(f"P80 del fino {fino.p80_um:.0f} um")
+P80 del fino 486 um
+>>> # La mezcla conserva solidos por clase, agua y finos: deshace la division.
+>>> print(mix(streams=[grueso, fino]).isclose(alimentacion))
+True
+>>> # Agua necesaria para llevar el fino a 35 % de solidos.
+>>> diluido = fino.with_solids_pct(solids_pct=35.0)
+>>> print(f"agregar {diluido.water_m3h - fino.water_m3h:.1f} m3/h de agua")
+agregar 251.1 m3/h de agua
+
+```
+
+Las corrientes se serializan a JSON puro, que es como las guarda un agente o un test:
+
+```pycon
+>>> import json
+>>> texto = json.dumps(alimentacion.to_dict())
+>>> print(Stream.from_dict(json.loads(texto)) == alimentacion)
+True
+
+```
+
+Una entrada fisicamente imposible levanta `ValueError` con el nombre del argumento:
+
+```pycon
+>>> try:
+...     alimentacion.add_water(water_m3h=-1000.0)
+... except ValueError as error:
+...     print(error)
+...
+water_m3h of -1000 would remove more water than the stream carries (215.385 m³/h)
+
+```
+
+### Mediciones puntuales: propiedades de pulpa y unidades
+
+```pycon
+>>> from metalurgia.core import pulp_density_tm3, solids_pct_from_pulp_density
+>>> from metalurgia.conversions import inches_to_um, psi_to_kpa, tyler_mesh_to_um
+>>> print(round(pulp_density_tm3(solids_pct=65, solids_density_tm3=2.7), 4))
+1.6928
+>>> print(round(solids_pct_from_pulp_density(pulp_density_tm3=1.8, solids_density_tm3=2.7), 2))
+70.59
+>>> print(inches_to_um(inches=0.5), round(psi_to_kpa(psi=12), 2), round(tyler_mesh_to_um(mesh=200), 2))
+12700.0 82.74 73.66
+
+```
+
+## Funciones de v0.1
+
+Las funciones siguientes vienen de la version 0.1. Siguen funcionando hasta que se
+porten a los subpaquetes v2 (ver `ROADMAP.md`); las de pulpa y granulometria ya
+funcionan sobre el nucleo v2.
 
 ### Conversiones
 
 El modulo `conversions` proporciona funciones para convertir entre distintas representaciones de pulpa y calcular el nivel de carga de un molino.
 
-```python
-from metalurgia.conversions import solids_to_density, density_to_solids, mill_charge_level
+```pycon
+>>> from metalurgia.conversions import solids_to_density, density_to_solids, mill_charge_level
+>>> # Calcular la densidad de una pulpa con 65% de solidos y gravedad especifica 2.7
+>>> densidad = solids_to_density(2.7, 65)
+>>> print(f"Densidad de la pulpa: {densidad:.3f} t/m3")
+Densidad de la pulpa: 1.693 t/m3
+>>> # Calcular el porcentaje de solidos a partir de la densidad de pulpa
+>>> porcentaje = density_to_solids(2.7, 1.8)
+>>> print(f"Porcentaje de solidos: {porcentaje:.1f}%")
+Porcentaje de solidos: 70.6%
+>>> # Calcular el nivel de carga del molino
+>>> # Altura libre: 1.2 m, Diametro del molino: 3.6 m
+>>> nivel = mill_charge_level(1.2, 3.6)
+>>> print(f"Nivel de carga del molino: {nivel:.1f}%")
+Nivel de carga del molino: 71.0%
 
-# Calcular la densidad de una pulpa con 65% de solidos y gravedad especifica 2.7
-densidad = solids_to_density(2.7, 65)
-print(f"Densidad de la pulpa: {densidad:.3f} t/m3")
-
-# Calcular el porcentaje de solidos a partir de la densidad de pulpa
-porcentaje = density_to_solids(2.7, 1.8)
-print(f"Porcentaje de solidos: {porcentaje:.1f}%")
-
-# Calcular el nivel de carga del molino
-# Altura libre: 1.2 m, Diametro del molino: 3.6 m
-nivel = mill_charge_level(1.2, 3.6)
-print(f"Nivel de carga del molino: {nivel:.1f}%")
 ```
 
 ---
@@ -57,14 +156,15 @@ print(f"Nivel de carga del molino: {nivel:.1f}%")
 
 El modulo `recovery` permite calcular la recuperacion metalica a partir de las leyes de alimentacion, cola y concentrado.
 
-```python
-from metalurgia.recovery import metal_recovery
+```pycon
+>>> from metalurgia.recovery import metal_recovery
+>>> # Ley de alimentacion: 1.5% Cu
+>>> # Ley de cola: 0.1% Cu
+>>> # Ley de concentrado: 25.0% Cu
+>>> recuperacion = metal_recovery(1.5, 0.1, 25.0)
+>>> print(f"Recuperacion metalica: {recuperacion:.2f}%")
+Recuperacion metalica: 93.71%
 
-# Ley de alimentacion: 1.5% Cu
-# Ley de cola: 0.1% Cu
-# Ley de concentrado: 25.0% Cu
-recuperacion = metal_recovery(1.5, 0.1, 25.0)
-print(f"Recuperacion metalica: {recuperacion:.2f}%")
 ```
 
 ---
@@ -73,29 +173,31 @@ print(f"Recuperacion metalica: {recuperacion:.2f}%")
 
 El modulo `hydrocyclone` permite calcular la carga circulante y realizar el balance completo de un hidrociclon.
 
-```python
-from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
+```pycon
+>>> from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
+>>> # Balance completo del hidrociclon
+>>> # Alimentacion: 100 tph, Gravedad especifica: 2.7
+>>> # Solidos alimentacion: 45%, Solidos underflow: 70%, Solidos overflow: 30%
+>>> resultado = hydrocyclone_balance(
+...     100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+... )
+>>> # Acceder a la carga circulante
+>>> # La carga circulante es una razon adimensional (p. ej. 2.5 significa que
+>>> # recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
+>>> print(f"Carga circulante: {resultado.circulating_load:.2f}")
+Carga circulante: 1.40
+>>> # Acceder a los flujos individuales
+>>> print(f"Alimentacion - Mineral seco: {resultado.feed.ore_tph:.1f} tph")
+Alimentacion - Mineral seco: 100.0 tph
+>>> print(f"Overflow - Mineral seco: {resultado.overflow.ore_tph:.1f} tph")
+Overflow - Mineral seco: 41.7 tph
+>>> print(f"Underflow - Mineral seco: {resultado.underflow.ore_tph:.1f} tph")
+Underflow - Mineral seco: 58.3 tph
+>>> # Ver el balance completo como DataFrame
+>>> df = resultado.to_dataframe()
+>>> df.shape
+(7, 3)
 
-# Balance completo del hidrociclon
-# Alimentacion: 100 tph, Gravedad especifica: 2.7
-# Solidos alimentacion: 45%, Solidos underflow: 70%, Solidos overflow: 30%
-resultado = hydrocyclone_balance(
-    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
-)
-
-# Acceder a la carga circulante
-# La carga circulante es una razon adimensional (p. ej. 2.5 significa que
-# recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
-print(f"Carga circulante: {resultado.circulating_load:.2f}")
-
-# Acceder a los flujos individuales
-print(f"Alimentacion - Mineral seco: {resultado.feed.ore_tph:.1f} tph")
-print(f"Overflow - Mineral seco: {resultado.overflow.ore_tph:.1f} tph")
-print(f"Underflow - Mineral seco: {resultado.underflow.ore_tph:.1f} tph")
-
-# Ver el balance completo como DataFrame
-df = resultado.to_dataframe()
-print(df)
 ```
 
 ---
@@ -104,27 +206,30 @@ print(df)
 
 El modulo `concentration` permite realizar balances metalurgicos para plantas de concentracion con uno, dos o tres concentrados.
 
-```python
-from metalurgia.concentration import balance_1_concentrate
+```pycon
+>>> from metalurgia.concentration import balance_1_concentrate
+>>> # Balance con un concentrado
+>>> # Alimentacion: 1000 toneladas, Humedad: 8%
+>>> # Elemento: Cu, Ley alimentacion: 1.5%, Ley concentrado: 25.0%, Ley cola: 0.1%
+>>> resultado = balance_1_concentrate(
+...     1000, feed_humidity=8, element="Cu",
+...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+... )
+>>> # Acceder a los flujos del balance
+>>> for stream in resultado.streams:
+...     print(f"{stream.name}: {stream.mass_tons:.1f} toneladas")
+...
+Feed: 920.0 toneladas
+Concentrate: 51.7 toneladas
+Tail: 868.3 toneladas
+>>> # Tonelaje seco de alimentacion
+>>> print(f"Alimentacion seca: {resultado.feed_tons_dry:.1f} toneladas")
+Alimentacion seca: 920.0 toneladas
+>>> # Ver el balance como DataFrame
+>>> df = resultado.to_dataframe()
+>>> df.shape
+(3, 6)
 
-# Balance con un concentrado
-# Alimentacion: 1000 toneladas, Humedad: 8%
-# Elemento: Cu, Ley alimentacion: 1.5%, Ley concentrado: 25.0%, Ley cola: 0.1%
-resultado = balance_1_concentrate(
-    1000, feed_humidity=8, element="Cu",
-    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
-)
-
-# Acceder a los flujos del balance
-for stream in resultado.streams:
-    print(f"{stream.name}: {stream.mass_tons:.1f} toneladas")
-
-# Tonelaje seco de alimentacion
-print(f"Alimentacion seca: {resultado.feed_tons_dry:.1f} toneladas")
-
-# Ver el balance como DataFrame
-df = resultado.to_dataframe()
-print(df)
 ```
 
 ---
@@ -133,30 +238,38 @@ print(df)
 
 El modulo de molienda ofrece balances para circuitos directos, inversos y SAG. Cada funcion retorna un objeto `GrindingCircuitResult` con los flujos del circuito y la carga circulante.
 
-```python
-from metalurgia.grinding.direct import direct_circuit_balance
+```pycon
+>>> from metalurgia.grinding.direct import direct_circuit_balance
+>>> # Balance de circuito directo de molienda
+>>> # Alimentacion fresca: 200 tph, Humedad: 5%, Gravedad especifica: 2.7
+>>> # Solidos overflow: 30%, Solidos underflow: 70%
+>>> # Solidos alimentacion ciclon: 45%, Solidos descarga molino: 75%
+>>> resultado = direct_circuit_balance(
+...     200, moisture=5, specific_gravity=2.7,
+...     sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+... )
+>>> # Carga circulante del circuito
+>>> # La carga circulante es una razon adimensional (p. ej. 2.5 significa que
+>>> # recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
+>>> print(f"Carga circulante: {resultado.circulating_load:.2f}")
+Carga circulante: 1.40
+>>> # Acceder a flujos individuales
+>>> for nombre, flujo in resultado.streams.items():
+...     print(f"{nombre}: {flujo.ore_tph:.1f} tph mineral, {flujo.water_m3h:.1f} m3/h agua")
+...
+Fresh Feed: 190.0 tph mineral, 10.0 m3/h agua
+Mill Feed: 456.0 tph mineral, 124.0 m3/h agua
+Water to Mill: 0.0 tph mineral, 28.0 m3/h agua
+Mill Discharge: 456.0 tph mineral, 152.0 m3/h agua
+Water to Discharge: 0.0 tph mineral, 405.3 m3/h agua
+Cyclone Feed: 456.0 tph mineral, 557.3 m3/h agua
+Cyclone Underflow: 266.0 tph mineral, 114.0 m3/h agua
+Cyclone Overflow: 190.0 tph mineral, 443.3 m3/h agua
+>>> # Ver el balance completo como DataFrame
+>>> df = resultado.to_dataframe()
+>>> df.shape
+(7, 8)
 
-# Balance de circuito directo de molienda
-# Alimentacion fresca: 200 tph, Humedad: 5%, Gravedad especifica: 2.7
-# Solidos overflow: 30%, Solidos underflow: 70%
-# Solidos alimentacion ciclon: 45%, Solidos descarga molino: 75%
-resultado = direct_circuit_balance(
-    200, moisture=5, specific_gravity=2.7,
-    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
-)
-
-# Carga circulante del circuito
-# La carga circulante es una razon adimensional (p. ej. 2.5 significa que
-# recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
-print(f"Carga circulante: {resultado.circulating_load:.2f}")
-
-# Acceder a flujos individuales
-for nombre, flujo in resultado.streams.items():
-    print(f"{nombre}: {flujo.ore_tph:.1f} tph mineral, {flujo.water_m3h:.1f} m3/h agua")
-
-# Ver el balance completo como DataFrame
-df = resultado.to_dataframe()
-print(df)
 ```
 
 ---
@@ -169,42 +282,50 @@ Todas las funciones de balance retornan objetos con estructura consistente que f
 
 Todos los objetos de resultado incluyen el metodo `.to_dataframe()` que retorna un `pandas.DataFrame` listo para analisis o exportacion (requiere el extra `pandas`):
 
-```python
-resultado = hydrocyclone_balance(
-    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
-)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = hydrocyclone_balance(
+...     100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+... )
+>>> df = resultado.to_dataframe()
+>>> # Exportar a Excel
+>>> df.to_excel("balance_hidrociclon.xlsx")  # doctest: +SKIP
+>>> # Exportar a CSV
+>>> df.to_csv("balance_hidrociclon.csv")  # doctest: +SKIP
 
-# Exportar a Excel
-df.to_excel("balance_hidrociclon.xlsx")
-
-# Exportar a CSV
-df.to_csv("balance_hidrociclon.csv")
 ```
 
 ### Acceder a atributos individuales
 
 Cada flujo del balance (`StreamBalance`) contiene los siguientes atributos:
 
-```python
-flujo = resultado.feed
+```pycon
+>>> flujo = resultado.feed
+>>> print(f"Mineral seco: {flujo.ore_tph} tph")
+Mineral seco: 100 tph
+>>> print(f"Agua: {flujo.water_m3h} m3/h")
+Agua: 122.22222222222223 m3/h
+>>> print(f"Pulpa: {flujo.slurry_tph} tph")
+Pulpa: 222.22222222222226 tph
+>>> print(f"Volumen de pulpa: {flujo.slurry_m3h} m3/h")
+Volumen de pulpa: 159.25925925925927 m3/h
+>>> print(f"Densidad: {flujo.density} t/m3")
+Densidad: 1.3953488372093026 t/m3
+>>> print(f"Solidos v/v: {flujo.solids_vv}%")
+Solidos v/v: 23.25581395348837%
+>>> print(f"Solidos w/w: {flujo.solids_ww}%")
+Solidos w/w: 45%
 
-print(f"Mineral seco: {flujo.ore_tph} tph")
-print(f"Agua: {flujo.water_m3h} m3/h")
-print(f"Pulpa: {flujo.slurry_tph} tph")
-print(f"Volumen de pulpa: {flujo.slurry_m3h} m3/h")
-print(f"Densidad: {flujo.density} t/m3")
-print(f"Solidos v/v: {flujo.solids_vv}%")
-print(f"Solidos w/w: {flujo.solids_ww}%")
 ```
 
 ### Convertir un flujo a pandas Series
 
 Cada `StreamBalance` puede convertirse en una `pandas.Series` con el metodo `.to_series()`:
 
-```python
-serie = resultado.feed.to_series("Alimentacion")
-print(serie)
+```pycon
+>>> serie = resultado.feed.to_series("Alimentacion")
+>>> serie.shape
+(7,)
+
 ```
 
 ---

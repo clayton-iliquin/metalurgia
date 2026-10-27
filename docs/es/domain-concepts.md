@@ -14,7 +14,15 @@ Esta pagina explica los conceptos metalurgicos usados en la libreria. No necesit
 - **Densidad (ton/m³):** masa por unidad de volumen de la pulpa. Agua pura = 1.0; pulpas tipicas van de 1.2 a 2.0.
 - **Gravedad especifica (SG):** densidad del mineral seco relativa al agua. Por ejemplo, SG = 2.7 significa que el mineral pesa 2.7 ton/m³ cuando esta perfectamente seco y compacto.
 
-Estas tres propiedades estan matematicamente vinculadas (ver `conversions.py`), asi que conociendo dos se puede calcular la tercera.
+Estas tres propiedades estan matematicamente vinculadas (ver `metalurgia.core.pulp`), asi que conociendo dos se puede calcular la tercera. Una pulpa nunca es mas liviana que el agua ni mas pesada que los solidos secos, asi que una densidad de pulpa medida fuera de [1, GE] se rechaza por imposible.
+
+---
+
+## Corrientes de proceso
+
+En la libreria una **corriente** (`metalurgia.core.Stream`) es todo lo que fluye por una tuberia o canaleta: solidos secos repartidos en **clases de tamano** (t/h por clase), agua (m3/h), la densidad de los solidos (t/m3) y, opcionalmente, **leyes** por clase de tamano y por elemento (`%`, `g/t` o `ppm`). Solo se guardan estas magnitudes primarias; el % de solidos, la densidad de pulpa, el P80 y las leyes globales se calculan a partir de ellas, asi que nunca pueden contradecirse.
+
+Las clases de tamano vienen de una **serie de mallas** (`SizeSeries`): `n` mallas, de mayor a menor, dan `n + 1` clases. La clase 0 es lo que queda sobre la malla mayor, la clase `i` pasa la malla `i − 1` y queda sobre la `i`, y la ultima clase es el **fino** bajo la malla menor. Las series estandar son geometricas: raiz de 2 entre mallas, o la serie Tyler anclada en la malla 200 = 74 um.
 
 ---
 
@@ -98,13 +106,13 @@ Dos modelos empiricos se usan comunmente para ajustar datos granulometricos:
 - **Rosin-Rammler:** F(x) = 100 × (1 - exp(-(x/k)^n)). Los parametros k (tamano caracteristico) y n (indice de uniformidad) describen la forma de la distribucion.
 - **Gaudin-Schumann:** F(x) = 100 × (x/k)^m. Modelo de ley de potencia mas simple. Funciona bien para rangos de tamano mas estrechos.
 
-Ambos se ajustan linealizando la ecuacion y aplicando regresion por minimos cuadrados (ver `granulometry/models.py`).
+Ambos se ajustan linealizando la ecuacion y aplicando regresion por minimos cuadrados (ver `metalurgia.core.psd` y las fichas de modelo en `docs/models/`).
 
 ### Tamanos caracteristicos (D80, P80, F80, D50)
 
 Un solo numero se usa frecuentemente para resumir toda la distribucion: el **tamano al 80% pasante** es la abertura de malla por la que pasaria el 80% de la masa. Se llama **F80** cuando describe la alimentacion, **P80** para el producto, y **D80** de forma generica. El **D50** (tamano mediano) divide la masa en dos mitades.
 
-El P80 es el descriptor de tamano estandar en conminucion: las ecuaciones de energia de Bond y la mayoria de los metodos de eficiencia de circuito usan F80 y P80 como entradas. En la practica se obtiene interpolando entre los dos tamices que encierran el 80% pasante. No existe un metodo de interpolacion unico obligatorio — la guia GMG de Eficiencia Bond (2021) lo deja a criterio de cada laboratorio — por eso esta libreria permite elegir el espacio de interpolacion explicitamente (log-log por defecto, siguiendo la tradicion Bond / Gaudin-Schumann de graficar las distribuciones como rectas en papel log-log). Ver `GranulometricCurve.d_size()`.
+El P80 es el descriptor de tamano estandar en conminucion: las ecuaciones de energia de Bond y la mayoria de los metodos de eficiencia de circuito usan F80 y P80 como entradas. En la practica se obtiene interpolando entre los dos tamices que encierran el 80% pasante. La libreria hace explicita la interpolacion: log-log por defecto (exacta para una distribucion Gaudin-Schuhmann, y el metodo que usa Moly-Cop Tools), con semi-log y lineal como opciones. Nunca extrapola fuera de la serie de mallas. Ver `Stream.passing_size_um()` y la ficha `docs/models/core.psd.interpolation.md`.
 
 ---
 

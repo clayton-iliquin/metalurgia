@@ -14,7 +14,15 @@ This page explains the metallurgical concepts used in the library. You don't nee
 - **Density (ton/m³):** mass per unit volume of the slurry. Pure water = 1.0; typical slurries range from 1.2 to 2.0.
 - **Specific gravity (SG):** density of the dry mineral relative to water. For example, SG = 2.7 means the ore weighs 2.7 ton/m³ when perfectly dry and compact.
 
-These three properties are mathematically linked (see `conversions.py`), so knowing any two lets you compute the third.
+These three properties are mathematically linked (see `metalurgia.core.pulp`), so knowing any two lets you compute the third. A pulp is never lighter than water nor heavier than the dry solids, so a measured pulp density outside [1, SG] is rejected as impossible.
+
+---
+
+## Process Streams
+
+In the library a **stream** (`metalurgia.core.Stream`) is everything flowing in one pipe or launder: dry solids split into **size classes** (t/h per class), water (m³/h), the density of the solids (t/m³) and, optionally, **assays** by size class and element (`%`, `g/t` or `ppm`). Only these primary quantities are stored; percent solids, pulp density, P80 and global assays are computed from them, so they can never disagree.
+
+The size classes come from a **sieve series** (`SizeSeries`): `n` sieves, coarsest first, give `n + 1` classes. Class 0 is what stays on the coarsest sieve, class `i` passes sieve `i − 1` and stays on sieve `i`, and the last class is the **pan** (finer than the smallest sieve). The standard series are geometric: √2 between sieves, or the Tyler series anchored at 200 mesh = 74 µm.
 
 ---
 
@@ -98,13 +106,13 @@ Two empirical models are commonly used to fit granulometric data:
 - **Rosin-Rammler:** F(x) = 100 × (1 - exp(-(x/k)^n)). The parameters k (characteristic size) and n (uniformity index) describe the distribution shape.
 - **Gaudin-Schumann:** F(x) = 100 × (x/k)^m. Simpler power-law model. Works well for narrower size ranges.
 
-Both are fitted by linearizing the equation and applying least-squares regression (see `granulometry/models.py`).
+Both are fitted by linearizing the equation and applying least-squares regression (see `metalurgia.core.psd` and the model cards in `docs/models/`).
 
 ### Characteristic sizes (D80, P80, F80, D50)
 
 A single number is often used to summarize the whole distribution: the **80% passing size** is the screen size through which 80% of the mass would pass. It is called **F80** when describing a feed stream, **P80** for a product stream, and **D80** generically. The **D50** (median size) splits the mass in half.
 
-The P80 is the standard size descriptor in comminution: Bond's energy equations and most circuit-efficiency methods take F80 and P80 as inputs. In practice it is found by interpolating between the two sieves that bracket 80% passing. There is no single mandated interpolation method — the GMG Bond Efficiency guideline (2021) leaves it to each laboratory — so this library lets you choose the interpolation space explicitly (log-log by default, following the Bond / Gaudin-Schumann tradition of PSDs plotting as straight lines on log-log paper). See `GranulometricCurve.d_size()`.
+The P80 is the standard size descriptor in comminution: Bond's energy equations and most circuit-efficiency methods take F80 and P80 as inputs. In practice it is found by interpolating between the two sieves that bracket 80% passing. The library makes the interpolation explicit: log-log by default (exact for a Gaudin-Schuhmann distribution, and the method Moly-Cop Tools uses), with semi-log and linear as options. It never extrapolates beyond the sieve series. See `Stream.passing_size_um()` and the model card `docs/models/core.psd.interpolation.md`.
 
 ---
 

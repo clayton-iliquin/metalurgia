@@ -5,9 +5,11 @@ See docs/dev/conventions.md for how the test layers are organised and run.
 
 from __future__ import annotations
 
+import doctest
 import importlib.util
 import json
 import os
+import re
 from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
@@ -88,11 +90,29 @@ def _is_legacy(path: Path) -> bool:
     return path.parent == TESTS_DIR and path.name in LEGACY_TEST_MODULES
 
 
+# Doctest examples that need the optional pandas extra (decision 001): they are skipped,
+# example by example, when pandas is not installed, so the rest of the page still runs.
+_NEEDS_PANDAS = re.compile(r"to_dataframe|to_series|\bdf\b|\bseries?\.(shape|index)")
+
+
+def _skip_pandas_examples(item: pytest.Item) -> None:
+    for example in item.dtest.examples:  # type: ignore[attr-defined]
+        if _NEEDS_PANDAS.search(example.source):
+            example.options[doctest.SKIP] = True
+
+
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
-    """Apply `legacy` to v0.1 test modules and `docs` to doctests."""
+    """Apply `legacy` to v0.1 test modules and `docs` to doctests.
+
+    Doctests come from docstrings (``--doctest-modules``) and from the Markdown guides
+    and READMEs (``--doctest-glob=*.md``); both form the ``docs`` layer.
+    """
+    has_pandas = importlib.util.find_spec("pandas") is not None
     for item in items:
-        if type(item).__name__ == "DoctestItem":  # collected by --doctest-modules
+        if type(item).__name__ == "DoctestItem":
             item.add_marker(pytest.mark.docs)
+            if not has_pandas:
+                _skip_pandas_examples(item)
         elif _is_legacy(Path(str(item.path))):
             item.add_marker(pytest.mark.legacy)
 

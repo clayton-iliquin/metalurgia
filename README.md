@@ -28,82 +28,115 @@ pip install -e ".[dev]"
 
 ## Quick Start
 
+### Process streams (v2 core)
+
+A `Stream` stores dry solids per size class, water, the solids density and optional
+assays; percent solids, pulp density, P80 and global assays are derived from them.
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream, mix
+>>> sieves = SizeSeries.sqrt2(top_um=1700, n_sieves=6)
+>>> feed = Stream.from_passing(
+...     size_series=sieves,
+...     passing_pct=[98, 90, 78, 64, 50, 38],
+...     solids_tph=400,
+...     solids_pct=65,
+...     solids_density_tm3=2.7,
+...     assays={"Cu": Assay(unit="%", values=[0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.1])},
+... )
+>>> print(f"P80 = {feed.p80_um:.0f} um, pulp density = {feed.pulp_density_tm3:.3f} t/m3")
+P80 = 904 um, pulp density = 1.693 t/m3
+>>> split = feed.split_by_partition(partition_frac=[1, 0.95, 0.85, 0.7, 0.5, 0.3, 0.15], water_frac=0.3)
+>>> print(f"fine product: {split.second.total_solids_tph:.1f} t/h, P80 = {split.second.p80_um:.0f} um")
+fine product: 216.4 t/h, P80 = 486 um
+>>> print(mix(streams=[split.first, split.second]).isclose(feed))
+True
+
+```
+
+See [`docs/en/getting-started.md`](docs/en/getting-started.md) for the full tour.
+
+The examples below use v0.1 functions, which keep working until they are ported to the v2 subpackages ([`ROADMAP.md`](ROADMAP.md)).
+
 ### Solids-to-density conversion
 
-```python
-from metalurgia.conversions import solids_to_density
+```pycon
+>>> from metalurgia.conversions import solids_to_density
+>>> density = solids_to_density(specific_gravity=2.7, percent_solids=45)
+>>> print(density)
+1.3953488372093024
 
-density = solids_to_density(specific_gravity=2.7, percent_solids=45)
-print(density)
 ```
 
 ### Metal recovery
 
-```python
-from metalurgia.recovery import metal_recovery
+```pycon
+>>> from metalurgia.recovery import metal_recovery
+>>> recovery = metal_recovery(feed_assay=1.5, tail_assay=0.15, concentrate_assay=30.0)
+>>> print(recovery)
+90.45226130653265
 
-recovery = metal_recovery(feed_assay=1.5, tail_assay=0.15, concentrate_assay=30.0)
-print(recovery)
 ```
 
 ### Hydrocyclone balance with DataFrame output
 
-```python
-from metalurgia.hydrocyclone import hydrocyclone_balance
+```pycon
+>>> from metalurgia.hydrocyclone import hydrocyclone_balance
+>>> result = hydrocyclone_balance(
+...     feed_tph=500,
+...     specific_gravity=2.7,
+...     sol_feed=65,
+...     sol_underflow=75,
+...     sol_overflow=35,
+... )
+>>> df = result.to_dataframe()
+>>> df.shape
+(7, 3)
 
-result = hydrocyclone_balance(
-    feed_tph=500,
-    specific_gravity=2.7,
-    sol_feed=65,
-    sol_underflow=75,
-    sol_overflow=35,
-)
-
-df = result.to_dataframe()
-print(df)
 ```
 
 ### P80 / D50 from a granulometric curve
 
-```python
-from metalurgia import GranulometricCurve
+```pycon
+>>> from metalurgia import GranulometricCurve
+>>> curve = GranulometricCurve(
+...     sizes=[9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     cum_passing=[99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> print(f"P80 = {curve.d80():.0f} um")
+P80 = 2235 um
+>>> print(f"D50 = {curve.d50():.0f} um")
+D50 = 711 um
 
-curve = GranulometricCurve(
-    sizes=[9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    cum_passing=[99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-
-print(f"P80 = {curve.d80():.0f} um")
-print(f"D50 = {curve.d50():.0f} um")
 ```
 
 ### Bond energy and mill power
 
-```python
-from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
+```pycon
+>>> from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
+>>> # Energy to grind from F80 = 2500 um to P80 = 212 um with Wi = 14.4 kWh/t
+>>> energy = bond_specific_energy(work_index=14.4, f80=2500, p80=212)   # kWh/t
+>>> power = bond_mill_power(14.4, 2500, 212, throughput_tph=450)        # kW
+>>> nc = mill_critical_speed(diameter=4.5)  # rpm
+>>> print(f"W = {energy:.1f} kWh/t, P = {power:.0f} kW, Nc = {nc:.1f} rpm")
+W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 
-# Energy to grind from F80 = 2500 um to P80 = 212 um with Wi = 14.4 kWh/t
-energy = bond_specific_energy(work_index=14.4, f80=2500, p80=212)   # kWh/t
-power = bond_mill_power(14.4, 2500, 212, throughput_tph=450)        # kW
-
-nc = mill_critical_speed(diameter=4.5)  # rpm
-print(f"W = {energy:.1f} kWh/t, P = {power:.0f} kW, Nc = {nc:.1f} rpm")
 ```
 
 ### Flotation kinetics
 
-```python
-from metalurgia import fit_garcia_zuniga, bank_recovery
+```pycon
+>>> from metalurgia import fit_garcia_zuniga, bank_recovery
+>>> times = [0.5, 1, 2, 4, 8, 12]            # min
+>>> recoveries = [28, 45, 65, 80, 86, 87.5]  # cumulative %
+>>> fit = fit_garcia_zuniga(times, recoveries)
+>>> print(f"Rmax = {fit.r_max:.1f} %, k = {fit.k:.2f} 1/min, R2 = {fit.r_squared:.4f}")
+Rmax = 86.2 %, k = 0.73 1/min, R2 = 0.9972
+>>> # Recovery of a bank of 6 cells in series, 10 min total residence time
+>>> plant = bank_recovery(fit.k, residence_time=10, n_cells=6)
+>>> print(f"Bank recovery = {plant:.1f} %")
+Bank recovery = 99.1 %
 
-times = [0.5, 1, 2, 4, 8, 12]            # min
-recoveries = [28, 45, 65, 80, 86, 87.5]  # cumulative %
-
-fit = fit_garcia_zuniga(times, recoveries)
-print(f"Rmax = {fit.r_max:.1f} %, k = {fit.k:.2f} 1/min, R2 = {fit.r_squared:.4f}")
-
-# Recovery of a bank of 6 cells in series, 10 min total residence time
-plant = bank_recovery(fit.k, residence_time=10, n_cells=6)
-print(f"Bank recovery = {plant:.1f} %")
 ```
 
 Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `GrindingCircuitResult` have a `.to_dataframe()` method that returns a pandas DataFrame, and `StreamBalance` has `.to_series()` (both require the `pandas` extra).
@@ -112,7 +145,8 @@ Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `Gr
 
 | Module | Description | Key Functions |
 |--------|-------------|---------------|
-| `conversions` | Unit conversions for pulp density, solids content, and mill geometry | `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `core` | Process streams (v2): size series, `Stream`, mixing and splitting, pulp properties, P80 interpolation, Rosin-Rammler and Gaudin-Schuhmann fits | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
+| `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp) and the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Metallurgical recovery calculations | `metal_recovery` |
 | `hydrocyclone` | Hydrocyclone mass balance and circulating load | `circulating_load`, `hydrocyclone_balance` |
 | `comminution` | Bond work index, grinding energy, and mill power | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |

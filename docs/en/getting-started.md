@@ -1,6 +1,6 @@
 # Getting Started with Metalurgia
 
-Metalurgia is a Python library for metallurgical engineering and mineral processing calculations. It covers conversions, metal recovery, hydrocyclone balancing, concentration mass balances, and grinding circuit balances.
+Metalurgia is a Python library for metallurgical engineering and mineral processing calculations. Version 2 is built around process streams (`metalurgia.core.Stream`); the v0.1 functions for conversions, metal recovery, hydrocyclone balancing, concentration mass balances, and grinding circuit balances keep working. Every example on this page is executed by the test suite (`pytest -m docs`).
 
 ## Installation
 
@@ -22,115 +22,225 @@ For development (includes testing and linting dependencies):
 pip install -e .[dev]
 ```
 
-## Quick Examples
+## Process streams (v2 core)
+
+Version 2 is built around the **process stream**, `metalurgia.core.Stream`. A stream
+stores only primary quantities: dry solids per size class (t/h), water (m³/h), the
+solids density (t/m³) and, optionally, assays per size class and element. Everything
+else (percent solids, pulp density, P80, global assays, metal flow) is computed from
+them, so a stream can never be inconsistent. Streams are immutable: every operation
+returns new streams.
+
+All streams of a circuit share one `SizeSeries`: sieve apertures in µm, coarsest
+first. `n` sieves define `n + 1` size classes; the last one is the pan.
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream, mix
+>>> series = SizeSeries.sqrt2(top_um=1700, n_sieves=6)
+>>> print([round(size) for size in series.sizes_um])
+[1700, 1202, 850, 601, 425, 301]
+>>> feed = Stream.from_passing(
+...     size_series=series,
+...     passing_pct=[98.0, 90.0, 78.0, 64.0, 50.0, 38.0],  # cumulative % passing each sieve
+...     solids_tph=400.0,
+...     solids_pct=65.0,
+...     solids_density_tm3=2.7,
+...     assays={"Cu": Assay(unit="%", values=[0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 1.1])},
+... )
+>>> print(f"water {feed.water_m3h:.1f} m3/h, pulp {feed.pulp_density_tm3:.3f} t/m3")
+water 215.4 m3/h, pulp 1.693 t/m3
+>>> print(f"P80 {feed.p80_um:.0f} um, Cu {feed.assay('Cu'):.3f} %, {feed.metal_tph('Cu'):.2f} t/h Cu")
+P80 904 um, Cu 0.941 %, 3.76 t/h Cu
+
+```
+
+Operations: mix streams, split them by a fraction or by a partition curve (the
+fraction of each size class sent to the first product), add or remove water.
+
+```pycon
+>>> split = feed.split_by_partition(
+...     partition_frac=[1.0, 0.95, 0.85, 0.7, 0.5, 0.3, 0.15], water_frac=0.3
+... )
+>>> coarse, fine = split.first, split.second
+>>> print(f"coarse {coarse.total_solids_tph:.1f} t/h, fine {fine.total_solids_tph:.1f} t/h")
+coarse 183.6 t/h, fine 216.4 t/h
+>>> print(f"fine P80 {fine.p80_um:.0f} um")
+fine P80 486 um
+>>> # Mixing conserves solids per class, water and metal: the split is undone.
+>>> print(mix(streams=[coarse, fine]).isclose(feed))
+True
+>>> # Water needed to take the fine product to 35 % solids.
+>>> diluted = fine.with_solids_pct(solids_pct=35.0)
+>>> print(f"add {diluted.water_m3h - fine.water_m3h:.1f} m3/h of water")
+add 251.1 m3/h of water
+
+```
+
+Streams serialize to pure JSON, which is how an agent or a test stores them:
+
+```pycon
+>>> import json
+>>> text = json.dumps(feed.to_dict())
+>>> print(Stream.from_dict(json.loads(text)) == feed)
+True
+
+```
+
+Physically impossible inputs raise `ValueError` naming the argument:
+
+```pycon
+>>> try:
+...     feed.add_water(water_m3h=-1000.0)
+... except ValueError as error:
+...     print(error)
+...
+water_m3h of -1000 would remove more water than the stream carries (215.385 m³/h)
+
+```
+
+### Single measurements: pulp properties and units
+
+```pycon
+>>> from metalurgia.core import pulp_density_tm3, solids_pct_from_pulp_density
+>>> from metalurgia.conversions import inches_to_um, psi_to_kpa, tyler_mesh_to_um
+>>> print(round(pulp_density_tm3(solids_pct=65, solids_density_tm3=2.7), 4))
+1.6928
+>>> print(round(solids_pct_from_pulp_density(pulp_density_tm3=1.8, solids_density_tm3=2.7), 2))
+70.59
+>>> print(inches_to_um(inches=0.5), round(psi_to_kpa(psi=12), 2), round(tyler_mesh_to_um(mesh=200), 2))
+12700.0 82.74 73.66
+
+```
+
+## v0.1 functions
+
+The functions below come from version 0.1. They keep working until they are ported to
+the v2 subpackages (see `ROADMAP.md`); the slurry and granulometry ones already run on
+the v2 core.
 
 ### Conversions
 
-```python
-from metalurgia import solids_to_density, density_to_solids, mill_charge_level
+```pycon
+>>> from metalurgia import solids_to_density, density_to_solids, mill_charge_level
+>>> # Calculate pulp density from specific gravity and percent solids
+>>> pulp_density = solids_to_density(specific_gravity=2.7, percent_solids=65)
+>>> print(f"Pulp density: {pulp_density:.3f} t/m3")
+Pulp density: 1.693 t/m3
+>>> # Calculate percent solids from specific gravity and measured pulp density
+>>> percent_solids = density_to_solids(specific_gravity=2.7, pulp_density=1.8)
+>>> print(f"Percent solids: {percent_solids:.1f}%")
+Percent solids: 70.6%
+>>> # Calculate mill charge level from free height measurement and mill diameter
+>>> charge_level = mill_charge_level(free_height=1.2, diameter=3.6)
+>>> print(f"Mill charge level: {charge_level:.1f}%")
+Mill charge level: 71.0%
 
-# Calculate pulp density from specific gravity and percent solids
-pulp_density = solids_to_density(specific_gravity=2.7, percent_solids=65)
-print(f"Pulp density: {pulp_density:.3f} t/m3")
-
-# Calculate percent solids from specific gravity and measured pulp density
-percent_solids = density_to_solids(specific_gravity=2.7, pulp_density=1.8)
-print(f"Percent solids: {percent_solids:.1f}%")
-
-# Calculate mill charge level from free height measurement and mill diameter
-charge_level = mill_charge_level(free_height=1.2, diameter=3.6)
-print(f"Mill charge level: {charge_level:.1f}%")
 ```
 
 ### Metal Recovery
 
-```python
-from metalurgia import metal_recovery
+```pycon
+>>> from metalurgia import metal_recovery
+>>> # Two-product formula: calculate recovery from feed, tail, and concentrate assays
+>>> recovery = metal_recovery(feed_assay=1.5, tail_assay=0.1, concentrate_assay=25.0)
+>>> print(f"Metal recovery: {recovery:.2f}%")
+Metal recovery: 93.71%
 
-# Two-product formula: calculate recovery from feed, tail, and concentrate assays
-recovery = metal_recovery(feed_assay=1.5, tail_assay=0.1, concentrate_assay=25.0)
-print(f"Metal recovery: {recovery:.2f}%")
 ```
 
 ### Hydrocyclone Balance
 
-```python
-from metalurgia import hydrocyclone_balance
+```pycon
+>>> from metalurgia import hydrocyclone_balance
+>>> # Full hydrocyclone mass and water balance
+>>> result = hydrocyclone_balance(
+...     feed_tph=100,
+...     specific_gravity=2.7,
+...     sol_feed=45,
+...     sol_underflow=70,
+...     sol_overflow=30,
+... )
+>>> # Access individual stream balances
+>>> print(f"Feed slurry: {result.feed.slurry_tph:.1f} tph")
+Feed slurry: 222.2 tph
+>>> print(f"Overflow slurry: {result.overflow.slurry_tph:.1f} tph")
+Overflow slurry: 138.9 tph
+>>> print(f"Underflow slurry: {result.underflow.slurry_tph:.1f} tph")
+Underflow slurry: 83.3 tph
+>>> # Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
+>>> # carries 2.5 tons per ton of overflow product), not a percentage.
+>>> print(f"Circulating load: {result.circulating_load:.2f}")
+Circulating load: 1.40
+>>> # Export all streams to a pandas DataFrame
+>>> df = result.to_dataframe()
+>>> df.shape
+(7, 3)
 
-# Full hydrocyclone mass and water balance
-result = hydrocyclone_balance(
-    feed_tph=100,
-    specific_gravity=2.7,
-    sol_feed=45,
-    sol_underflow=70,
-    sol_overflow=30,
-)
-
-# Access individual stream balances
-print(f"Feed slurry: {result.feed.slurry_tph:.1f} tph")
-print(f"Overflow slurry: {result.overflow.slurry_tph:.1f} tph")
-print(f"Underflow slurry: {result.underflow.slurry_tph:.1f} tph")
-# Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
-# carries 2.5 tons per ton of overflow product), not a percentage.
-print(f"Circulating load: {result.circulating_load:.2f}")
-
-# Export all streams to a pandas DataFrame
-df = result.to_dataframe()
-print(df)
 ```
 
 ### Concentration Mass Balance
 
-```python
-from metalurgia import balance_1_concentrate
+```pycon
+>>> from metalurgia import balance_1_concentrate
+>>> # Single-element, single-concentrate mass balance
+>>> result = balance_1_concentrate(
+...     feed_tons=1000,
+...     feed_humidity=8,
+...     element="Cu",
+...     feed_assay=1.5,
+...     concentrate_assay=25.0,
+...     tail_assay=0.1,
+... )
+>>> # Export to a pandas DataFrame with streams as rows
+>>> df = result.to_dataframe()
+>>> df.shape
+(3, 6)
+>>> # Access individual streams (ratio is None for the Feed and Tail streams)
+>>> for stream in result.streams:
+...     ratio = f", ratio {stream.ratio:.2f}" if stream.ratio is not None else ""
+...     print(f"{stream.name}: {stream.mass_tons:.1f} dry tons{ratio}")
+...
+Feed: 920.0 dry tons
+Concentrate: 51.7 dry tons, ratio 17.79
+Tail: 868.3 dry tons
 
-# Single-element, single-concentrate mass balance
-result = balance_1_concentrate(
-    feed_tons=1000,
-    feed_humidity=8,
-    element="Cu",
-    feed_assay=1.5,
-    concentrate_assay=25.0,
-    tail_assay=0.1,
-)
-
-# Export to a pandas DataFrame with streams as rows
-df = result.to_dataframe()
-print(df)
-
-# Access individual streams (ratio is None for the Feed and Tail streams)
-for stream in result.streams:
-    ratio = f", ratio {stream.ratio:.2f}" if stream.ratio is not None else ""
-    print(f"{stream.name}: {stream.mass_tons:.1f} dry tons{ratio}")
 ```
 
 ### Grinding Circuit Balance
 
-```python
-from metalurgia import direct_circuit_balance
+```pycon
+>>> from metalurgia import direct_circuit_balance
+>>> # Direct grinding circuit (ball mill with hydrocyclone classification)
+>>> result = direct_circuit_balance(
+...     fresh_feed=200,
+...     moisture=5,
+...     specific_gravity=2.7,
+...     sol_overflow=30,
+...     sol_underflow=70,
+...     sol_feed=45,
+...     sol_discharge=75,
+... )
+>>> # Access streams by name
+>>> for name, stream in result.streams.items():
+...     print(f"{name}: {stream.ore_tph:.1f} tph ore, {stream.water_m3h:.1f} m3/h water")
+...
+Fresh Feed: 190.0 tph ore, 10.0 m3/h water
+Mill Feed: 456.0 tph ore, 124.0 m3/h water
+Water to Mill: 0.0 tph ore, 28.0 m3/h water
+Mill Discharge: 456.0 tph ore, 152.0 m3/h water
+Water to Discharge: 0.0 tph ore, 405.3 m3/h water
+Cyclone Feed: 456.0 tph ore, 557.3 m3/h water
+Cyclone Underflow: 266.0 tph ore, 114.0 m3/h water
+Cyclone Overflow: 190.0 tph ore, 443.3 m3/h water
+>>> # Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
+>>> # carries 2.5 tons per ton of overflow product), not a percentage.
+>>> print(f"Circulating load: {result.circulating_load:.2f}")
+Circulating load: 1.40
+>>> # Export to DataFrame
+>>> df = result.to_dataframe()
+>>> df.shape
+(7, 8)
 
-# Direct grinding circuit (ball mill with hydrocyclone classification)
-result = direct_circuit_balance(
-    fresh_feed=200,
-    moisture=5,
-    specific_gravity=2.7,
-    sol_overflow=30,
-    sol_underflow=70,
-    sol_feed=45,
-    sol_discharge=75,
-)
-
-# Access streams by name
-for name, stream in result.streams.items():
-    print(f"{name}: {stream.ore_tph:.1f} tph ore, {stream.water_m3h:.1f} m3/h water")
-
-# Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
-# carries 2.5 tons per ton of overflow product), not a percentage.
-print(f"Circulating load: {result.circulating_load:.2f}")
-
-# Export to DataFrame
-df = result.to_dataframe()
-print(df)
 ```
 
 ## Working with Results
@@ -141,39 +251,47 @@ Most high-level functions return structured result objects that share common pat
 
 Every `StreamBalance` object exposes the following properties:
 
-```python
-result = hydrocyclone_balance(
-    feed_tph=100, specific_gravity=2.7,
-    sol_feed=45, sol_underflow=70, sol_overflow=30,
-)
+```pycon
+>>> result = hydrocyclone_balance(
+...     feed_tph=100, specific_gravity=2.7,
+...     sol_feed=45, sol_underflow=70, sol_overflow=30,
+... )
+>>> stream = result.feed
+>>> print(stream.ore_tph)     # Dry ore flow rate (t/h)
+100
+>>> print(stream.water_m3h)   # Water flow rate (m3/h)
+122.22222222222223
+>>> print(stream.slurry_tph)  # Total slurry mass flow (t/h)
+222.22222222222226
+>>> print(stream.slurry_m3h)  # Total slurry volume flow (m3/h)
+159.25925925925927
+>>> print(stream.density)     # Slurry density (t/m3)
+1.3953488372093026
+>>> print(stream.solids_vv)   # Solids concentration by volume (%)
+23.25581395348837
+>>> print(stream.solids_ww)   # Solids concentration by weight (%)
+45
 
-stream = result.feed
-print(stream.ore_tph)     # Dry ore flow rate (t/h)
-print(stream.water_m3h)   # Water flow rate (m3/h)
-print(stream.slurry_tph)  # Total slurry mass flow (t/h)
-print(stream.slurry_m3h)  # Total slurry volume flow (m3/h)
-print(stream.density)     # Slurry density (t/m3)
-print(stream.solids_vv)   # Solids concentration by volume (%)
-print(stream.solids_ww)   # Solids concentration by weight (%)
 ```
 
 ### Exporting to DataFrames
 
 All result objects provide a `to_dataframe()` method that returns a `pandas.DataFrame` (install the `pandas` extra), making it easy to display, filter, or export data:
 
-```python
-df = result.to_dataframe()
+```pycon
+>>> df = result.to_dataframe()
+>>> # Save to Excel
+>>> df.to_excel("circuit_balance.xlsx")  # doctest: +SKIP
+>>> # Save to CSV
+>>> df.to_csv("circuit_balance.csv")  # doctest: +SKIP
 
-# Save to Excel
-df.to_excel("circuit_balance.xlsx")
-
-# Save to CSV
-df.to_csv("circuit_balance.csv")
 ```
 
 Individual `StreamBalance` objects can also be converted to a `pandas.Series`:
 
-```python
-series = result.feed.to_series(name="Feed")
-print(series)
+```pycon
+>>> series = result.feed.to_series(name="Feed")
+>>> series.shape
+(7,)
+
 ```

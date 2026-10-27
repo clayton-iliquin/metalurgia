@@ -68,12 +68,15 @@ metalurgia = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
-testpaths = ["tests", "metalurgia"]
+# docs/ and the READMEs are collected for their examples (`docs` layer, --doctest-glob).
+testpaths = ["tests", "metalurgia", "docs", "README.md", "README.es.md"]
 addopts = [
     "--strict-markers",
     "--doctest-modules",
+    "--doctest-glob=*.md",
     "--import-mode=importlib",
 ]
+doctest_optionflags = ["NORMALIZE_WHITESPACE"]
 markers = [
     "invariants: physical laws checked on random inputs (hypothesis)",
     "reference: published worked examples (F1/F2 sources)",

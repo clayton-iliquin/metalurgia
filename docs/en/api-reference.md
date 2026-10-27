@@ -4,6 +4,136 @@ Complete reference for every public function and dataclass in the Metalurgia lib
 
 ---
 
+## core (v2)
+
+`metalurgia.core` holds the process stream and its basic operations (milestone H1).
+Design: decision records [003](../decisions/003-especies-minerales.md) and
+[007](../decisions/007-diseno-stream.md). Every argument is keyword-only; physically
+impossible inputs raise `ValueError` naming the argument.
+
+### `SizeSeries`
+
+Sieve apertures in µm, strictly descending. `n` sieves define `n + 1` size classes:
+class 0 is retained on the coarsest sieve and the last class is the pan.
+
+| Constructor | Description |
+|---|---|
+| `SizeSeries(sizes_um=[...])` | Custom series |
+| `SizeSeries.geometric(top_um=, ratio=, n_sieves=)` | `top_um`, `top_um / ratio`, … |
+| `SizeSeries.sqrt2(top_um=, n_sieves=)` | Ratio √2, the default series |
+| `SizeSeries.tyler(coarsest_mesh=, finest_mesh=, intermediate=False)` | Tyler sieves, 2.5 to 400 mesh |
+
+Attributes and methods: `sizes_um`, `n_sieves`, `n_classes`, `as_array()`,
+`class_bounds_um()`, `to_dict()`, `from_dict()`.
+
+```pycon
+>>> from metalurgia.core import SizeSeries
+>>> tyler = SizeSeries.tyler(coarsest_mesh=10, finest_mesh=200)
+>>> print([round(size, 1) for size in tyler.sizes_um], tyler.n_classes)
+[1666.7, 1178.6, 833.4, 589.3, 416.7, 294.6, 208.3, 147.3, 104.2, 73.7] 11
+
+```
+
+### `Stream`
+
+```python
+Stream(*, size_series: SizeSeries, solids_tph, water_m3h: float, solids_density_tm3: float, assays: Mapping[str, Assay] = {})
+```
+
+| Field | Unit | Description |
+|---|---|---|
+| `size_series` | — | Sieve series shared by the circuit |
+| `solids_tph` | t/h | Dry solids per size class (`n_classes` values) |
+| `water_m3h` | m³/h | Water (density 1 t/m³) |
+| `solids_density_tm3` | t/m³ | Density of the dry solids |
+| `assays` | `%`, `g/t`, `ppm` | Optional `{element: Assay(unit=, values=[one per class])}` |
+
+Constructors: `Stream.from_passing(size_series=, passing_pct=, solids_tph=,
+solids_density_tm3=, water_m3h= | solids_pct=, assays=)` and `Stream.from_retained(...,
+retained=, ...)` (mass retained per class, any unit).
+
+**Derived properties** (computed from the primaries, never stored):
+`total_solids_tph`, `pulp_tph`, `solids_m3h`, `pulp_m3h`, `solids_pct`,
+`solids_vol_pct`, `pulp_density_tm3`, `solids_concentration_gpl`, `retained_frac`,
+`passing_pct`, `p80_um`, `p50_um`, `passing_size_um(percent_passing=, method="loglog")`,
+`elements`, `assay(element)`, `metal_tph(element)`, `metal_tph_by_class(element)`,
+`fit_rosin_rammler()`, `fit_gaudin_schuhmann()`.
+
+**Operations** (return new streams): `split_by_fraction(fraction=)`,
+`split_by_partition(partition_frac=, water_frac=)` (both return
+`StreamSplit(first=, second=)`), `add_water(water_m3h=)`, `with_water(water_m3h=)`,
+`with_solids_pct(solids_pct=)`, `scaled(factor=)`, and `mix(streams=[...])`.
+
+**Comparison and JSON:** `==` is exact equality of the primaries;
+`isclose(other, rel_tol=1e-9, abs_tol=1e-12)` compares within a tolerance; `to_dict()` /
+`from_dict()` use pure JSON.
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream, mix
+>>> sieves = SizeSeries(sizes_um=[1000, 500, 250])
+>>> a = Stream(size_series=sieves, solids_tph=[0, 30, 40, 30], water_m3h=50,
+...            solids_density_tm3=2.7, assays={"Cu": Assay(unit="%", values=[0, 0.8, 1.0, 1.4])})
+>>> b = Stream(size_series=sieves, solids_tph=[0, 10, 20, 70], water_m3h=150,
+...            solids_density_tm3=3.1, assays={"Cu": Assay(unit="%", values=[0, 0.5, 0.6, 0.7])})
+>>> m = mix(streams=[a, b])
+>>> print(m.solids_tph.tolist(), m.water_m3h, round(m.solids_density_tm3, 4))
+[0.0, 40.0, 60.0, 100.0] 200.0 2.8862
+>>> print(round(m.assay("Cu"), 4), round(m.metal_tph("Cu"), 4), round(m.p80_um, 1))
+0.86 1.72 500.0
+>>> fit = m.fit_rosin_rammler()
+>>> print(round(fit.k_um, 1), round(fit.n, 3))
+338.0 1.215
+
+```
+
+### Pulp properties (`metalurgia.core.pulp`)
+
+| Function | Returns |
+|---|---|
+| `pulp_density_tm3(solids_pct=, solids_density_tm3=)` | Pulp density, t/m³ |
+| `solids_pct_from_pulp_density(pulp_density_tm3=, solids_density_tm3=)` | % solids by weight; rejects a pulp density outside [1, solids density] |
+| `solids_vol_pct(solids_pct=, solids_density_tm3=)` | % solids by volume |
+| `solids_pct_from_vol_pct(solids_vol_pct=, solids_density_tm3=)` | % solids by weight |
+| `solids_concentration_gpl(solids_pct=, solids_density_tm3=)` | g of solids per litre of pulp |
+| `solids_pct_from_concentration_gpl(solids_concentration_gpl=, solids_density_tm3=)` | % solids by weight |
+
+### Size distributions (`metalurgia.core.psd`)
+
+| Function | Description |
+|---|---|
+| `passing_size_um(sizes_um=, passing_pct=, percent_passing=, method="loglog")` | Pxx by interpolation between the bracketing sieves (`"loglog"`, `"semilog"`, `"linear"`) |
+| `rosin_rammler_passing_pct(size_um=, k_um=, n=)` | `100 (1 − exp(−(x/k)ⁿ))` |
+| `gaudin_schuhmann_passing_pct(size_um=, k_um=, m=)` | `100 min(1, (x/k)ᵐ)` |
+| `fit_rosin_rammler(sizes_um=, passing_pct=)` | `RosinRammlerFit(k_um, n, r_squared, n_points)` |
+| `fit_gaudin_schuhmann(sizes_um=, passing_pct=)` | `GaudinSchuhmannFit(k_um, m, r_squared, n_points)` |
+
+Model cards: [`core.psd.interpolation`](../models/core.psd.interpolation.md),
+[`core.psd.rosin_rammler`](../models/core.psd.rosin_rammler.md),
+[`core.psd.gaudin_schuhmann`](../models/core.psd.gaudin_schuhmann.md).
+
+---
+
+## conversions (units)
+
+Explicit unit conversions (keyword-only), with factors built from the exact unit
+definitions (NIST SP 811): `inches_to_um`, `um_to_inches`, `inches_to_m`, `m_to_inches`,
+`feet_to_m`, `m_to_feet`, `mm_to_um`, `um_to_mm`, `tyler_mesh_to_um`, `um_to_tyler_mesh`,
+`psi_to_kpa`, `kpa_to_psi`, `bar_to_kpa`, `kpa_to_bar`, `usgpm_to_m3h`, `m3h_to_usgpm`,
+`short_tph_to_tph`, `tph_to_short_tph`, `hp_to_kw`, `kw_to_hp`,
+`kwh_per_short_ton_to_kwht`, `kwht_to_kwh_per_short_ton`.
+
+```pycon
+>>> from metalurgia import conversions
+>>> print(conversions.feet_to_m(feet=18), round(conversions.usgpm_to_m3h(usgpm=5000), 1))
+5.486400000000001 1135.6
+>>> print(conversions.um_to_tyler_mesh(size_um=147), round(conversions.kwh_per_short_ton_to_kwht(kwh_per_short_ton=13), 3))
+100.0 14.33
+
+```
+
+The v0.1 slurry functions below (`solids_to_density`, `density_to_solids`) are thin
+wrappers over `metalurgia.core.pulp`, kept with their positional signature.
+
 ## conversions
 
 Utility functions for common metallurgical unit conversions.
@@ -23,10 +153,10 @@ Calculate the pulp density given the ore specific gravity and the percent solids
 
 **Returns:** `float` -- Pulp density in t/m3.
 
-```python
-from metalurgia import solids_to_density
+```pycon
+>>> from metalurgia import solids_to_density
+>>> density = solids_to_density(2.7, 65)
 
-density = solids_to_density(2.7, 65)
 ```
 
 ---
@@ -46,10 +176,10 @@ Calculate the percent solids by weight given the ore specific gravity and the me
 
 **Returns:** `float` -- Percent solids by weight.
 
-```python
-from metalurgia import density_to_solids
+```pycon
+>>> from metalurgia import density_to_solids
+>>> solids = density_to_solids(2.7, 1.8)
 
-solids = density_to_solids(2.7, 1.8)
 ```
 
 ---
@@ -69,10 +199,10 @@ Calculate the mill charge level (percent of mill volume occupied by the charge) 
 
 **Returns:** `float` -- Charge level as a percentage of mill volume.
 
-```python
-from metalurgia import mill_charge_level
+```pycon
+>>> from metalurgia import mill_charge_level
+>>> level = mill_charge_level(1.2, 3.6)
 
-level = mill_charge_level(1.2, 3.6)
 ```
 
 ---
@@ -97,10 +227,10 @@ Calculate metal recovery using the two-product formula based on feed, tail, and 
 
 **Returns:** `float` -- Metal recovery as a percentage.
 
-```python
-from metalurgia import metal_recovery
+```pycon
+>>> from metalurgia import metal_recovery
+>>> recovery = metal_recovery(1.5, 0.1, 25.0)
 
-recovery = metal_recovery(1.5, 0.1, 25.0)
 ```
 
 ---
@@ -125,10 +255,10 @@ Calculate the circulating load ratio from percent-solids readings around a hydro
 
 **Returns:** `float` -- Circulating load as a percentage.
 
-```python
-from metalurgia import circulating_load
+```pycon
+>>> from metalurgia import circulating_load
+>>> cl = circulating_load(30, 70, 45)
 
-cl = circulating_load(30, 70, 45)
 ```
 
 ---
@@ -158,14 +288,15 @@ Perform a complete mass and water balance around a hydrocyclone, returning flow 
 
 **Returns:** [`HydrocycloneResult`](#hydrocycloneresult)
 
-```python
-from metalurgia import hydrocyclone_balance
+```pycon
+>>> from metalurgia import hydrocyclone_balance
+>>> result = hydrocyclone_balance(
+...     100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+... )
+>>> print(result.circulating_load)
+1.3999999999999997
+>>> df = result.to_dataframe()
 
-result = hydrocyclone_balance(
-    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
-)
-print(result.circulating_load)
-df = result.to_dataframe()
 ```
 
 ---
@@ -201,14 +332,14 @@ Compute a single-element mass balance for a circuit producing one concentrate an
 
 **Returns:** [`ConcentrateResult`](#concentrateresult)
 
-```python
-from metalurgia import balance_1_concentrate
+```pycon
+>>> from metalurgia import balance_1_concentrate
+>>> result = balance_1_concentrate(
+...     1000, feed_humidity=8, element="Cu",
+...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+... )
+>>> df = result.to_dataframe()
 
-result = balance_1_concentrate(
-    1000, feed_humidity=8, element="Cu",
-    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
-)
-df = result.to_dataframe()
 ```
 
 ---
@@ -242,19 +373,19 @@ Compute a two-element mass balance for a circuit producing two concentrates and 
 
 **Returns:** [`ConcentrateResult`](#concentrateresult)
 
-```python
-from metalurgia import balance_2_concentrates
+```pycon
+>>> from metalurgia import balance_2_concentrates
+>>> result = balance_2_concentrates(
+...     feed_tons=5000,
+...     feed_humidity=6,
+...     elements=("Cu", "Zn"),
+...     feed_assays=(1.2, 3.5),
+...     conc1_assays=(25.0, 2.0),
+...     conc2_assays=(1.0, 52.0),
+...     tail_assays=(0.1, 0.3),
+... )
+>>> df = result.to_dataframe()
 
-result = balance_2_concentrates(
-    feed_tons=5000,
-    feed_humidity=6,
-    elements=("Cu", "Zn"),
-    feed_assays=(1.2, 3.5),
-    conc1_assays=(25.0, 2.0),
-    conc2_assays=(1.0, 52.0),
-    tail_assays=(0.1, 0.3),
-)
-df = result.to_dataframe()
 ```
 
 ---
@@ -289,19 +420,20 @@ Compute a three-element mass balance for a circuit producing three concentrates 
 
 **Returns:** [`ConcentrateResult`](#concentrateresult)
 
-```python
-from metalurgia import balance_3_concentrates
+```pycon
+>>> from metalurgia import balance_3_concentrates
+>>> result = balance_3_concentrates(
+...     feed_tons=10000,
+...     feed_humidity=8,
+...     elements=("Cu", "Pb", "Zn"),
+...     feed_assays=(0.8, 2.5, 5.0),
+...     conc1_assays=(22.0, 1.5, 3.0),
+...     conc2_assays=(0.5, 65.0, 4.0),
+...     conc3_assays=(1.0, 2.0, 55.0),
+...     tail_assays=(0.05, 0.2, 0.3),
+... )
+>>> df = result.to_dataframe()
 
-result = balance_3_concentrates(
-    feed_tons=10000,
-    elements=("Cu", "Pb", "Zn"),
-    feed_assays=(0.8, 2.5, 5.0),
-    conc1_assays=(22.0, 1.5, 3.0),
-    conc2_assays=(0.5, 65.0, 4.0),
-    conc3_assays=(1.0, 2.0, 55.0),
-    tail_assays=(0.05, 0.2, 0.3),
-)
-df = result.to_dataframe()
 ```
 
 ---
@@ -339,17 +471,18 @@ Compute the mass and water balance for a direct grinding circuit (ball mill disc
 
 **Returns:** [`GrindingCircuitResult`](#grindingcircuitresult)
 
-```python
-from metalurgia import direct_circuit_balance
+```pycon
+>>> from metalurgia import direct_circuit_balance
+>>> result = direct_circuit_balance(
+...     200, moisture=5, specific_gravity=2.7,
+...     sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+... )
+>>> df = result.to_dataframe()
+>>> # Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
+>>> # carries 2.5 tons per ton of overflow product), not a percentage.
+>>> print(f"Circulating load: {result.circulating_load:.2f}")
+Circulating load: 1.40
 
-result = direct_circuit_balance(
-    200, moisture=5, specific_gravity=2.7,
-    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
-)
-df = result.to_dataframe()
-# Circulating load is a dimensionless ratio (e.g. 2.5 means the underflow
-# carries 2.5 tons per ton of overflow product), not a percentage.
-print(f"Circulating load: {result.circulating_load:.2f}")
 ```
 
 ---
@@ -383,14 +516,14 @@ Compute the mass and water balance for a reverse grinding circuit (fresh feed go
 
 **Returns:** [`GrindingCircuitResult`](#grindingcircuitresult)
 
-```python
-from metalurgia import reverse_circuit_balance
+```pycon
+>>> from metalurgia import reverse_circuit_balance
+>>> result = reverse_circuit_balance(
+...     200, moisture=5, specific_gravity=2.7,
+...     sol_overflow=30, sol_underflow=70, sol_feed=50, sol_discharge=68,
+... )
+>>> df = result.to_dataframe()
 
-result = reverse_circuit_balance(
-    200, moisture=5, specific_gravity=2.7,
-    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
-)
-df = result.to_dataframe()
 ```
 
 ---
@@ -430,22 +563,22 @@ Compute the mass and water balance for a SAG mill circuit (SAG mill followed by 
 
 **Returns:** [`GrindingCircuitResult`](#grindingcircuitresult)
 
-```python
-from metalurgia import sag_circuit_balance
+```pycon
+>>> from metalurgia import sag_circuit_balance
+>>> result = sag_circuit_balance(
+...     fresh_charge=500,
+...     moisture=6,
+...     specific_gravity=2.8,
+...     sag_solid_discharge=80,
+...     cc_pebbles=50,
+...     moisture_pebbles=3,
+...     sol_overflow=30,
+...     sol_underflow=70,
+...     sol_feed=50,
+...     sol_discharge=68,
+... )
+>>> df = result.to_dataframe()
 
-result = sag_circuit_balance(
-    fresh_charge=500,
-    moisture=6,
-    specific_gravity=2.8,
-    sag_solid_discharge=80,
-    cc_pebbles=50,
-    moisture_pebbles=3,
-    sol_overflow=30,
-    sol_underflow=70,
-    sol_feed=45,
-    sol_discharge=75,
-)
-df = result.to_dataframe()
 ```
 
 ---
@@ -470,10 +603,10 @@ Specific energy to grind from F80 to P80 (Bond's third theory): W = Wi·(10/√P
 
 **Returns:** `float` — Specific energy W (kWh/t).
 
-```python
-from metalurgia import bond_specific_energy
+```pycon
+>>> from metalurgia import bond_specific_energy
+>>> w = bond_specific_energy(work_index=16.1, f80=1000, p80=212)  # 5.97 kWh/t
 
-w = bond_specific_energy(work_index=16.1, f80=1000, p80=212)  # 5.97 kWh/t
 ```
 
 ---
@@ -508,10 +641,10 @@ operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80: fl
 
 Actual operating Bond work index of a circuit (GMG eq. 2): Wio = W / (10/√P80 − 10/√F80).
 
-```python
-from metalurgia import operating_work_index
+```pycon
+>>> from metalurgia import operating_work_index
+>>> wio = operating_work_index(3150, 450, f80=2500, p80=212)  # 14.4 kWh/t
 
-wio = operating_work_index(3150, 450, f80=2500, p80=212)  # 14.4 kWh/t
 ```
 
 ---
@@ -541,10 +674,10 @@ Bond ball mill work index from the standard grindability test (GMG eq. 13): WiBM
 | `f80` | `float` | 80% passing size of the test feed (microns) |
 | `p80` | `float` | 80% passing size of the test product (microns) |
 
-```python
-from metalurgia import bond_ball_mill_work_index
+```pycon
+>>> from metalurgia import bond_ball_mill_work_index
+>>> wi = bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80)  # 11.0 kWh/t
 
-wi = bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80)  # 11.0 kWh/t
 ```
 
 ---
@@ -567,10 +700,10 @@ mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float
 
 Critical rotational speed of a tumbling mill: Nc = 42.3/√(D − d) rpm. Mills typically operate at 65–80% of critical speed.
 
-```python
-from metalurgia import mill_critical_speed
+```pycon
+>>> from metalurgia import mill_critical_speed
+>>> nc = mill_critical_speed(diameter=0.5, media_diameter=0.04)  # 62.4 rpm
 
-nc = mill_critical_speed(diameter=0.5, media_diameter=0.04)  # 62.4 rpm
 ```
 
 ---
@@ -614,11 +747,12 @@ Fit the Garcia-Zuniga (1935) classical first-order model to batch flotation data
 
 **Returns:** [`FlotationKineticsResult`](#flotationkineticsresult)
 
-```python
-from metalurgia import fit_garcia_zuniga
+```pycon
+>>> from metalurgia import fit_garcia_zuniga
+>>> fit = fit_garcia_zuniga([0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5])
+>>> print(f"Rmax={fit.r_max:.1f}%, k={fit.k:.2f} 1/min, R2={fit.r_squared:.4f}")
+Rmax=86.2%, k=0.73 1/min, R2=0.9972
 
-fit = fit_garcia_zuniga([0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5])
-print(f"Rmax={fit.r_max:.1f}%, k={fit.k:.2f} 1/min, R2={fit.r_squared:.4f}")
 ```
 
 ---
@@ -641,11 +775,11 @@ bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
 
 Recovery of a bank of N perfectly mixed flotation cells in series (tanks-in-series model): R = 1 − (1 + k·τ/N)^(−N), where τ is the **total** bank residence time. For one cell this reduces to R = kτ/(1+kτ); as N grows it approaches the plug-flow limit 1 − e^(−kτ).
 
-```python
-from metalurgia import bank_recovery
+```pycon
+>>> from metalurgia import bank_recovery
+>>> r1 = bank_recovery(k=1.0, residence_time=4.0)            # 80.0 %
+>>> r4 = bank_recovery(k=1.0, residence_time=4.0, n_cells=4)  # 93.75 %
 
-r1 = bank_recovery(k=1.0, residence_time=4.0)            # 80.0 %
-r4 = bank_recovery(k=1.0, residence_time=4.0, n_cells=4)  # 93.75 %
 ```
 
 ---
@@ -770,18 +904,21 @@ Raises `ValueError` if fewer than 3 or more than 25 meshes, mismatched lengths, 
 | `d80(method="loglog")` | `float` | 80% passing size (F80 for a feed stream, P80 for a product stream) |
 | `d50(method="loglog")` | `float` | Median size (50% passing) |
 
-`method` selects the interpolation space: `"loglog"` (default — linear in log size vs log percent passing, consistent with the Bond / Gaudin-Schumann tradition of PSDs plotting as straight lines on log-log paper), `"semilog"` (log size vs percent), or `"linear"`. The GMG Bond Efficiency guideline (2021) leaves the interpolation method to each laboratory, so the choice is explicit here. Extrapolation outside the measured range raises `ValueError`.
+`method` selects the interpolation space: `"loglog"` (default — linear in log size vs log percent passing, consistent with the Bond / Gaudin-Schumann tradition of PSDs plotting as straight lines on log-log paper), `"semilog"` (log size vs percent), or `"linear"`. The default and its justification are in the model card [`core.psd.interpolation`](../models/core.psd.interpolation.md). Extrapolation outside the measured range raises `ValueError`.
 
-```python
-from metalurgia import GranulometricCurve
+```pycon
+>>> from metalurgia import GranulometricCurve
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> print(f"P80 = {curve.d80():.0f} um")
+P80 = 2235 um
+>>> print(f"D50 = {curve.d50():.0f} um")
+D50 = 711 um
+>>> print(f"D25 = {curve.d_size(25):.0f} um")
+D25 = 249 um
 
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-print(f"P80 = {curve.d80():.0f} um")
-print(f"D50 = {curve.d50():.0f} um")
-print(f"D25 = {curve.d_size(25):.0f} um")
 ```
 
 ---
@@ -800,15 +937,16 @@ Fit a Rosin-Rammler model: F(x) = 100 * (1 - exp(-(x/k)^n))
 
 **Returns:** [`RosinRammlerResult`](#rosinrammlerresult)
 
-```python
-from metalurgia import GranulometricCurve, fit_rosin_rammler
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_rosin_rammler
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> result = fit_rosin_rammler(curve)
+>>> print(f"k={result.k:.1f}, n={result.n:.3f}, R²={result.r_squared:.4f}")
+k=1297.2, n=0.896, R²=0.9854
 
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-result = fit_rosin_rammler(curve)
-print(f"k={result.k:.1f}, n={result.n:.3f}, R²={result.r_squared:.4f}")
 ```
 
 ---
@@ -827,15 +965,16 @@ Fit a Gaudin-Schumann model: F(x) = 100 * (x/k)^m
 
 **Returns:** [`GaudinSchumannResult`](#gaudinschumannresult)
 
-```python
-from metalurgia import GranulometricCurve, fit_gaudin_schumann
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_gaudin_schumann
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> result = fit_gaudin_schumann(curve)
+>>> print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
+k=4028.2, m=0.638, R²=0.9128
 
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-result = fit_gaudin_schumann(curve)
-print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
 ```
 
 ---

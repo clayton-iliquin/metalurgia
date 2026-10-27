@@ -6,6 +6,8 @@ Documentacion completa de todas las funciones y clases publicas de la biblioteca
 
 ## Tabla de contenido
 
+- [Modulo core (v2)](#modulo-core-v2)
+- [Modulo conversions (unidades)](#modulo-conversions-unidades)
 - [Modulo conversions](#modulo-conversions)
 - [Modulo recovery](#modulo-recovery)
 - [Modulo hydrocyclone](#modulo-hydrocyclone)
@@ -26,12 +28,146 @@ Documentacion completa de todas las funciones y clases publicas de la biblioteca
 
 ---
 
+## Modulo core (v2)
+
+`metalurgia.core` contiene la corriente de proceso y sus operaciones basicas (hito H1).
+Diseno: registros de decision [003](../decisions/003-especies-minerales.md) y
+[007](../decisions/007-diseno-stream.md). Todos los argumentos van por nombre; una
+entrada fisicamente imposible levanta `ValueError` con el nombre del argumento.
+
+### `SizeSeries`
+
+Aberturas de malla en um, estrictamente descendentes. `n` mallas definen `n + 1` clases
+de tamano: la clase 0 es lo retenido sobre la malla mayor y la ultima es el fino bajo
+la malla menor.
+
+| Constructor | Descripcion |
+|---|---|
+| `SizeSeries(sizes_um=[...])` | Serie personalizada |
+| `SizeSeries.geometric(top_um=, ratio=, n_sieves=)` | `top_um`, `top_um / ratio`, … |
+| `SizeSeries.sqrt2(top_um=, n_sieves=)` | Razon raiz de 2, la serie por defecto |
+| `SizeSeries.tyler(coarsest_mesh=, finest_mesh=, intermediate=False)` | Mallas Tyler de 2,5 a 400 |
+
+Atributos y metodos: `sizes_um`, `n_sieves`, `n_classes`, `as_array()`,
+`class_bounds_um()`, `to_dict()`, `from_dict()`.
+
+```pycon
+>>> from metalurgia.core import SizeSeries
+>>> tyler = SizeSeries.tyler(coarsest_mesh=10, finest_mesh=200)
+>>> print([round(malla, 1) for malla in tyler.sizes_um], tyler.n_classes)
+[1666.7, 1178.6, 833.4, 589.3, 416.7, 294.6, 208.3, 147.3, 104.2, 73.7] 11
+
+```
+
+### `Stream`
+
+```python
+Stream(*, size_series: SizeSeries, solids_tph, water_m3h: float, solids_density_tm3: float, assays: Mapping[str, Assay] = {})
+```
+
+| Campo | Unidad | Descripcion |
+|---|---|---|
+| `size_series` | — | Serie de mallas comun al circuito |
+| `solids_tph` | t/h | Solidos secos por clase de tamano (`n_classes` valores) |
+| `water_m3h` | m3/h | Agua (densidad 1 t/m3) |
+| `solids_density_tm3` | t/m3 | Densidad de los solidos secos |
+| `assays` | `%`, `g/t`, `ppm` | Opcional: `{elemento: Assay(unit=, values=[una por clase])}` |
+
+Constructores: `Stream.from_passing(size_series=, passing_pct=, solids_tph=,
+solids_density_tm3=, water_m3h= | solids_pct=, assays=)` y `Stream.from_retained(...,
+retained=, ...)` (masa retenida por clase, en cualquier unidad).
+
+**Propiedades derivadas** (se calculan desde las primarias, nunca se guardan):
+`total_solids_tph`, `pulp_tph`, `solids_m3h`, `pulp_m3h`, `solids_pct`,
+`solids_vol_pct`, `pulp_density_tm3`, `solids_concentration_gpl`, `retained_frac`,
+`passing_pct`, `p80_um`, `p50_um`, `passing_size_um(percent_passing=, method="loglog")`,
+`elements`, `assay(element)`, `metal_tph(element)`, `metal_tph_by_class(element)`,
+`fit_rosin_rammler()`, `fit_gaudin_schuhmann()`.
+
+**Operaciones** (devuelven corrientes nuevas): `split_by_fraction(fraction=)`,
+`split_by_partition(partition_frac=, water_frac=)` (ambas devuelven
+`StreamSplit(first=, second=)`), `add_water(water_m3h=)`, `with_water(water_m3h=)`,
+`with_solids_pct(solids_pct=)`, `scaled(factor=)` y `mix(streams=[...])`.
+
+**Comparacion y JSON:** `==` es igualdad exacta de las primarias;
+`isclose(other, rel_tol=1e-9, abs_tol=1e-12)` compara con tolerancia; `to_dict()` /
+`from_dict()` usan JSON puro.
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream, mix
+>>> mallas = SizeSeries(sizes_um=[1000, 500, 250])
+>>> a = Stream(size_series=mallas, solids_tph=[0, 30, 40, 30], water_m3h=50,
+...            solids_density_tm3=2.7, assays={"Cu": Assay(unit="%", values=[0, 0.8, 1.0, 1.4])})
+>>> b = Stream(size_series=mallas, solids_tph=[0, 10, 20, 70], water_m3h=150,
+...            solids_density_tm3=3.1, assays={"Cu": Assay(unit="%", values=[0, 0.5, 0.6, 0.7])})
+>>> m = mix(streams=[a, b])
+>>> print(m.solids_tph.tolist(), m.water_m3h, round(m.solids_density_tm3, 4))
+[0.0, 40.0, 60.0, 100.0] 200.0 2.8862
+>>> print(round(m.assay("Cu"), 4), round(m.metal_tph("Cu"), 4), round(m.p80_um, 1))
+0.86 1.72 500.0
+>>> ajuste = m.fit_rosin_rammler()
+>>> print(round(ajuste.k_um, 1), round(ajuste.n, 3))
+338.0 1.215
+
+```
+
+### Propiedades de pulpa (`metalurgia.core.pulp`)
+
+| Funcion | Devuelve |
+|---|---|
+| `pulp_density_tm3(solids_pct=, solids_density_tm3=)` | Densidad de pulpa, t/m3 |
+| `solids_pct_from_pulp_density(pulp_density_tm3=, solids_density_tm3=)` | % solidos en peso; rechaza una densidad de pulpa fuera de [1, densidad de solidos] |
+| `solids_vol_pct(solids_pct=, solids_density_tm3=)` | % solidos en volumen |
+| `solids_pct_from_vol_pct(solids_vol_pct=, solids_density_tm3=)` | % solidos en peso |
+| `solids_concentration_gpl(solids_pct=, solids_density_tm3=)` | g de solidos por litro de pulpa |
+| `solids_pct_from_concentration_gpl(solids_concentration_gpl=, solids_density_tm3=)` | % solidos en peso |
+
+### Granulometria (`metalurgia.core.psd`)
+
+| Funcion | Descripcion |
+|---|---|
+| `passing_size_um(sizes_um=, passing_pct=, percent_passing=, method="loglog")` | Pxx por interpolacion entre las mallas que lo encierran (`"loglog"`, `"semilog"`, `"linear"`) |
+| `rosin_rammler_passing_pct(size_um=, k_um=, n=)` | `100 (1 − exp(−(x/k)ⁿ))` |
+| `gaudin_schuhmann_passing_pct(size_um=, k_um=, m=)` | `100 min(1, (x/k)ᵐ)` |
+| `fit_rosin_rammler(sizes_um=, passing_pct=)` | `RosinRammlerFit(k_um, n, r_squared, n_points)` |
+| `fit_gaudin_schuhmann(sizes_um=, passing_pct=)` | `GaudinSchuhmannFit(k_um, m, r_squared, n_points)` |
+
+Fichas de modelo (en ingles): [`core.psd.interpolation`](../models/core.psd.interpolation.md),
+[`core.psd.rosin_rammler`](../models/core.psd.rosin_rammler.md),
+[`core.psd.gaudin_schuhmann`](../models/core.psd.gaudin_schuhmann.md).
+
+---
+
+## Modulo conversions (unidades)
+
+Conversiones explicitas de unidades (argumentos por nombre), con factores construidos
+desde las definiciones exactas de cada unidad (NIST SP 811): `inches_to_um`,
+`um_to_inches`, `inches_to_m`, `m_to_inches`, `feet_to_m`, `m_to_feet`, `mm_to_um`,
+`um_to_mm`, `tyler_mesh_to_um`, `um_to_tyler_mesh`, `psi_to_kpa`, `kpa_to_psi`,
+`bar_to_kpa`, `kpa_to_bar`, `usgpm_to_m3h`, `m3h_to_usgpm`, `short_tph_to_tph`,
+`tph_to_short_tph`, `hp_to_kw`, `kw_to_hp`, `kwh_per_short_ton_to_kwht`,
+`kwht_to_kwh_per_short_ton`.
+
+```pycon
+>>> from metalurgia import conversions
+>>> print(conversions.feet_to_m(feet=18), round(conversions.usgpm_to_m3h(usgpm=5000), 1))
+5.486400000000001 1135.6
+>>> print(conversions.um_to_tyler_mesh(size_um=147), round(conversions.kwh_per_short_ton_to_kwht(kwh_per_short_ton=13), 3))
+100.0 14.33
+
+```
+
+Las funciones de pulpa de v0.1 que siguen (`solids_to_density`, `density_to_solids`)
+son envoltorios delgados sobre `metalurgia.core.pulp`, con su firma posicional de
+siempre.
+
 ## Modulo conversions
 
 Funciones de conversion entre representaciones de pulpa y calculo de nivel de carga de molino.
 
-```python
-from metalurgia.conversions import solids_to_density, density_to_solids, mill_charge_level
+```pycon
+>>> from metalurgia.conversions import solids_to_density, density_to_solids, mill_charge_level
+
 ```
 
 ### `solids_to_density`
@@ -53,8 +189,9 @@ def solids_to_density(specific_gravity: float, percent_solids: float) -> float
 
 **Ejemplo:**
 
-```python
-densidad = solids_to_density(2.7, 65)
+```pycon
+>>> densidad = solids_to_density(2.7, 65)
+
 ```
 
 ---
@@ -78,8 +215,9 @@ def density_to_solids(specific_gravity: float, pulp_density: float) -> float
 
 **Ejemplo:**
 
-```python
-porcentaje = density_to_solids(2.7, 1.8)
+```pycon
+>>> porcentaje = density_to_solids(2.7, 1.8)
+
 ```
 
 ---
@@ -103,8 +241,9 @@ def mill_charge_level(free_height: float, diameter: float) -> float
 
 **Ejemplo:**
 
-```python
-nivel = mill_charge_level(1.2, 3.6)
+```pycon
+>>> nivel = mill_charge_level(1.2, 3.6)
+
 ```
 
 ---
@@ -113,8 +252,9 @@ nivel = mill_charge_level(1.2, 3.6)
 
 Calculo de recuperacion metalurgica.
 
-```python
-from metalurgia.recovery import metal_recovery
+```pycon
+>>> from metalurgia.recovery import metal_recovery
+
 ```
 
 ### `metal_recovery`
@@ -137,8 +277,9 @@ def metal_recovery(feed_assay: float, tail_assay: float, concentrate_assay: floa
 
 **Ejemplo:**
 
-```python
-recuperacion = metal_recovery(1.5, 0.1, 25.0)
+```pycon
+>>> recuperacion = metal_recovery(1.5, 0.1, 25.0)
+
 ```
 
 ---
@@ -147,8 +288,9 @@ recuperacion = metal_recovery(1.5, 0.1, 25.0)
 
 Funciones para el calculo de carga circulante y balance de hidrociclones.
 
-```python
-from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
+```pycon
+>>> from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
+
 ```
 
 ### `circulating_load`
@@ -171,8 +313,9 @@ def circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float)
 
 **Ejemplo:**
 
-```python
-cc = circulating_load(30, 70, 45)
+```pycon
+>>> cc = circulating_load(30, 70, 45)
+
 ```
 
 ---
@@ -206,12 +349,14 @@ def hydrocyclone_balance(
 
 **Ejemplo:**
 
-```python
-resultado = hydrocyclone_balance(
-    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
-)
-print(resultado.circulating_load)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = hydrocyclone_balance(
+...     100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+... )
+>>> print(resultado.circulating_load)
+1.3999999999999997
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
@@ -220,12 +365,13 @@ df = resultado.to_dataframe()
 
 Funciones para realizar balances metalurgicos en plantas de concentracion con uno, dos o tres concentrados.
 
-```python
-from metalurgia.concentration import (
-    balance_1_concentrate,
-    balance_2_concentrates,
-    balance_3_concentrates,
-)
+```pycon
+>>> from metalurgia.concentration import (
+...     balance_1_concentrate,
+...     balance_2_concentrates,
+...     balance_3_concentrates,
+... )
+
 ```
 
 ### `balance_1_concentrate`
@@ -259,12 +405,13 @@ def balance_1_concentrate(
 
 **Ejemplo:**
 
-```python
-resultado = balance_1_concentrate(
-    1000, feed_humidity=8, element="Cu",
-    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
-)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = balance_1_concentrate(
+...     1000, feed_humidity=8, element="Cu",
+...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+... )
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
@@ -302,17 +449,18 @@ def balance_2_concentrates(
 
 **Ejemplo:**
 
-```python
-resultado = balance_2_concentrates(
-    feed_tons=5000,
-    feed_humidity=6,
-    elements=("Cu", "Zn"),
-    feed_assays=(1.2, 3.5),
-    conc1_assays=(28.0, 2.0),
-    conc2_assays=(1.5, 55.0),
-    tail_assays=(0.08, 0.3),
-)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = balance_2_concentrates(
+...     feed_tons=5000,
+...     feed_humidity=6,
+...     elements=("Cu", "Zn"),
+...     feed_assays=(1.2, 3.5),
+...     conc1_assays=(28.0, 2.0),
+...     conc2_assays=(1.5, 55.0),
+...     tail_assays=(0.08, 0.3),
+... )
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
@@ -351,17 +499,19 @@ def balance_3_concentrates(
 
 **Ejemplo:**
 
-```python
-resultado = balance_3_concentrates(
-    feed_tons=10000,
-    elements=("Cu", "Pb", "Zn"),
-    feed_assays=(0.8, 2.5, 5.0),
-    conc1_assays=(25.0, 1.0, 2.0),
-    conc2_assays=(0.5, 65.0, 3.0),
-    conc3_assays=(1.0, 1.5, 55.0),
-    tail_assays=(0.05, 0.2, 0.3),
-)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = balance_3_concentrates(
+...     feed_tons=10000,
+...     feed_humidity=8,
+...     elements=("Cu", "Pb", "Zn"),
+...     feed_assays=(0.8, 2.5, 5.0),
+...     conc1_assays=(25.0, 1.0, 2.0),
+...     conc2_assays=(0.5, 65.0, 3.0),
+...     conc3_assays=(1.0, 1.5, 55.0),
+...     tail_assays=(0.05, 0.2, 0.3),
+... )
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
@@ -372,8 +522,9 @@ Funciones para el balance de circuitos de molienda. Se divide en tres submodulos
 
 ### Circuito directo
 
-```python
-from metalurgia.grinding.direct import direct_circuit_balance
+```pycon
+>>> from metalurgia.grinding.direct import direct_circuit_balance
+
 ```
 
 #### `direct_circuit_balance`
@@ -409,21 +560,24 @@ def direct_circuit_balance(
 
 **Ejemplo:**
 
-```python
-resultado = direct_circuit_balance(
-    200, moisture=5, specific_gravity=2.7,
-    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
-)
-print(resultado.circulating_load)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = direct_circuit_balance(
+...     200, moisture=5, specific_gravity=2.7,
+...     sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+... )
+>>> print(resultado.circulating_load)
+1.3999999999999997
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
 
 ### Circuito inverso
 
-```python
-from metalurgia.grinding.reverse import reverse_circuit_balance
+```pycon
+>>> from metalurgia.grinding.reverse import reverse_circuit_balance
+
 ```
 
 #### `reverse_circuit_balance`
@@ -459,20 +613,22 @@ def reverse_circuit_balance(
 
 **Ejemplo:**
 
-```python
-resultado = reverse_circuit_balance(
-    200, moisture=5, specific_gravity=2.7,
-    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
-)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = reverse_circuit_balance(
+...     200, moisture=5, specific_gravity=2.7,
+...     sol_overflow=30, sol_underflow=70, sol_feed=50, sol_discharge=68,
+... )
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
 
 ### Circuito SAG
 
-```python
-from metalurgia.grinding.sag import sag_circuit_balance
+```pycon
+>>> from metalurgia.grinding.sag import sag_circuit_balance
+
 ```
 
 #### `sag_circuit_balance`
@@ -514,20 +670,21 @@ def sag_circuit_balance(
 
 **Ejemplo:**
 
-```python
-resultado = sag_circuit_balance(
-    fresh_charge=1500,
-    moisture=4,
-    specific_gravity=2.75,
-    sag_solid_discharge=80,
-    cc_pebbles=50,
-    moisture_pebbles=3,
-    sol_overflow=30,
-    sol_underflow=70,
-    sol_feed=45,
-    sol_discharge=75,
-)
-df = resultado.to_dataframe()
+```pycon
+>>> resultado = sag_circuit_balance(
+...     fresh_charge=1500,
+...     moisture=4,
+...     specific_gravity=2.75,
+...     sag_solid_discharge=80,
+...     cc_pebbles=50,
+...     moisture_pebbles=3,
+...     sol_overflow=30,
+...     sol_underflow=70,
+...     sol_feed=50,
+...     sol_discharge=68,
+... )
+>>> df = resultado.to_dataframe()
+
 ```
 
 ---
@@ -552,10 +709,10 @@ Energia especifica para moler de F80 a P80 (tercera teoria de Bond): W = Wi·(10
 
 **Retorno:** `float` — Energia especifica W (kWh/t).
 
-```python
-from metalurgia import bond_specific_energy
+```pycon
+>>> from metalurgia import bond_specific_energy
+>>> w = bond_specific_energy(work_index=16.1, f80=1000, p80=212)  # 5.97 kWh/t
 
-w = bond_specific_energy(work_index=16.1, f80=1000, p80=212)  # 5.97 kWh/t
 ```
 
 ---
@@ -590,10 +747,10 @@ operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80: fl
 
 Indice de trabajo operativo real de un circuito (GMG ec. 2): Wio = W / (10/√P80 − 10/√F80).
 
-```python
-from metalurgia import operating_work_index
+```pycon
+>>> from metalurgia import operating_work_index
+>>> wio = operating_work_index(3150, 450, f80=2500, p80=212)  # 14.4 kWh/t
 
-wio = operating_work_index(3150, 450, f80=2500, p80=212)  # 14.4 kWh/t
 ```
 
 ---
@@ -623,10 +780,10 @@ Indice de trabajo de molino de bolas a partir del ensayo estandar de moliendabil
 | `f80` | `float` | Tamano al 80% pasante de la alimentacion del ensayo (micrones) |
 | `p80` | `float` | Tamano al 80% pasante del producto del ensayo (micrones) |
 
-```python
-from metalurgia import bond_ball_mill_work_index
+```pycon
+>>> from metalurgia import bond_ball_mill_work_index
+>>> wi = bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80)  # 11.0 kWh/t
 
-wi = bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80)  # 11.0 kWh/t
 ```
 
 ---
@@ -649,10 +806,10 @@ mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float
 
 Velocidad critica de un molino rotatorio: Nc = 42.3/√(D − d) rpm. Los molinos operan tipicamente al 65–80% de la velocidad critica.
 
-```python
-from metalurgia import mill_critical_speed
+```pycon
+>>> from metalurgia import mill_critical_speed
+>>> nc = mill_critical_speed(diameter=0.5, media_diameter=0.04)  # 62.4 rpm
 
-nc = mill_critical_speed(diameter=0.5, media_diameter=0.04)  # 62.4 rpm
 ```
 
 ---
@@ -696,11 +853,12 @@ Ajusta el modelo clasico de primer orden de Garcia-Zuniga (1935) a datos de flot
 
 **Retorno:** [`FlotationKineticsResult`](#flotationkineticsresult)
 
-```python
-from metalurgia import fit_garcia_zuniga
+```pycon
+>>> from metalurgia import fit_garcia_zuniga
+>>> ajuste = fit_garcia_zuniga([0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5])
+>>> print(f"Rmax={ajuste.r_max:.1f}%, k={ajuste.k:.2f} 1/min, R2={ajuste.r_squared:.4f}")
+Rmax=86.2%, k=0.73 1/min, R2=0.9972
 
-ajuste = fit_garcia_zuniga([0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5])
-print(f"Rmax={ajuste.r_max:.1f}%, k={ajuste.k:.2f} 1/min, R2={ajuste.r_squared:.4f}")
 ```
 
 ---
@@ -723,11 +881,11 @@ bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
 
 Recuperacion de un banco de N celdas de flotacion perfectamente mezcladas en serie (modelo tanks-in-series): R = 1 − (1 + k·τ/N)^(−N), donde τ es el tiempo de residencia **total** del banco. Para una celda se reduce a R = kτ/(1+kτ); al crecer N se aproxima al limite de flujo piston 1 − e^(−kτ).
 
-```python
-from metalurgia import bank_recovery
+```pycon
+>>> from metalurgia import bank_recovery
+>>> r1 = bank_recovery(k=1.0, residence_time=4.0)             # 80.0 %
+>>> r4 = bank_recovery(k=1.0, residence_time=4.0, n_cells=4)  # 93.75 %
 
-r1 = bank_recovery(k=1.0, residence_time=4.0)             # 80.0 %
-r4 = bank_recovery(k=1.0, residence_time=4.0, n_cells=4)  # 93.75 %
 ```
 
 ---
@@ -740,8 +898,9 @@ Clases de datos utilizadas como valores de retorno por las funciones de balance.
 
 Representa un flujo de pulpa con todas sus propiedades fisicas.
 
-```python
-from metalurgia._types import StreamBalance
+```pycon
+>>> from metalurgia._types import StreamBalance
+
 ```
 
 **Atributos:**
@@ -764,9 +923,15 @@ from metalurgia._types import StreamBalance
 
 **Ejemplo:**
 
-```python
-serie = flujo.to_series("Alimentacion")
-print(serie)
+```pycon
+>>> from metalurgia import hydrocyclone_balance
+>>> flujo = hydrocyclone_balance(
+...     feed_tph=100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+... ).feed
+>>> serie = flujo.to_series("Alimentacion")
+>>> print(serie.shape)
+(7,)
+
 ```
 
 ---
@@ -775,8 +940,9 @@ print(serie)
 
 Resultado del balance de un hidrociclon. Contiene los tres flujos principales y la carga circulante.
 
-```python
-from metalurgia._types import HydrocycloneResult
+```pycon
+>>> from metalurgia._types import HydrocycloneResult
+
 ```
 
 **Atributos:**
@@ -796,12 +962,14 @@ from metalurgia._types import HydrocycloneResult
 
 **Ejemplo:**
 
-```python
-resultado = hydrocyclone_balance(
-    100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
-)
-df = resultado.to_dataframe()
-print(df)
+```pycon
+>>> resultado = hydrocyclone_balance(
+...     100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
+... )
+>>> df = resultado.to_dataframe()
+>>> df.shape
+(7, 3)
+
 ```
 
 ---
@@ -810,8 +978,9 @@ print(df)
 
 Representa un flujo dentro de un balance de concentracion (alimentacion, concentrado o cola).
 
-```python
-from metalurgia._types import ConcentrateStream
+```pycon
+>>> from metalurgia._types import ConcentrateStream
+
 ```
 
 **Atributos:**
@@ -827,13 +996,26 @@ from metalurgia._types import ConcentrateStream
 
 **Ejemplo:**
 
-```python
-for stream in resultado.streams:
-    # ratio es None para la alimentacion (Feed) y la cola (Tail)
-    razon = f", Razon: {stream.ratio:.2f}" if stream.ratio is not None else ""
-    print(f"{stream.name}: {stream.mass_tons:.1f} t{razon}")
-    for elem, ley in stream.assays.items():
-        print(f"  {elem}: {ley:.2f}% (Dist: {stream.distributions[elem]:.1f}%)")
+```pycon
+>>> from metalurgia import balance_1_concentrate
+>>> resultado = balance_1_concentrate(
+...     feed_tons=1000, feed_humidity=8, element="Cu",
+...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+... )
+>>> for stream in resultado.streams:
+...     # ratio es None para la alimentacion (Feed) y la cola (Tail)
+...     razon = f", Razon: {stream.ratio:.2f}" if stream.ratio is not None else ""
+...     print(f"{stream.name}: {stream.mass_tons:.1f} t{razon}")
+...     for elem, ley in stream.assays.items():
+...         print(f"  {elem}: {ley:.2f}% (Dist: {stream.distributions[elem]:.1f}%)")
+...
+Feed: 920.0 t
+  Cu: 1.50% (Dist: 100.0%)
+Concentrate: 51.7 t, Razon: 17.79
+  Cu: 25.00% (Dist: 93.7%)
+Tail: 868.3 t
+  Cu: 0.10% (Dist: 6.3%)
+
 ```
 
 ---
@@ -842,8 +1024,9 @@ for stream in resultado.streams:
 
 Resultado de un balance de concentracion. Contiene la lista de flujos y el tonelaje seco de alimentacion.
 
-```python
-from metalurgia._types import ConcentrateResult
+```pycon
+>>> from metalurgia._types import ConcentrateResult
+
 ```
 
 **Atributos:**
@@ -861,13 +1044,15 @@ from metalurgia._types import ConcentrateResult
 
 **Ejemplo:**
 
-```python
-resultado = balance_1_concentrate(
-    1000, feed_humidity=8, element="Cu",
-    feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
-)
-df = resultado.to_dataframe()
-print(df)
+```pycon
+>>> resultado = balance_1_concentrate(
+...     1000, feed_humidity=8, element="Cu",
+...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+... )
+>>> df = resultado.to_dataframe()
+>>> df.shape
+(3, 6)
+
 ```
 
 ---
@@ -876,8 +1061,9 @@ print(df)
 
 Resultado del balance de un circuito de molienda. Contiene un diccionario de flujos y la carga circulante.
 
-```python
-from metalurgia._types import GrindingCircuitResult
+```pycon
+>>> from metalurgia._types import GrindingCircuitResult
+
 ```
 
 **Atributos:**
@@ -895,19 +1081,20 @@ from metalurgia._types import GrindingCircuitResult
 
 **Ejemplo:**
 
-```python
-resultado = direct_circuit_balance(
-    200, moisture=5, specific_gravity=2.7,
-    sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
-)
+```pycon
+>>> resultado = direct_circuit_balance(
+...     200, moisture=5, specific_gravity=2.7,
+...     sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
+... )
+>>> # Acceder a un flujo especifico
+>>> descarga = resultado.streams["Mill Discharge"]
+>>> print(f"Descarga del molino: {descarga.ore_tph:.1f} tph, Densidad: {descarga.density:.2f} t/m3")
+Descarga del molino: 456.0 tph, Densidad: 1.89 t/m3
+>>> # Balance completo
+>>> df = resultado.to_dataframe()
+>>> df.shape
+(7, 8)
 
-# Acceder a un flujo especifico
-descarga = resultado.streams["Mill Discharge"]
-print(f"Descarga del molino: {descarga.ore_tph:.1f} tph, Densidad: {descarga.density:.2f} t/m3")
-
-# Balance completo
-df = resultado.to_dataframe()
-print(df)
 ```
 
 ---
@@ -916,8 +1103,9 @@ print(df)
 
 Funciones y clases para analisis granulometrico, ajuste de modelos de distribucion de tamano de particula. La libreria no genera graficos (ver ROADMAP seccion 1); los datos de la curva se grafican con herramientas propias.
 
-```python
-from metalurgia import GranulometricCurve, fit_rosin_rammler, fit_gaudin_schumann
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_rosin_rammler, fit_gaudin_schumann
+
 ```
 
 ### `GranulometricCurve`
@@ -946,18 +1134,21 @@ Lanza `ValueError` si hay menos de 3 o mas de 25 mallas, longitudes diferentes, 
 | `d80(method="loglog")` | `float` | Tamano al 80% pasante (F80 para alimentacion, P80 para producto) |
 | `d50(method="loglog")` | `float` | Tamano mediano (50% pasante) |
 
-`method` selecciona el espacio de interpolacion: `"loglog"` (por defecto — lineal en log tamano vs log porcentaje pasante, consistente con la tradicion Bond / Gaudin-Schumann de graficar las distribuciones como rectas en papel log-log), `"semilog"` (log tamano vs porcentaje) o `"linear"`. La guia GMG de Eficiencia Bond (2021) deja el metodo de interpolacion a criterio de cada laboratorio, por eso aqui la eleccion es explicita. Extrapolar fuera del rango medido lanza `ValueError`.
+`method` selecciona el espacio de interpolacion: `"loglog"` (por defecto — lineal en log tamano vs log porcentaje pasante, consistente con la tradicion Bond / Gaudin-Schumann de graficar las distribuciones como rectas en papel log-log), `"semilog"` (log tamano vs porcentaje) o `"linear"`. El metodo por defecto y su justificacion estan en la ficha [`core.psd.interpolation`](../models/core.psd.interpolation.md). Extrapolar fuera del rango medido lanza `ValueError`.
 
-```python
-from metalurgia import GranulometricCurve
+```pycon
+>>> from metalurgia import GranulometricCurve
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> print(f"P80 = {curve.d80():.0f} um")
+P80 = 2235 um
+>>> print(f"D50 = {curve.d50():.0f} um")
+D50 = 711 um
+>>> print(f"D25 = {curve.d_size(25):.0f} um")
+D25 = 249 um
 
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-print(f"P80 = {curve.d80():.0f} um")
-print(f"D50 = {curve.d50():.0f} um")
-print(f"D25 = {curve.d_size(25):.0f} um")
 ```
 
 ---
@@ -980,15 +1171,16 @@ def fit_rosin_rammler(curve: GranulometricCurve) -> RosinRammlerResult
 
 **Ejemplo:**
 
-```python
-from metalurgia import GranulometricCurve, fit_rosin_rammler
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_rosin_rammler
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> result = fit_rosin_rammler(curve)
+>>> print(f"k={result.k:.1f}, n={result.n:.3f}, R²={result.r_squared:.4f}")
+k=1297.2, n=0.896, R²=0.9854
 
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-result = fit_rosin_rammler(curve)
-print(f"k={result.k:.1f}, n={result.n:.3f}, R²={result.r_squared:.4f}")
 ```
 
 ---
@@ -1011,15 +1203,16 @@ def fit_gaudin_schumann(curve: GranulometricCurve) -> GaudinSchumannResult
 
 **Ejemplo:**
 
-```python
-from metalurgia import GranulometricCurve, fit_gaudin_schumann
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_gaudin_schumann
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> result = fit_gaudin_schumann(curve)
+>>> print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
+k=4028.2, m=0.638, R²=0.9128
 
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-result = fit_gaudin_schumann(curve)
-print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
 ```
 
 ---
@@ -1028,8 +1221,9 @@ print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
 
 Resultado del ajuste de un modelo Rosin-Rammler.
 
-```python
-from metalurgia._types import RosinRammlerResult
+```pycon
+>>> from metalurgia._types import RosinRammlerResult
+
 ```
 
 **Atributos:**
@@ -1057,8 +1251,9 @@ from metalurgia._types import RosinRammlerResult
 
 Resultado del ajuste de un modelo Gaudin-Schumann.
 
-```python
-from metalurgia._types import GaudinSchumannResult
+```pycon
+>>> from metalurgia._types import GaudinSchumannResult
+
 ```
 
 **Atributos:**
