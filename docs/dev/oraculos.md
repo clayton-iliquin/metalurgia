@@ -41,6 +41,9 @@ entrada y de resultado:
   herramienta verifica que el nombre del archivo coincida.
 - Tolerancias por defecto (ROADMAP 6.4): relativa 1e-6 si es un cálculo explícito, 1e-3 si
   es iterativo.
+- Claves de tolerancia permitidas (ROADMAP 6.3): `rel` (una sola tolerancia relativa
+  para todas las salidas), `flows_rel`, `psd_abs_pct`, `p80_rel` y `power_rel`. Una clave
+  distinta hace fallar la extracción y la carga del caso en los tests.
 - Para identificar las celdas, se abre la planilla en Excel o se recorren sus celdas con
   openpyxl, fuera del repositorio. Las celdas de entrada suelen ser constantes y las de
   resultado, fórmulas.
@@ -54,8 +57,8 @@ python tools/oracle/extract_molycop.py \
 ```
 
 Opciones: `-o RUTA` (por defecto `tests/data/oracle/molycop/<id>.json`), `--id`,
-`--description` y `--extracted-on AAAA-MM-DD`. El JSON resultante agrega `source_cells`,
-que registra la hoja y la celda de origen de cada valor.
+`--description` y `--extracted-on AAAA-MM-DD`. El JSON resultante agrega el campo
+opcional `source_cells` (ROADMAP 6.3). En Moly-Cop registra la hoja!celda de cada valor.
 
 ### 3. Casos nuevos
 

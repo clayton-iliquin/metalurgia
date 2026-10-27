@@ -51,13 +51,15 @@ class TestReference:
     verification; see docs/references.md, WILLS2016). The expected values are built
     from the definitions of pulp density (total mass / total volume) and percent solids
     (solids mass / pulp mass) in exact rational arithmetic, independently of the
-    harmonic-mean formula used by the functions. Replace with a published example in H1.
+    harmonic-mean formula used by the functions. The case is deliberately different
+    from the Moly-Cop base case used by TestOracle. To be replaced by a published worked
+    example in H1.
     """
 
-    # 100 t of dry solids of specific gravity 2.8 mixed with 70 m³ (= 70 t) of water.
-    SOLIDS_T = Fraction(100)
-    WATER_T = Fraction(70)
-    SG = Fraction(28, 10)
+    # 1000 t of dry solids of specific gravity 3.2 mixed with 600 m³ (= 600 t) of water.
+    SOLIDS_T = Fraction(1000)
+    WATER_T = Fraction(600)
+    SG = Fraction(32, 10)
 
     def _expected(self) -> tuple[float, float]:
         pulp_t = self.SOLIDS_T + self.WATER_T
@@ -65,7 +67,7 @@ class TestReference:
         return float(pulp_t / pulp_m3), float(100 * self.SOLIDS_T / pulp_t)
 
     def test_density_from_definition(self) -> None:
-        density, pct = self._expected()  # 1.608108... t/m³ at 58.8235... % solids
+        density, pct = self._expected()  # 1600/912.5 = 1.75342... t/m³ at 62.5 % solids
         assert solids_to_density(float(self.SG), pct) == pytest.approx(density, rel=1e-12)
 
     def test_solids_from_definition(self) -> None:

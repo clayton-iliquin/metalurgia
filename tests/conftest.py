@@ -52,6 +52,9 @@ ORACLE_CASE_KEYS = frozenset(
         "notes",
     }
 )
+# Tolerance keys allowed in an oracle case (ROADMAP 6.3): `rel` for a single relative
+# tolerance on every output, or the per-quantity keys.
+ORACLE_TOLERANCE_KEYS = frozenset({"rel", "flows_rel", "psd_abs_pct", "p80_rel", "power_rel"})
 
 # --------------------------------------------------------------------------- hypothesis
 # `dev` keeps the local loop fast; `ci` explores more and never fails on timing.
@@ -95,7 +98,8 @@ def load_oracle_cases(tool: str, model_id: str | None = None) -> list[dict[str, 
         The cases, sorted by file name.
 
     Raises:
-        ValueError: If a case file lacks one of the keys required by ROADMAP 6.3.
+        ValueError: If a case file lacks one of the keys required by ROADMAP 6.3 or uses
+            a tolerance key that is not allowed.
     """
     cases = []
     for path in sorted((ORACLE_DIR / tool).glob("*.json")):
@@ -105,6 +109,9 @@ def load_oracle_cases(tool: str, model_id: str | None = None) -> list[dict[str, 
         missing = ORACLE_CASE_KEYS - case.keys()
         if missing:
             raise ValueError(f"oracle case {path} is missing keys: {sorted(missing)}")
+        unknown = set(case["tolerances"]) - ORACLE_TOLERANCE_KEYS
+        if unknown:
+            raise ValueError(f"oracle case {path} has unknown tolerance keys: {sorted(unknown)}")
         if model_id is None or case["model_id"] == model_id:
             cases.append(case)
     return cases

@@ -134,6 +134,21 @@ class TestLoadSpec:
         with pytest.raises(tool.ExtractionError, match="inputs.x"):
             tool.load_spec(_write_spec(tmp_path, spec))
 
+    def test_unknown_tolerance_key(self, tmp_path: Path) -> None:
+        spec = _spec(tolerances={"abs": 1e-6})
+        with pytest.raises(tool.ExtractionError, match="unknown tolerance keys"):
+            tool.load_spec(_write_spec(tmp_path, spec))
+
+    def test_tolerance_vocabulary_matches_roadmap(self) -> None:
+        # ROADMAP 6.3; tests/conftest.py checks the stored cases against the same set.
+        assert tool.TOLERANCE_KEYS == {
+            "rel",
+            "flows_rel",
+            "psd_abs_pct",
+            "p80_rel",
+            "power_rel",
+        }
+
     def test_repository_specs_are_valid(self) -> None:
         specs = sorted(SPECS_DIR.glob("*.json"))
         assert specs, "no specs in tools/oracle/specs"

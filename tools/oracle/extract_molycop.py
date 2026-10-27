@@ -47,6 +47,9 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT_DIR = REPO_ROOT / "tests" / "data" / "oracle" / "molycop"
 
 _REQUIRED_SPEC_KEYS = ("id", "source_file", "model_id", "inputs", "expected", "tolerances")
+# Tolerance keys allowed in an oracle case (ROADMAP 6.3): `rel` for a single relative
+# tolerance on every output, or the per-quantity keys.
+TOLERANCE_KEYS = frozenset({"rel", "flows_rel", "psd_abs_pct", "p80_rel", "power_rel"})
 
 
 class ExtractionError(Exception):
@@ -63,12 +66,19 @@ def load_spec(path: Path) -> dict[str, Any]:
         The spec as a dictionary.
 
     Raises:
-        ExtractionError: If a required key is missing or a cell reference is malformed.
+        ExtractionError: If a required key is missing, a tolerance key is not allowed or a
+            cell reference is malformed.
     """
     spec = json.loads(path.read_text(encoding="utf-8"))
     missing = [key for key in _REQUIRED_SPEC_KEYS if key not in spec]
     if missing:
         raise ExtractionError(f"spec {path} is missing keys: {missing}")
+    unknown = set(spec["tolerances"]) - TOLERANCE_KEYS
+    if unknown:
+        raise ExtractionError(
+            f"spec {path} has unknown tolerance keys {sorted(unknown)}; "
+            f"allowed: {sorted(TOLERANCE_KEYS)}"
+        )
     for group in ("inputs", "expected"):
         refs = spec[group]
         if not isinstance(refs, Mapping) or not refs:
