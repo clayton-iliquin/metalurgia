@@ -98,7 +98,8 @@ def passing_size_um(
             the target is not bracketed by the measured points.
 
     References:
-        Model card ``docs/models/core.psd.interpolation.md``.
+        KING2012, ch. 2; WILLS2016, ch. 4 (pending verification); MC3 (observed
+        behaviour). Model card ``docs/models/core.psd.interpolation.md``.
 
     Examples:
         >>> round(passing_size_um(sizes_um=[1000, 500, 250], passing_pct=[95, 70, 40],
@@ -152,7 +153,8 @@ def rosin_rammler_passing_pct(
         A float for a scalar ``size_um``, otherwise a numpy array.
 
     References:
-        Model card ``docs/models/core.psd.rosin_rammler.md``.
+        ROSIN1933; KING2012, ch. 2 (pending verification). Model card
+        ``docs/models/core.psd.rosin_rammler.md``.
 
     Examples:
         >>> round(rosin_rammler_passing_pct(size_um=500.0, k_um=500.0, n=1.2), 2)
@@ -174,7 +176,8 @@ def gaudin_schuhmann_passing_pct(
     of the distribution on log-log axes.
 
     References:
-        Model card ``docs/models/core.psd.gaudin_schuhmann.md``.
+        GAUDIN1926; SCHUHMANN1940; KING2012, ch. 2 (pending verification). Model
+        card ``docs/models/core.psd.gaudin_schuhmann.md``.
 
     Examples:
         >>> round(gaudin_schuhmann_passing_pct(size_um=1000.0, k_um=2000.0, m=0.85), 2)
@@ -337,7 +340,8 @@ def fit_rosin_rammler(
             size).
 
     References:
-        Model card ``docs/models/core.psd.rosin_rammler.md``.
+        ROSIN1933; KING2012, ch. 2 (pending verification). Model card
+        ``docs/models/core.psd.rosin_rammler.md``.
 
     Examples:
         >>> fit = fit_rosin_rammler(sizes_um=[100, 300, 1000],
@@ -387,7 +391,8 @@ def fit_gaudin_schuhmann(
             the fitted slope is not positive.
 
     References:
-        Model card ``docs/models/core.psd.gaudin_schuhmann.md``.
+        GAUDIN1926; SCHUHMANN1940; KING2012, ch. 2 (pending verification). Model
+        card ``docs/models/core.psd.gaudin_schuhmann.md``.
 
     Examples:
         >>> fit = fit_gaudin_schuhmann(sizes_um=[300, 600, 1200],

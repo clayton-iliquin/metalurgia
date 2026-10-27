@@ -63,6 +63,9 @@ pip install -e ".[dev,pandas]"       # desde la raíz del repositorio
 `Stream`, parámetros y resultados implementan `to_dict()` / `from_dict()` con JSON puro:
 solo `dict`, `list`, `str`, `float`, `int`, `bool` y `None`, sin arrays de numpy ni
 objetos. Cada clase serializable tiene un test de ida y vuelta (`from_dict(x.to_dict()) == x`).
+`Stream` compara con `==` exacto y ofrece `isclose()` para comparar con tolerancia
+(registro [007](../decisions/007-diseno-stream.md)); las pruebas de invariantes usan
+`isclose()`.
 La exportación a pandas, si existe, importa pandas con `metalurgia._optional.import_pandas()`.
 
 ## 6. Tests
@@ -79,7 +82,7 @@ class TestInvariants: ...      # hypothesis
 @pytest.mark.reference
 class TestReference: ...       # cita fuente, página y número de ejemplo
 
-@pytest.mark.oracle(tool="molycop", model_id="conversions.slurry")
+@pytest.mark.oracle(tool="molycop", model_id="core.pulp")
 class TestOracle:              # parametrizado con los JSON del modelo
     def test_x(self, oracle_case): ...
 
@@ -90,10 +93,16 @@ class TestValidity: ...
 class TestRegression: ...      # usa el fixture regression_snapshot
 ```
 
-- La capa `docs` está formada por los doctests de los docstrings. `--doctest-modules` los
-  recoge y `conftest.py` les asigna el marcador `docs`.
-- Ejemplo completo de todas las capas: `tests/test_conversions_slurry.py`, con la
-  regresión en `tests/grinding/test_direct.py`.
+- La capa `docs` está formada por los doctests de los docstrings (`--doctest-modules`) y
+  por los ejemplos de las guías `docs/en|es/*.md` y de los README (`--doctest-glob=*.md`;
+  `docs/` y los README están en `testpaths`). `conftest.py` les asigna el marcador `docs`
+  y, si pandas no está instalado, salta uno a uno los ejemplos que lo necesitan. En
+  Markdown, un ejemplo se escribe como transcripción de consola (```` ```pycon ```` con
+  `>>>` y la salida real) y el bloque termina con una línea en blanco antes del cierre
+  ```` ``` ````, para que doctest no tome el cierre como salida esperada.
+- Ejemplo completo de todas las capas: `tests/core/test_pulp.py`; de un modelo con
+  oráculo de varias planillas, `tests/core/test_stream.py`; la regresión en
+  `tests/grinding/test_direct.py`.
 - Datos: `tests/data/oracle/<herramienta>/*.json` (formato de ROADMAP 6.3, plantilla en
   `tests/data/oracle/_template.json`) y `tests/data/regression/*.json`.
 - `--strict-markers` está activo: un marcador mal escrito es un error. Los marcadores
@@ -116,7 +125,7 @@ pytest -m invariants                     # una capa en toda la librería
 pytest -m "reference or oracle"
 pytest -m "not legacy"                   # solo tests v2
 pytest -m "not slow"
-pytest tests/test_conversions_slurry.py  # un modelo en todas sus capas
+pytest tests/core/test_pulp.py           # un modelo en todas sus capas
 HYPOTHESIS_PROFILE=ci pytest -m invariants   # perfil de CI (más ejemplos, sin deadline)
 pytest --cov=metalurgia --cov-report=term-missing
 ```

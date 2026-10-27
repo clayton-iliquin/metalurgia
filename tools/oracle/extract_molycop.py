@@ -22,7 +22,7 @@ Spec format::
     {
       "id": "MC3-Slurries-001",
       "source_file": "Utilities/Utilities_Slurries.xlsx",
-      "model_id": "conversions.slurry",
+      "model_id": "core.pulp",
       "description": "...",
       "inputs":   {"<name>": {"sheet": "<sheet title>", "cell": "K6"}, ...},
       "expected": {"<name>": {"sheet": "<sheet title>", "cell": "E14"},

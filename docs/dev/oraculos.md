@@ -27,7 +27,7 @@ entrada y de resultado:
 {
   "id": "MC3-Slurries-Intensive-001",
   "source_file": "Utilities/Utilities_Slurries.xlsx",
-  "model_id": "conversions.slurry",
+  "model_id": "core.pulp",
   "description": "…",
   "inputs":   {"solids_density_tm3": {"sheet": "Intensive Properties", "cell": "K6"}},
   "expected": {"solids_pct_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E14"}},
@@ -36,6 +36,9 @@ entrada y de resultado:
 }
 ```
 
+- Cada entrada nombra una celda (`{"sheet": ..., "cell": "K6"}`, se extrae un número) o un
+  rango de una sola fila o columna (`{"sheet": ..., "range": "G26:G50"}`, se extrae una
+  lista de números en el orden de la hoja). Las granulometrías se extraen como rangos.
 - Los nombres siguen las convenciones de unidades (`_tm3`, `_pct`, `_um`…).
 - `source_file` es la ruta relativa a la carpeta raíz de tu copia de Moly-Cop Tools
   (`<MOLYCOP_DIR>`). La herramienta verifica que el nombre del archivo coincida.
@@ -79,10 +82,16 @@ Para generar otro caso con la misma planilla:
 4. Revisar el JSON (entradas coherentes con lo que se cambió) y versionarlo junto con el
    test que lo usa.
 
+Los pasos 1 y 2 pueden automatizarse con Excel por COM (Windows), siempre sobre una copia
+fuera del repositorio: abrir la copia, escribir las entradas, `CalculateFull()`, guardar y
+cerrar. Excel no abre archivos cuya ruta completa supera unos 218 caracteres (falla con
+"Unable to get the Open property"): conviene una carpeta de trabajo de ruta corta. En H1
+así se generaron los casos `-002` y `-003` de la tabla siguiente.
+
 ### 4. Usar el caso en un test
 
 ```python
-@pytest.mark.oracle(tool="molycop", model_id="conversions.slurry")
+@pytest.mark.oracle(tool="molycop", model_id="core.pulp")
 class TestOracle:
     def test_solids(self, oracle_case):
         ...
@@ -94,9 +103,22 @@ ROADMAP 6.3. Si la selección no encuentra ningún caso, la recolección falla.
 
 ### Casos extraídos
 
-| Id | Planilla | Hoja | Usado en |
-|---|---|---|---|
-| `MC3-Slurries-Intensive-001` | `Utilities/Utilities_Slurries.xlsx` | Intensive Properties | `tests/test_conversions_slurry.py` |
+Specs en `tools/oracle/specs/`. Los casos `-001` son el caso base de la planilla; los
+demás se generaron cambiando entradas en una copia (la descripción del caso dice cuáles).
+
+| Id | Planilla (`Utilities/`) | Hoja | `model_id` | Usado en |
+|---|---|---|---|---|
+| `MC3-StdSieve-001` | `Utilities_Std Sieve Series.xlsx` | Std Series | `core.size_series` | `tests/core/test_sizes.py` |
+| `MC3-Mixer-001` … `-003` | `Utilities_Mixer.xlsx` | Data_File | `core.stream.mix` | `tests/core/test_stream.py` |
+| `MC3-Splitter-001` … `-003` | `Utilities_Flow Splitter.xlsx` | Data_File | `core.stream.split` | `tests/core/test_stream.py` |
+| `MC3-Diluter-001` … `-003` | `Utilities_Diluter.xlsx` | Data_File | `core.stream.water` | `tests/core/test_stream.py` |
+| `MC3-Slurries-Intensive-001` … `-003` | `Utilities_Slurries.xlsx` | Intensive Properties | `core.pulp` | `tests/core/test_pulp.py` |
+| `MC3-Slurries-Extensive-001` | `Utilities_Slurries.xlsx` | Extensive Properties | `core.pulp` | `tests/core/test_pulp.py` |
+| `MC3-SizeDist-20-001`, `-002`, `MC3-SizeDist-25-001` | `Utilities_Size Distribution.xlsx` | Sieving Test_20/25 Screens | `core.psd.interpolation` | `tests/core/test_psd_interpolation.py` |
+| `MC3-SizeFit-001` | `Utilities_Size Distribution_Fit.xlsx` | Test1 | `core.psd.interpolation` | `tests/core/test_psd_interpolation.py` |
+| `MC3-GGSRR-20-GGS-001`, `MC3-GGSRR-25-GGS-001`, `-002` | `Utilities_Size Distribution GGS-RR.xlsx` | Sieving Test_20/25 Screens, Model GGS | `core.psd.gaudin_schuhmann` | `tests/core/test_psd_gaudin_schuhmann.py` |
+| `MC3-GGSRR-20-RR-001`, `MC3-GGSRR-25-RR-001`, `-002` | `Utilities_Size Distribution GGS-RR.xlsx` | Sieving Test_20/25 Screens, Model RR | `core.psd.rosin_rammler` | `tests/core/test_psd_rosin_rammler.py` |
+| `MC3-ConvFactors-Exact-001`, `MC3-ConvFactors-Rounded-001` | `Utilities_Conv. Factors.xlsx` | Conversion Factors | `conversions.units` | `tests/test_conversions.py` |
 
 ## JKSimMet 6.2
 

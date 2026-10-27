@@ -159,7 +159,7 @@ def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
 
     The selection comes from the ``oracle`` marker keywords::
 
-        @pytest.mark.oracle(tool="molycop", model_id="conversions.slurry")
+        @pytest.mark.oracle(tool="molycop", model_id="core.pulp")
         def test_matches(oracle_case): ...
 
     The marker may sit on the test or on its class. A selection that matches no case

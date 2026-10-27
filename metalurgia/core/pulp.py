@@ -16,7 +16,9 @@ argument when an input is physically impossible.
 
 References:
     WILLS2016, chapter 3 (pulp density and percent solids relations). Pending
-    verification against the book (docs/references.md).
+    verification against the book (docs/references.md). Model card
+    ``docs/models/core.pulp.md``. Validity: 0-100 % solids, pulp density in
+    [1, solids density].
 """
 
 from __future__ import annotations
