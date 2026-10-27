@@ -10,6 +10,12 @@ def solids_to_density(specific_gravity: float, percent_solids: float) -> float:
 
     Returns:
         Slurry density (ton/m³).
+
+    Examples:
+        A slurry at 50 % solids (w/w) of an ore with specific gravity 2.7:
+
+        >>> round(solids_to_density(2.7, 50.0), 4)
+        1.4595
     """
     if specific_gravity <= 0:
         raise ValueError(f"specific_gravity must be > 0, got {specific_gravity}")
@@ -31,6 +37,12 @@ def density_to_solids(specific_gravity: float, pulp_density: float) -> float:
 
     Returns:
         Weight percent solids (w/w).
+
+    Examples:
+        A pulp weighing 1.5 t/m³ made of an ore with specific gravity 2.7:
+
+        >>> round(density_to_solids(2.7, 1.5), 2)
+        52.94
     """
     if specific_gravity <= 1:
         raise ValueError(f"specific_gravity must be > 1, got {specific_gravity}")

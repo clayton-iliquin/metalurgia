@@ -1,0 +1,96 @@
+{
+  "id": "REG-grinding-direct-001",
+  "function": "metalurgia.grinding.direct_circuit_balance",
+  "description": "Direct ball mill - cyclone circuit, base case of the v0.1 tests",
+  "approved_on": "2026-10-27",
+  "approved_version": "0.1.0",
+  "inputs": {
+    "fresh_feed": 100.0,
+    "moisture": 5.0,
+    "specific_gravity": 2.7,
+    "sol_overflow": 40.0,
+    "sol_underflow": 76.0,
+    "sol_feed": 55.0,
+    "sol_discharge": 75.0
+  },
+  "expected": {
+    "circulating_load": 1.3571428571428577,
+    "streams": {
+      "Fresh Feed": {
+        "ore_tph": 95.0,
+        "water_m3h": 5.0,
+        "slurry_tph": 100.0,
+        "slurry_m3h": 40.18518518518518,
+        "density": 2.4884792626728114,
+        "solids_vv": 87.55760368663594,
+        "solids_ww": 95.0
+      },
+      "Mill Feed": {
+        "ore_tph": 223.92857142857147,
+        "water_m3h": 45.71428571428572,
+        "slurry_tph": 269.6428571428572,
+        "slurry_m3h": 128.65079365079367,
+        "density": 2.0959284392350406,
+        "solids_vv": 64.46637877853178,
+        "solids_ww": 83.04635761589402
+      },
+      "Water to Mill": {
+        "ore_tph": 0.0,
+        "water_m3h": 28.928571428571416,
+        "slurry_tph": 28.928571428571416,
+        "slurry_m3h": 28.928571428571416,
+        "density": 1.0,
+        "solids_vv": 0.0,
+        "solids_ww": 0.0
+      },
+      "Mill Discharge": {
+        "ore_tph": 223.92857142857147,
+        "water_m3h": 74.64285714285714,
+        "slurry_tph": 298.5714285714286,
+        "slurry_m3h": 157.5793650793651,
+        "density": 1.8947368421052633,
+        "solids_vv": 52.63157894736843,
+        "solids_ww": 75.0
+      },
+      "Water to Discharge": {
+        "ore_tph": 0.0,
+        "water_m3h": 108.57142857142858,
+        "slurry_tph": 108.57142857142858,
+        "slurry_m3h": 108.57142857142858,
+        "density": 1.0,
+        "solids_vv": 0.0,
+        "solids_ww": 0.0
+      },
+      "Cyclone Feed": {
+        "ore_tph": 223.92857142857147,
+        "water_m3h": 183.21428571428572,
+        "slurry_tph": 407.1428571428572,
+        "slurry_m3h": 266.1507936507937,
+        "density": 1.529745042492918,
+        "solids_vv": 31.1614730878187,
+        "solids_ww": 55.0
+      },
+      "Cyclone Underflow": {
+        "ore_tph": 128.92857142857147,
+        "water_m3h": 40.71428571428572,
+        "slurry_tph": 169.6428571428572,
+        "slurry_m3h": 88.46560846560848,
+        "density": 1.9176136363636367,
+        "solids_vv": 53.97727272727274,
+        "solids_ww": 76.0
+      },
+      "Cyclone Overflow": {
+        "ore_tph": 95.0,
+        "water_m3h": 142.5,
+        "slurry_tph": 237.5,
+        "slurry_m3h": 177.6851851851852,
+        "density": 1.3366336633663365,
+        "solids_vv": 19.801980198019802,
+        "solids_ww": 40.0
+      }
+    }
+  },
+  "tolerances": {
+    "rel": 1e-09
+  }
+}
