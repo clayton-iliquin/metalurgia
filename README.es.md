@@ -126,13 +126,13 @@ print(f"Recuperacion del banco = {planta:.1f} %")
 
 ### Tipos de resultado
 
-Los resultados se devuelven como dataclasses que incluyen el metodo `.to_dataframe()`:
+Los resultados se devuelven como dataclasses que incluyen el metodo `.to_dataframe()` (requiere el extra `pandas`):
 
-- `StreamBalance` - Balance de flujos de pulpa
 - `HydrocycloneResult` - Resultado de balance de hidrociclones
 - `ConcentrateResult` - Resultado de balance de concentracion
-- `ConcentrateStream` - Flujo individual de concentrado
 - `GrindingCircuitResult` - Resultado de circuito de molienda
+
+`StreamBalance` (balance de un flujo de pulpa) se exporta con `.to_series()`.
 
 ## Documentacion
 

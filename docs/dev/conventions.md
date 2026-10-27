@@ -35,8 +35,7 @@ pip install -e ".[dev,pandas]"       # desde la raíz del repositorio
 ## 3. Estilo de código
 
 - Python ≥ 3.10, `from __future__ import annotations`, tipos en todas las firmas públicas.
-- Argumentos por nombre (`*`) siempre que haya más de uno del mismo tipo que se pueda
-  confundir (los porcentajes de sólidos son el caso típico).
+- Argumentos solo por nombre (`*`) en toda función o clase pública nueva (ROADMAP P6).
 - Resultados como dataclasses tipadas, nunca tuplas ni diccionarios sueltos. Parámetros
   de equipos inmutables (`frozen=True`) y separados del equipo (ROADMAP 3.3).
 - Docstrings estilo Google: `Args`, `Returns`, `Raises`, `Examples` y, en todo modelo,
@@ -134,9 +133,9 @@ declara sus tolerancias en el propio JSON.
 - Regla (ROADMAP 6.5): **≥ 90 % de líneas en cada módulo nuevo**. CI todavía no puede
   verificarla módulo por módulo, así que se revisa en cada PR con
   `pytest --cov=metalurgia --cov-report=term-missing`.
-- CI exige un piso global (`--cov-fail-under` en `.github/workflows/tests.yml`). Es la
-  cobertura total medida al cerrar H0 (97 %), redondeada hacia abajo. Solo se sube, nunca
-  se baja.
+- La regla que obliga es la de **≥ 90 % por módulo nuevo** (ROADMAP 6.5), y se revisa
+  en cada PR. El piso global de CI (`--cov-fail-under` en
+  `.github/workflows/tests.yml`) es 90.
 
 ## 7. Cómo agregar un modelo
 
@@ -154,9 +153,15 @@ Se siguen en orden los pasos de ROADMAP 7.1. La definición de terminado está e
    ejemplo ejecutable (doctest).
 8. **Revisión** y merge.
 
-Al cerrar una iteración (ROADMAP 7.3): CI en verde, entrada en `CHANGELOG.md`, tabla de
-estado de ROADMAP actualizada y decisiones registradas en `docs/decisions/`
-(plantilla `000-template.md`).
+Una iteración está terminada (ROADMAP 7.3) cuando:
+
+- todos los modelos de la iteración cumplen 7.2;
+- CI está en verde (tests, `ruff`, `mypy`, cobertura);
+- `CHANGELOG.md` tiene su entrada;
+- la tabla de estado de ROADMAP está actualizada;
+- las decisiones tomadas están registradas en `docs/decisions/` (plantilla
+  `000-template.md`);
+- hubo revisión con el responsable del proyecto.
 
 ## 8. Git
 

@@ -44,6 +44,13 @@ Milestone H0 (foundations) of the v2 rewrite. Version `0.2.0.dev0`.
   matplotlib dependency. The library no longer plots; the example notebook now draws its
   chart with matplotlib directly.
 
+### Known issues
+
+- `density_to_solids` does not reject a pulp density outside [1, specific gravity]
+  and then returns percent solids outside [0, 100]. Inherited from 0.1.0; documented by
+  a strict xfail in `tests/test_conversions_slurry.py` and scheduled for H1 (pulp
+  properties of `Stream`).
+
 ## [0.1.0] - 2026-10-27
 
 First release.

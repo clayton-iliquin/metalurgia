@@ -10,7 +10,7 @@
 
 | Hito | Nombre | Iteraciones | Estado |
 |---|---|---|---|
-| H0 | Fundaciones | 0 | Completado |
+| H0 | Fundaciones | 0 | En revisión |
 | H1 | Núcleo de corrientes | 1 | Pendiente |
 | H2 | Clasificación | 2 | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
@@ -212,7 +212,7 @@ Los tests replican la estructura del paquete. Dentro de cada archivo, una clase 
 
 ```
 tests/
-  conftest.py                  # marcadores, carga de casos de oráculo, estrategias hypothesis
+  conftest.py                  # marcadores, carga de casos de oráculo, perfiles hypothesis
   core/test_stream.py
   units/classification/test_hydrocyclone_plitt.py
       class TestInvariants      @pytest.mark.invariants
@@ -230,6 +230,9 @@ tools/
 Así se puede correr una capa en toda la librería (`pytest -m oracle`) o un modelo en todas sus
 capas (`pytest tests/units/classification/test_hydrocyclone_plitt.py`).
 
+Las estrategias de hypothesis se definen en el módulo de test que las usa; pasan a
+`tests/strategies.py` cuando más de un módulo las necesita.
+
 ### 6.3 Formato de un caso de oráculo
 
 ```json
@@ -245,9 +248,16 @@ capas (`pytest tests/units/classification/test_hydrocyclone_plitt.py`).
   "inputs": { "...": "..." },
   "expected": { "...": "..." },
   "tolerances": { "flows_rel": 1e-3, "psd_abs_pct": 0.1 },
-  "notes": ""
+  "notes": "",
+  "source_cells": { "inputs": { "...": "Hoja!A1" }, "expected": { "...": "Hoja!B2" } }
 }
 ```
+
+- **Claves de tolerancia permitidas**: `rel` (casos con una sola tolerancia relativa para
+  todas las salidas), `flows_rel`, `psd_abs_pct`, `p80_rel`, `power_rel`. Una clave nueva se
+  agrega aquí antes de usarla.
+- **`source_cells`** (opcional): procedencia de cada valor. Moly-Cop: hoja!celda de cada
+  valor.
 
 - **Moly-Cop**: extracción automática con `tools/oracle/extract_molycop.py` (lee celdas de entrada
   y valores calculados). Para generar casos nuevos se modifican las entradas en Excel, se
@@ -343,9 +353,10 @@ la ficha o se corrige el modelo.
 | `SizeSeries` (√2, Tyler, personalizada) | Invariantes: orden, cobertura | MC `Utilities_Std Sieve Series` |
 | `Stream` con masas por clase, agua, densidad, leyes por clase | Invariantes: derivadas coherentes; ida y vuelta JSON | — |
 | Mezcla, división por fracción, división por curva de partición, agua | Invariantes: conservación por clase y por elemento | MC `Utilities_Mixer`, `Utilities_Flow Splitter`, `Utilities_Diluter` |
-| Propiedades de pulpa | Referencia: ejemplos de Wills & Finch | MC `Utilities_Slurries` |
+| Propiedades de pulpa | Referencia: ejemplos de Wills & Finch; validez: rechazar densidad de pulpa fuera de [1, SG] (hoy xfail estricto en `test_conversions_slurry`) | MC `Utilities_Slurries` |
 | Granulometría: interpolación Pxx, ajuste Rosin-Rammler y GGS (portados) | Referencia + invariantes | MC `Utilities_Size Distribution`, `_Fit`, `GGS-RR` |
 | `metalurgia.conversions`: mallas, pulgadas, psi | Referencia | MC `Utilities_Conv. Factors` |
+| Capa `docs` sobre las guías: ejecutar los ejemplos de `docs/en/*.md` y `docs/es/*.md` (`--doctest-glob` o equivalente) | Documentación: los ejemplos de las guías corren y dan lo que dicen | — |
 
 **Salida:** núcleo en N2 donde hay oráculo.
 
@@ -465,14 +476,14 @@ detalles de la API antigua se descartan.
 
 ## 10. Decisiones abiertas
 
-| # | Decisión | Recomendación | Cuándo |
-|---|---|---|---|
-| D1 | `pandas`: obligatoria u opcional | Opcional (`metalurgia[pandas]`), solo para `to_dataframe()` | H0 |
-| D2 | Idioma de fichas y guías | Fichas en inglés (como el código y la literatura); guías de usuario en español e inglés | H0 |
-| D3 | Especies minerales en `Stream` | Leyes por elemento desde H1; especies minerales con densidad propia en 5f | H1 |
-| D4 | Datos de oráculo de software propietario en un repo público | Mantener en `tests/data`, excluir del paquete distribuido, revisar antes de publicar | H0 |
-| D5 | Unidades base | µm para tamaño de partícula, m para equipos (tabla 3.1) | H0 |
-| D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 |
+| # | Decisión | Recomendación | Cuándo | Estado |
+|---|---|---|---|---|
+| D1 | `pandas`: obligatoria u opcional | Opcional (`metalurgia[pandas]`), solo para `to_dataframe()` | H0 | Aceptada — [001](docs/decisions/001-pandas-opcional.md) |
+| D2 | Idioma de fichas y guías | Fichas en inglés (como el código y la literatura); guías de usuario en español e inglés | H0 | Aceptada — [002](docs/decisions/002-idioma-documentacion.md) |
+| D3 | Especies minerales en `Stream` | Leyes por elemento desde H1; especies minerales con densidad propia en 5f | H1 | Abierta |
+| D4 | Datos de oráculo de software propietario en un repo público | Mantener en `tests/data`, excluir del paquete distribuido, revisar antes de publicar | H0 | Aceptada — [004](docs/decisions/004-datos-oraculo-propietarios.md) |
+| D5 | Unidades base | µm para tamaño de partícula, m para equipos (tabla 3.1) | H0 | Aceptada — [005](docs/decisions/005-unidades-base.md) |
+| D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 | Abierta |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

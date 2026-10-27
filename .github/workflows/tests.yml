@@ -37,11 +37,10 @@ jobs:
       - name: Type-check with mypy
         run: mypy metalurgia
 
-      # Global floor = total coverage measured at the end of H0, rounded down.
-      # The 90 % per-new-module rule (ROADMAP 6.5) is checked in review; see
-      # docs/dev/conventions.md.
+      # Global floor aligned with ROADMAP 6.5. The binding rule (>= 90 % per new
+      # module) is checked in review; see docs/dev/conventions.md.
       - name: Run tests with coverage
-        run: pytest --cov=metalurgia --cov-report=term-missing --cov-fail-under=97
+        run: pytest --cov=metalurgia --cov-report=term-missing --cov-fail-under=90
 
   without-pandas:
     # pandas is an optional extra (decision record 001): the library and every

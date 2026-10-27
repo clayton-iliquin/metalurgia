@@ -65,9 +65,14 @@ Each iteration follows ROADMAP section 7:
 7. Finish the documentation: maturity level, API reference, a runnable example.
 8. Open the review.
 
-An iteration is done (ROADMAP 7.3) when CI is green (tests, ruff, mypy, coverage),
-`CHANGELOG.md` has an entry, the ROADMAP status table is updated and decisions are
-recorded in `docs/decisions/`.
+An iteration is done (ROADMAP 7.3) when:
+
+- every model in the iteration meets the model definition of done (ROADMAP 7.2);
+- CI is green (tests, ruff, mypy, coverage);
+- `CHANGELOG.md` has an entry;
+- the ROADMAP status table is updated;
+- decisions are recorded in `docs/decisions/`;
+- the iteration has been reviewed with the project owner.
 
 ## Ground rules
 
@@ -81,7 +86,8 @@ recorded in `docs/decisions/`.
   `ModelRangeWarning`. A solver that does not converge raises `ConvergenceError`.
 - **No plotting** in the library, and no plotting dependencies.
 - Code, identifiers, docstrings (Google style) and error messages in English. Keyword-only
-  arguments, typed dataclasses, ruff line length 100.
+  arguments (`*`) in every new public function or class, typed dataclasses, ruff line
+  length 100.
 - Existing v0.1 code keeps working until it is ported. Do not add tests to the `legacy`
   test modules.
 

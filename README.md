@@ -106,7 +106,7 @@ plant = bank_recovery(fit.k, residence_time=10, n_cells=6)
 print(f"Bank recovery = {plant:.1f} %")
 ```
 
-All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame (requires the `pandas` extra).
+Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `GrindingCircuitResult` have a `.to_dataframe()` method that returns a pandas DataFrame, and `StreamBalance` has `.to_series()` (both require the `pandas` extra).
 
 ## Available Modules
 
