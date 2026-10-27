@@ -10,7 +10,7 @@
 
 | Hito | Nombre | Iteraciones | Estado |
 |---|---|---|---|
-| H0 | Fundaciones | 0 | En revisión |
+| H0 | Fundaciones | 0 | Completado |
 | H1 | Núcleo de corrientes | 1 | Pendiente |
 | H2 | Clasificación | 2 | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
@@ -18,6 +18,8 @@
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
+
+H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
 
 ---
 
@@ -167,12 +169,13 @@ JSON puro. Es la base de la capa agéntica (H6) y de los datos de prueba.
 | Software | Versión | Qué aporta como oráculo |
 |---|---|---|
 | JKSimMet (JKTech) | 6.2 | Simulación de circuitos con los modelos JK. Su manual de ayuda documenta las ecuaciones numeradas por modelo, los símbolos, los rangos y el ajuste (clave `JKSM6`) |
-| Moly-Cop Tools | 3.0 | Planillas Excel (77) sin protección, cuyos valores calculados quedan guardados en la planilla |
+| Moly-Cop Tools | 3.0 | Planillas Excel (77) sin protección, cuyos valores calculados quedan guardados en la planilla y se extraen como casos (`tools/oracle/extract_molycop.py`) |
 | ModSim | 3.6 (edición estudiante) | Simulador de circuitos; su documentación es King (2012) |
 
 Cada desarrollador usa su propia copia, con licencia u obtenida por los canales del
-fabricante, y pasa su ubicación a las herramientas. En el repositorio no se guardan
-copias del software, de sus planillas ni de sus manuales, ni rutas locales.
+fabricante, y pasa su ubicación a las herramientas (ver `docs/dev/oraculos.md`). En el
+repositorio no se guardan copias del software, de sus planillas ni de sus manuales, ni
+rutas locales.
 
 ---
 

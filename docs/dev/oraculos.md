@@ -37,8 +37,8 @@ entrada y de resultado:
 ```
 
 - Los nombres siguen las convenciones de unidades (`_tm3`, `_pct`, `_um`…).
-- `source_file` es la ruta relativa a la carpeta `Moly-Cop Tools_Version 3.0`. La
-  herramienta verifica que el nombre del archivo coincida.
+- `source_file` es la ruta relativa a la carpeta raíz de tu copia de Moly-Cop Tools
+  (`<MOLYCOP_DIR>`). La herramienta verifica que el nombre del archivo coincida.
 - Tolerancias por defecto (ROADMAP 6.4): relativa 1e-6 si es un cálculo explícito, 1e-3 si
   es iterativo.
 - Claves de tolerancia permitidas (ROADMAP 6.3): `rel` (una sola tolerancia relativa
@@ -50,9 +50,15 @@ entrada y de resultado:
 
 ### 2. Extraer
 
+Cada desarrollador usa su propia copia de Moly-Cop Tools 3.0, fuera del repositorio.
+En los ejemplos, `METALURGIA_MOLYCOP_DIR` es una variable de entorno del shell que
+apunta a su carpeta raíz (`<MOLYCOP_DIR>`). La herramienta no la lee: solo recibe la
+ruta de la planilla.
+
 ```bash
+export METALURGIA_MOLYCOP_DIR="/ruta/a/Moly-Cop Tools"   # PowerShell: $env:METALURGIA_MOLYCOP_DIR = "..."
 python tools/oracle/extract_molycop.py \
-  "<MOLYCOP_DIR>/Utilities/Utilities_Slurries.xlsx" \
+  "$METALURGIA_MOLYCOP_DIR/Utilities/Utilities_Slurries.xlsx" \
   tools/oracle/specs/utilities_slurries_intensive.json
 ```
 
