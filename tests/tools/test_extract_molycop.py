@@ -46,6 +46,11 @@ def workbook(tmp_path: Path) -> Path:
     ws["F20"] = "=E14*2"  # formula written by openpyxl: no cached value
     ws["G20"] = "#DIV/0!"
     ws["H20"] = True
+    for row, value in zip(range(26, 29), (100.0, 80.5, 41.0)):  # a column range
+        ws[f"G{row}"] = value
+    for column, value in zip("ABC", (1.0, 2.0, 3.0)):  # a row range
+        ws[f"{column}30"] = value
+    ws["G29"] = "pan"  # text right below the column range
     path = tmp_path / "Utilities_Slurries.xlsx"
     wb.save(path)
     return path
@@ -120,6 +125,32 @@ class TestExtractCase:
         spec = _spec(source_file="Hydrocyclones/CycloSim_Single.xlsx")
         with pytest.raises(tool.ExtractionError, match="does not match"):
             tool.extract_case(workbook, spec)
+
+
+class TestRanges:
+    def test_column_range_is_a_list_in_sheet_order(self, workbook: Path) -> None:
+        spec = _spec(expected={"passing_pct": {"sheet": SHEET, "range": "G26:G28"}})
+        case = tool.extract_case(workbook, spec)
+        assert case["expected"]["passing_pct"] == [100.0, 80.5, 41.0]
+        assert case["source_cells"]["expected"]["passing_pct"] == f"{SHEET}!G26:G28"
+
+    def test_row_range(self, workbook: Path) -> None:
+        spec = _spec(expected={"x": {"sheet": SHEET, "range": "A30:C30"}})
+        assert tool.extract_case(workbook, spec)["expected"]["x"] == [1.0, 2.0, 3.0]
+
+    def test_range_with_text_fails(self, workbook: Path) -> None:
+        spec = _spec(expected={"x": {"sheet": SHEET, "range": "G26:G29"}})
+        with pytest.raises(tool.ExtractionError, match="G29 does not hold a number"):
+            tool.extract_case(workbook, spec)
+
+    @pytest.mark.parametrize("cell_range", ["G26", "G26:H27", "G28:G26", "C30:A30", "g1:g2", 5])
+    def test_malformed_ranges(self, tmp_path: Path, cell_range: Any) -> None:
+        spec = _spec(expected={"x": {"sheet": SHEET, "range": cell_range}})
+        with pytest.raises(tool.ExtractionError, match="range"):
+            tool.load_spec(_write_spec(tmp_path, spec))
+
+    def test_column_letters_round_trip(self) -> None:
+        assert tool.range_cells("Y26:AB26") == ["Y26", "Z26", "AA26", "AB26"]
 
 
 class TestLoadSpec:

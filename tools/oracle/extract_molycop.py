@@ -4,7 +4,9 @@ The workbook is read with ``openpyxl`` in ``data_only`` mode, i.e. the values Ex
 cached the last time the workbook was saved. Only the numbers at the cells named in the
 spec file are copied; formulas, labels and any other text are never read into the case
 (ROADMAP section 4.2). A named cell that is empty, holds text or an Excel error, or has
-no cached value makes the extraction fail.
+no cached value makes the extraction fail. A spec entry names either one cell
+(``{"sheet": ..., "cell": "K6"}``, extracted as a number) or a one-row or one-column range
+(``{"sheet": ..., "range": "G26:G50"}``, extracted as a list of numbers in sheet order).
 
 Usage::
 
@@ -23,7 +25,8 @@ Spec format::
       "model_id": "conversions.slurry",
       "description": "...",
       "inputs":   {"<name>": {"sheet": "<sheet title>", "cell": "K6"}, ...},
-      "expected": {"<name>": {"sheet": "<sheet title>", "cell": "E14"}, ...},
+      "expected": {"<name>": {"sheet": "<sheet title>", "cell": "E14"},
+                   "<name>": {"sheet": "<sheet title>", "range": "G26:G50"}, ...},
       "tolerances": {"rel": 1e-6},
       "notes": ""
     }
@@ -35,6 +38,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path, PurePosixPath
@@ -50,6 +54,7 @@ _REQUIRED_SPEC_KEYS = ("id", "source_file", "model_id", "inputs", "expected", "t
 # Tolerance keys allowed in an oracle case (ROADMAP 6.3): `rel` for a single relative
 # tolerance on every output, or the per-quantity keys.
 TOLERANCE_KEYS = frozenset({"rel", "flows_rel", "psd_abs_pct", "p80_rel", "power_rel"})
+_CELL = re.compile(r"^([A-Z]{1,3})([1-9][0-9]*)$")
 
 
 class ExtractionError(Exception):
@@ -111,11 +116,66 @@ def load_spec(path: Path) -> dict[str, Any]:
         if not isinstance(refs, Mapping) or not refs:
             raise ExtractionError(f"spec {group!r} must be a non-empty mapping of names to cells")
         for name, ref in refs.items():
-            if not isinstance(ref, Mapping) or set(ref) != {"sheet", "cell"}:
+            if not isinstance(ref, Mapping) or set(ref) not in (
+                {"sheet", "cell"},
+                {"sheet", "range"},
+            ):
                 raise ExtractionError(
-                    f"spec {group}.{name} must be {{'sheet': ..., 'cell': ...}}, got {ref!r}"
+                    f"spec {group}.{name} must be {{'sheet': ..., 'cell': ...}} or "
+                    f"{{'sheet': ..., 'range': ...}}, got {ref!r}"
                 )
+            if "range" in ref:
+                range_cells(ref["range"])  # validates the range text
     return spec
+
+
+def _split_cell(cell: str) -> tuple[str, int]:
+    match = _CELL.match(cell)
+    if match is None:
+        raise ExtractionError(f"malformed cell reference {cell!r} in range")
+    return match.group(1), int(match.group(2))
+
+
+def _column_index(letters: str) -> int:
+    index = 0
+    for letter in letters:
+        index = index * 26 + ord(letter) - ord("A") + 1
+    return index
+
+
+def _column_letters(index: int) -> str:
+    letters = ""
+    while index:
+        index, rest = divmod(index - 1, 26)
+        letters = chr(ord("A") + rest) + letters
+    return letters
+
+
+def range_cells(cell_range: Any) -> list[str]:
+    """Expand a one-row or one-column range such as ``"G26:G50"`` into its cells.
+
+    Raises:
+        ExtractionError: If the text is not ``<cell>:<cell>``, spans more than one row and
+            one column, or runs backwards.
+    """
+    if not isinstance(cell_range, str) or cell_range.count(":") != 1:
+        raise ExtractionError(f"malformed range {cell_range!r}; expected e.g. 'G26:G50'")
+    (col_a, row_a), (col_b, row_b) = (_split_cell(c) for c in cell_range.split(":"))
+    first, last = _column_index(col_a), _column_index(col_b)
+    if first != last and row_a != row_b:
+        raise ExtractionError(f"range {cell_range!r} must be a single row or a single column")
+    if last < first or row_b < row_a:
+        raise ExtractionError(f"range {cell_range!r} must run top-down or left-right")
+    if first == last:
+        return [f"{col_a}{row}" for row in range(row_a, row_b + 1)]
+    return [f"{_column_letters(col)}{row_a}" for col in range(first, last + 1)]
+
+
+def read_value(workbook: Any, ref: Mapping[str, str]) -> float | list[float]:
+    """Read one spec entry: a number for ``cell``, a list of numbers for ``range``."""
+    if "range" in ref:
+        return [read_number(workbook, ref["sheet"], cell) for cell in range_cells(ref["range"])]
+    return read_number(workbook, ref["sheet"], ref["cell"])
 
 
 def read_number(workbook: Any, sheet: str, cell: str) -> float:
@@ -190,17 +250,17 @@ def extract_case(
     workbook = openpyxl.load_workbook(workbook_path, data_only=True, read_only=False)
     try:
         values = {
-            group: {
-                name: read_number(workbook, ref["sheet"], ref["cell"])
-                for name, ref in spec[group].items()
-            }
+            group: {name: read_value(workbook, ref) for name, ref in spec[group].items()}
             for group in ("inputs", "expected")
         }
     finally:
         workbook.close()
 
     source_cells = {
-        group: {name: f"{ref['sheet']}!{ref['cell']}" for name, ref in spec[group].items()}
+        group: {
+            name: f"{ref['sheet']}!{ref.get('cell') or ref['range']}"
+            for name, ref in spec[group].items()
+        }
         for group in ("inputs", "expected")
     }
     return {
