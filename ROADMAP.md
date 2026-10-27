@@ -10,7 +10,7 @@
 
 | Hito | Nombre | Iteraciones | Estado |
 |---|---|---|---|
-| H0 | Fundaciones | 0 | Pendiente |
+| H0 | Fundaciones | 0 | Completado |
 | H1 | Núcleo de corrientes | 1 | Pendiente |
 | H2 | Clasificación | 2 | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
@@ -456,7 +456,7 @@ RAG de papers para troubleshooting e interfaz de usuario. Se construyen sobre la
 | `concentration`, `recovery` | `balance` | H4 |
 | `grinding` (balances directo, inverso, SAG) | Reemplazados por `Flowsheet` + reconciliación | H3/H4 |
 | `flotation` | `units.flotation` | H5 |
-| `_solver` | Reemplazado | H0 |
+| `_solver` | Reemplazado | H4 |
 
 Los tests de v0.1 se revisan uno a uno: los que verifican física se portan; los que verifican
 detalles de la API antigua se descartan.

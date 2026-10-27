@@ -1,0 +1,100 @@
+# Casos de oráculo
+
+Un caso de oráculo guarda las entradas y salidas numéricas de un cálculo ejecutado en
+software de referencia (F3: JKSimMet, Moly-Cop Tools, ModSim). Se usa solo para validar,
+nunca como fuente de ecuaciones (ROADMAP P7, 4.2). Formato en ROADMAP 6.3, plantilla en
+[`tests/data/oracle/_template.json`](../../tests/data/oracle/_template.json). Los datos no
+se distribuyen con el paquete ([decisión 004](../decisions/004-datos-oraculo-propietarios.md)).
+
+## Moly-Cop Tools 3.0
+
+Las planillas no tienen protección y conservan el último valor calculado de cada celda. La
+herramienta [`tools/oracle/extract_molycop.py`](../../tools/oracle/extract_molycop.py) lee
+esos valores cacheados con `openpyxl` (`data_only=True`) y escribe un JSON por caso.
+
+**Qué copia y qué no.** Solo copia los números de las celdas que indica el spec. Nunca
+copia fórmulas, rótulos ni texto. Si una celda del spec está vacía, contiene texto, un
+booleano o un error de Excel (`#DIV/0!`), o no tiene valor cacheado, la extracción se
+detiene con un error. Las planillas no se copian al repositorio: su ruta se pasa como
+argumento.
+
+### 1. Escribir el spec
+
+Un spec (`tools/oracle/specs/<planilla>_<caso>.json`) asigna un nombre a cada celda de
+entrada y de resultado:
+
+```json
+{
+  "id": "MC3-Slurries-Intensive-001",
+  "source_file": "Utilities/Utilities_Slurries.xlsx",
+  "model_id": "conversions.slurry",
+  "description": "…",
+  "inputs":   {"solids_density_tm3": {"sheet": "Intensive Properties", "cell": "K6"}},
+  "expected": {"solids_pct_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E14"}},
+  "tolerances": {"rel": 1e-6},
+  "notes": ""
+}
+```
+
+- Los nombres siguen las convenciones de unidades (`_tm3`, `_pct`, `_um`…).
+- `source_file` es la ruta relativa a la carpeta `Moly-Cop Tools_Version 3.0`. La
+  herramienta verifica que el nombre del archivo coincida.
+- Tolerancias por defecto (ROADMAP 6.4): relativa 1e-6 si es un cálculo explícito, 1e-3 si
+  es iterativo.
+- Para identificar las celdas, se abre la planilla en Excel o se recorren sus celdas con
+  openpyxl, fuera del repositorio. Las celdas de entrada suelen ser constantes y las de
+  resultado, fórmulas.
+
+### 2. Extraer
+
+```bash
+python tools/oracle/extract_molycop.py \
+  "<MOLYCOP_DIR>/Utilities/Utilities_Slurries.xlsx" \
+  tools/oracle/specs/utilities_slurries_intensive.json
+```
+
+Opciones: `-o RUTA` (por defecto `tests/data/oracle/molycop/<id>.json`), `--id`,
+`--description` y `--extracted-on AAAA-MM-DD`. El JSON resultante agrega `source_cells`,
+que registra la hoja y la celda de origen de cada valor.
+
+### 3. Casos nuevos
+
+Para generar otro caso con la misma planilla:
+
+1. Copiar la planilla **fuera del repositorio** y cambiar las entradas en Excel. Conviene
+   incluir al menos un caso cerca de los bordes del rango del modelo (requisito de N2).
+2. Recalcular y guardar en Excel. openpyxl no recalcula: sin este paso, los valores
+   cacheados serían los anteriores o estarían vacíos.
+3. Extraer con el mismo spec y un id nuevo:
+   `--id MC3-Slurries-Intensive-002 --description "…"`.
+4. Revisar el JSON (entradas coherentes con lo que se cambió) y versionarlo junto con el
+   test que lo usa.
+
+### 4. Usar el caso en un test
+
+```python
+@pytest.mark.oracle(tool="molycop", model_id="conversions.slurry")
+class TestOracle:
+    def test_solids(self, oracle_case):
+        ...
+```
+
+`tests/conftest.py` parametriza `oracle_case` con todos los JSON de
+`tests/data/oracle/molycop/` cuyo `model_id` coincide y verifica que tengan las claves de
+ROADMAP 6.3. Si la selección no encuentra ningún caso, la recolección falla.
+
+### Casos extraídos
+
+| Id | Planilla | Hoja | Usado en |
+|---|---|---|---|
+| `MC3-Slurries-Intensive-001` | `Utilities/Utilities_Slurries.xlsx` | Intensive Properties | `tests/test_conversions_slurry.py` |
+
+## JKSimMet 6.2
+
+*Pendiente (H2).* El procedimiento manual (armar el caso, simular, exportar tablas,
+transcribir al JSON y registrar el archivo de proyecto usado) se escribe en H2 en
+`docs/dev/oraculo-jksimmet.md` (ROADMAP 6.3). Hasta entonces no hay casos de JKSimMet.
+
+## ModSim 3.6
+
+*Pendiente.* Sin procedimiento definido todavía.

@@ -1,0 +1,15 @@
+{
+  "id": "MC3-CycloSim-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Hydrocyclones/CycloSim_Single.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "classification.hydrocyclone.plitt",
+  "description": "Caso base de la planilla",
+  "inputs": { "...": "..." },
+  "expected": { "...": "..." },
+  "tolerances": { "flows_rel": 1e-3, "psd_abs_pct": 0.1 },
+  "notes": "",
+  "source_cells": { "inputs": { "...": "Hoja!A1" }, "expected": { "...": "Hoja!B2" } }
+}
