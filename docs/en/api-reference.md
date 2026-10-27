@@ -744,7 +744,7 @@ Result of a grinding circuit mass balance calculation.
 
 ## granulometry
 
-Particle size distribution analysis: curve representation, Rosin-Rammler and Gaudin-Schumann model fitting, and log-log PSD plotting.
+Particle size distribution analysis: curve representation, Rosin-Rammler and Gaudin-Schumann model fitting. The library does not plot (see ROADMAP section 1); plot the curve data with your own tools.
 
 ### `GranulometricCurve`
 
@@ -836,38 +836,6 @@ curve = GranulometricCurve(
 )
 result = fit_gaudin_schumann(curve)
 print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
-```
-
----
-
-### `GranulometryPlot`
-
-```python
-GranulometryPlot(title: str = "Particle Size Distribution", figsize: tuple = (10, 7))
-```
-
-Builder for log-log PSD plots. Supports multiple curves with optional RR/GGS overlays.
-
-#### Methods
-
-| Method | Returns | Description |
-|---|---|---|
-| `add_curve(curve, label="Exp", rr=False, ggs=False, color=None, marker=None)` | `self` | Add a curve |
-| `add_hline(y, color="blue", linestyle="-", alpha=0.7)` | `self` | Add horizontal reference line |
-| `add_vline(x, color="blue", linestyle="-", alpha=0.7)` | `self` | Add vertical reference line |
-| `figure()` | `matplotlib.Figure` | Build and return matplotlib Figure |
-
-```python
-from metalurgia import GranulometricCurve, GranulometryPlot
-
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-plot = GranulometryPlot()
-plot.add_curve(curve, label="Sample", rr=True, ggs=True)
-fig = plot.figure()
-fig.savefig("psd.png")
 ```
 
 ---

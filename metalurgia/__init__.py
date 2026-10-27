@@ -21,7 +21,6 @@ from metalurgia.conversions import density_to_solids, mill_charge_level, solids_
 from metalurgia.flotation import bank_recovery, fit_garcia_zuniga, fit_klimpel
 from metalurgia.granulometry import (
     GranulometricCurve,
-    GranulometryPlot,
     fit_gaudin_schumann,
     fit_rosin_rammler,
 )
@@ -68,7 +67,6 @@ __all__ = [
     "GranulometricCurve",
     "fit_rosin_rammler",
     "fit_gaudin_schumann",
-    "GranulometryPlot",
     # Flotation kinetics
     "fit_garcia_zuniga",
     "fit_klimpel",

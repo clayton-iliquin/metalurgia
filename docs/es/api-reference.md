@@ -914,10 +914,10 @@ print(df)
 
 ## Modulo granulometry
 
-Funciones y clases para analisis granulometrico, ajuste de modelos de distribucion de tamano de particula y generacion de graficos.
+Funciones y clases para analisis granulometrico, ajuste de modelos de distribucion de tamano de particula. La libreria no genera graficos (ver ROADMAP seccion 1); los datos de la curva se grafican con herramientas propias.
 
 ```python
-from metalurgia import GranulometricCurve, fit_rosin_rammler, fit_gaudin_schumann, GranulometryPlot
+from metalurgia import GranulometricCurve, fit_rosin_rammler, fit_gaudin_schumann
 ```
 
 ### `GranulometricCurve`
@@ -1020,47 +1020,6 @@ curve = GranulometricCurve(
 )
 result = fit_gaudin_schumann(curve)
 print(f"k={result.k:.1f}, m={result.m:.3f}, R²={result.r_squared:.4f}")
-```
-
----
-
-### `GranulometryPlot`
-
-Constructor de graficos log-log de distribucion granulometrica. Soporta multiples curvas con superposicion opcional de modelos Rosin-Rammler y Gaudin-Schumann.
-
-```python
-GranulometryPlot(title: str = "Particle Size Distribution", figsize: tuple = (10, 7))
-```
-
-**Parametros:**
-
-| Parametro | Tipo | Descripcion |
-|---|---|---|
-| `title` | `str` | Titulo del grafico (por defecto `"Particle Size Distribution"`) |
-| `figsize` | `tuple` | Tamano de la figura en pulgadas (por defecto `(10, 7)`) |
-
-**Metodos:**
-
-| Metodo | Retorno | Descripcion |
-|---|---|---|
-| `add_curve(curve, label="Exp", rr=False, ggs=False, color=None, marker=None)` | `None` | Agrega una curva granulometrica al grafico, con superposicion opcional de modelos RR/GGS |
-| `add_hline(y, color="blue", linestyle="-", alpha=0.7)` | `None` | Agrega una linea horizontal de referencia |
-| `add_vline(x, color="blue", linestyle="-", alpha=0.7)` | `None` | Agrega una linea vertical de referencia |
-| `figure()` | `matplotlib.figure.Figure` | Construye y devuelve el objeto Figure de matplotlib |
-
-**Ejemplo:**
-
-```python
-from metalurgia import GranulometricCurve, GranulometryPlot
-
-curve = GranulometricCurve(
-    [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-    [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
-)
-plot = GranulometryPlot()
-plot.add_curve(curve, label="Muestra", rr=True, ggs=True)
-fig = plot.figure()
-fig.savefig("psd.png")
 ```
 
 ---

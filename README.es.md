@@ -8,7 +8,7 @@ Libreria de calculos para ingenieria metalurgica y procesamiento de minerales en
 
 **metalurgia** es una libreria de Python que proporciona funciones para realizar calculos comunes en ingenieria metalurgica y procesamiento de minerales, incluyendo conversiones de pulpa, recuperacion metalurgica, balance de hidrociclones, balances de concentracion y circuitos de molienda.
 
-Todos los resultados se devuelven como dataclasses tipadas que incluyen un metodo `.to_dataframe()` para generar DataFrames de pandas.
+Todos los resultados se devuelven como dataclasses tipadas que incluyen un metodo `.to_dataframe()` para generar DataFrames de pandas (requiere el extra `pandas`).
 
 ## Instalacion
 
@@ -16,10 +16,10 @@ Todos los resultados se devuelven como dataclasses tipadas que incluyen un metod
 pip install metalurgia
 ```
 
-Los graficos (`GranulometryPlot`) usan matplotlib, que es una dependencia opcional. Para incluirla:
+La exportacion a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional. Para incluirla:
 
 ```bash
-pip install "metalurgia[plot]"
+pip install "metalurgia[pandas]"
 ```
 
 Para desarrollo local:

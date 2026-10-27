@@ -5,7 +5,6 @@ import pytest
 
 from metalurgia.granulometry.curve import GranulometricCurve
 from metalurgia.granulometry.models import fit_gaudin_schumann, fit_rosin_rammler
-from metalurgia.granulometry.plotting import GranulometryPlot
 
 # Realistic test data (descending order to also test sorting)
 SIZES = [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38]
@@ -316,65 +315,3 @@ class TestModelDSize:
                 model.d_size(0)
             with pytest.raises(ValueError, match="percent_passing"):
                 model.d_size(100)
-
-
-try:
-    import matplotlib
-    matplotlib.use("Agg")
-    _HAS_MATPLOTLIB = True
-except (ImportError, Exception):
-    _HAS_MATPLOTLIB = False
-
-
-@pytest.mark.skipif(not _HAS_MATPLOTLIB, reason="matplotlib not available or broken")
-class TestGranulometryPlot:
-    def test_figure_creation(self):
-
-        curve = GranulometricCurve(SIZES, CUM_PASSING)
-        plot = GranulometryPlot()
-        plot.add_curve(curve, label="Test")
-        fig = plot.figure()
-        assert fig is not None
-        ax = fig.axes[0]
-        assert ax.get_xscale() == "log"
-        assert ax.get_yscale() == "log"
-
-    def test_with_models(self):
-        curve = GranulometricCurve(SIZES, CUM_PASSING)
-        plot = GranulometryPlot()
-        plot.add_curve(curve, label="Exp", rr=True, ggs=True)
-        fig = plot.figure()
-        ax = fig.axes[0]
-        # 3 lines: Exp + GGS + RR
-        assert len(ax.lines) >= 3
-
-    def test_multiple_curves(self):
-        curve1 = GranulometricCurve(SIZES, CUM_PASSING)
-        curve2 = GranulometricCurve(
-            [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
-            [98.0, 90.0, 70.0, 48.0, 30.0, 18.0, 10.0, 6.0, 3.5, 2.0],
-        )
-        plot = GranulometryPlot(title="Comparison")
-        plot.add_curve(curve1, label="Feed")
-        plot.add_curve(curve2, label="Product")
-        fig = plot.figure()
-        ax = fig.axes[0]
-        assert len(ax.lines) == 2
-
-    def test_reference_lines(self):
-        curve = GranulometricCurve(SIZES, CUM_PASSING)
-        plot = GranulometryPlot()
-        plot.add_curve(curve)
-        plot.add_hline(80.0)
-        plot.add_vline(150.0)
-        fig = plot.figure()
-        assert fig is not None
-
-    def test_custom_color_marker(self):
-        curve = GranulometricCurve(SIZES, CUM_PASSING)
-        plot = GranulometryPlot()
-        plot.add_curve(curve, label="Custom", color="green", marker="^")
-        fig = plot.figure()
-        ax = fig.axes[0]
-        line = ax.lines[0]
-        assert line.get_color() == "green"

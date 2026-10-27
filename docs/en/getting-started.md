@@ -10,10 +10,10 @@ Install the latest release from PyPI:
 pip install metalurgia
 ```
 
-Plotting (`GranulometryPlot`) uses matplotlib, which is an optional dependency:
+Exporting results to pandas (`to_dataframe()`, `to_series()`) needs pandas, which is an optional dependency:
 
 ```bash
-pip install "metalurgia[plot]"
+pip install "metalurgia[pandas]"
 ```
 
 For development (includes testing and linting dependencies):
@@ -159,7 +159,7 @@ print(stream.solids_ww)   # Solids concentration by weight (%)
 
 ### Exporting to DataFrames
 
-All result objects provide a `to_dataframe()` method that returns a `pandas.DataFrame`, making it easy to display, filter, or export data:
+All result objects provide a `to_dataframe()` method that returns a `pandas.DataFrame` (install the `pandas` extra), making it easy to display, filter, or export data:
 
 ```python
 df = result.to_dataframe()

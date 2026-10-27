@@ -14,10 +14,10 @@ Install from PyPI:
 pip install metalurgia
 ```
 
-Plotting (`GranulometryPlot`) uses matplotlib, which is an optional dependency. To include it:
+Exporting results to pandas (`to_dataframe()`, `to_series()`) needs pandas, which is an optional dependency. To include it:
 
 ```bash
-pip install "metalurgia[plot]"
+pip install "metalurgia[pandas]"
 ```
 
 For development (editable install):
@@ -106,7 +106,7 @@ plant = bank_recovery(fit.k, residence_time=10, n_cells=6)
 print(f"Bank recovery = {plant:.1f} %")
 ```
 
-All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame.
+All result types (`StreamBalance`, `HydrocycloneResult`, `ConcentrateResult`, `ConcentrateStream`, `GrindingCircuitResult`) are dataclasses with a `.to_dataframe()` method that returns a pandas DataFrame (requires the `pandas` extra).
 
 ## Available Modules
 

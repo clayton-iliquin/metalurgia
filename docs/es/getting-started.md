@@ -10,10 +10,10 @@ Bienvenido a **metalurgia**, una biblioteca de Python para calculos de ingenieri
 pip install metalurgia
 ```
 
-Los graficos (`GranulometryPlot`) usan matplotlib, que es una dependencia opcional:
+La exportacion a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional:
 
 ```bash
-pip install "metalurgia[plot]"
+pip install "metalurgia[pandas]"
 ```
 
 ### Instalacion en modo desarrollo
@@ -167,7 +167,7 @@ Todas las funciones de balance retornan objetos con estructura consistente que f
 
 ### Convertir a DataFrame
 
-Todos los objetos de resultado incluyen el metodo `.to_dataframe()` que retorna un `pandas.DataFrame` listo para analisis o exportacion:
+Todos los objetos de resultado incluyen el metodo `.to_dataframe()` que retorna un `pandas.DataFrame` listo para analisis o exportacion (requiere el extra `pandas`):
 
 ```python
 resultado = hydrocyclone_balance(
