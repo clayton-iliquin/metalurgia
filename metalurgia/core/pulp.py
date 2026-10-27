@@ -157,10 +157,14 @@ def solids_pct_from_concentration_gpl(
         50.0
     """
     rho_s = positive(solids_density_tm3, "solids_density_tm3")
-    c = (
-        in_closed_range(solids_concentration_gpl, "solids_concentration_gpl", 0.0, 1000.0 * rho_s)
-        / 1000.0
-    )
+    gpl = finite_float(solids_concentration_gpl, "solids_concentration_gpl")
+    high = 1000.0 * rho_s
+    if not 0.0 <= gpl <= high * (1 + _BOUND_SLACK):
+        raise ValueError(
+            f"solids_concentration_gpl must be in [0, {high:g}] (dry solids per litre "
+            f"cannot exceed the solids density), got {solids_concentration_gpl!r}"
+        )
+    c = min(gpl, high) / 1000.0
     # c = rho_p * w and 1/rho_p = w/rho_s + (1 - w)/rho_w
     #   =>  w = c / (rho_w + c * (1 - rho_w/rho_s))
     w = c / (WATER_DENSITY_TM3 + c * (1.0 - WATER_DENSITY_TM3 / rho_s))
