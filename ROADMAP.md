@@ -483,10 +483,11 @@ detalles de la API antigua se descartan.
 |---|---|---|---|---|
 | D1 | `pandas`: obligatoria u opcional | Opcional (`metalurgia[pandas]`), solo para `to_dataframe()` | H0 | Aceptada — [001](docs/decisions/001-pandas-opcional.md) |
 | D2 | Idioma de fichas y guías | Fichas en inglés (como el código y la literatura); guías de usuario en español e inglés | H0 | Aceptada — [002](docs/decisions/002-idioma-documentacion.md) |
-| D3 | Especies minerales en `Stream` | Leyes por elemento desde H1; especies minerales con densidad propia en 5f | H1 | Abierta |
+| D3 | Especies minerales en `Stream` | Leyes por elemento desde H1; especies minerales con densidad propia en 5f | H1 | Aceptada — [003](docs/decisions/003-especies-minerales.md) |
 | D4 | Datos de oráculo de software propietario en un repo público | Mantener en `tests/data`, excluir del paquete distribuido, revisar antes de publicar | H0 | Aceptada — [004](docs/decisions/004-datos-oraculo-propietarios.md) |
 | D5 | Unidades base | µm para tamaño de partícula, m para equipos (tabla 3.1) | H0 | Aceptada — [005](docs/decisions/005-unidades-base.md) |
 | D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 | Abierta |
+| D7 | Diseño de `SizeSeries` y `Stream` (datos, inmutabilidad, operaciones, serialización, igualdad) | Ver registro | H1 | Aceptada — [007](docs/decisions/007-diseno-stream.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.
