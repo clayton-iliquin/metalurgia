@@ -191,19 +191,13 @@ class TestDSize:
     def test_semilog_matches_documented_formula(self):
         # myengineeringtools.com formula: linear interpolation of log(d)
         # against % passing between the two bracketing sieves.
-        curve = GranulometricCurve(
-            [850, 1180, 1700, 2360], [55.0, 64.0, 87.0, 99.0]
-        )
+        curve = GranulometricCurve([850, 1180, 1700, 2360], [55.0, 64.0, 87.0, 99.0])
         # bracketing pair for 80%: (1180 um, 64%) and (1700 um, 87%)
-        log_d80 = np.log(1180) + (80.0 - 64.0) / (87.0 - 64.0) * (
-            np.log(1700) - np.log(1180)
-        )
+        log_d80 = np.log(1180) + (80.0 - 64.0) / (87.0 - 64.0) * (np.log(1700) - np.log(1180))
         assert curve.d80(method="semilog") == pytest.approx(np.exp(log_d80))
 
     def test_linear_matches_numpy_interp(self):
-        curve = GranulometricCurve(
-            [850, 1180, 1700, 2360], [55.0, 64.0, 87.0, 99.0]
-        )
+        curve = GranulometricCurve([850, 1180, 1700, 2360], [55.0, 64.0, 87.0, 99.0])
         expected = np.interp(80.0, [55.0, 64.0, 87.0, 99.0], [850, 1180, 1700, 2360])
         assert curve.d_size(80, method="linear") == pytest.approx(expected)
 
@@ -285,9 +279,7 @@ class TestModelDSize:
         sizes = np.array([38, 53, 75, 106, 150, 212, 300, 425, 600, 850])
         f = 100.0 * (1.0 - np.exp(-((sizes / k_true) ** n_true)))
         result = fit_rosin_rammler(GranulometricCurve(sizes.tolist(), f.tolist()))
-        assert result.d80() == pytest.approx(
-            k_true * np.log(5.0) ** (1.0 / n_true), rel=1e-3
-        )
+        assert result.d80() == pytest.approx(k_true * np.log(5.0) ** (1.0 / n_true), rel=1e-3)
 
     def test_model_d50_smaller_than_d80(self):
         curve = GranulometricCurve(SIZES, CUM_PASSING)

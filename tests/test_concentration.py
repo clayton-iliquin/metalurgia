@@ -12,8 +12,12 @@ from metalurgia.concentration import (
 class TestBalance1Concentrate:
     def test_mass_conservation(self):
         result = balance_1_concentrate(
-            feed_tons=1000, feed_humidity=5,
-            element="Cu", feed_assay=1.0, concentrate_assay=25.0, tail_assay=0.1,
+            feed_tons=1000,
+            feed_humidity=5,
+            element="Cu",
+            feed_assay=1.0,
+            concentrate_assay=25.0,
+            tail_assay=0.1,
         )
         feed = result.streams[0]
         conc = result.streams[1]
@@ -22,8 +26,12 @@ class TestBalance1Concentrate:
 
     def test_distribution_sums_100(self):
         result = balance_1_concentrate(
-            feed_tons=1000, feed_humidity=5,
-            element="Cu", feed_assay=1.0, concentrate_assay=25.0, tail_assay=0.1,
+            feed_tons=1000,
+            feed_humidity=5,
+            element="Cu",
+            feed_assay=1.0,
+            concentrate_assay=25.0,
+            tail_assay=0.1,
         )
         conc_dist = result.streams[1].distributions["Cu"]
         tail_dist = result.streams[2].distributions["Cu"]
@@ -31,8 +39,12 @@ class TestBalance1Concentrate:
 
     def test_feed_dry_tons(self):
         result = balance_1_concentrate(
-            feed_tons=1000, feed_humidity=10,
-            element="Au", feed_assay=5.0, concentrate_assay=50.0, tail_assay=1.0,
+            feed_tons=1000,
+            feed_humidity=10,
+            element="Au",
+            feed_assay=5.0,
+            concentrate_assay=50.0,
+            tail_assay=1.0,
         )
         assert result.feed_tons_dry == pytest.approx(900.0)
 
@@ -40,8 +52,12 @@ class TestBalance1Concentrate:
         # element_masses debe ser masa * ley / 100 (toneladas de metal),
         # consistente con balance_2_concentrates y balance_3_concentrates
         result = balance_1_concentrate(
-            feed_tons=1000, feed_humidity=0,
-            element="Cu", feed_assay=1.0, concentrate_assay=25.0, tail_assay=0.1,
+            feed_tons=1000,
+            feed_humidity=0,
+            element="Cu",
+            feed_assay=1.0,
+            concentrate_assay=25.0,
+            tail_assay=0.1,
         )
         feed = result.streams[0]
         assert feed.element_masses["Cu"] == pytest.approx(1000 * 1.0 / 100)
@@ -50,8 +66,12 @@ class TestBalance1Concentrate:
         # ratio = toneladas de alimentación por tonelada de concentrado (F/C),
         # consistente con balance_2_concentrates y balance_3_concentrates
         result = balance_1_concentrate(
-            feed_tons=1000, feed_humidity=0,
-            element="Cu", feed_assay=1.0, concentrate_assay=25.0, tail_assay=0.1,
+            feed_tons=1000,
+            feed_humidity=0,
+            element="Cu",
+            feed_assay=1.0,
+            concentrate_assay=25.0,
+            tail_assay=0.1,
         )
         feed = result.streams[0]
         conc = result.streams[1]
@@ -75,16 +95,22 @@ class TestKeywordOnlyArguments:
     def test_balance_3_rejects_positional(self):
         with pytest.raises(TypeError):
             balance_3_concentrates(
-                1000, 5, ("Cu", "Pb", "Zn"),
-                (1.0, 2.0, 3.0), (25.0, 1.0, 2.0), (0.5, 55.0, 2.0),
-                (0.5, 1.0, 50.0), (0.1, 0.2, 0.3),
+                1000,
+                5,
+                ("Cu", "Pb", "Zn"),
+                (1.0, 2.0, 3.0),
+                (25.0, 1.0, 2.0),
+                (0.5, 55.0, 2.0),
+                (0.5, 1.0, 50.0),
+                (0.1, 0.2, 0.3),
             )
 
 
 class TestBalance2Concentrates:
     def test_mass_conservation(self):
         result = balance_2_concentrates(
-            feed_tons=1000, feed_humidity=5,
+            feed_tons=1000,
+            feed_humidity=5,
             elements=("Cu", "Pb"),
             feed_assays=(1.5, 3.0),
             conc1_assays=(25.0, 1.0),
@@ -96,7 +122,8 @@ class TestBalance2Concentrates:
 
     def test_streams_count(self):
         result = balance_2_concentrates(
-            feed_tons=1000, feed_humidity=0,
+            feed_tons=1000,
+            feed_humidity=0,
             elements=("Cu", "Pb"),
             feed_assays=(1.5, 3.0),
             conc1_assays=(25.0, 1.0),

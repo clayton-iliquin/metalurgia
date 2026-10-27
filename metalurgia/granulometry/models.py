@@ -87,8 +87,7 @@ def fit_gaudin_schumann(curve: GranulometricCurve) -> GaudinSchumannResult:
     mask = cum_passing > 0
     if mask.sum() < 2:
         raise ValueError(
-            "At least 2 data points with cum_passing > 0 are required "
-            "for Gaudin-Schumann fitting."
+            "At least 2 data points with cum_passing > 0 are required for Gaudin-Schumann fitting."
         )
 
     x = sizes[mask]

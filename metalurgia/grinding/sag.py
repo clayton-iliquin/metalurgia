@@ -52,19 +52,18 @@ def sag_circuit_balance(
             water addition).
     """
     validate_circuit_inputs(
-        fresh_charge, moisture, specific_gravity, sol_discharge,
+        fresh_charge,
+        moisture,
+        specific_gravity,
+        sol_discharge,
         feed_name="fresh_charge",
     )
     if not (0 < sag_solid_discharge <= 100):
-        raise ValueError(
-            f"sag_solid_discharge must be in (0, 100], got {sag_solid_discharge}"
-        )
+        raise ValueError(f"sag_solid_discharge must be in (0, 100], got {sag_solid_discharge}")
     if cc_pebbles < 0:
         raise ValueError(f"cc_pebbles must be >= 0, got {cc_pebbles}")
     if not (0 <= moisture_pebbles < 100):
-        raise ValueError(
-            f"moisture_pebbles must be in [0, 100), got {moisture_pebbles}"
-        )
+        raise ValueError(f"moisture_pebbles must be in [0, 100), got {moisture_pebbles}")
     sg = specific_gravity
 
     # D-SAG circuit flow:

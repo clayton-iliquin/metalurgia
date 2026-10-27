@@ -44,9 +44,7 @@ def balance_payload(case: dict[str, float]) -> dict[str, Any]:
 
 @pytest.mark.regression
 class TestRegression:
-    def test_matches_approved_snapshot(
-        self, regression_snapshot: Callable[[str], Any]
-    ) -> None:
+    def test_matches_approved_snapshot(self, regression_snapshot: Callable[[str], Any]) -> None:
         snapshot = regression_snapshot(SNAPSHOT)
         assert snapshot["inputs"] == CASE
         expected, rel = snapshot["expected"], snapshot["tolerances"]["rel"]

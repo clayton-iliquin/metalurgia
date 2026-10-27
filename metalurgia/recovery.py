@@ -1,9 +1,7 @@
 """Metallurgical recovery calculation."""
 
 
-def metal_recovery(
-    feed_assay: float, tail_assay: float, concentrate_assay: float
-) -> float:
+def metal_recovery(feed_assay: float, tail_assay: float, concentrate_assay: float) -> float:
     """Calculate metallurgical recovery using the two-product formula.
 
     Args:
@@ -23,9 +21,7 @@ def metal_recovery(
             f"concentrate_assay ({concentrate_assay}) must be > tail_assay ({tail_assay})"
         )
     if feed_assay <= tail_assay:
-        raise ValueError(
-            f"feed_assay ({feed_assay}) must be > tail_assay ({tail_assay})"
-        )
+        raise ValueError(f"feed_assay ({feed_assay}) must be > tail_assay ({tail_assay})")
     # Two-product recovery formula (derived from mass balance):
     #   R = 100 * c*(f - t) / (f*(c - t))
     # where f=feed, c=concentrate, t=tail assays.

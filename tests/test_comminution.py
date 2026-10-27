@@ -196,10 +196,7 @@ class TestBallMillPowerPerTonne:
         for j in (0.30, 0.35, 0.40, 0.45):
             for cs in (0.68, 0.72, 0.76):
                 wills = ball_mill_power_per_tonne_balls(4.0, j, cs)
-                rowland = (
-                    4.879 * 4.0**0.3 * (3.2 - 3 * j) * cs
-                    * (1 - 0.1 / 2 ** (9 - 10 * cs))
-                )
+                rowland = 4.879 * 4.0**0.3 * (3.2 - 3 * j) * cs * (1 - 0.1 / 2 ** (9 - 10 * cs))
                 assert wills == pytest.approx(rowland, rel=0.005)
 
     def test_power_increases_with_diameter(self):

@@ -56,9 +56,7 @@ def _validate_kinetics_data(times, recoveries) -> tuple[np.ndarray, np.ndarray]:
     return t, r
 
 
-def _sse_for_k(
-    k: float, t: np.ndarray, r: np.ndarray, shape
-) -> tuple[float, float]:
+def _sse_for_k(k: float, t: np.ndarray, r: np.ndarray, shape) -> tuple[float, float]:
     """Best Rmax (clamped to <= 100) and SSE for a given rate constant."""
     g = shape(t, k)
     denom = float(np.dot(g, g))
@@ -71,9 +69,7 @@ def _sse_for_k(
     return r_max, float(np.dot(residuals, residuals))
 
 
-def _fit_single_rate_model(
-    times, recoveries, shape, model_name: str
-) -> FlotationKineticsResult:
+def _fit_single_rate_model(times, recoveries, shape, model_name: str) -> FlotationKineticsResult:
     """Fit R = Rmax * g(t; k) by 1-D search over k.
 
     For each k the optimal Rmax is analytic (linear least squares), so

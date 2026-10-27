@@ -3,9 +3,7 @@
 import numpy as np
 
 
-def solve_linear_system(
-    a: np.ndarray, b: np.ndarray
-) -> np.ndarray:
+def solve_linear_system(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """Solve the linear system Ax = b.
 
     Args:
@@ -27,8 +25,7 @@ def solve_linear_system(
     det = np.linalg.det(a)
     if det == 0:
         raise ValueError(
-            "The coefficient matrix is singular. "
-            "Verify that the assays are not linearly dependent."
+            "The coefficient matrix is singular. Verify that the assays are not linearly dependent."
         )
     cond = np.linalg.cond(a)
     if cond > 1e12:

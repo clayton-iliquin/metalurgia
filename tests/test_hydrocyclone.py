@@ -21,8 +21,11 @@ class TestHydrocycloneBalance:
     def test_mass_conservation(self):
         """El mineral del feed debe ser igual a OF + UF."""
         result = hydrocyclone_balance(
-            feed_tph=100, specific_gravity=2.7,
-            sol_feed=55, sol_underflow=76, sol_overflow=40,
+            feed_tph=100,
+            specific_gravity=2.7,
+            sol_feed=55,
+            sol_underflow=76,
+            sol_overflow=40,
         )
         assert result.feed.ore_tph == pytest.approx(
             result.overflow.ore_tph + result.underflow.ore_tph, rel=1e-6
@@ -30,8 +33,11 @@ class TestHydrocycloneBalance:
 
     def test_water_conservation(self):
         result = hydrocyclone_balance(
-            feed_tph=100, specific_gravity=2.7,
-            sol_feed=55, sol_underflow=76, sol_overflow=40,
+            feed_tph=100,
+            specific_gravity=2.7,
+            sol_feed=55,
+            sol_underflow=76,
+            sol_overflow=40,
         )
         assert result.feed.water_m3h == pytest.approx(
             result.overflow.water_m3h + result.underflow.water_m3h, rel=1e-6
@@ -46,21 +52,30 @@ class TestHydrocycloneBalance:
     def test_invalid_feed_tph(self):
         with pytest.raises(ValueError, match="feed_tph"):
             hydrocyclone_balance(
-                0, specific_gravity=2.7,
-                sol_feed=55, sol_underflow=76, sol_overflow=40,
+                0,
+                specific_gravity=2.7,
+                sol_feed=55,
+                sol_underflow=76,
+                sol_overflow=40,
             )
 
     def test_invalid_specific_gravity(self):
         with pytest.raises(ValueError, match="specific_gravity"):
             hydrocyclone_balance(
-                100, specific_gravity=0,
-                sol_feed=55, sol_underflow=76, sol_overflow=40,
+                100,
+                specific_gravity=0,
+                sol_feed=55,
+                sol_underflow=76,
+                sol_overflow=40,
             )
 
     def test_to_dataframe_shape(self):
         result = hydrocyclone_balance(
-            feed_tph=100, specific_gravity=2.7,
-            sol_feed=55, sol_underflow=76, sol_overflow=40,
+            feed_tph=100,
+            specific_gravity=2.7,
+            sol_feed=55,
+            sol_underflow=76,
+            sol_overflow=40,
         )
         df = result.to_dataframe()
         assert df.shape == (7, 3)

@@ -115,11 +115,13 @@ def balance_2_concentrates(
     #   C1*a1_e1 + C2*a2_e1 + T*t_e1 = f_e1   (element 1 balance)
     #   C1*a1_e2 + C2*a2_e2 + T*t_e2 = f_e2   (element 2 balance)
     # Solving Ax = b gives the mass fractions [C1, C2, T].
-    a = np.array([
-        [1, 1, 1],
-        [conc1_assays[0], conc2_assays[0], tail_assays[0]],
-        [conc1_assays[1], conc2_assays[1], tail_assays[1]],
-    ])
+    a = np.array(
+        [
+            [1, 1, 1],
+            [conc1_assays[0], conc2_assays[0], tail_assays[0]],
+            [conc1_assays[1], conc2_assays[1], tail_assays[1]],
+        ]
+    )
     b = np.array([1, feed_assays[0], feed_assays[1]])
 
     fractions = solve_linear_system(a, b)
@@ -148,14 +150,16 @@ def balance_2_concentrates(
         if i in (1, 2):
             ratio = feed_dry / mass if mass != 0 else None
 
-        streams.append(ConcentrateStream(
-            name=name,
-            mass_tons=mass,
-            assays={e1: assays[0], e2: assays[1]},
-            element_masses={e1: metal_1, e2: metal_2},
-            distributions={e1: dist_1, e2: dist_2},
-            ratio=ratio,
-        ))
+        streams.append(
+            ConcentrateStream(
+                name=name,
+                mass_tons=mass,
+                assays={e1: assays[0], e2: assays[1]},
+                element_masses={e1: metal_1, e2: metal_2},
+                distributions={e1: dist_1, e2: dist_2},
+                ratio=ratio,
+            )
+        )
 
     return ConcentrateResult(streams=streams, feed_tons_dry=feed_dry)
 
@@ -196,12 +200,14 @@ def balance_3_concentrates(
     #   C1 + C2 + C3 + T = 1     (total mass fractions sum to 1)
     #   + one equation per element (assay balance)
     # Same approach as balance_2_concentrates, extended to 4x4.
-    a = np.array([
-        [1, 1, 1, 1],
-        [conc1_assays[0], conc2_assays[0], conc3_assays[0], tail_assays[0]],
-        [conc1_assays[1], conc2_assays[1], conc3_assays[1], tail_assays[1]],
-        [conc1_assays[2], conc2_assays[2], conc3_assays[2], tail_assays[2]],
-    ])
+    a = np.array(
+        [
+            [1, 1, 1, 1],
+            [conc1_assays[0], conc2_assays[0], conc3_assays[0], tail_assays[0]],
+            [conc1_assays[1], conc2_assays[1], conc3_assays[1], tail_assays[1]],
+            [conc1_assays[2], conc2_assays[2], conc3_assays[2], tail_assays[2]],
+        ]
+    )
     b = np.array([1, feed_assays[0], feed_assays[1], feed_assays[2]])
 
     fractions = solve_linear_system(a, b)
@@ -226,22 +232,22 @@ def balance_3_concentrates(
                 dists[elements[j]] = 100.0
             else:
                 dists[elements[j]] = (
-                    metals[elements[j]] / feed_metals[j] * 100
-                    if feed_metals[j] != 0
-                    else 0.0
+                    metals[elements[j]] / feed_metals[j] * 100 if feed_metals[j] != 0 else 0.0
                 )
 
         ratio = None
         if 1 <= i <= 3:
             ratio = feed_dry / mass if mass != 0 else None
 
-        streams.append(ConcentrateStream(
-            name=name,
-            mass_tons=mass,
-            assays={elements[j]: assays[j] for j in range(3)},
-            element_masses=metals,
-            distributions=dists,
-            ratio=ratio,
-        ))
+        streams.append(
+            ConcentrateStream(
+                name=name,
+                mass_tons=mass,
+                assays={elements[j]: assays[j] for j in range(3)},
+                element_masses=metals,
+                distributions=dists,
+                ratio=ratio,
+            )
+        )
 
     return ConcentrateResult(streams=streams, feed_tons_dry=feed_dry)

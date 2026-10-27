@@ -72,9 +72,7 @@ def mill_charge_level(free_height: float, diameter: float) -> float:
     if free_height < 0:
         raise ValueError(f"free_height must be >= 0, got {free_height}")
     if free_height > diameter:
-        raise ValueError(
-            f"free_height ({free_height}) cannot exceed diameter ({diameter})"
-        )
+        raise ValueError(f"free_height ({free_height}) cannot exceed diameter ({diameter})")
     # Bond's empirical formula (from his Allis-Chalmers work):
     # charge_level ≈ 113 - 126 * (H/D), where H is the free height
     # (empty space above the charge) and D is the internal mill diameter.

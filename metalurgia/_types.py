@@ -161,9 +161,7 @@ class GrindingCircuitResult:
 
     def to_dataframe(self) -> pd.DataFrame:
         pd = import_pandas()
-        return pd.DataFrame(
-            {name: stream.to_series() for name, stream in self.streams.items()}
-        )
+        return pd.DataFrame({name: stream.to_series() for name, stream in self.streams.items()})
 
 
 @dataclass
@@ -186,10 +184,12 @@ class RosinRammlerResult:
 
     def to_dataframe(self) -> pd.DataFrame:
         pd = import_pandas()
-        return pd.DataFrame({
-            "Size (microns)": self.sizes,
-            "% Passing (RR)": self.fitted_values,
-        })
+        return pd.DataFrame(
+            {
+                "Size (microns)": self.sizes,
+                "% Passing (RR)": self.fitted_values,
+            }
+        )
 
     def d_size(self, percent_passing: float) -> float:
         """Size at a given cumulative percent passing, from the fitted model.
@@ -205,9 +205,7 @@ class RosinRammlerResult:
             Particle size (microns) predicted by the fitted model.
         """
         if not (0 < percent_passing < 100):
-            raise ValueError(
-                f"percent_passing must be in (0, 100), got {percent_passing}"
-            )
+            raise ValueError(f"percent_passing must be in (0, 100), got {percent_passing}")
         return self.k * math.log(100.0 / (100.0 - percent_passing)) ** (1.0 / self.n)
 
     def d80(self) -> float:
@@ -239,10 +237,12 @@ class GaudinSchumannResult:
 
     def to_dataframe(self) -> pd.DataFrame:
         pd = import_pandas()
-        return pd.DataFrame({
-            "Size (microns)": self.sizes,
-            "% Passing (GGS)": self.fitted_values,
-        })
+        return pd.DataFrame(
+            {
+                "Size (microns)": self.sizes,
+                "% Passing (GGS)": self.fitted_values,
+            }
+        )
 
     def d_size(self, percent_passing: float) -> float:
         """Size at a given cumulative percent passing, from the fitted model.
@@ -259,9 +259,7 @@ class GaudinSchumannResult:
             Particle size (microns) predicted by the fitted model.
         """
         if not (0 < percent_passing < 100):
-            raise ValueError(
-                f"percent_passing must be in (0, 100), got {percent_passing}"
-            )
+            raise ValueError(f"percent_passing must be in (0, 100), got {percent_passing}")
         return self.k * (percent_passing / 100.0) ** (1.0 / self.m)
 
     def d80(self) -> float:
@@ -306,7 +304,9 @@ class FlotationKineticsResult:
 
     def to_dataframe(self) -> pd.DataFrame:
         pd = import_pandas()
-        return pd.DataFrame({
-            "Time (min)": self.times,
-            "% Recovery (fitted)": self.fitted_values,
-        })
+        return pd.DataFrame(
+            {
+                "Time (min)": self.times,
+                "% Recovery (fitted)": self.fitted_values,
+            }
+        )

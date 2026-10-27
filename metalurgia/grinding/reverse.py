@@ -99,9 +99,7 @@ def reverse_circuit_balance(
     )
 
     # Water to mill
-    water_to_mill = water_stream(
-        discharge.water_m3h - mill_feed.water_m3h, "Water to Mill"
-    )
+    water_to_mill = water_stream(discharge.water_m3h - mill_feed.water_m3h, "Water to Mill")
 
     # Water to discharge
     water_to_discharge = water_stream(

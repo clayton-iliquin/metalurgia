@@ -40,9 +40,7 @@ def validate_circuit_inputs(
         raise ValueError(f"sol_discharge must be in (0, 100], got {sol_discharge}")
 
 
-def compute_stream(
-    ore_tph: float, solids_ww: float, specific_gravity: float
-) -> StreamBalance:
+def compute_stream(ore_tph: float, solids_ww: float, specific_gravity: float) -> StreamBalance:
     """Compute the full balance of a stream from dry ore and percent solids.
 
     Args:
@@ -105,9 +103,7 @@ def water_stream(water_m3h: float, label: str = "Water addition") -> StreamBalan
     )
 
 
-def fresh_feed_stream(
-    feed_tph: float, moisture: float, specific_gravity: float
-) -> StreamBalance:
+def fresh_feed_stream(feed_tph: float, moisture: float, specific_gravity: float) -> StreamBalance:
     """Compute the fresh feed stream accounting for moisture.
 
     Args:

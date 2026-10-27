@@ -3,9 +3,7 @@
 from metalurgia._types import HydrocycloneResult, StreamBalance
 
 
-def circulating_load(
-    sol_overflow: float, sol_underflow: float, sol_feed: float
-) -> float:
+def circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float) -> float:
     """Calculate the circulating load using the solids dilution method.
 
     Args:
@@ -36,9 +34,7 @@ def circulating_load(
     return (1 / sol_overflow - 1 / sol_feed) / (1 / sol_feed - 1 / sol_underflow)
 
 
-def _stream_balance(
-    ore_tph: float, solids_ww: float, specific_gravity: float
-) -> StreamBalance:
+def _stream_balance(ore_tph: float, solids_ww: float, specific_gravity: float) -> StreamBalance:
     """Compute the full balance of a stream from dry ore and percent solids."""
     slurry_tph = ore_tph / solids_ww * 100
     water_m3h = slurry_tph - ore_tph

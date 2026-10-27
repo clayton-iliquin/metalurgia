@@ -108,9 +108,7 @@ def direct_circuit_balance(
 
     # Water additions are computed by difference (water balance):
     # water_to_mill = water in discharge - water in mill feed
-    water_to_mill = water_stream(
-        discharge.water_m3h - mill_feed.water_m3h, "Water to Mill"
-    )
+    water_to_mill = water_stream(discharge.water_m3h - mill_feed.water_m3h, "Water to Mill")
 
     # water_to_discharge = total system water added - water_to_mill
     water_to_discharge = water_stream(

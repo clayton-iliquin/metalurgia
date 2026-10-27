@@ -35,9 +35,7 @@ class GranulometricCurve:
         if len(sizes) != len(cum_passing):
             raise ValueError("sizes and cum_passing must have the same length.")
         if not (3 <= len(sizes) <= 25):
-            raise ValueError(
-                f"Number of mesh sizes must be between 3 and 25, got {len(sizes)}."
-            )
+            raise ValueError(f"Number of mesh sizes must be between 3 and 25, got {len(sizes)}.")
         if np.any(sizes <= 0):
             raise ValueError("All particle sizes must be positive.")
         if np.any(cum_passing < 0) or np.any(cum_passing > 100):
@@ -50,10 +48,12 @@ class GranulometricCurve:
     def to_dataframe(self) -> pd.DataFrame:
         """Return the size distribution as a pandas DataFrame (needs ``metalurgia[pandas]``)."""
         pd = import_pandas()
-        return pd.DataFrame({
-            "Size (microns)": self.sizes,
-            "% Passing": self.cum_passing,
-        })
+        return pd.DataFrame(
+            {
+                "Size (microns)": self.sizes,
+                "% Passing": self.cum_passing,
+            }
+        )
 
     def d_size(self, percent_passing: float, method: str = "loglog") -> float:
         """Interpolate the size at which a given percent of the mass passes.
@@ -87,9 +87,7 @@ class GranulometricCurve:
                 method name is unknown.
         """
         if not (0 < percent_passing < 100):
-            raise ValueError(
-                f"percent_passing must be in (0, 100), got {percent_passing}"
-            )
+            raise ValueError(f"percent_passing must be in (0, 100), got {percent_passing}")
         if np.any(np.diff(self.cum_passing) < 0):
             raise ValueError(
                 "cum_passing must be non-decreasing with size to interpolate d-values."
@@ -117,12 +115,8 @@ class GranulometricCurve:
         if method == "semilog":
             return float(np.exp(np.interp(percent_passing, cp, np.log(sizes))))
         if method == "loglog":
-            return float(
-                np.exp(np.interp(np.log(percent_passing), np.log(cp), np.log(sizes)))
-            )
-        raise ValueError(
-            f"Unknown method {method!r}; expected 'loglog', 'semilog', or 'linear'."
-        )
+            return float(np.exp(np.interp(np.log(percent_passing), np.log(cp), np.log(sizes))))
+        raise ValueError(f"Unknown method {method!r}; expected 'loglog', 'semilog', or 'linear'.")
 
     def d80(self, method: str = "loglog") -> float:
         """Size at 80% cumulative passing (F80 for feed, P80 for product)."""

@@ -18,8 +18,7 @@ def _validate_sizes(f80: float, p80: float) -> None:
         raise ValueError(f"p80 must be > 0, got {p80}")
     if f80 <= p80:
         raise ValueError(
-            f"f80 ({f80}) must be greater than p80 ({p80}): "
-            "comminution reduces particle size."
+            f"f80 ({f80}) must be greater than p80 ({p80}): comminution reduces particle size."
         )
 
 
@@ -42,9 +41,7 @@ def bond_specific_energy(work_index: float, f80: float, p80: float) -> float:
     return work_index * (10.0 / math.sqrt(p80) - 10.0 / math.sqrt(f80))
 
 
-def bond_mill_power(
-    work_index: float, f80: float, p80: float, throughput_tph: float
-) -> float:
+def bond_mill_power(work_index: float, f80: float, p80: float, throughput_tph: float) -> float:
     """Grinding power required for a given throughput (Bond's law).
 
     P (kW) = W (kWh/t) * T (t/h), with W from bond_specific_energy.
@@ -82,9 +79,7 @@ def specific_energy_from_power(power_kw: float, throughput_tph: float) -> float:
     return power_kw / throughput_tph
 
 
-def operating_work_index(
-    power_kw: float, throughput_tph: float, f80: float, p80: float
-) -> float:
+def operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80: float) -> float:
     """Actual operating Bond work index of a circuit (GMG eq. 2).
 
     Wio = W / (10/sqrt(P80) - 10/sqrt(F80))
@@ -126,9 +121,7 @@ def wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float:
     return wi_standard / wi_operating
 
 
-def bond_ball_mill_work_index(
-    p100: float, gpr: float, f80: float, p80: float
-) -> float:
+def bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float:
     """Bond ball mill work index from the standard grindability test (GMG eq. 13).
 
     WiBM = 1.1023 * 44.5 / (P100^0.23 * gpr^0.82 * (10/sqrt(P80) - 10/sqrt(F80)))
@@ -152,9 +145,7 @@ def bond_ball_mill_work_index(
     )
 
 
-def bond_rod_mill_work_index(
-    p100: float, gpr: float, f80: float, p80: float
-) -> float:
+def bond_rod_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float:
     """Bond rod mill work index from the standard grindability test (GMG eq. 12).
 
     WiRM = 1.1023 * 62 / (P100^0.23 * gpr^0.625 * (10/sqrt(P80) - 10/sqrt(F80)))
@@ -201,21 +192,16 @@ def mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float:
         raise ValueError(f"media_diameter must be >= 0, got {media_diameter}")
     if media_diameter >= diameter:
         raise ValueError(
-            f"media_diameter ({media_diameter}) must be smaller than "
-            f"mill diameter ({diameter})"
+            f"media_diameter ({media_diameter}) must be smaller than mill diameter ({diameter})"
         )
     return 42.3 / math.sqrt(diameter - media_diameter)
 
 
 def _validate_charge_and_speed(charge_fraction: float, fraction_critical: float) -> None:
     if not (0 < charge_fraction < 1):
-        raise ValueError(
-            f"charge_fraction must be in (0, 1), got {charge_fraction}"
-        )
+        raise ValueError(f"charge_fraction must be in (0, 1), got {charge_fraction}")
     if not (0 < fraction_critical < 1):
-        raise ValueError(
-            f"fraction_critical must be in (0, 1), got {fraction_critical}"
-        )
+        raise ValueError(f"fraction_critical must be in (0, 1), got {fraction_critical}")
 
 
 def ball_mill_power_per_tonne_balls(
@@ -282,9 +268,4 @@ def rod_mill_power_per_tonne_rods(
     if diameter <= 0:
         raise ValueError(f"diameter must be > 0, got {diameter}")
     _validate_charge_and_speed(charge_fraction, fraction_critical)
-    return (
-        1.752
-        * diameter ** (1.0 / 3.0)
-        * (6.3 - 5.4 * charge_fraction)
-        * fraction_critical
-    )
+    return 1.752 * diameter ** (1.0 / 3.0) * (6.3 - 5.4 * charge_fraction) * fraction_critical

@@ -13,8 +13,13 @@ class TestDirectCircuit:
     def test_ore_conservation(self):
         """El mineral en el overflow debe ser igual a la alimentación fresca seca."""
         result = direct_circuit_balance(
-            fresh_feed=100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_feed=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         ff_ore = result.streams["Fresh Feed"].ore_tph
         of_ore = result.streams["Cyclone Overflow"].ore_tph
@@ -22,22 +27,37 @@ class TestDirectCircuit:
 
     def test_stream_count(self):
         result = direct_circuit_balance(
-            fresh_feed=100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_feed=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         assert len(result.streams) == 8
 
     def test_circulating_load_positive(self):
         result = direct_circuit_balance(
-            fresh_feed=100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_feed=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         assert result.circulating_load > 0
 
     def test_to_dataframe(self):
         result = direct_circuit_balance(
-            fresh_feed=100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_feed=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         df = result.to_dataframe()
         assert df.shape == (7, 8)
@@ -46,8 +66,13 @@ class TestDirectCircuit:
 class TestReverseCircuit:
     def test_ore_conservation(self):
         result = reverse_circuit_balance(
-            fresh_feed=100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_feed=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         ff_ore = result.streams["Fresh Feed"].ore_tph
         of_ore = result.streams["Cyclone Overflow"].ore_tph
@@ -56,8 +81,13 @@ class TestReverseCircuit:
     def test_mill_feed_equals_underflow(self):
         """En circuito inverso, la alimentación del molino = underflow."""
         result = reverse_circuit_balance(
-            fresh_feed=100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_feed=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         mf = result.streams["Mill Feed"]
         uf = result.streams["Cyclone Underflow"]
@@ -66,8 +96,13 @@ class TestReverseCircuit:
 
 def _direct(**overrides):
     kwargs = dict(
-        fresh_feed=100, moisture=5, specific_gravity=2.7,
-        sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+        fresh_feed=100,
+        moisture=5,
+        specific_gravity=2.7,
+        sol_overflow=40,
+        sol_underflow=76,
+        sol_feed=55,
+        sol_discharge=75,
     )
     kwargs.update(overrides)
     return direct_circuit_balance(**kwargs)
@@ -75,9 +110,16 @@ def _direct(**overrides):
 
 def _sag(**overrides):
     kwargs = dict(
-        fresh_charge=100, moisture=5, specific_gravity=2.7,
-        sag_solid_discharge=70, cc_pebbles=10, moisture_pebbles=5,
-        sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+        fresh_charge=100,
+        moisture=5,
+        specific_gravity=2.7,
+        sag_solid_discharge=70,
+        cc_pebbles=10,
+        moisture_pebbles=5,
+        sol_overflow=40,
+        sol_underflow=76,
+        sol_feed=55,
+        sol_discharge=75,
     )
     kwargs.update(overrides)
     return sag_circuit_balance(**kwargs)
@@ -102,8 +144,13 @@ class TestKeywordOnlyArguments:
 
     def test_first_argument_may_be_positional(self):
         result = direct_circuit_balance(
-            100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         assert result.circulating_load > 0
 
@@ -177,8 +224,13 @@ class TestWaterClosure:
 
     def test_reverse_circuit_water_closes(self):
         result = reverse_circuit_balance(
-            100, moisture=5, specific_gravity=2.7,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            100,
+            moisture=5,
+            specific_gravity=2.7,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         s = result.streams
         water_in = (
@@ -214,9 +266,16 @@ class TestWaterClosure:
 class TestSagCircuit:
     def test_stream_count(self):
         result = sag_circuit_balance(
-            fresh_charge=100, moisture=5, specific_gravity=2.7,
-            sag_solid_discharge=70, cc_pebbles=10, moisture_pebbles=5,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_charge=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sag_solid_discharge=70,
+            cc_pebbles=10,
+            moisture_pebbles=5,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         # 12 streams: Fresh Feed, Water to SAG, SAG Disch., Over Trommel,
         # Under Trommel, Mill Feed, Water to Mill, Mill Discharge,
@@ -225,9 +284,16 @@ class TestSagCircuit:
 
     def test_ore_conservation(self):
         result = sag_circuit_balance(
-            fresh_charge=100, moisture=5, specific_gravity=2.7,
-            sag_solid_discharge=70, cc_pebbles=10, moisture_pebbles=5,
-            sol_overflow=40, sol_underflow=76, sol_feed=55, sol_discharge=75,
+            fresh_charge=100,
+            moisture=5,
+            specific_gravity=2.7,
+            sag_solid_discharge=70,
+            cc_pebbles=10,
+            moisture_pebbles=5,
+            sol_overflow=40,
+            sol_underflow=76,
+            sol_feed=55,
+            sol_discharge=75,
         )
         ff_ore = result.streams["Fresh Feed"].ore_tph
         of_ore = result.streams["Cyclone Overflow"].ore_tph
