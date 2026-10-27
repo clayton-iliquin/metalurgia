@@ -1,6 +1,7 @@
 """Metalurgia — Metallurgical engineering calculations library.
 
-Version 2 is being built around process streams (see ROADMAP.md). The v0.1 scalar
+Version 2 is being built around process streams: see ``metalurgia.core`` (``Stream``,
+``SizeSeries``, ``mix``) and ROADMAP.md. The v0.1 scalar
 functions exported below keep working until they are ported to the new subpackages
 (``core``, ``units``, ``flowsheet``, ``balance``, ``fitting``, ``calc``).
 """

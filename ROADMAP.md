@@ -11,7 +11,7 @@
 | Hito | Nombre | Iteraciones | Estado |
 |---|---|---|---|
 | H0 | Fundaciones | 0 | Completado |
-| H1 | Núcleo de corrientes | 1 | Pendiente |
+| H1 | Núcleo de corrientes | 1 | En revisión |
 | H2 | Clasificación | 2 | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4 | Balance y calibración | 4a, 4b | Pendiente |
@@ -20,6 +20,10 @@
 | H7 | Simulación dinámica | 7+ | Pendiente |
 
 H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
+
+H1: entregables completos; pendiente la revisión con el responsable. Los modelos de H1
+cumplen el requisito de oráculo de N2 pero quedan en N0 hasta verificar un ejemplo
+publicado (N1); ver fichas en `docs/models/`.
 
 ---
 
@@ -462,8 +466,8 @@ RAG de papers para troubleshooting e interfaz de usuario. Se construyen sobre la
 
 | Código actual | Destino en v2 | Hito |
 |---|---|---|
-| `conversions` | `core` (propiedades de pulpa) y `conversions` (unidades) | H1 |
-| `granulometry.curve`, `granulometry.models` | `core` (granulometría de `Stream`) | H1 |
+| `conversions` | `core.pulp` (propiedades de pulpa) y `conversions` (unidades); `solids_to_density`, `density_to_solids` y `mill_charge_level` siguen como API v0.1 (registro 007) | H1 |
+| `granulometry.curve`, `granulometry.models` | `core.psd` y `Stream` (granulometría); `GranulometricCurve` y los ajustes v0.1 siguen como envoltorios (registro 007) | H1 |
 | `GranulometryPlot` | Se elimina | H0 |
 | `hydrocyclone_balance`, `circulating_load` | `balance` sobre `Stream` | H4 |
 | `comminution` (Bond, potencia, velocidad crítica) | `calc.comminution` | H3 |
