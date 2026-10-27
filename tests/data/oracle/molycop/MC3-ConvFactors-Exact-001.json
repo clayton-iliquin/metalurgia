@@ -1,0 +1,36 @@
+{
+  "id": "MC3-ConvFactors-Exact-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "conversions.units",
+  "description": "Conversion factors that Moly-Cop prints with enough digits: length and pressure",
+  "inputs": {
+    "one_unit": 1.0
+  },
+  "expected": {
+    "in_to_cm": 2.54,
+    "in_to_m": 0.0254,
+    "ft_to_m": 0.3048,
+    "psi_to_kpa": 6.89475908677537,
+    "kpa_to_psi": 0.1450377
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "The library builds each factor from the exact unit definitions (NIST SP 811). Moly-Cop's psi factors carry 7 significant figures, so they agree to within 3e-7.",
+  "source_cells": {
+    "inputs": {
+      "one_unit": "Conversion Factors!D11"
+    },
+    "expected": {
+      "in_to_cm": "Conversion Factors!F11",
+      "in_to_m": "Conversion Factors!G11",
+      "ft_to_m": "Conversion Factors!G12",
+      "psi_to_kpa": "Conversion Factors!J92",
+      "kpa_to_psi": "Conversion Factors!G95"
+    }
+  }
+}

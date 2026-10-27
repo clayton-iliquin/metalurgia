@@ -1,0 +1,110 @@
+{
+  "id": "MC3-SizeFit-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Size Distribution_Fit.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "core.psd.interpolation",
+  "description": "Double Weibull fit workbook, base case: D50 interpolated on the fitted curve",
+  "inputs": {
+    "sizes_um": [
+      101600.0,
+      76100.0,
+      50800.0,
+      38000.0,
+      25400.0,
+      19050.0,
+      15880.0,
+      12700.0,
+      9525.0,
+      6350.0,
+      4750.0,
+      3350.0,
+      2360.0,
+      2000.0,
+      1180.0,
+      850.0,
+      600.0,
+      425.0,
+      300.0,
+      210.0,
+      180.0,
+      150.0,
+      106.0,
+      75.0,
+      44.0
+    ],
+    "passing_pct": [
+      100.0,
+      99.39126054494474,
+      98.63946226713279,
+      97.78263340487344,
+      96.0630363525777,
+      94.42390732434683,
+      93.11027192807526,
+      90.440378098431,
+      83.02398199079423,
+      66.25758421749765,
+      54.721560763539735,
+      44.18329264519986,
+      36.78927228268575,
+      34.05398383981596,
+      27.237570872239598,
+      23.892421957733784,
+      20.804371982994567,
+      18.111912173667417,
+      15.704752876667749,
+      13.529732019166635,
+      12.673569594476033,
+      11.722358539375879,
+      10.083941000935278,
+      8.658907685217654,
+      6.819641873239137
+    ],
+    "measured_passing_pct": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      99.06302819529111,
+      93.30339188758198,
+      80.96051501372298,
+      64.42456801238094,
+      54.95693563198677,
+      44.623542109880475,
+      36.87522506438552,
+      34.122254291559535,
+      27.267752575039474,
+      23.910401786305965,
+      20.815194924621657,
+      18.11905641904233,
+      15.710024407575652,
+      13.534052486628207,
+      12.677640581672192,
+      11.726207126826823,
+      10.0874911589233,
+      8.662233223324604,
+      6.822651991706177
+    ]
+  },
+  "expected": {
+    "p50_um": 4099.426567673527
+  },
+  "tolerances": {
+    "p80_rel": 1e-06
+  },
+  "notes": "Only the passing-size interpolation is compared. The double Weibull distribution that the workbook fits with Excel Solver has no F1/F2 source registered yet and is not implemented (core.psd.interpolation model card).",
+  "source_cells": {
+    "inputs": {
+      "sizes_um": "Test1!E18:E42",
+      "passing_pct": "Test1!G18:G42",
+      "measured_passing_pct": "Test1!F18:F42"
+    },
+    "expected": {
+      "p50_um": "Test1!M45"
+    }
+  }
+}

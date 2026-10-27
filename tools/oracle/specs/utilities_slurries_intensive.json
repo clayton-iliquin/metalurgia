@@ -1,20 +1,82 @@
 {
   "id": "MC3-Slurries-Intensive-001",
   "source_file": "Utilities/Utilities_Slurries.xlsx",
-  "model_id": "conversions.slurry",
-  "description": "Intensive slurry properties, workbook base case: percent solids from pulp density and pulp density from percent solids",
+  "model_id": "core.pulp",
+  "description": "Intensive slurry properties, workbook base case: pulp density, % solids by volume, % solids by weight and g/L each given in turn",
   "inputs": {
-    "solids_density_tm3": {"sheet": "Intensive Properties", "cell": "K6"},
-    "pulp_density_tm3": {"sheet": "Intensive Properties", "cell": "E12"},
-    "solids_pct": {"sheet": "Intensive Properties", "cell": "I14"}
+    "solids_density_tm3": {
+      "sheet": "Intensive Properties",
+      "cell": "K6"
+    },
+    "pulp_density_tm3": {
+      "sheet": "Intensive Properties",
+      "cell": "E12"
+    },
+    "solids_vol_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "G13"
+    },
+    "solids_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "I14"
+    },
+    "solids_concentration_gpl": {
+      "sheet": "Intensive Properties",
+      "cell": "K15"
+    }
   },
   "expected": {
-    "solids_pct_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E14"},
-    "solids_vol_pct_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E13"},
-    "solids_gpl_given_pulp_density": {"sheet": "Intensive Properties", "cell": "E15"},
-    "pulp_density_tm3_given_solids_pct": {"sheet": "Intensive Properties", "cell": "I12"},
-    "solids_vol_pct_given_solids_pct": {"sheet": "Intensive Properties", "cell": "I13"}
+    "solids_vol_pct_given_pulp_density": {
+      "sheet": "Intensive Properties",
+      "cell": "E13"
+    },
+    "solids_pct_given_pulp_density": {
+      "sheet": "Intensive Properties",
+      "cell": "E14"
+    },
+    "solids_gpl_given_pulp_density": {
+      "sheet": "Intensive Properties",
+      "cell": "E15"
+    },
+    "pulp_density_tm3_given_vol_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "G12"
+    },
+    "solids_pct_given_vol_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "G14"
+    },
+    "solids_gpl_given_vol_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "G15"
+    },
+    "pulp_density_tm3_given_solids_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "I12"
+    },
+    "solids_vol_pct_given_solids_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "I13"
+    },
+    "solids_gpl_given_solids_pct": {
+      "sheet": "Intensive Properties",
+      "cell": "I15"
+    },
+    "pulp_density_tm3_given_gpl": {
+      "sheet": "Intensive Properties",
+      "cell": "K12"
+    },
+    "solids_vol_pct_given_gpl": {
+      "sheet": "Intensive Properties",
+      "cell": "K13"
+    },
+    "solids_pct_given_gpl": {
+      "sheet": "Intensive Properties",
+      "cell": "K14"
+    }
   },
-  "tolerances": {"rel": 1e-6},
-  "notes": "Explicit calculation, so the Moly-Cop explicit-calculation tolerance applies (ROADMAP 6.4). Volume percent and solids concentration (g/L) have no v0.1 function yet; they are kept for the H1 slurry properties of Stream."
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Explicit calculation, so the Moly-Cop explicit-calculation tolerance applies (ROADMAP 6.4). The four 'given' columns of the sheet are independent inputs."
 }

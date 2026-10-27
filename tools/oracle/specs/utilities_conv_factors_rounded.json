@@ -1,0 +1,46 @@
+{
+  "id": "MC3-ConvFactors-Rounded-001",
+  "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
+  "model_id": "conversions.units",
+  "description": "Conversion factors that Moly-Cop prints rounded to 4-6 significant figures: flow, mass, power, specific energy",
+  "inputs": {
+    "one_unit": {
+      "sheet": "Conversion Factors",
+      "cell": "D11"
+    }
+  },
+  "expected": {
+    "usgpm_to_m3h": {
+      "sheet": "Conversion Factors",
+      "cell": "G53"
+    },
+    "m3h_to_usgpm": {
+      "sheet": "Conversion Factors",
+      "cell": "H52"
+    },
+    "short_ton_to_t": {
+      "sheet": "Conversion Factors",
+      "cell": "I32"
+    },
+    "t_to_short_ton": {
+      "sheet": "Conversion Factors",
+      "cell": "J31"
+    },
+    "hp_to_kw": {
+      "sheet": "Conversion Factors",
+      "cell": "F88"
+    },
+    "kw_to_hp": {
+      "sheet": "Conversion Factors",
+      "cell": "G87"
+    },
+    "kwh_per_short_ton_to_kwht": {
+      "sheet": "Conversion Factors",
+      "cell": "F82"
+    }
+  },
+  "tolerances": {
+    "rel": 0.00025
+  },
+  "notes": "Tolerance = half a unit of the last digit Moly-Cop prints (0.2271 for gpm to m3/h has four significant figures: 0.00005/0.2271 = 2.2e-4), the ROADMAP 6.4 rule for printed values. The library factors come from the exact unit definitions (NIST SP 811)."
+}

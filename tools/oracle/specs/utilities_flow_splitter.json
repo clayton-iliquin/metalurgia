@@ -1,0 +1,112 @@
+{
+  "id": "MC3-Splitter-001",
+  "source_file": "Utilities/Utilities_Flow Splitter.xlsx",
+  "model_id": "core.stream.split",
+  "description": "Flow splitter, workbook base case: 40 % of the feed to output 1",
+  "inputs": {
+    "fraction_to_output1": {
+      "sheet": "Data_File",
+      "cell": "F10"
+    },
+    "solids_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "I10"
+    },
+    "solids_tph": {
+      "sheet": "Data_File",
+      "cell": "G14"
+    },
+    "solids_pct": {
+      "sheet": "Data_File",
+      "cell": "G20"
+    },
+    "sizes_um": {
+      "sheet": "Data_File",
+      "range": "E26:E50"
+    },
+    "passing_pct": {
+      "sheet": "Data_File",
+      "range": "G26:G50"
+    }
+  },
+  "expected": {
+    "feed_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "G15"
+    },
+    "output1_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "H14"
+    },
+    "output1_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "H15"
+    },
+    "output1_pulp_tph": {
+      "sheet": "Data_File",
+      "cell": "H16"
+    },
+    "output1_pulp_m3h": {
+      "sheet": "Data_File",
+      "cell": "H17"
+    },
+    "output1_pulp_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "H18"
+    },
+    "output1_solids_vol_pct": {
+      "sheet": "Data_File",
+      "cell": "H19"
+    },
+    "output1_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "H20"
+    },
+    "output1_passing_pct": {
+      "sheet": "Data_File",
+      "range": "H26:H50"
+    },
+    "output2_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "I14"
+    },
+    "output2_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "I15"
+    },
+    "output2_pulp_tph": {
+      "sheet": "Data_File",
+      "cell": "I16"
+    },
+    "output2_pulp_m3h": {
+      "sheet": "Data_File",
+      "cell": "I17"
+    },
+    "output2_pulp_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "I18"
+    },
+    "output2_solids_vol_pct": {
+      "sheet": "Data_File",
+      "cell": "I19"
+    },
+    "output2_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "I20"
+    },
+    "output2_passing_pct": {
+      "sheet": "Data_File",
+      "range": "I26:I50"
+    },
+    "p80_um": {
+      "sheet": "Data_File",
+      "cell": "G53"
+    }
+  },
+  "tolerances": {
+    "flows_rel": 1e-06,
+    "psd_abs_pct": 1e-09,
+    "p80_rel": 1e-06
+  },
+  "notes": "Explicit calculation. For an empty output Moly-Cop reports pulp density and volume percent as 0 and copies the feed size distribution; the library reports water density (1 t/m3), 0 % and no size distribution."
+}

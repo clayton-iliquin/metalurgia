@@ -1,0 +1,58 @@
+{
+  "id": "MC3-Slurries-Intensive-003",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Slurries.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "core.pulp",
+  "description": "Intensive slurry properties, range edge: light solids (1.5 t/m3) with a pulp density near the solids density (1.49 t/m3); 5 % by volume, 99 % by weight, 1400 g/L",
+  "inputs": {
+    "solids_density_tm3": 1.5,
+    "pulp_density_tm3": 1.49,
+    "solids_vol_pct": 5.0,
+    "solids_pct": 99.0,
+    "solids_concentration_gpl": 1400.0
+  },
+  "expected": {
+    "solids_vol_pct_given_pulp_density": 97.99999999999999,
+    "solids_pct_given_pulp_density": 98.65771812080536,
+    "solids_gpl_given_pulp_density": 1469.9999999999998,
+    "pulp_density_tm3_given_vol_pct": 1.025,
+    "solids_pct_given_vol_pct": 7.317073170731707,
+    "solids_gpl_given_vol_pct": 75.0,
+    "pulp_density_tm3_given_solids_pct": 1.4925373134328357,
+    "solids_vol_pct_given_solids_pct": 98.50746268656717,
+    "solids_gpl_given_solids_pct": 1477.6119402985075,
+    "pulp_density_tm3_given_gpl": 1.4666666666666668,
+    "solids_vol_pct_given_gpl": 93.33333333333333,
+    "solids_pct_given_gpl": 95.45454545454545
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Explicit calculation, so the Moly-Cop explicit-calculation tolerance applies (ROADMAP 6.4). The four 'given' columns of the sheet are independent inputs.",
+  "source_cells": {
+    "inputs": {
+      "solids_density_tm3": "Intensive Properties!K6",
+      "pulp_density_tm3": "Intensive Properties!E12",
+      "solids_vol_pct": "Intensive Properties!G13",
+      "solids_pct": "Intensive Properties!I14",
+      "solids_concentration_gpl": "Intensive Properties!K15"
+    },
+    "expected": {
+      "solids_vol_pct_given_pulp_density": "Intensive Properties!E13",
+      "solids_pct_given_pulp_density": "Intensive Properties!E14",
+      "solids_gpl_given_pulp_density": "Intensive Properties!E15",
+      "pulp_density_tm3_given_vol_pct": "Intensive Properties!G12",
+      "solids_pct_given_vol_pct": "Intensive Properties!G14",
+      "solids_gpl_given_vol_pct": "Intensive Properties!G15",
+      "pulp_density_tm3_given_solids_pct": "Intensive Properties!I12",
+      "solids_vol_pct_given_solids_pct": "Intensive Properties!I13",
+      "solids_gpl_given_solids_pct": "Intensive Properties!I15",
+      "pulp_density_tm3_given_gpl": "Intensive Properties!K12",
+      "solids_vol_pct_given_gpl": "Intensive Properties!K13",
+      "solids_pct_given_gpl": "Intensive Properties!K14"
+    }
+  }
+}

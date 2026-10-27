@@ -1,0 +1,40 @@
+{
+  "id": "MC3-ConvFactors-Rounded-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "conversions.units",
+  "description": "Conversion factors that Moly-Cop prints rounded to 4-6 significant figures: flow, mass, power, specific energy",
+  "inputs": {
+    "one_unit": 1.0
+  },
+  "expected": {
+    "usgpm_to_m3h": 0.2271,
+    "m3h_to_usgpm": 4.403,
+    "short_ton_to_t": 0.9072,
+    "t_to_short_ton": 1.10229,
+    "hp_to_kw": 0.7457121551081283,
+    "kw_to_hp": 1.341,
+    "kwh_per_short_ton_to_kwht": 1.1022927689594355
+  },
+  "tolerances": {
+    "rel": 0.00025
+  },
+  "notes": "Tolerance = half a unit of the last digit Moly-Cop prints (0.2271 for gpm to m3/h has four significant figures: 0.00005/0.2271 = 2.2e-4), the ROADMAP 6.4 rule for printed values. The library factors come from the exact unit definitions (NIST SP 811).",
+  "source_cells": {
+    "inputs": {
+      "one_unit": "Conversion Factors!D11"
+    },
+    "expected": {
+      "usgpm_to_m3h": "Conversion Factors!G53",
+      "m3h_to_usgpm": "Conversion Factors!H52",
+      "short_ton_to_t": "Conversion Factors!I32",
+      "t_to_short_ton": "Conversion Factors!J31",
+      "hp_to_kw": "Conversion Factors!F88",
+      "kw_to_hp": "Conversion Factors!G87",
+      "kwh_per_short_ton_to_kwht": "Conversion Factors!F82"
+    }
+  }
+}

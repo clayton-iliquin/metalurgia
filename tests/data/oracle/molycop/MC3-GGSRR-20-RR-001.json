@@ -1,0 +1,99 @@
+{
+  "id": "MC3-GGSRR-20-RR-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Size Distribution GGS-RR.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "core.psd.rosin_rammler",
+  "description": "Rosin-Rammler fit of the 20-screen sieving test, workbook base case",
+  "inputs": {
+    "sizes_um": [
+      25400.0,
+      19050.0,
+      12700.0,
+      9500.0,
+      6700.0,
+      4750.0,
+      3350.0,
+      2360.0,
+      1700.0,
+      1180.0,
+      850.0,
+      600.0,
+      425.0,
+      300.0,
+      212.0,
+      150.0,
+      106.0,
+      75.0,
+      53.0,
+      38.0
+    ],
+    "passing_pct": [
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      100.00000000000001,
+      96.10000000000001,
+      92.56,
+      89.55,
+      86.96,
+      84.75,
+      82.87,
+      81.25,
+      79.87,
+      78.69,
+      77.84
+    ]
+  },
+  "expected": {
+    "slope_log10": 0.22599384233798672,
+    "intercept_log10": -0.23524822767496806,
+    "fitted_passing_pct": [
+      99.68402938703935,
+      99.62014376016911,
+      99.42195980480592,
+      99.14655637799328,
+      98.81041227594883,
+      98.33893741264572,
+      97.73820744551445,
+      96.98346333063638,
+      96.09430038792286,
+      95.01353411102046,
+      93.74979444476287,
+      92.33541252635548,
+      90.69908785815421,
+      88.8767573601201,
+      86.86838768598426,
+      84.69831207513383,
+      82.37387696937229,
+      79.91150573751854,
+      77.32957463848373,
+      74.6998385021023
+    ],
+    "fitted_p80_um": 75.9522398689075
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Linear regression in log10 space (Excel SLOPE and INTERCEPT). Moly-Cop pairs the cumulative passing at sieve i with the geometric mean of sieves i-1 and i (the coarsest sieve with itself); the library pairs it with sieve i. The oracle test rebuilds the Moly-Cop pairing to compare the regression itself. The fitted P80/P50 are interpolated log-log on the fitted column at the sieve sizes. RR: points at 100 % passing (0 % retained) are left out, as in the workbook.",
+  "source_cells": {
+    "inputs": {
+      "sizes_um": "Sieving Test_20 Screens!E16:E35",
+      "passing_pct": "Sieving Test_20 Screens!H16:H35"
+    },
+    "expected": {
+      "slope_log10": "Model RR!D36",
+      "intercept_log10": "Model RR!D37",
+      "fitted_passing_pct": "Sieving Test_20 Screens!J16:J35",
+      "fitted_p80_um": "Sieving Test_20 Screens!L39"
+    }
+  }
+}

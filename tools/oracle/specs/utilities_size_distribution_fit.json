@@ -1,0 +1,30 @@
+{
+  "id": "MC3-SizeFit-001",
+  "source_file": "Utilities/Utilities_Size Distribution_Fit.xlsx",
+  "model_id": "core.psd.interpolation",
+  "description": "Double Weibull fit workbook, base case: D50 interpolated on the fitted curve",
+  "inputs": {
+    "sizes_um": {
+      "sheet": "Test1",
+      "range": "E18:E42"
+    },
+    "passing_pct": {
+      "sheet": "Test1",
+      "range": "G18:G42"
+    },
+    "measured_passing_pct": {
+      "sheet": "Test1",
+      "range": "F18:F42"
+    }
+  },
+  "expected": {
+    "p50_um": {
+      "sheet": "Test1",
+      "cell": "M45"
+    }
+  },
+  "tolerances": {
+    "p80_rel": 1e-06
+  },
+  "notes": "Only the passing-size interpolation is compared. The double Weibull distribution that the workbook fits with Excel Solver has no F1/F2 source registered yet and is not implemented (core.psd.interpolation model card)."
+}

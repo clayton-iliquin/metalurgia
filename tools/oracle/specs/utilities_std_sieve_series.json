@@ -1,0 +1,34 @@
+{
+  "id": "MC3-StdSieve-001",
+  "source_file": "Utilities/Utilities_Std Sieve Series.xlsx",
+  "model_id": "core.size_series",
+  "description": "Standard sieve series: Tyler 2.5 to 400 mesh (fourth root of 2) and the ISO 565 series below 1 mm",
+  "inputs": {
+    "tyler_200_mesh_opening_in": {
+      "sheet": "Std Series",
+      "cell": "E61"
+    },
+    "iso_reference_um": {
+      "sheet": "Std Series",
+      "cell": "J46"
+    }
+  },
+  "expected": {
+    "tyler_opening_mm_2p5_to_14_mesh": {
+      "sheet": "Std Series",
+      "range": "F34:F45"
+    },
+    "tyler_opening_um_16_to_400_mesh": {
+      "sheet": "Std Series",
+      "range": "F46:F65"
+    },
+    "iso_series_um_below_reference": {
+      "sheet": "Std Series",
+      "range": "J47:J65"
+    }
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Tyler rows follow metalurgia.core.sizes.TYLER_MESHES (2.5, 3, 3.5 ... 400 mesh); the workbook gives 2.5-14 mesh in mm and 16-400 mesh in um. The ISO column descends from 1000 um in steps of 2**(1/4). Explicit calculation."
+}

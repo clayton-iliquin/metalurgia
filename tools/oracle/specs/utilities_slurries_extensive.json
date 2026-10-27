@@ -1,0 +1,46 @@
+{
+  "id": "MC3-Slurries-Extensive-001",
+  "source_file": "Utilities/Utilities_Slurries.xlsx",
+  "model_id": "core.pulp",
+  "description": "Extensive slurry properties, workbook base case: dry solids and water given",
+  "inputs": {
+    "solids_density_tm3": {
+      "sheet": "Extensive Properties",
+      "cell": "U5"
+    },
+    "solids_t": {
+      "sheet": "Extensive Properties",
+      "cell": "G10"
+    },
+    "water_m3": {
+      "sheet": "Extensive Properties",
+      "cell": "G11"
+    }
+  },
+  "expected": {
+    "pulp_t": {
+      "sheet": "Extensive Properties",
+      "cell": "G12"
+    },
+    "pulp_m3": {
+      "sheet": "Extensive Properties",
+      "cell": "G13"
+    },
+    "pulp_density_tm3": {
+      "sheet": "Extensive Properties",
+      "cell": "G14"
+    },
+    "solids_vol_pct": {
+      "sheet": "Extensive Properties",
+      "cell": "G15"
+    },
+    "solids_pct": {
+      "sheet": "Extensive Properties",
+      "cell": "G16"
+    }
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Explicit calculation. Tonnes and m3 of a batch; the library computes the same ratios from flows (t/h, m3/h)."
+}

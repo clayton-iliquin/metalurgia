@@ -1,0 +1,102 @@
+{
+  "id": "MC3-SizeDist-20-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Size Distribution.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "core.psd.interpolation",
+  "description": "Sieving test with 20 screens, workbook base case: % passing from retained weights, D80 and D50",
+  "inputs": {
+    "sample_g": 400.0,
+    "sizes_um": [
+      25400.0,
+      19050.0,
+      12700.0,
+      9500.0,
+      6700.0,
+      4750.0,
+      3350.0,
+      2360.0,
+      1700.0,
+      1180.0,
+      850.0,
+      600.0,
+      425.0,
+      300.0,
+      212.0,
+      150.0,
+      106.0,
+      75.0,
+      53.0,
+      38.0
+    ],
+    "retained_g": [
+      0.0,
+      0.0,
+      20.0,
+      66.4,
+      56.28,
+      41.32,
+      33.36,
+      27.36,
+      21.64,
+      20.4,
+      15.6,
+      14.16,
+      12.04,
+      10.36,
+      8.84,
+      7.52,
+      6.48,
+      5.52,
+      4.72,
+      3.4
+    ]
+  },
+  "expected": {
+    "pan_g": 24.599999999999966,
+    "passing_pct": [
+      100.0,
+      100.0,
+      95.0,
+      78.39999999999999,
+      64.33,
+      54.0,
+      45.66,
+      38.81999999999999,
+      33.40999999999999,
+      28.309999999999988,
+      24.40999999999999,
+      20.86999999999999,
+      17.859999999999992,
+      15.269999999999992,
+      13.059999999999992,
+      11.179999999999993,
+      9.559999999999992,
+      8.17999999999999,
+      6.999999999999991,
+      6.1499999999999915
+    ],
+    "p80_um": 9794.593204856787,
+    "p50_um": 4046.916770635163
+  },
+  "tolerances": {
+    "psd_abs_pct": 1e-09,
+    "p80_rel": 1e-06
+  },
+  "notes": "Explicit calculation. retained_g[0] is the material on the coarsest sieve (class 0); the pan weight is the sample weight minus the sum of the sieves. Moly-Cop interpolates D80 and D50 log-log between the bracketing sieves.",
+  "source_cells": {
+    "inputs": {
+      "sample_g": "Sieving Test_20 Screens!H7",
+      "sizes_um": "Sieving Test_20 Screens!E13:E32",
+      "retained_g": "Sieving Test_20 Screens!F13:F32"
+    },
+    "expected": {
+      "pan_g": "Sieving Test_20 Screens!F33",
+      "passing_pct": "Sieving Test_20 Screens!H13:H32",
+      "p80_um": "Sieving Test_20 Screens!K35",
+      "p50_um": "Sieving Test_20 Screens!O35"
+    }
+  }
+}

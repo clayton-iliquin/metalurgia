@@ -1,0 +1,100 @@
+{
+  "id": "MC3-Mixer-001",
+  "source_file": "Utilities/Utilities_Mixer.xlsx",
+  "model_id": "core.stream.mix",
+  "description": "Mixer, workbook base case: two slurries of the same ore mixed",
+  "inputs": {
+    "solids_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "E10"
+    },
+    "input1_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "G14"
+    },
+    "input2_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "H14"
+    },
+    "input1_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "G20"
+    },
+    "input2_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "H20"
+    },
+    "sizes_um": {
+      "sheet": "Data_File",
+      "range": "E26:E50"
+    },
+    "input1_passing_pct": {
+      "sheet": "Data_File",
+      "range": "G26:G50"
+    },
+    "input2_passing_pct": {
+      "sheet": "Data_File",
+      "range": "H26:H50"
+    }
+  },
+  "expected": {
+    "input1_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "G15"
+    },
+    "input2_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "H15"
+    },
+    "solids_tph": {
+      "sheet": "Data_File",
+      "cell": "I14"
+    },
+    "water_m3h": {
+      "sheet": "Data_File",
+      "cell": "I15"
+    },
+    "pulp_tph": {
+      "sheet": "Data_File",
+      "cell": "I16"
+    },
+    "pulp_m3h": {
+      "sheet": "Data_File",
+      "cell": "I17"
+    },
+    "pulp_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "I18"
+    },
+    "solids_vol_pct": {
+      "sheet": "Data_File",
+      "cell": "I19"
+    },
+    "solids_pct": {
+      "sheet": "Data_File",
+      "cell": "I20"
+    },
+    "passing_pct": {
+      "sheet": "Data_File",
+      "range": "I26:I50"
+    },
+    "input1_p80_um": {
+      "sheet": "Data_File",
+      "cell": "G53"
+    },
+    "input2_p80_um": {
+      "sheet": "Data_File",
+      "cell": "H53"
+    },
+    "p80_um": {
+      "sheet": "Data_File",
+      "cell": "I53"
+    }
+  },
+  "tolerances": {
+    "flows_rel": 1e-06,
+    "psd_abs_pct": 1e-09,
+    "p80_rel": 1e-06
+  },
+  "notes": "Explicit calculation. Moly-Cop reports a D80 of 0 when no pair of sieves strictly brackets 80 % (e.g. a sieve at exactly 80 % passing); the library returns that sieve size (core.psd.interpolation model card). The workbook has one ore density for all streams."
+}

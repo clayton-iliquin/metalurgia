@@ -1,0 +1,38 @@
+{
+  "id": "MC3-GGSRR-20-GGS-001",
+  "source_file": "Utilities/Utilities_Size Distribution GGS-RR.xlsx",
+  "model_id": "core.psd.gaudin_schuhmann",
+  "description": "Gates-Gaudin-Schuhmann fit of the 20-screen sieving test, workbook base case",
+  "inputs": {
+    "sizes_um": {
+      "sheet": "Sieving Test_20 Screens",
+      "range": "E16:E35"
+    },
+    "passing_pct": {
+      "sheet": "Sieving Test_20 Screens",
+      "range": "H16:H35"
+    }
+  },
+  "expected": {
+    "slope_log10": {
+      "sheet": "Model GGS",
+      "cell": "D36"
+    },
+    "intercept_log10": {
+      "sheet": "Model GGS",
+      "cell": "D37"
+    },
+    "fitted_passing_pct": {
+      "sheet": "Sieving Test_20 Screens",
+      "range": "I16:I35"
+    },
+    "fitted_p80_um": {
+      "sheet": "Sieving Test_20 Screens",
+      "cell": "K39"
+    }
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Linear regression in log10 space (Excel SLOPE and INTERCEPT). Moly-Cop pairs the cumulative passing at sieve i with the geometric mean of sieves i-1 and i (the coarsest sieve with itself); the library pairs it with sieve i. The oracle test rebuilds the Moly-Cop pairing to compare the regression itself. The fitted P80/P50 are interpolated log-log on the fitted column at the sieve sizes. GGS: every point is regressed, including those at 100 % passing; fitted values are capped at 100 %."
+}

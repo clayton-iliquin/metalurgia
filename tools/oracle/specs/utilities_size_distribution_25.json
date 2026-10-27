@@ -1,0 +1,43 @@
+{
+  "id": "MC3-SizeDist-25-001",
+  "source_file": "Utilities/Utilities_Size Distribution.xlsx",
+  "model_id": "core.psd.interpolation",
+  "description": "Sieving test with 25 screens, workbook base case: % passing from retained weights, D80 and D50",
+  "inputs": {
+    "sample_g": {
+      "sheet": "Sieving Test_25 Screens",
+      "cell": "H7"
+    },
+    "sizes_um": {
+      "sheet": "Sieving Test_25 Screens",
+      "range": "E13:E37"
+    },
+    "retained_g": {
+      "sheet": "Sieving Test_25 Screens",
+      "range": "F13:F37"
+    }
+  },
+  "expected": {
+    "pan_g": {
+      "sheet": "Sieving Test_25 Screens",
+      "cell": "F38"
+    },
+    "passing_pct": {
+      "sheet": "Sieving Test_25 Screens",
+      "range": "H13:H37"
+    },
+    "p80_um": {
+      "sheet": "Sieving Test_25 Screens",
+      "cell": "K40"
+    },
+    "p50_um": {
+      "sheet": "Sieving Test_25 Screens",
+      "cell": "O40"
+    }
+  },
+  "tolerances": {
+    "psd_abs_pct": 1e-09,
+    "p80_rel": 1e-06
+  },
+  "notes": "Explicit calculation. retained_g[0] is the material on the coarsest sieve (class 0); the pan weight is the sample weight minus the sum of the sieves. Moly-Cop interpolates D80 and D50 log-log between the bracketing sieves."
+}

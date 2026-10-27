@@ -1,0 +1,71 @@
+{
+  "id": "MC3-Diluter-001",
+  "source_file": "Utilities/Utilities_Diluter.xlsx",
+  "model_id": "core.stream.water",
+  "description": "Diluter, workbook base case: water added to take a slurry from 65 % to 35 % solids",
+  "inputs": {
+    "solids_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "E10"
+    },
+    "solids_tph": {
+      "sheet": "Data_File",
+      "cell": "G14"
+    },
+    "feed_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "G20"
+    },
+    "target_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "H20"
+    },
+    "sizes_um": {
+      "sheet": "Data_File",
+      "range": "E26:E50"
+    },
+    "passing_pct": {
+      "sheet": "Data_File",
+      "range": "G26:G50"
+    }
+  },
+  "expected": {
+    "dilution_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "H10"
+    },
+    "feed_water_m3h": {
+      "sheet": "Data_File",
+      "cell": "G15"
+    },
+    "water_m3h": {
+      "sheet": "Data_File",
+      "cell": "H15"
+    },
+    "pulp_tph": {
+      "sheet": "Data_File",
+      "cell": "H16"
+    },
+    "pulp_m3h": {
+      "sheet": "Data_File",
+      "cell": "H17"
+    },
+    "pulp_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "H18"
+    },
+    "solids_vol_pct": {
+      "sheet": "Data_File",
+      "cell": "H19"
+    },
+    "p80_um": {
+      "sheet": "Data_File",
+      "cell": "H53"
+    }
+  },
+  "tolerances": {
+    "flows_rel": 1e-06,
+    "p80_rel": 1e-06
+  },
+  "notes": "Explicit calculation. A negative dilution water means water is removed (target above the feed percent solids)."
+}
