@@ -126,7 +126,10 @@ Detailed documentation is available in the [`docs/en/`](docs/en/) directory.
 
 ## Examples
 
-A complete worked example — from sieve analysis to Bond energy and mill power — is available as a Jupyter notebook in [`examples/comminution_workflow.ipynb`](examples/comminution_workflow.ipynb).
+Two Jupyter notebooks in [`examples/`](examples/):
+
+- [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.
+- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduces the published case studies the library is validated against: the GMG Bond-efficiency worked examples and laboratory test reports, the electrum flotation kinetics paper (PPMP 57(6), 2021), the tanks-in-series bank recovery comparison, and the classic Gaudin-Schuhmann P80 example.
 
 ## Contributing
 

@@ -140,7 +140,10 @@ La documentacion detallada se encuentra en [`docs/es/`](docs/es/).
 
 ## Ejemplos
 
-Un ejemplo completo — desde el analisis granulometrico hasta la energia de Bond y la potencia del molino — esta disponible como notebook de Jupyter en [`examples/comminution_workflow.ipynb`](examples/comminution_workflow.ipynb).
+Dos notebooks de Jupyter en [`examples/`](examples/):
+
+- [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: analisis granulometrico → F80/P80 → ajuste de modelos de distribucion → energia de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
+- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce los casos de estudio publicados contra los que se valido la libreria: los ejemplos resueltos y reportes de laboratorio de la guia GMG de eficiencia de Bond, el articulo de cinetica de flotacion de electrum (PPMP 57(6), 2021), la comparacion de bancos de celdas en serie, y el ejemplo clasico de P80 de Gaudin-Schuhmann.
 
 ## Contribuciones
 
