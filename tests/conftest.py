@@ -28,9 +28,7 @@ LEGACY_TEST_MODULES = frozenset(
     {
         "test_comminution.py",
         "test_concentration.py",
-        "test_conversions.py",
         "test_flotation.py",
-        "test_granulometry.py",
         "test_grinding.py",
         "test_hydrocyclone.py",
         "test_recovery.py",

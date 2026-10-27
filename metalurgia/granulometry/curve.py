@@ -1,4 +1,9 @@
-"""Granulometric (particle size distribution) curve."""
+"""Granulometric (particle size distribution) curve (v0.1 API).
+
+Kept for v0.1 callers (decision 007, section 9). The interpolation is delegated to
+:func:`metalurgia.core.psd.passing_size_um`; new code should use ``Stream`` (its
+``passing_pct``, ``passing_size_um`` and ``p80_um``) or the core function directly.
+"""
 
 from __future__ import annotations
 
@@ -7,6 +12,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from metalurgia._optional import import_pandas
+from metalurgia.core.psd import INTERPOLATION_METHODS, passing_size_um
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -86,37 +92,16 @@ class GranulometricCurve:
                 the curve is not monotonically non-decreasing, or the
                 method name is unknown.
         """
-        if not (0 < percent_passing < 100):
-            raise ValueError(f"percent_passing must be in (0, 100), got {percent_passing}")
-        if np.any(np.diff(self.cum_passing) < 0):
+        if method not in INTERPOLATION_METHODS:
             raise ValueError(
-                "cum_passing must be non-decreasing with size to interpolate d-values."
+                f"Unknown method {method!r}; expected 'loglog', 'semilog', or 'linear'."
             )
-
-        cp = self.cum_passing
-        sizes = self.sizes
-
-        if method == "loglog":
-            # log(% passing) is undefined at 0; drop those points (they can
-            # never bracket a strictly positive target from below in log space)
-            mask = cp > 0
-            cp, sizes = cp[mask], sizes[mask]
-
-        if len(cp) < 2 or not (cp[0] <= percent_passing <= cp[-1]):
-            lo = cp[0] if len(cp) else float("nan")
-            hi = cp[-1] if len(cp) else float("nan")
-            raise ValueError(
-                f"percent_passing {percent_passing} is outside the interpolable "
-                f"data range [{lo}, {hi}]; extrapolation is not supported."
-            )
-
-        if method == "linear":
-            return float(np.interp(percent_passing, cp, sizes))
-        if method == "semilog":
-            return float(np.exp(np.interp(percent_passing, cp, np.log(sizes))))
-        if method == "loglog":
-            return float(np.exp(np.interp(np.log(percent_passing), np.log(cp), np.log(sizes))))
-        raise ValueError(f"Unknown method {method!r}; expected 'loglog', 'semilog', or 'linear'.")
+        return passing_size_um(
+            sizes_um=self.sizes,
+            passing_pct=self.cum_passing,
+            percent_passing=percent_passing,
+            method=method,
+        )
 
     def d80(self, method: str = "loglog") -> float:
         """Size at 80% cumulative passing (F80 for feed, P80 for product)."""

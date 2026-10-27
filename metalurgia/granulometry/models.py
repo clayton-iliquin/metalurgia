@@ -1,19 +1,25 @@
-"""Rosin-Rammler and Gaudin-Schumann model fitting for particle size distributions."""
+"""Rosin-Rammler and Gaudin-Schumann fits of a ``GranulometricCurve`` (v0.1 API).
+
+Kept for v0.1 callers (decision 007, section 9). The regressions are delegated to
+:func:`metalurgia.core.psd.fit_rosin_rammler` and
+:func:`metalurgia.core.psd.fit_gaudin_schuhmann`, which new code should use (or
+``Stream.fit_rosin_rammler`` / ``Stream.fit_gaudin_schuhmann``).
+"""
 
 from __future__ import annotations
 
 import numpy as np
 
 from metalurgia._types import GaudinSchumannResult, RosinRammlerResult
+from metalurgia.core import psd
 from metalurgia.granulometry.curve import GranulometricCurve
 
 
 def fit_rosin_rammler(curve: GranulometricCurve) -> RosinRammlerResult:
     """Fit a Rosin-Rammler model to a granulometric curve.
 
-    Model: F(x) = 100 * (1 - exp(-(x/k)^n))
-
-    Linearized form: ln(ln(100/(100-F))) = n*ln(x) - n*ln(k)
+    Model: F(x) = 100 * (1 - exp(-(x/k)^n)), fitted on the points with 0 < F < 100
+    (linearised form ln(ln(100/(100-F))) = n*ln(x) - n*ln(k)).
 
     Args:
         curve: A GranulometricCurve instance.
@@ -24,52 +30,28 @@ def fit_rosin_rammler(curve: GranulometricCurve) -> RosinRammlerResult:
     Raises:
         ValueError: If fewer than 2 valid data points for linearization.
     """
-    sizes = curve.sizes
-    cum_passing = curve.cum_passing
-
-    # Filter out F=0 and F=100 (undefined in linearized form)
-    mask = (cum_passing > 0) & (cum_passing < 100)
+    mask = (curve.cum_passing > 0) & (curve.cum_passing < 100)
     if mask.sum() < 2:
         raise ValueError(
             "At least 2 data points with 0 < cum_passing < 100 are required "
             "for Rosin-Rammler fitting."
         )
-
-    x = sizes[mask]
-    f = cum_passing[mask]
-
-    # Linearize: Y = n*X + c where Y = ln(ln(100/(100-F))), X = ln(x), c = -n*ln(k)
-    Y = np.log(np.log(100.0 / (100.0 - f)))
-    X = np.log(x)
-
-    n, c = np.polyfit(X, Y, 1)
-    k = np.exp(-c / n)
-
-    # Fitted values for all original sizes, clamped to [0, 100]
-    fitted = 100.0 * (1.0 - np.exp(-((curve.sizes / k) ** n)))
-    fitted = np.clip(fitted, 0.0, 100.0)
-
-    # R² on linearized data
-    Y_pred = n * X + c
-    ss_res = np.sum((Y - Y_pred) ** 2)
-    ss_tot = np.sum((Y - np.mean(Y)) ** 2)
-    r_squared = 1.0 - ss_res / ss_tot if ss_tot != 0 else 0.0
-
+    fit = psd.fit_rosin_rammler(sizes_um=curve.sizes[mask], passing_pct=curve.cum_passing[mask])
+    fitted = psd.rosin_rammler_passing_pct(size_um=curve.sizes, k_um=fit.k_um, n=fit.n)
     return RosinRammlerResult(
-        k=float(k),
-        n=float(n),
+        k=fit.k_um,
+        n=fit.n,
         sizes=curve.sizes.tolist(),
-        fitted_values=fitted.tolist(),
-        r_squared=float(r_squared),
+        fitted_values=np.clip(fitted, 0.0, 100.0).tolist(),
+        r_squared=fit.r_squared,
     )
 
 
 def fit_gaudin_schumann(curve: GranulometricCurve) -> GaudinSchumannResult:
     """Fit a Gaudin-Schumann (Gates-Gaudin-Schuhmann) model to a granulometric curve.
 
-    Model: F(x) = 100 * (x/k)^m
-
-    Linearized form: ln(F) = m*ln(x) + (ln(100) - m*ln(k))
+    Model: F(x) = 100 * (x/k)^m, fitted on the points with F > 0 (linearised form
+    ln(F) = m*ln(x) + (ln(100) - m*ln(k))).
 
     Args:
         curve: A GranulometricCurve instance.
@@ -80,41 +62,17 @@ def fit_gaudin_schumann(curve: GranulometricCurve) -> GaudinSchumannResult:
     Raises:
         ValueError: If fewer than 2 valid data points for linearization.
     """
-    sizes = curve.sizes
-    cum_passing = curve.cum_passing
-
-    # Filter out F=0 (undefined in log form)
-    mask = cum_passing > 0
+    mask = curve.cum_passing > 0
     if mask.sum() < 2:
         raise ValueError(
             "At least 2 data points with cum_passing > 0 are required for Gaudin-Schumann fitting."
         )
-
-    x = sizes[mask]
-    f = cum_passing[mask]
-
-    # Linearize: ln(F) = m*ln(x) + (ln(100) - m*ln(k))
-    Y = np.log(f)
-    X = np.log(x)
-
-    m, c = np.polyfit(X, Y, 1)
-    # c = ln(100) - m*ln(k) => ln(k) = (ln(100) - c) / m
-    k = np.exp((np.log(100.0) - c) / m)
-
-    # Fitted values for all original sizes, clamped to [0, 100]
-    fitted = 100.0 * (curve.sizes / k) ** m
-    fitted = np.clip(fitted, 0.0, 100.0)
-
-    # R² on linearized data
-    Y_pred = m * X + c
-    ss_res = np.sum((Y - Y_pred) ** 2)
-    ss_tot = np.sum((Y - np.mean(Y)) ** 2)
-    r_squared = 1.0 - ss_res / ss_tot if ss_tot != 0 else 0.0
-
+    fit = psd.fit_gaudin_schuhmann(sizes_um=curve.sizes[mask], passing_pct=curve.cum_passing[mask])
+    fitted = psd.gaudin_schuhmann_passing_pct(size_um=curve.sizes, k_um=fit.k_um, m=fit.m)
     return GaudinSchumannResult(
-        k=float(k),
-        m=float(m),
+        k=fit.k_um,
+        m=fit.m,
         sizes=curve.sizes.tolist(),
-        fitted_values=fitted.tolist(),
-        r_squared=float(r_squared),
+        fitted_values=np.clip(fitted, 0.0, 100.0).tolist(),
+        r_squared=fit.r_squared,
     )
