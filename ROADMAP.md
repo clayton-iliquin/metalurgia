@@ -1,0 +1,551 @@
+# Hoja de ruta — metalurgia v2
+
+> Estado: **borrador para revisión** · 2026-10-27
+>
+> Este documento es la guía de desarrollo de la librería. Toda iteración parte de aquí y
+> termina actualizándolo (tabla de estado, decisiones). Si algo de lo que se implementa
+> contradice este documento, se corrige primero el documento.
+
+## Estado de hitos
+
+| Hito | Nombre | Iteraciones | Estado |
+|---|---|---|---|
+| H0 | Fundaciones | 0 | Pendiente |
+| H1 | Núcleo de corrientes | 1 | Pendiente |
+| H2 | Clasificación | 2 | Pendiente |
+| H3 | Molienda y circuitos | 3a, 3b | Pendiente |
+| H4 | Balance y calibración | 4a, 4b | Pendiente |
+| H5 | Ampliación de equipos | 5a … 5f | Pendiente |
+| H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
+| H7 | Simulación dinámica | 7+ | Pendiente |
+
+---
+
+## 1. Visión y alcance
+
+El objetivo final es un **agente de IA para procesamiento de minerales** que trabaje sobre una
+base de verdad. La librería es esa base: cálculos metalúrgicos reales, tal como se usan en
+operación, cada uno con fuente publicada, rango de validez y nivel de validación conocido.
+
+```
+                    Interfaz de usuario            (fuera de la librería, al final)
+                              │
+                     Agente de IA metalúrgico
+          ┌───────────────────┼───────────────────┐
+     Skill / MCP          RAG de papers        Datos de planta
+          │            (troubleshooting)        (Seeq / PI)
+   ┌──────┴──────┐
+   │ metalurgia  │  ← este repositorio
+   └─────────────┘
+```
+
+**La librería es:** corrientes de proceso, modelos de equipos, solver de circuitos, balance de
+masa, ajuste de parámetros y (más adelante) simulación dinámica, con una API pensada para
+que la use tanto una persona como un agente.
+
+**La librería no es:**
+- Una herramienta de gráficos. No se incluyen gráficos ni dependencias de visualización; eso
+  vive en la interfaz.
+- Una interfaz de usuario ni un servidor web.
+- Un RAG ni un agente. Esos se construyen encima.
+
+---
+
+## 2. Principios rectores
+
+| # | Principio | Qué implica en la práctica |
+|---|---|---|
+| P1 | **Trazabilidad** | Toda ecuación tiene una fuente citada (sección 4). Sin fuente no se implementa. |
+| P2 | **La corriente es la unidad de información** | Los equipos reciben y entregan `Stream`. Nada de pasar % sólidos o P80 sueltos entre equipos. |
+| P3 | **Una sola verdad por corriente** | Se guardan solo las magnitudes primarias; todo lo demás (P80, % sólidos, densidad de pulpa) se calcula. Nunca pueden quedar inconsistentes. |
+| P4 | **Rangos de validez explícitos** | Cada modelo declara su rango. Fuera de rango, el resultado lo informa de forma estructurada; nunca en silencio. |
+| P5 | **Validación antes que funcionalidad** | Un modelo sin pruebas de referencia no se publica. Mejor pocos modelos confiables que muchos dudosos. |
+| P6 | **API apta para agentes** | Argumentos por nombre, entradas y salidas serializables a JSON, errores con mensajes accionables, resultados deterministas. |
+| P7 | **Implementar desde la literatura, validar con software** | JKSimMet, Moly-Cop Tools y ModSim se usan como referencia y oráculo numérico, nunca como código a copiar. |
+| P8 | **Iteraciones pequeñas y revisadas** | Cada iteración cierra con pruebas verdes, documentación y revisión antes de seguir. |
+
+---
+
+## 3. Convenciones técnicas
+
+### 3.1 Unidades
+
+Una sola unidad por magnitud, indicada en el nombre del argumento o atributo.
+
+| Magnitud | Unidad | Sufijo | Ejemplo |
+|---|---|---|---|
+| Flujo de sólidos secos | t/h | `_tph` | `solids_tph` |
+| Flujo de agua | m³/h | `_m3h` | `water_m3h` |
+| Tamaño de partícula | µm | `_um` | `p80_um`, `d50c_um` |
+| Dimensiones de equipo | m | `_m` | `diameter_m`, `apex_m` |
+| Densidad | t/m³ (= g/cm³) | `_tm3` | `solids_density_tm3` |
+| Potencia | kW | `_kw` | `power_kw` |
+| Energía específica | kWh/t | `_kwht` | `specific_energy_kwht` |
+| Presión | kPa | `_kpa` | `pressure_kpa` |
+| Fracciones | adimensional 0–1 | `_frac` | `charge_frac` |
+| Porcentajes | 0–100 | `_pct` | `solids_pct` |
+
+Las leyes se guardan con su unidad declarada por elemento (`%`, `g/t`, `ppm`); la librería no
+convierte leyes implícitamente. Las conversiones de unidades de entrada (pulgadas, psi, mallas
+Tyler) se ofrecen como funciones explícitas en `metalurgia.conversions`.
+
+### 3.2 Serie de tamaños y corriente
+
+- **`SizeSeries`**: tamaños de malla en µm, en orden descendente. La clase *i* es el material
+  entre la malla *i−1* y la *i*; la última clase es el fino bajo la malla menor. Por defecto,
+  serie √2. Todas las corrientes de un circuito comparten la misma serie.
+- **`Stream`** guarda solo magnitudes primarias:
+  - sólidos por clase de tamaño (t/h por clase);
+  - agua (m³/h);
+  - densidad de sólidos (t/m³);
+  - leyes por clase de tamaño y por elemento (opcional).
+- **Derivadas** (propiedades calculadas): sólidos totales, % sólidos, densidad de pulpa, caudal
+  volumétrico de pulpa, granulometría acumulada, P80/D50/Pxx, leyes globales, finos metálicos.
+- Operaciones básicas en el núcleo: mezclar corrientes, dividir por fracción, dividir por curva
+  de partición por tamaño, agregar o quitar agua.
+- Especies minerales con densidad propia (para flotación y concentración): ver decisión D3.
+
+### 3.3 Interfaz de equipos
+
+- Estacionario: `unit.run(feed: Stream | dict[str, Stream]) -> UnitResult`.
+- `UnitResult` contiene las corrientes de producto por nombre (`overflow`, `underflow`,
+  `product`…), magnitudes del equipo (potencia, presión, d50c…) y el **informe de validez**.
+- Los parámetros del equipo son un objeto inmutable separado del equipo (`params`), para poder
+  cambiar uno y volver a simular sin efectos secundarios.
+- Cada modelo expone metadatos: `model_id`, fuente, nivel de madurez y rangos de validez.
+- Dinámica (H7): `unit.derivatives(state, inputs)`; se agrega sin modificar `run`.
+
+### 3.4 Errores y advertencias
+
+| Situación | Comportamiento |
+|---|---|
+| Entrada físicamente imposible (flujo negativo, fracciones que no suman 1) | `ValueError` con mensaje que dice qué argumento y por qué |
+| Entrada válida pero fuera del rango del modelo | El cálculo se hace, el resultado incluye `validity.issues` y se emite `ModelRangeWarning` |
+| Solver que no converge | `ConvergenceError` con iteraciones, residuo y corriente de corte |
+
+### 3.5 Serialización
+
+`Stream`, parámetros y resultados tienen `to_dict()` y `from_dict()` que producen y aceptan
+JSON puro. Es la base de la capa agéntica (H6) y de los datos de prueba.
+
+### 3.6 Dependencias, versiones e idioma
+
+- Núcleo: `numpy`, `scipy`. Opcionales según D1.
+- Desarrollo: `pytest`, `hypothesis`, `ruff`, `mypy`, `openpyxl` (solo para herramientas de
+  extracción de oráculos, nunca en el paquete).
+- Python ≥ 3.10; CI en 3.10, 3.11, 3.12 y 3.13.
+- Código, nombres y docstrings en inglés (como hoy). Comentarios de tests pueden ir en español.
+  Idioma de fichas y guías: D2.
+- Versionado: la v2 sale como `0.2.0`; cada hito sube la versión menor; `1.0.0` al cerrar H6.
+
+---
+
+## 4. Fuentes y trazabilidad
+
+### 4.1 Jerarquía de fuentes
+
+| Nivel | Tipo | Uso | Ejemplos |
+|---|---|---|---|
+| F1 | Publicación primaria del modelo | **Origen de la ecuación** | Nageswararao (1978), Plitt (1976), Whiten (1972), Austin et al. (1984), Herbst & Fuerstenau (1980) |
+| F2 | Libros de referencia y manuales | Forma de uso industrial, parámetros típicos, rangos | Napier-Munn et al. (1996), King (2012), Wills & Finch (2016), manual de JKSimMet 6 |
+| F3 | Software de referencia | **Solo oráculo numérico** para validar | JKSimMet 6.2, Moly-Cop Tools 3.0, ModSim 3.6 |
+| F4 | Datos de planta | Calibración y validación en operación | Muestreos, historiador (Seeq / PI) |
+
+### 4.2 Reglas
+
+- Se implementa desde F1/F2 y se cita en el docstring (sección *References*) y en la ficha.
+- No se copia al repositorio código, fórmulas de celdas ni texto de manuales de F3. Sí se
+  guardan los números de entrada y salida de casos ejecutados (datos de oráculo).
+- Cuando F3 implementa una variante no documentada en F1/F2, se documenta como diferencia en
+  la ficha y se busca la fuente; si no aparece, se usa el comportamiento observado como caja
+  negra y la ficha lo declara así.
+- Identificador de fuente: clave corta en `docs/references.md` (ej. `NAG1978`, `PLITT1976`,
+  `JKSM6`). Ecuaciones citadas con su número original (ej. `JKSM6 M200.4`).
+
+### 4.3 Software de referencia
+
+| Software | Versión | Qué aporta como oráculo |
+|---|---|---|
+| JKSimMet (JKTech) | 6.2 | Simulación de circuitos con los modelos JK. Su manual de ayuda documenta las ecuaciones numeradas por modelo, los símbolos, los rangos y el ajuste (clave `JKSM6`) |
+| Moly-Cop Tools | 3.0 | Planillas Excel (77) sin protección, cuyos valores calculados quedan guardados en la planilla |
+| ModSim | 3.6 (edición estudiante) | Simulador de circuitos; su documentación es King (2012) |
+
+Cada desarrollador usa su propia copia, con licencia u obtenida por los canales del
+fabricante, y pasa su ubicación a las herramientas. En el repositorio no se guardan
+copias del software, de sus planillas ni de sus manuales, ni rutas locales.
+
+---
+
+## 5. Niveles de madurez de un modelo
+
+Cada modelo declara su nivel en la ficha y en sus metadatos. El agente lo usa para decidir
+cuánto confiar y qué advertir.
+
+| Nivel | Nombre | Requisito |
+|---|---|---|
+| N0 | Implementado | Pruebas de invariantes y de validez en verde |
+| N1 | Referencia | Reproduce al menos un ejemplo resuelto de una fuente F1/F2 |
+| N2 | Oráculo | Coincide con al menos un software F3 en ≥ 3 casos, incluido uno cerca de los bordes del rango |
+| N3 | Planta | Validado con al menos un conjunto de datos de planta |
+
+Regla de publicación: un modelo entra a `main` con **N1 como mínimo**. La capa agéntica (H6)
+expone por defecto modelos N1+ e informa el nivel en cada respuesta.
+
+---
+
+## 6. Estrategia de pruebas
+
+### 6.1 Capas
+
+| Capa | Marcador pytest | Qué verifica | Herramienta |
+|---|---|---|---|
+| Invariantes | `invariants` | Leyes físicas para entradas aleatorias: masa, agua y finos conservados; fracciones en [0, 1] que suman 1; nada negativo; monotonía donde corresponde | `hypothesis` |
+| Referencia | `reference` | Ejemplos resueltos de fuentes F1/F2; el test cita fuente, página y número de ejemplo | `pytest` |
+| Oráculo | `oracle` | Casos ejecutados en JKSimMet / Moly-Cop / ModSim, guardados como JSON | `pytest` + datos |
+| Validez | `validity` | Fuera de rango se informa; entradas imposibles levantan `ValueError` con mensaje útil | `pytest` |
+| Regresión | `regression` | Circuitos completos contra resultados aprobados previamente | `pytest` + datos |
+| Documentación | `docs` | Los ejemplos de la documentación se ejecutan y dan lo que dicen | doctest / pytest |
+
+### 6.2 Organización
+
+Los tests replican la estructura del paquete. Dentro de cada archivo, una clase por capa:
+
+```
+tests/
+  conftest.py                  # marcadores, carga de casos de oráculo, estrategias hypothesis
+  core/test_stream.py
+  units/classification/test_hydrocyclone_plitt.py
+      class TestInvariants      @pytest.mark.invariants
+      class TestReference       @pytest.mark.reference
+      class TestOracle          @pytest.mark.oracle   (parametrizado con los JSON)
+      class TestValidity        @pytest.mark.validity
+  data/
+    oracle/molycop/*.json
+    oracle/jksimmet/*.json
+    regression/*.json
+tools/
+  oracle/extract_molycop.py    # fuera del paquete; genera los JSON desde las planillas
+```
+
+Así se puede correr una capa en toda la librería (`pytest -m oracle`) o un modelo en todas sus
+capas (`pytest tests/units/classification/test_hydrocyclone_plitt.py`).
+
+### 6.3 Formato de un caso de oráculo
+
+```json
+{
+  "id": "MC3-CycloSim-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Hydrocyclones/CycloSim_Single.xlsx",
+  "extracted_on": "2026-10-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "classification.hydrocyclone.plitt",
+  "description": "Caso base de la planilla",
+  "inputs": { "...": "..." },
+  "expected": { "...": "..." },
+  "tolerances": { "flows_rel": 1e-3, "psd_abs_pct": 0.1 },
+  "notes": ""
+}
+```
+
+- **Moly-Cop**: extracción automática con `tools/oracle/extract_molycop.py` (lee celdas de entrada
+  y valores calculados). Para generar casos nuevos se modifican las entradas en Excel, se
+  recalcula, se guarda y se vuelve a extraer.
+- **JKSimMet**: procedimiento manual documentado en `docs/dev/oraculo-jksimmet.md` (se escribe
+  en H2): armar el caso, simular, exportar tablas, transcribir al JSON y registrar el archivo
+  de proyecto usado.
+
+### 6.4 Tolerancias por defecto
+
+Cada ficha puede ajustarlas con justificación escrita.
+
+| Comparación | Tolerancia |
+|---|---|
+| Conservación (masa, agua, finos) | relativa 1e-9 |
+| Ejemplo publicado | media unidad de la última cifra impresa en la fuente |
+| Moly-Cop, mismo modelo y cálculo explícito | relativa 1e-6 |
+| Moly-Cop, cálculo iterativo | relativa 1e-3 |
+| JKSimMet: flujos | relativa 0,5 % |
+| JKSimMet: % pasante por clase | absoluta 0,5 puntos porcentuales |
+| JKSimMet: P80, potencia | relativa 1 % |
+
+Relajar una tolerancia para que un test pase **no** es una corrección: se documenta la causa en
+la ficha o se corrige el modelo.
+
+### 6.5 Calidad mínima
+
+- Cobertura ≥ 90 % de líneas en cada módulo nuevo.
+- `ruff` y `mypy` sin errores en el paquete.
+- CI completo en verde en todas las versiones de Python soportadas.
+
+---
+
+## 7. Cómo se desarrolla cada modelo
+
+### 7.1 Pasos (en orden)
+
+1. **Ficha en borrador** (`docs/models/<model_id>.md`, plantilla en el anexo A): fuente,
+   ecuaciones, símbolos con unidades, parámetros, rango de validez. Se escribe *antes* del código.
+2. **Tests de referencia**: transcribir los ejemplos publicados. Quedan en rojo.
+3. **Casos de oráculo**: extraer o ejecutar los casos en el software de referencia y guardar
+   los JSON. Tests en rojo.
+4. **Implementación** siguiendo la ficha.
+5. **Tests de invariantes y de validez.**
+6. **Todo en verde.** Cualquier diferencia con el oráculo se explica en la ficha.
+7. **Documentación**: ficha final con nivel de madurez, referencia de API, un ejemplo ejecutable.
+8. **Revisión** y merge.
+
+### 7.2 Definición de terminado — modelo
+
+- [ ] Ficha completa con fuente, ecuaciones, unidades, rango y nivel de madurez
+- [ ] Fuente registrada en `docs/references.md`
+- [ ] Tests de invariantes, referencia y validez; oráculo si hay software disponible
+- [ ] Nivel ≥ N1
+- [ ] `to_dict` / `from_dict` cubiertos por test de ida y vuelta
+- [ ] Docstrings con *References*, unidades y rango
+- [ ] Ejemplo ejecutable en la documentación
+
+### 7.3 Definición de terminado — iteración
+
+- [ ] Todos los modelos de la iteración cumplen 7.2
+- [ ] CI en verde (tests, `ruff`, `mypy`, cobertura)
+- [ ] Entrada en `CHANGELOG.md`
+- [ ] Tabla de estado de este documento actualizada
+- [ ] Decisiones tomadas registradas (`docs/decisions/`)
+- [ ] Revisión con el responsable del proyecto
+
+---
+
+## 8. Hitos y entregables
+
+### H0 — Fundaciones (iteración 0)
+
+**Objetivo:** dejar listo el terreno para que cada iteración siguiente solo agregue contenido.
+
+| Entregables | Pruebas | Criterio de salida |
+|---|---|---|
+| Commit de pendientes; tag `v0.1.0`; rama `v2` | — | Historia preservada |
+| Esqueleto de paquetes (`core`, `units`, `flowsheet`, `balance`, `fitting`, `calc`, `conversions`) | Un test de ejemplo por capa | CI verde |
+| `pyproject.toml` v2 (scipy, hypothesis, extras), marcadores pytest, `conftest.py` | — | `pytest -m <capa>` funciona |
+| CI: rama `v2`, Python 3.10–3.13, `mypy`, cobertura | — | — |
+| Plantillas: ficha de modelo, caso de oráculo, registro de decisiones | — | — |
+| `docs/references.md`, `docs/dev/conventions.md`, `CHANGELOG.md` | — | — |
+| Esqueleto de `tools/oracle/extract_molycop.py` | Extrae un caso de prueba | — |
+| Eliminación de `GranulometryPlot` y de matplotlib | — | Sin dependencias de gráficos |
+
+### H1 — Núcleo de corrientes (iteración 1)
+
+**Objetivo:** que exista la corriente completa y sus operaciones básicas.
+
+| Entregables | Pruebas | Oráculos |
+|---|---|---|
+| `SizeSeries` (√2, Tyler, personalizada) | Invariantes: orden, cobertura | MC `Utilities_Std Sieve Series` |
+| `Stream` con masas por clase, agua, densidad, leyes por clase | Invariantes: derivadas coherentes; ida y vuelta JSON | — |
+| Mezcla, división por fracción, división por curva de partición, agua | Invariantes: conservación por clase y por elemento | MC `Utilities_Mixer`, `Utilities_Flow Splitter`, `Utilities_Diluter` |
+| Propiedades de pulpa | Referencia: ejemplos de Wills & Finch | MC `Utilities_Slurries` |
+| Granulometría: interpolación Pxx, ajuste Rosin-Rammler y GGS (portados) | Referencia + invariantes | MC `Utilities_Size Distribution`, `_Fit`, `GGS-RR` |
+| `metalurgia.conversions`: mallas, pulgadas, psi | Referencia | MC `Utilities_Conv. Factors` |
+
+**Salida:** núcleo en N2 donde hay oráculo.
+
+### H2 — Clasificación (iteración 2)
+
+**Objetivo:** primer equipo real sobre la interfaz común, validado contra dos programas.
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| Interfaz `Unit`, `UnitResult`, informe de validez | — | — |
+| Curva de eficiencia de Whiten (JK 210/211) | Napier-Munn et al. (1996); JKSM6 | JKSimMet |
+| Curva de Plitt / Rosin-Rammler con bypass | Plitt (1976) | MC `CycloSim_Single` |
+| Hidrociclón Nageswararao (JK 200/201) | Nageswararao (1978); JKSM6 M200.x | JKSimMet |
+| Hidrociclón Plitt | Plitt (1976) | MC `CycloSim_Single` |
+| Procedimiento de oráculo JKSimMet (`docs/dev/oraculo-jksimmet.md`) | — | — |
+
+**Salida:** ambos ciclones en N2.
+
+### H3 — Molienda y circuitos (iteraciones 3a y 3b)
+
+**3a — Molinos y potencia**
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| Molino de bolas, balance poblacional con energía específica (función de selección y de fractura) | Austin et al. (1984); Herbst & Fuerstenau (1980) | MC `BallSim_Open` |
+| Molino de bolas de mezcla perfecta (JK 420) | Napier-Munn et al. (1996); JKSM6 | JKSimMet |
+| Potencia: Hogg & Fuerstenau | Hogg & Fuerstenau (1972) | MC `Mill Power_Ball Mills` |
+| Bond, velocidad crítica (portados a `calc.comminution`) | Bond (1961) | MC `Bond_*` |
+
+**3b — Circuitos**
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| `Flowsheet`: equipos, corrientes, conexiones | King (2012) | — |
+| Solver estacionario con recirculación (sustitución sucesiva + Wegstein), detección de cortes | King (2012) | — |
+| Circuitos directo e inverso molino-ciclón | — | MC `BallSim_Direct`, `BallSim_Reverse`; JKSimMet |
+
+**Salida:** circuito cerrado de molienda en N2. Primera demostración de "¿qué pasa si cambio
+el ápex?".
+
+### H4 — Balance y calibración (iteraciones 4a y 4b)
+
+**4a — Reconciliación**
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| Reconciliación por mínimos cuadrados ponderados con restricciones (flujos, tamaños, leyes; jerárquica) | Literatura de reconciliación; manual JKSM6 (JKMBal) | MC `BallBal_*`, `CycloBal_Single`, `CrushBal_Closed`; plantillas JKMBal |
+| Balances de 2 y 3 productos, recuperación (portados sobre `Stream`) | Wills & Finch (2016) | — |
+| Cálculo de desviaciones estándar | JKSM6 | JKSimMet |
+
+**4b — Ajuste de parámetros**
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| Ajuste genérico (`scipy.optimize.least_squares`) con intervalos de confianza | — | — |
+| Ajuste de clasificadores y molino de bolas a partir de un muestreo | — | MC `BallParam_*`, `CycloBal_Single`; JKSimMet |
+
+**Salida:** flujo completo muestreo → balance → ajuste → simulación.
+
+### H5 — Ampliación de equipos (iteraciones 5a a 5f, una familia por iteración)
+
+| Iteración | Familia | Fuentes | Oráculos |
+|---|---|---|---|
+| 5a | Chancadoras (Whiten, JK 400/405) | Whiten (1972); Napier-Munn et al. (1996) | MC `CrushSim_Open`, `CrushParam_*`; JKSimMet |
+| 5b | Harneros (JK 230; Plitt) | Napier-Munn et al. (1996) | MC `ScreenSim_Single`; JKSimMet |
+| 5c | Molino de barras (JK 410) | Napier-Munn et al. (1996) | MC `RodSim_Open`; JKSimMet |
+| 5d | Molino SAG (JK 430/431) y circuitos SABC | Napier-Munn et al. (1996) | MC `SAGSim_*`, `Multistage Flowsheets_SABC-*`; JKSimMet |
+| 5e | HPGR (JK 402) y VertiMill | Literatura JKMRC | MC `HPGRSim_Open`, `VertiMillSim_Reverse`; JKSimMet |
+| 5f | Flotación (cinética portada sobre `Stream`, bancos de celdas) y desgaste de medios | García-Zúñiga; Klimpel; Moly-Cop | MC `Media Charge_*` |
+
+**Salida:** catálogo de equipos suficiente para plantas de cobre típicas, todos en N1+.
+
+### H6 — Capa agéntica v1 (iteración 6) → release 1.0
+
+| Entregables | Pruebas |
+|---|---|
+| Registro de modelos consultable (id, fuente, nivel, rangos) | Contrato: cada modelo registrado tiene ficha y tests |
+| Fichas legibles por máquina (metadatos YAML en cada ficha) | Validación de esquema |
+| Esquema JSON de escenarios (circuito + parámetros + alimentación) | Ida y vuelta; escenarios inválidos rechazados con mensaje útil |
+| API de alto nivel: `simulate`, `modify_unit`, `compare_scenarios`, `reconcile`, `fit` | Escenarios: "subir presión del ciclón → baja el d50c" |
+| Skill para Claude Code y servidor MCP (ver D6) | Evaluaciones del agente con preguntas de respuesta conocida |
+
+### H7 — Simulación dinámica (después de 1.0)
+
+| Entregables | Fuentes | Pruebas |
+|---|---|---|
+| Equipos con estado: cajón/sump, bombas | Balances dinámicos estándar | Invariantes de acumulación |
+| Molino de mezcla perfecta dinámico | Napier-Munn et al. (1996) | **Consistencia: el estado estacionario dinámico coincide con el solver de H3** |
+| SAG dinámico | Valery & Morrell (1995); Salazar et al. (2009) | Respuestas a escalón publicadas |
+| Circuito para control | Le Roux et al. (2013) | Reproducción de resultados del paper |
+| Lazos PID, integrador (`solve_ivp`) | — | Datos de historiador (N3) |
+
+### Fuera de la librería
+
+RAG de papers para troubleshooting e interfaz de usuario. Se construyen sobre la API de H6.
+
+---
+
+## 9. Qué pasa con el código de v0.1
+
+| Código actual | Destino en v2 | Hito |
+|---|---|---|
+| `conversions` | `core` (propiedades de pulpa) y `conversions` (unidades) | H1 |
+| `granulometry.curve`, `granulometry.models` | `core` (granulometría de `Stream`) | H1 |
+| `GranulometryPlot` | Se elimina | H0 |
+| `hydrocyclone_balance`, `circulating_load` | `balance` sobre `Stream` | H4 |
+| `comminution` (Bond, potencia, velocidad crítica) | `calc.comminution` | H3 |
+| `concentration`, `recovery` | `balance` | H4 |
+| `grinding` (balances directo, inverso, SAG) | Reemplazados por `Flowsheet` + reconciliación | H3/H4 |
+| `flotation` | `units.flotation` | H5 |
+| `_solver` | Reemplazado | H0 |
+
+Los tests de v0.1 se revisan uno a uno: los que verifican física se portan; los que verifican
+detalles de la API antigua se descartan.
+
+---
+
+## 10. Decisiones abiertas
+
+| # | Decisión | Recomendación | Cuándo |
+|---|---|---|---|
+| D1 | `pandas`: obligatoria u opcional | Opcional (`metalurgia[pandas]`), solo para `to_dataframe()` | H0 |
+| D2 | Idioma de fichas y guías | Fichas en inglés (como el código y la literatura); guías de usuario en español e inglés | H0 |
+| D3 | Especies minerales en `Stream` | Leyes por elemento desde H1; especies minerales con densidad propia en 5f | H1 |
+| D4 | Datos de oráculo de software propietario en un repo público | Mantener en `tests/data`, excluir del paquete distribuido, revisar antes de publicar | H0 |
+| D5 | Unidades base | µm para tamaño de partícula, m para equipos (tabla 3.1) | H0 |
+| D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 |
+
+Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
+consecuencias) y se marcan aquí.
+
+---
+
+## 11. Referencias principales
+
+- Austin, L.G., Klimpel, R.R., Luckie, P.T. (1984). *Process Engineering of Size Reduction: Ball Milling*. SME.
+- Herbst, J.A., Fuerstenau, D.W. (1980). Scale-up procedure for continuous grinding mill design using population balance models. *Int. J. Miner. Process.* 7.
+- Hogg, R., Fuerstenau, D.W. (1972). Power relationships for tumbling mills. *Trans. SME-AIME* 252.
+- King, R.P. (2012). *Modeling and Simulation of Mineral Processing Systems*, 2nd ed. SME.
+- Le Roux, J.D., Craig, I.K., Hulbert, D.G., Hinde, A.L. (2013). Analysis and validation of a run-of-mine ore grinding mill circuit model for process control. *Minerals Engineering* 43–44.
+- Nageswararao, K. (1978). *Further developments in the modelling and scale-up of industrial hydrocyclones*. PhD thesis, University of Queensland.
+- Napier-Munn, T.J., Morrell, S., Morrison, R.D., Kojovic, T. (1996). *Mineral Comminution Circuits: Their Operation and Optimisation*. JKMRC Monograph 2.
+- Plitt, L.R. (1976). A mathematical model of the hydrocyclone classifier. *CIM Bulletin* 69.
+- Salazar, J.L., Magne, L., Acuña, G., Concha, F. (2009). Dynamic modelling and simulation of semi-autogenous mills. *Minerals Engineering* 22.
+- Valery, W., Morrell, S. (1995). The development of a dynamic model for autogenous and semi-autogenous grinding. *Minerals Engineering* 8.
+- Whiten, W.J. (1972). The simulation of crushing plants with models developed using multiple spline regression. *J. S. Afr. Inst. Min. Metall.* 72.
+- Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*, 8th ed. Butterworth-Heinemann.
+
+Las referencias se verifican contra la publicación original al escribir cada ficha.
+
+---
+
+## Anexo A — Plantilla de ficha de modelo
+
+```markdown
+---
+model_id: classification.hydrocyclone.plitt
+name: Plitt hydrocyclone model
+family: classification
+maturity: N2
+sources: [PLITT1976, KING2012]
+oracles: [MC3-CycloSim]
+---
+
+# <Nombre del modelo>
+
+## Purpose
+Qué predice y para qué se usa en operación.
+
+## Equations
+Ecuaciones con su numeración original (fuente, página / número).
+
+## Symbols and units
+| Symbol | Argument | Unit | Description |
+
+## Parameters
+| Parameter | Typical range | How it is obtained (fitted / measured / default) |
+
+## Validity range
+| Variable | Min | Max | Source |
+Comportamiento fuera de rango.
+
+## Differences from reference software
+Diferencias conocidas con JKSimMet / Moly-Cop / ModSim y su causa.
+
+## Validation
+| Layer | Cases | Tolerance | Status |
+
+## References
+```
+
+## Anexo B — Registro de decisión
+
+```markdown
+# NNN — Título
+
+- Estado: propuesta | aceptada | reemplazada por NNN
+- Fecha:
+
+## Contexto
+## Decisión
+## Consecuencias
+```
