@@ -161,7 +161,8 @@ class TestReference:
         assert product.p80_um == pytest.approx(57, abs=0.5)
 
     def test_wills2006_table_4_3_sieve_test(self) -> None:
-        """WILLS2006, Table 4.3 (results of a typical sieve test), p. 94.
+        """WILLS2006, Table 4.3 (results of a typical sieve test), p. 94 (= WILLS2016,
+        Table 4.3, p. 95, unchanged).
 
         Masses retained (g) on 250, 180, 125, 90, 63 and 45 µm and in the pan. Printed
         weight % and cumulative % undersize to one decimal (±0.05). The first two rows are

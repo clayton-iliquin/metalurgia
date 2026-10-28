@@ -203,7 +203,8 @@ class TestReference:
         assert feed.solids_concentration_gpl == pytest.approx(1000 * 100 / (100 / 2.7 + 50))
 
     def test_wills2006_example_3_4(self) -> None:
-        """WILLS2006 (Wills & Napier-Munn, 7th ed., 2006), Example 3.4, pp. 53-54: 2.73 t/h
+        """WILLS2006 (Wills & Napier-Munn, 7th ed., 2006), Example 3.4, pp. 53-54
+        (= WILLS2016, Example 3.7, p. 61, unchanged): 2.73 t/h
         of solids at 40 % mixed with 1.82 t/h at 55 % (inputs exactly as printed in the
         example; the 1.82 t/h carried over from Example 3.2 is itself inconsistent with
         that example, see tests/core/test_pulp.py).

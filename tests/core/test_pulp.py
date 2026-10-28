@@ -132,7 +132,8 @@ class TestReference:
         )
 
     def test_wills2006_example_3_1(self) -> None:
-        """WILLS2006, Example 3.1, pp. 52-53: density can of 1 L filled in 7 s, pulp at
+        """WILLS2006, Example 3.1, pp. 52-53 (= WILLS2016, Example 3.4, p. 61): density can
+        of 1 L filled in 7 s, pulp at
         1400 kg/m³, quartz at 2650 kg/m³.
 
         Printed: 45.9 % solids, 0.51 m³/h, 330.5 kg/h of quartz. The exact mass flow is
@@ -152,13 +153,16 @@ class TestReference:
         assert stream.pulp_density_tm3 == pytest.approx(1.4, rel=1e-12)
 
     def test_wills2006_example_3_2(self) -> None:
-        """WILLS2006, Example 3.2, p. 53: two streams of 5.0 m³/h at 40 % and 3.4 m³/h at
+        """WILLS2006, Example 3.2, p. 53 (= WILLS2016, Example 3.5, p. 61): two streams of
+        5.0 m³/h at 40 % and 3.4 m³/h at
         55 % solids, solids at 3000 kg/m³.
 
         Printed: 1364 and 1579 kg/m³, 2.73 t/h for stream 1, 1.82 t/h for stream 2 and
         4.55 t/h in total. The stream-2 figure is inconsistent with the book's own Eq. 3.8
         (3.4 × 3000 × (1579 − 1000) / 2000 = 2953 kg/h), so the test asserts 2.95 t/h, and
-        the total is not checked.
+        the total is not checked. A later printing of the 8th edition (WILLS2016, Example
+        3.5) corrects stream 2 to 2.95 t/h and the total to 5.68 t/h; another printing of
+        the same edition still carries the 7th-edition figures.
         """
         rho_1 = pulp_density_tm3(solids_pct=40, solids_density_tm3=3.0)
         rho_2 = pulp_density_tm3(solids_pct=55, solids_density_tm3=3.0)
@@ -168,7 +172,8 @@ class TestReference:
         assert 3.4 * rho_2 * 0.55 == pytest.approx(2.95, abs=0.005)
 
     def test_wills2006_example_3_3(self) -> None:
-        """WILLS2006, Example 3.3, p. 53: 500 t/h of solids (2700 kg/m³) at 40 % solids,
+        """WILLS2006, Example 3.3, p. 53 (= WILLS2016, Example 3.6, p. 61, where the
+        typo below is corrected): 500 t/h of solids (2700 kg/m³) at 40 % solids,
         5 min conditioning.
 
         Printed: 185.2 m³/h of solids, 750 t/h of water, 935.2 m³/h of pulp, a 77.9 m³
