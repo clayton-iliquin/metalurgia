@@ -55,6 +55,21 @@ ores, all size classes share the volume-conserving average density (decision 003
 reports a D80 of 0 when a sieve sits exactly at 80 % passing (`MC3-Mixer-001`, input 2);
 the library returns that sieve size (see `core.psd.interpolation`).
 
+## Example
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream, mix
+>>> sieves = SizeSeries(sizes_um=[1.0])
+>>> one = Stream.from_retained(size_series=sieves, retained=[1, 0], solids_tph=2.73,
+...                            solids_pct=40, solids_density_tm3=3.0)
+>>> two = Stream.from_retained(size_series=sieves, retained=[1, 0], solids_tph=1.82,
+...                            solids_pct=55, solids_density_tm3=3.0)
+>>> mixed = mix(streams=[one, two])
+>>> print(round(mixed.solids_pct, 1), round(mixed.pulp_tph, 2))
+44.9 10.13
+
+```
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |

@@ -63,6 +63,21 @@ aperture in Table A3.1 (reference test in `tests/test_conversions.py`).
 same geometric definition; they agree to 1e-6. The workbook's ASTM E11 column and its
 inch-designated sieves above 2.5 mesh are not implemented.
 
+## Example
+
+```pycon
+>>> from metalurgia.core import SizeSeries
+>>> tyler = SizeSeries.tyler(coarsest_mesh=65, finest_mesh=200)
+>>> print([round(size, 1) for size in tyler.sizes_um], tyler.n_classes)
+[208.3, 147.3, 104.2, 73.7] 5
+>>> root2 = SizeSeries.sqrt2(top_um=1000, n_sieves=4)
+>>> print([round(size, 1) for size in root2.sizes_um])
+[1000.0, 707.1, 500.0, 353.6]
+>>> print(root2.class_bounds_um()[0], root2.class_bounds_um()[-1])
+(inf, 1000.0) (353.55339059327366, 0.0)
+
+```
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |

@@ -63,6 +63,19 @@ significant figures, so 0.00005 / 0.2271 = 2.2e-4, rounded up to rel 2.5e-4 for 
 whole case. The difference comes from Moly-Cop's rounding, not from the library, whose
 factors match NIST811 to every printed digit.
 
+## Example
+
+```pycon
+>>> from metalurgia import conversions
+>>> print(round(conversions.psi_to_kpa(psi=12), 3), conversions.inches_to_um(inches=0.5))
+82.737 12700.0
+>>> print(conversions.um_to_tyler_mesh(size_um=147), round(conversions.usgpm_to_m3h(usgpm=5000), 1))
+100.0 1135.6
+>>> print(conversions.um_to_tyler_mesh(size_um=75, rel_tol=0.035))
+200.0
+
+```
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |

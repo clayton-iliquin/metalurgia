@@ -49,6 +49,20 @@ None found: `Utilities_Diluter.xlsx` (MC3) uses the same balance and agrees to 1
 including negative dilution water (`MC3-Diluter-002`) and complete dewatering
 (`MC3-Diluter-003`).
 
+## Example
+
+```pycon
+>>> from metalurgia.core import SizeSeries, Stream
+>>> dry = Stream(size_series=SizeSeries(sizes_um=[1.0]), solids_tph=[500, 0], water_m3h=0,
+...              solids_density_tm3=2.7)
+>>> wet = dry.with_solids_pct(solids_pct=40)
+>>> print(wet.water_m3h, round(wet.pulp_m3h, 1))
+750.0 935.2
+>>> print(round(wet.add_water(water_m3h=-250).solids_pct, 1))
+50.0
+
+```
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |

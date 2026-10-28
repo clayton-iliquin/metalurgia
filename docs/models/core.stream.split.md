@@ -61,6 +61,22 @@ size classes: the per-class split arithmetic (mass × partition, assays unchange
 not depend on what the classes mean. A stream with density classes as a first-class
 concept belongs to dense-medium separation (ROADMAP H5) and is not built in H1.
 
+## Example
+
+```pycon
+>>> from metalurgia.core import Assay, SizeSeries, Stream
+>>> feed = Stream(size_series=SizeSeries(sizes_um=[1000, 500]), solids_tph=[20, 50, 30],
+...               water_m3h=100, solids_density_tm3=2.7,
+...               assays={"Cu": Assay(unit="%", values=[0.4, 0.8, 1.5])})
+>>> split = feed.split_by_partition(partition_frac=[0.95, 0.6, 0.1], water_frac=0.3)
+>>> coarse, fine = split.first, split.second
+>>> print(round(coarse.total_solids_tph, 1), round(fine.total_solids_tph, 1))
+52.0 48.0
+>>> print(round(coarse.assay("Cu"), 3), round(fine.assay("Cu"), 3))
+0.694 1.185
+
+```
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |
