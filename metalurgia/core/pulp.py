@@ -15,8 +15,8 @@ All functions take keyword-only arguments and raise :class:`ValueError` naming t
 argument when an input is physically impossible.
 
 References:
-    WILLS2016, chapter 3 (pulp density and percent solids relations). Pending
-    verification against the book (docs/references.md). Model card
+    WILLS2006, chapter 3, Eqs 3.6-3.11 (pp. 52-53): percent solids from pulp density,
+    pulp density from percent solids, dilution ratio. Model card
     ``docs/models/core.pulp.md``. Validity: 0-100 % solids, pulp density in
     [1, solids density].
 """

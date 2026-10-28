@@ -3,7 +3,7 @@ model_id: core.psd.interpolation
 name: Passing-size interpolation between sieves (P80, P50, Pxx)
 family: core
 maturity: N0
-sources: [KING2012, WILLS2016, MC3]
+sources: [NAPIER1996, WILLS2006, MC3]
 oracles: [MC3-SizeDist, MC3-SizeFit, MC3-Mixer, MC3-Splitter, MC3-Diluter, MC3-GGSRR]
 ---
 
@@ -38,9 +38,10 @@ point is already above `P`, a `ValueError` asks for a wider sieve series.
 
 - A Gates-Gaudin-Schuhmann distribution, `F = 100 (x/k)ᵐ`, is a straight line on log-log
   axes, so equation (1) is exact for it between any two sieves (checked by a hypothesis
-  test). Ground products are usually close to a straight line on log-log axes over a
-  bracket of two adjacent sieves; size distributions are traditionally plotted that way
-  (KING2012, chapter 2; WILLS2016, chapter 4; both pending verification).
+  test).
+- It reproduces the published F80 and P80 of the Bond test in NAPIER1996, Table 4.1
+  (p. 62), at the printed precision. The book does not state its interpolation method;
+  linear interpolation also rounds to the printed values, semi-log does not for F80.
 - It is the method Moly-Cop Tools 3.0 uses for every D80 and D50 in its workbooks (MC3;
   observed behaviour, reproduced to 1e-6 in the oracle cases below). Following ROADMAP
   4.2, where the reference software implements a variant whose published source has not
@@ -117,9 +118,10 @@ N1 needs a verified published worked example, which is still missing.
 
 ## References
 
-- KING2012: King, R.P. (2012). *Modeling and Simulation of Mineral Processing Systems*,
-  2nd ed., chapter 2. Pending verification.
-- WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
-  8th ed., chapter 4. Pending verification.
+- NAPIER1996: Napier-Munn, T.J., Morrell, S., Morrison, R.D., Kojovic, T. (1996).
+  *Mineral Comminution Circuits: Their Operation and Optimisation*. JKMRC, Brisbane.
+  Table 4.1 (p. 62). Verified.
+- WILLS2006: Wills, B.A., Napier-Munn, T.J. (2006). *Wills' Mineral Processing
+  Technology*, 7th ed., chapter 4, Table 4.3 (p. 94). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Size Distribution.xlsx` and related workbooks
   (oracle only).

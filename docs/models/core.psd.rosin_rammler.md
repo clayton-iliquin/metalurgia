@@ -3,7 +3,7 @@ model_id: core.psd.rosin_rammler
 name: Rosin-Rammler size distribution and fit
 family: core
 maturity: N0
-sources: [ROSIN1933, KING2012, MC3]
+sources: [ROSIN1933, NAPIER1996, MC3]
 oracles: [MC3-GGSRR-RR]
 ---
 
@@ -18,7 +18,8 @@ care). Implementation: `metalurgia.core.psd.rosin_rammler_passing_pct`,
 
 ## Equations
 
-Cumulative percent passing (ROSIN1933; KING2012, chapter 2):
+Cumulative percent passing (ROSIN1933; NAPIER1996, Appendix 3, Eq. A3.5, p. 385, written
+there for % retained, with `a` = k and `b` = n):
 
 `F(x) = 100 · (1 − exp(−(x / k)ⁿ))` (1)
 
@@ -105,6 +106,7 @@ Rosin-Rammler fit has been verified (N1).
 
 - ROSIN1933: Rosin, P., Rammler, E. (1933). The laws governing the fineness of powdered
   coal. *Journal of the Institute of Fuel* 7, 29–36. Pending verification.
-- KING2012: King, R.P. (2012). *Modeling and Simulation of Mineral Processing Systems*,
-  2nd ed., chapter 2. Pending verification.
+- NAPIER1996: Napier-Munn, T.J., Morrell, S., Morrison, R.D., Kojovic, T. (1996).
+  *Mineral Comminution Circuits: Their Operation and Optimisation*. JKMRC, Brisbane.
+  Appendix 3, Eqs A3.5–A3.6 (p. 385) and Table A3.2 (pp. 384–386). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Size Distribution GGS-RR.xlsx` (oracle only).

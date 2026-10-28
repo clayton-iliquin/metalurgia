@@ -3,7 +3,7 @@ model_id: core.psd.gaudin_schuhmann
 name: Gates-Gaudin-Schuhmann size distribution and fit
 family: core
 maturity: N0
-sources: [GAUDIN1926, SCHUHMANN1940, KING2012, MC3]
+sources: [GAUDIN1926, SCHUHMANN1940, NAPIER1996, MC3]
 oracles: [MC3-GGSRR-GGS]
 ---
 
@@ -19,7 +19,8 @@ case of the log-log P80 interpolation. Implementation:
 
 ## Equations
 
-Cumulative percent passing (GAUDIN1926; SCHUHMANN1940; KING2012, chapter 2):
+Cumulative percent passing (GAUDIN1926; SCHUHMANN1940; NAPIER1996, Appendix 3, Eq. A3.3,
+p. 385):
 
 `F(x) = 100 · min(1, (x / k)ᵐ)` (1)
 
@@ -105,6 +106,7 @@ m = 0.85, P80 ≈ 1540 µm) that could not be verified and is not used.
   AIME* 73, 253–316. Pending verification.
 - SCHUHMANN1940: Schuhmann, R. (1940). Principles of comminution, I: size distribution
   and surface calculations. *AIME Technical Publication* 1189. Pending verification.
-- KING2012: King, R.P. (2012). *Modeling and Simulation of Mineral Processing Systems*,
-  2nd ed., chapter 2. Pending verification.
+- NAPIER1996: Napier-Munn, T.J., Morrell, S., Morrison, R.D., Kojovic, T. (1996).
+  *Mineral Comminution Circuits: Their Operation and Optimisation*. JKMRC, Brisbane.
+  Appendix 3, Eqs A3.3–A3.4 (p. 385) and Table A3.2 (p. 384). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Size Distribution GGS-RR.xlsx` (oracle only).

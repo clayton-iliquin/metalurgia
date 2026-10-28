@@ -98,8 +98,9 @@ def passing_size_um(
             the target is not bracketed by the measured points.
 
     References:
-        KING2012, ch. 2; WILLS2016, ch. 4 (pending verification); MC3 (observed
-        behaviour). Model card ``docs/models/core.psd.interpolation.md``.
+        NAPIER1996, Table 4.1 (p. 62): F80 and P80 of a Bond test, reproduced by the
+        default; MC3 (observed behaviour). Model card
+        ``docs/models/core.psd.interpolation.md``.
 
     Examples:
         >>> round(passing_size_um(sizes_um=[1000, 500, 250], passing_pct=[95, 70, 40],
@@ -153,7 +154,8 @@ def rosin_rammler_passing_pct(
         A float for a scalar ``size_um``, otherwise a numpy array.
 
     References:
-        ROSIN1933; KING2012, ch. 2 (pending verification). Model card
+        ROSIN1933 (pending verification); NAPIER1996, Appendix 3, Eqs A3.5-A3.6
+        (p. 385). Model card
         ``docs/models/core.psd.rosin_rammler.md``.
 
     Examples:
@@ -176,7 +178,8 @@ def gaudin_schuhmann_passing_pct(
     of the distribution on log-log axes.
 
     References:
-        GAUDIN1926; SCHUHMANN1940; KING2012, ch. 2 (pending verification). Model
+        GAUDIN1926; SCHUHMANN1940 (pending verification); NAPIER1996, Appendix 3,
+        Eqs A3.3-A3.4 (p. 385). Model
         card ``docs/models/core.psd.gaudin_schuhmann.md``.
 
     Examples:
@@ -377,7 +380,8 @@ def fit_rosin_rammler(
             positive (a curve that decreases with size) or the size modulus is not finite.
 
     References:
-        ROSIN1933; KING2012, ch. 2 (pending verification). Model card
+        ROSIN1933 (pending verification); NAPIER1996, Appendix 3, Eqs A3.5-A3.6
+        (p. 385). Model card
         ``docs/models/core.psd.rosin_rammler.md``.
 
     Examples:
@@ -433,7 +437,8 @@ def fit_gaudin_schuhmann(
             size modulus is not finite.
 
     References:
-        GAUDIN1926; SCHUHMANN1940; KING2012, ch. 2 (pending verification). Model
+        GAUDIN1926; SCHUHMANN1940 (pending verification); NAPIER1996, Appendix 3,
+        Eqs A3.3-A3.4 (p. 385). Model
         card ``docs/models/core.psd.gaudin_schuhmann.md``.
 
     Examples:

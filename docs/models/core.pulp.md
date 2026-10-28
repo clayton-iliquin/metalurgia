@@ -3,7 +3,7 @@ model_id: core.pulp
 name: Pulp (slurry) properties
 family: core
 maturity: N0
-sources: [WILLS2016, MC3]
+sources: [WILLS2006, NAPIER1996, MC3]
 oracles: [MC3-Slurries]
 ---
 
@@ -20,7 +20,8 @@ every `Stream` (`solids_pct`, `pulp_density_tm3`, `pulp_m3h`, …). Implementati
 ## Equations
 
 Per tonne of pulp with solids mass fraction `w`, the volumes of solids and water add up
-(definition of a mixture without volume change; WILLS2016, chapter 3):
+(definition of a mixture without volume change; WILLS2006, chapter 3, Eqs 3.6–3.9,
+pp. 52–53):
 
 `1 / ρp = w / ρs + (1 − w) / ρw` (1)
 
@@ -103,6 +104,7 @@ it is not used until verified against the book (N1 pending).
 
 ## References
 
-- WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
-  8th ed., chapter 3. Pending verification.
+- WILLS2006: Wills, B.A., Napier-Munn, T.J. (2006). *Wills' Mineral Processing
+  Technology*, 7th ed. Butterworth-Heinemann. Chapter 3, Eqs 3.6–3.11 (pp. 52–53).
+  Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Slurries.xlsx` (oracle only).
