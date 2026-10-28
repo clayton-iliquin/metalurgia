@@ -2,7 +2,7 @@
 model_id: conversions.units
 name: Explicit unit conversions
 family: conversions
-maturity: N0
+maturity: N1
 sources: [NIST811, MC3]
 oracles: [MC3-ConvFactors]
 ---
@@ -72,10 +72,9 @@ factors match NIST811 to every printed digit.
 | Oracle | `MC3-ConvFactors-Exact-001`, `MC3-ConvFactors-Rounded-001` | rel 1e-6; rel 2.5e-4 (above) | Pass |
 | Validity | Negative magnitudes, non-numbers, unknown mesh, size that is not a Tyler sieve, positional call | — | Pass |
 
-Maturity **N0**, on the same reading as the other H1 cards. The reference layer
-reproduces a verified F2 publication (NIST811), but as a table of factors rather than a
-worked example; whether that counts as N1 is part of the pending maturity decision
-(ROADMAP 5). N2 needs three oracle cases; there are two.
+Maturity **N1**: the factors reproduce a verified published table (NIST811, appendix
+B.8), which counts as the N1 reference for a definitional model (decision 009). N2 needs
+three oracle cases; there are two.
 
 ## References
 

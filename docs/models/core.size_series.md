@@ -2,7 +2,7 @@
 model_id: core.size_series
 name: Sieve size series (custom, geometric, sqrt(2), Tyler)
 family: core
-maturity: N0
+maturity: N1
 sources: [WILLS2016, NAPIER1996, MC3]
 oracles: [MC3-StdSieve]
 ---
@@ -68,12 +68,13 @@ inch-designated sieves above 2.5 mesh are not implemented.
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Descending with constant ratio; class bounds cover 0 to ∞ without gaps; JSON round trip; Tyler intermediate ratio (hypothesis) | 1e-9 / 1e-12 | Pass |
-| Reference | Tyler anchor and ratios, √2 series. Definition-based, not a published worked example | 1e-15 / default | Pass |
+| Reference | NAPIER1996 Table A3.1 (p. 378): the Tyler designation paired with each of the 32 ISO/ASTM apertures is recovered with `rel_tol=0.035` (`tests/test_conversions.py`). Plus the Tyler anchor and ratios and the √2 series (definition-based) | 3.5 %; 1e-15 / default | Pass |
 | Oracle | `MC3-StdSieve-001`: 32 Tyler openings (2.5–400 mesh) and 19 ISO openings below 1 mm | rel 1e-6 | Pass |
 | Validity | Empty, repeated, ascending, non-positive, infinite or text sizes; bad constructor arguments; immutability | — | Pass |
 
-Maturity **N0**: one oracle case (N2 needs three, one near an edge) and no verified
-published worked example (N1).
+Maturity **N1**: the Tyler equivalents of a verified published table (NAPIER1996, Table
+A3.1) are reproduced, which counts as the N1 reference for a definitional model
+(decision 009). N2 needs three oracle cases; there is one.
 
 ## References
 

@@ -101,8 +101,9 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
 - Maturity after H1 (model cards): N2 for `core.pulp`, `core.psd.interpolation`,
   `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix` and
   `core.stream.water`. `core.stream.split` stays at N0 (no published worked example).
-  `core.size_series` and `conversions.units` stay at N0 pending the owner's decision on
-  whether reference tables (NIST SP 811, Napier-Munn Table A3.1) count as N1.
+  `core.size_series` and `conversions.units` are at N1: published reference tables
+  count as N1 for definitional models (decision record 009), and they have fewer than
+  three oracle cases.
 - Wills & Napier-Munn (2006) contains printed values inconsistent with its own
   equations (Example 3.2, stream 2: 1.82 t/h where Eq. 3.8 gives 2.95 t/h) or rounded
   from rounded intermediates; the reference tests assert the first-principles values

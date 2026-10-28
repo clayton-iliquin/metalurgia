@@ -25,9 +25,9 @@ H1: entregables completos; pendiente la revisión con el responsable. Con ejempl
 publicados verificados (WILLS2006, NAPIER1996) quedan en N2 `core.pulp`,
 `core.psd.interpolation`, `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`,
 `core.stream.mix` y `core.stream.water`. `core.stream.split` queda en N0 (oráculo de N2
-cumplido, sin ejemplo publicado). `core.size_series` y `conversions.units` quedan en N0 a
-la espera de decidir si las tablas de NIST SP 811 y de Napier-Munn cuentan como N1. Ver
-fichas en `docs/models/`.
+cumplido, sin ejemplo publicado). `core.size_series` y `conversions.units` quedan en N1: sus
+tablas de referencia cuentan para N1 (registro 009), pero tienen menos de tres casos de
+oráculo. Ver fichas en `docs/models/`.
 
 ---
 
@@ -200,6 +200,9 @@ cuánto confiar y qué advertir.
 | N3 | Planta | Validado con al menos un conjunto de datos de planta |
 
 Los niveles son acumulativos: un modelo está en N2 solo si también cumple N1 (y N0).
+Para un modelo de definición (conversiones, series de mallas), reproducir una tabla
+publicada verificada cuenta como el ejemplo resuelto de N1
+([registro 009](docs/decisions/009-tablas-como-referencia.md)).
 
 Regla de publicación: un modelo entra a `main` con **N1 como mínimo**. La capa agéntica (H6)
 expone por defecto modelos N1+ e informa el nivel en cada respuesta.
@@ -499,6 +502,7 @@ detalles de la API antigua se descartan.
 | D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 | Abierta |
 | D7 | Diseño de `SizeSeries` y `Stream` (datos, inmutabilidad, operaciones, serialización, igualdad) | Ver registro | H1 | Aceptada — [007](docs/decisions/007-diseno-stream.md) |
 | D8 | Método de ajuste de Rosin-Rammler y Gaudin-Schuhmann | Linealizado por defecto (Moly-Cop); no lineal opcional (NAPIER1996, Tabla A3.2) | H1 | Aceptada — [008](docs/decisions/008-metodo-ajuste-psd.md) |
+| D9 | Tablas publicadas como referencia de modelos de definición | Cuentan para N1 (NIST SP 811, Napier-Munn Tabla A3.1) | H1 | Aceptada — [009](docs/decisions/009-tablas-como-referencia.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.
