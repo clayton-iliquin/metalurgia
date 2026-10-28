@@ -233,6 +233,9 @@ class RosinRammlerFit:
     n_points: int
     method: str = "linearized"
 
+    def __post_init__(self) -> None:
+        _fit_method(self.method)
+
     def passing_pct(self, *, size_um: float) -> float:
         """Model cumulative percent passing at ``size_um`` (µm)."""
         return float(rosin_rammler_passing_pct(size_um=size_um, k_um=self.k_um, n=self.n))
@@ -288,6 +291,9 @@ class GaudinSchuhmannFit:
     r_squared: float
     n_points: int
     method: str = "linearized"
+
+    def __post_init__(self) -> None:
+        _fit_method(self.method)
 
     def passing_pct(self, *, size_um: float) -> float:
         """Model cumulative percent passing at ``size_um`` (µm), capped at 100."""

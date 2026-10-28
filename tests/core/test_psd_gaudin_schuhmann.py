@@ -283,3 +283,8 @@ class TestValidity:
                 sizes_um=[100, 200, 400], passing_pct=[20, 50, 80], method="nonlinear"
             )
         assert info.value.iterations == 7 and info.value.residual == 12.5
+
+    def test_direct_construction_validates_the_method(self) -> None:
+        with pytest.raises(ValueError, match="^method"):
+            GaudinSchuhmannFit(k_um=1.0, m=1.0, r_squared=1.0, n_points=2, method="spline")
+        assert GaudinSchuhmannFit(k_um=1.0, m=1.0, r_squared=1.0, n_points=2).method == "linearized"
