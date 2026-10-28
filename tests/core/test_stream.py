@@ -20,7 +20,9 @@ from metalurgia.core import ASSAY_UNITS, Assay, SizeSeries, Stream, dilution_rat
 SERIES = SizeSeries.sqrt2(top_um=1000.0, n_sieves=5)
 N = SERIES.n_classes
 
-flows = st.floats(min_value=0.0, max_value=1e4, allow_nan=False)
+# Subnormal masses (below 1e-308 t/h) are physically meaningless and lose precision in
+# every ratio, so they are left out of the generated streams.
+flows = st.floats(min_value=0.0, max_value=1e4, allow_nan=False, allow_subnormal=False)
 densities = st.floats(min_value=1.2, max_value=7.5, allow_nan=False)
 fractions = st.floats(min_value=0.0, max_value=1.0, allow_nan=False)
 
