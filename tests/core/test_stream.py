@@ -111,6 +111,20 @@ class TestInvariants:
     def test_mixing_is_commutative(self, a: Stream, b: Stream) -> None:
         assert mix(streams=[a, b]).isclose(mix(streams=[b, a]))
 
+    @given(a=streams(), b=streams())
+    def test_assay_key_order_does_not_matter(self, a: Stream, b: Stream) -> None:
+        # Same assays declared in the opposite order: equal, close, and mixable either way.
+        b_reordered = Stream(
+            size_series=b.size_series,
+            solids_tph=b.solids_tph,
+            water_m3h=b.water_m3h,
+            solids_density_tm3=b.solids_density_tm3,
+            assays=dict(reversed(list(b.assays.items()))),
+        )
+        assert b_reordered.elements != b.elements
+        assert b_reordered == b and b_reordered.isclose(b)
+        assert mix(streams=[a, b_reordered]).isclose(mix(streams=[b, a]))
+
     @given(a=streams(), b=streams(), c=streams())
     def test_mixing_is_associative(self, a: Stream, b: Stream, c: Stream) -> None:
         left = mix(streams=[mix(streams=[a, b]), c])
@@ -232,6 +246,26 @@ class TestReference:
             assays={"Cu": Assay(unit="%", values=[3.0, 4.0])},
         )
         assert mix(streams=[a, b]).assays["Cu"].values.tolist() == [2.0, 3.5]
+
+    def test_gaudin_schuhmann_fit_leaves_out_the_100_percent_sieves(self) -> None:
+        # Two sieves at 100 % passing: the stream fit ignores them (model card), the v0.1
+        # wrapper includes them, so the slopes differ; without them the fit is exact.
+        from metalurgia.granulometry import GranulometricCurve, fit_gaudin_schumann
+
+        sizes = [4000.0, 2000.0, 1000.0, 500.0, 250.0]
+        passing = [100.0, 100.0, 100 * 0.5**0.8, 100 * 0.25**0.8, 100 * 0.125**0.8]
+        s = Stream.from_passing(
+            size_series=SizeSeries(sizes_um=sizes),
+            passing_pct=passing,
+            solids_tph=10,
+            water_m3h=5,
+            solids_density_tm3=2.7,
+        )
+        fit = s.fit_gaudin_schuhmann()
+        assert fit.n_points == 3
+        assert (fit.k_um, fit.m) == (pytest.approx(2000.0), pytest.approx(0.8))
+        legacy = fit_gaudin_schumann(GranulometricCurve(sizes, passing))
+        assert legacy.m < 0.8 - 0.05
 
     def test_constructors_agree(self) -> None:
         series = SizeSeries(sizes_um=[1000, 500, 250])
@@ -410,6 +444,13 @@ class TestValidity:
         assert t.solids_tph[0] == 1.0
         with pytest.raises(TypeError):
             t.assays["Cu"] = Assay(unit="%", values=[1, 1])  # type: ignore[index]
+        # The read-only flag cannot be switched back on the stored arrays.
+        assay = Assay(unit="%", values=[1.0, 2.0])
+        for array in (t.solids_tph, assay.values, t.retained_frac, t.passing_pct):
+            with pytest.raises(ValueError):
+                array.flags.writeable = True
+            with pytest.raises(ValueError):
+                array[0] = 0.0
 
     def test_no_solids_derived_properties_are_refused(self) -> None:
         s = Stream(**self._kwargs(solids_tph=[0, 0], assays={"Cu": Assay(unit="%", values=[1, 1])}))
@@ -470,6 +511,31 @@ class TestValidity:
         b = Stream(**self._kwargs(size_series=SizeSeries(sizes_um=[200])))
         with pytest.raises(ValueError, match="size_series"):
             mix(streams=[a, b])
+
+    def test_mix_of_water_streams_does_not_depend_on_order(self) -> None:
+        series = SizeSeries(sizes_um=[100])
+        plain = Stream(size_series=series, solids_tph=[0, 0], water_m3h=5, solids_density_tm3=2.7)
+        with_cu = Stream(
+            size_series=series,
+            solids_tph=[0, 0],
+            water_m3h=3,
+            solids_density_tm3=3.0,
+            assays={"Cu": Assay(unit="%", values=[1, 2])},
+        )
+        forward, backward = mix(streams=[plain, with_cu]), mix(streams=[with_cu, plain])
+        assert forward == backward and forward.elements == ("Cu",)
+        # Without solids, the density is the unweighted harmonic mean of the densities.
+        assert forward.solids_density_tm3 == pytest.approx(2 / (1 / 2.7 + 1 / 3.0))
+        assert forward.water_m3h == 8.0
+
+    def test_water_stream_assays_that_do_not_match_are_ignored(self) -> None:
+        feed = Stream(**self._kwargs(assays={"Cu": Assay(unit="%", values=[1, 2])}))
+        water = Stream(
+            **self._kwargs(solids_tph=[0, 0], assays={"Zn": Assay(unit="%", values=[5, 5])})
+        )
+        forward, backward = mix(streams=[feed, water]), mix(streams=[water, feed])
+        assert forward == backward
+        assert forward.elements == ("Cu",) and forward.assays["Cu"] == feed.assays["Cu"]
 
     def test_mix_rejects_incompatible_assays(self) -> None:
         a = Stream(**self._kwargs(assays={"Cu": Assay(unit="%", values=[1, 1])}))
@@ -534,6 +600,36 @@ class TestValidity:
         mutate(data)
         with pytest.raises(ValueError, match=message):
             Stream.from_dict(data)
+
+    def test_isclose_detects_density_and_unit_differences(self) -> None:
+        s = Stream(**self._kwargs(assays={"Cu": Assay(unit="g/t", values=[1, 2])}))
+        denser = Stream(
+            **self._kwargs(solids_density_tm3=2.8, assays={"Cu": Assay(unit="g/t", values=[1, 2])})
+        )
+        in_ppm = Stream(**self._kwargs(assays={"Cu": Assay(unit="ppm", values=[1, 2])}))
+        richer = Stream(**self._kwargs(assays={"Cu": Assay(unit="g/t", values=[1, 3])}))
+        other_element = Stream(**self._kwargs(assays={"Au": Assay(unit="g/t", values=[1, 2])}))
+        for other in (denser, in_ppm, richer, other_element):
+            assert not s.isclose(other)
+
+    @pytest.mark.parametrize(
+        ("passing", "method"),
+        [
+            ([100, 40, 40, 0], "fit_rosin_rammler"),
+            ([100, 40, 40, 0], "fit_gaudin_schuhmann"),
+            ([100, 100, 100, 0], "fit_rosin_rammler"),
+        ],
+    )
+    def test_degenerate_fits_are_refused(self, passing: list[float], method: str) -> None:
+        s = Stream.from_passing(
+            size_series=SizeSeries(sizes_um=[2000, 1000, 500, 250]),
+            passing_pct=passing,
+            solids_tph=1,
+            water_m3h=1,
+            solids_density_tm3=2.7,
+        )
+        with pytest.raises(ValueError, match="^passing_pct"):
+            getattr(s, method)()
 
     def test_equality_semantics(self) -> None:
         s = Stream(**self._kwargs())

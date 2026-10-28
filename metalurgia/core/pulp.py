@@ -52,7 +52,7 @@ def pulp_density_tm3(*, solids_pct: float, solids_density_tm3: float) -> float:
         solids_density_tm3: Density of the dry solids (t/m³), > 0.
 
     Returns:
-        Pulp density in t/m³, between 1 (water) and ``solids_density_tm3``.
+        Pulp density in t/m³, between the densities of water and of the solids.
 
     Raises:
         ValueError: If ``solids_pct`` is outside [0, 100] or ``solids_density_tm3`` <= 0.

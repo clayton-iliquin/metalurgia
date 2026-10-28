@@ -68,9 +68,16 @@ def float_array(values: Any, name: str, *, length: int | None = None) -> NDArray
 
 
 def frozen(array: NDArray[np.float64]) -> NDArray[np.float64]:
-    """Mark an array read-only and return it."""
+    """Return a read-only view of ``array`` whose base is read-only too.
+
+    numpy refuses to set ``WRITEABLE`` back to True on a view of a read-only base, so
+    the returned array cannot be made writeable again through its flags. Callers pass
+    arrays they own (fresh copies), never arrays received from the user.
+    """
     array.flags.writeable = False
-    return array
+    view = array.view()
+    view.flags.writeable = False
+    return view
 
 
 def check_keys(data: Any, *, required: set[str], optional: set[str], name: str) -> None:

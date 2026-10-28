@@ -346,6 +346,11 @@ class Stream:
     def _fit_points(self) -> tuple[FloatArray, FloatArray]:
         passing = self.passing_pct
         keep = (passing > 0) & (passing < 100)
+        if np.count_nonzero(keep) < 2:
+            raise ValueError(
+                "passing_pct of the stream has fewer than two sieves strictly between 0 % "
+                "and 100 % passing, so no distribution can be fitted"
+            )
         return self.size_series.as_array()[keep], passing[keep]
 
     def fit_rosin_rammler(self) -> psd.RosinRammlerFit:
@@ -527,7 +532,7 @@ class Stream:
         def close(a: Any, b: Any) -> bool:
             return bool(np.all(np.isclose(a, b, rtol=rel_tol, atol=abs_tol)))
 
-        if self.size_series != other.size_series or self.elements != other.elements:
+        if self.size_series != other.size_series or set(self.assays) != set(other.assays):
             return False
         if not (
             close(self.solids_tph, other.solids_tph)
@@ -603,7 +608,7 @@ class Stream:
 def _water_from(*, water_m3h: float | None, solids_pct: float | None, solids_tph: float) -> float:
     """Water flow from either ``water_m3h`` or ``solids_pct`` (exactly one given)."""
     if (water_m3h is None) == (solids_pct is None):
-        raise ValueError("give exactly one of water_m3h or solids_pct")
+        raise ValueError("water_m3h or solids_pct: give exactly one of them, not both or neither")
     if water_m3h is not None:
         return non_negative(water_m3h, "water_m3h")
     pct = finite_float(solids_pct, "solids_pct")
@@ -617,9 +622,11 @@ def mix(*, streams: Sequence[Stream]) -> Stream:
 
     - Solids are added class by class and water is added.
     - Assays by class are weighted by the solids of that class. Every stream that
-      carries solids must declare the same elements with the same units; a stream
-      without solids (water) may declare none. In a class with no solids in any stream
-      the assay is the plain mean of the declared assays.
+      carries solids must declare the same elements with the same units. A stream
+      without solids (water) carries no assayed mass: its assays are used only if they
+      match that declaration and are ignored otherwise. If no stream carries solids,
+      the first stream that declares assays sets the elements. In a class with no
+      solids in any stream the assay is the plain mean of the matching declarations.
     - The solids density is the one that conserves solids volume,
       ``Σ m / Σ (m / ρ)`` (decision 003). If no stream carries solids, it is the
       unweighted harmonic mean of the densities.
@@ -668,20 +675,26 @@ def mix(*, streams: Sequence[Stream]) -> Stream:
     else:
         density = len(items) / math.fsum(1.0 / s.solids_density_tm3 for s in items)
 
+    # Assay signature (elements and units): every stream with solids must declare the same
+    # one. Streams without solids carry no assayed mass: their declaration is used only if
+    # it matches the signature, and ignored otherwise, whatever the order of the streams.
+    # Only when no stream has solids does the first stream that declares assays set it.
     with_solids = [s for s, m in zip(items, masses) if m > 0]
-    reference = with_solids[0] if with_solids else items[0]
+    if with_solids:
+        reference = with_solids[0]
+    else:
+        reference = next((s for s in items if s.assays), items[0])
     signature = {e: a.unit for e, a in reference.assays.items()}
     declaring = []
     for i, stream in enumerate(items):
         units = {e: a.unit for e, a in stream.assays.items()}
-        if not units and stream.total_solids_tph == 0:
-            continue
-        if units != signature:
+        if units == signature:
+            declaring.append(stream)
+        elif stream.total_solids_tph > 0:
             raise ValueError(
                 f"streams[{i}] declares assays {units} but the mix needs {signature}; every "
                 "stream with solids must declare the same elements and units"
             )
-        declaring.append(stream)
 
     assays: dict[str, Assay] = {}
     for element, unit in signature.items():
