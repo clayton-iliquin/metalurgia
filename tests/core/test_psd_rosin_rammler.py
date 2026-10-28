@@ -12,19 +12,41 @@ from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from metalurgia.core import SizeSeries, Stream
 from metalurgia.core.psd import (
     RosinRammlerFit,
     fit_rosin_rammler,
     passing_size_um,
     rosin_rammler_passing_pct,
 )
+from metalurgia.errors import ConvergenceError
 
 SIZES = np.array([38, 53, 75, 106, 150, 212, 300, 425, 600, 850], dtype=float)
 k_values = st.floats(min_value=10.0, max_value=1e5)
 n_values = st.floats(min_value=0.3, max_value=3.0)
+
+
+# NAPIER1996, Table A3.2 (p. 384): crusher product. The size column is headed "µm" in the
+# book but holds millimetres (Figure A3.6 is plotted in mm); here converted to µm.
+CRUSHER_SIZES_UM = [25400, 19000, 13200, 9500, 6700, 3350, 2360, 1700, 1180]
+CRUSHER_RETAINED_PCT = [0.5, 5.1, 19.3, 19.9, 18.2, 15.1, 4.5, 3.2, 3.0, 11.2]
+
+
+def crusher_stream() -> Stream:
+    return Stream.from_retained(
+        size_series=SizeSeries(sizes_um=CRUSHER_SIZES_UM),
+        retained=CRUSHER_RETAINED_PCT,
+        solids_tph=1.0,
+        water_m3h=0.0,
+        solids_density_tm3=2.7,
+    )
+
+
+def _rr(x: Any, k: float, n: float) -> Any:
+    return 100.0 * (1.0 - np.exp(-((x / k) ** n)))
 
 
 def molycop_mid_sizes(sizes: list[float]) -> np.ndarray:
@@ -62,6 +84,43 @@ class TestInvariants:
         fit = RosinRammlerFit(k_um=k, n=n, r_squared=0.99, n_points=5)
         assert RosinRammlerFit.from_dict(json.loads(json.dumps(fit.to_dict()))) == fit
 
+    # The first call imports scipy.optimize, which can exceed the dev-profile deadline.
+    @settings(deadline=None)
+    @given(k=k_values, shape=n_values, noise=st.lists(st.floats(-0.5, 0.5), min_size=8, max_size=8))
+    def test_nonlinear_fit_is_no_worse_in_percent_passing(
+        self, k: float, shape: float, noise: list[float]
+    ) -> None:
+        # On noisy data the nonlinear fit minimises the squared error in % passing, so it
+        # can never do worse there than the linearised fit it starts from.
+        sizes = k * np.geomspace(0.2, 0.9, 8)
+        clean = rosin_rammler_passing_pct(size_um=sizes, k_um=k, n=shape)
+        passing = np.clip(clean + np.array(noise), 0.5, 99.5)
+        passing = np.maximum.accumulate(passing)
+        if np.unique(passing).size < 3:
+            return
+        try:
+            linear = fit_rosin_rammler(sizes_um=sizes, passing_pct=passing)
+            nonlinear = fit_rosin_rammler(sizes_um=sizes, passing_pct=passing, method="nonlinear")
+        except ValueError:
+            return
+
+        def sse(fit: Any) -> float:
+            model = _rr(sizes, fit.k_um, fit.n)
+            return float(np.sum((model - passing) ** 2))
+
+        assert sse(nonlinear) <= sse(linear) * (1 + 1e-9) + 1e-12
+
+    # The first call imports scipy.optimize, which can exceed the dev-profile deadline.
+    @settings(deadline=None)
+    @given(k=k_values, shape=n_values)
+    def test_nonlinear_fit_recovers_exact_parameters(self, k: float, shape: float) -> None:
+        sizes = k * np.geomspace(0.2, 0.9, 8)
+        passing = rosin_rammler_passing_pct(size_um=sizes, k_um=k, n=shape)
+        fit = fit_rosin_rammler(sizes_um=sizes, passing_pct=passing, method="nonlinear")
+        assert fit.k_um == pytest.approx(k, rel=1e-7)
+        assert fit.n == pytest.approx(shape, rel=1e-7)
+        assert RosinRammlerFit.from_dict(json.loads(json.dumps(fit.to_dict()))) == fit
+
 
 @pytest.mark.reference
 class TestReference:
@@ -89,6 +148,42 @@ class TestReference:
         interpolated = passing_size_um(sizes_um=SIZES, passing_pct=passing, percent_passing=80)
         fit = fit_rosin_rammler(sizes_um=SIZES, passing_pct=passing)
         assert fit.passing_size_um(percent_passing=80) == pytest.approx(interpolated, rel=0.02)
+
+    def test_napier1996_table_a3_2_crusher_product(self) -> None:
+        """NAPIER1996, Table A3.2 and Figure A3.6, pp. 384-385: crusher product.
+
+        Printed: a = 10.4 mm (±0.05) and b = 1.289 (±0.0005) for Eq. A3.5 (a = k_um,
+        b = n). The printed parameters come from an unweighted nonlinear least-squares fit
+        on cumulative % passing using all nine sieves (decision 008); the default
+        linearised fit gives a ≈ 9.06 mm, b ≈ 1.203 and does not reproduce them.
+        """
+        stream = crusher_stream()
+        assert stream.passing_pct.tolist() == pytest.approx(
+            [99.5, 94.4, 75.1, 55.2, 37.0, 21.9, 17.4, 14.2, 11.2], abs=1e-9
+        )
+        fit = stream.fit_rosin_rammler(method="nonlinear")
+        assert fit.n_points == 9 and fit.method == "nonlinear"
+        assert fit.k_um / 1000 == pytest.approx(10.4, abs=0.05)
+        assert fit.n == pytest.approx(1.289, abs=0.0005)
+        assert stream.fit_rosin_rammler().k_um / 1000 == pytest.approx(9.06, abs=0.01)
+
+    def test_napier1996_table_a3_2_ag_mill_product(self) -> None:
+        """NAPIER1996, Table A3.2 (p. 384) and Figure A3.7 (parameters printed on p. 386):
+        AG mill product, 1180 to 38 µm.
+
+        Printed: a = 190.7 µm (±0.05) and b = 0.820 (±0.0005), from the same nonlinear fit
+        on all eleven sieves.
+        """
+        stream = Stream.from_retained(
+            size_series=SizeSeries(sizes_um=[1180, 850, 600, 425, 300, 212, 150, 106, 75, 53, 38]),
+            retained=[4.2, 1.6, 3.0, 4.7, 8.5, 10.1, 12.7, 9.4, 9.3, 7.3, 5.9, 23.3],
+            solids_tph=1.0,
+            water_m3h=0.0,
+            solids_density_tm3=2.7,
+        )
+        fit = stream.fit_rosin_rammler(method="nonlinear")
+        assert fit.k_um == pytest.approx(190.7, abs=0.05)
+        assert fit.n == pytest.approx(0.820, abs=0.0005)
 
 
 @pytest.mark.oracle(tool="molycop", model_id="core.psd.rosin_rammler")
@@ -192,3 +287,28 @@ class TestValidity:
     def test_model_rejects_booleans_and_text(self, size: object) -> None:
         with pytest.raises(ValueError, match="size_um"):
             rosin_rammler_passing_pct(size_um=size, k_um=1.0, n=1.0)
+
+    def test_unknown_fit_method(self) -> None:
+        with pytest.raises(ValueError, match="^method"):
+            fit_rosin_rammler(sizes_um=[100, 200, 400], passing_pct=[20, 50, 80], method="spline")
+        with pytest.raises(ValueError, match="^method"):
+            RosinRammlerFit.from_dict(
+                {"k_um": 1.0, "n": 1.0, "r_squared": 1.0, "n_points": 2, "method": "x"}
+            )
+
+    def test_nonlinear_fit_that_does_not_converge(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import scipy.optimize
+
+        class Stalled:
+            x = np.array([0.0, 0.0])
+            status = 0
+            nfev = 7
+            cost = 12.5
+            message = "maximum number of function evaluations exceeded"
+
+        monkeypatch.setattr(scipy.optimize, "least_squares", lambda *a, **k: Stalled())
+        with pytest.raises(ConvergenceError, match="did not converge") as info:
+            fit_rosin_rammler(
+                sizes_um=[100, 200, 400], passing_pct=[20, 50, 80], method="nonlinear"
+            )
+        assert info.value.iterations == 7 and info.value.residual == 12.5

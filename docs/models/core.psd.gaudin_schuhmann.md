@@ -30,6 +30,17 @@ axes. Inverse: `x_P = k · (P/100)^(1/m)` (2), e.g. `x₈₀ = k · 0.8^(1/m)`.
 **Fit.** `ln F = m · ln x + ln 100 − m · ln k` (3) is fitted by ordinary least squares on
 the points given (0 < F ≤ 100); `R²` is that of the linearised regression.
 
+**Fitting methods** (decision 008), chosen with `method=`:
+
+| Method | Minimises | Reproduces |
+|---|---|---|
+| `"linearized"` (default) | Squared error of equation (3) | Moly-Cop Tools 3.0 (`MC3-GGSRR-*-GGS-*`), v0.1 results |
+| `"nonlinear"` | Squared error in % passing of the power law `100 (x/k)ᵐ` (not capped at 100 %), unweighted, all points; started from the linearised fit | NAPIER1996, Table A3.2 (crusher product) |
+
+On the crusher product of NAPIER1996 the linearised fit gives m = 0.764 and the nonlinear
+fit m = 0.715 (printed). `r_squared` is computed where the fit was made, and the result
+records `method`. A nonlinear fit that does not converge raises `ConvergenceError`.
+
 `Stream.fit_gaudin_schuhmann()` uses the sieves with 0 < F < 100. A sieve at 100 %
 passing only says that `k` is below it; including it in the untruncated regression (3)
 pulls the slope down. The low-level function fits whatever points it is given, so
@@ -91,8 +102,8 @@ A fit with a non-positive slope raises `ValueError`. The model is an empirical s
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
-| Invariants | Exact parameters recovered from model data; equation (2) inverts (1); monotonic, capped at 100; JSON round trip (hypothesis) | 1e-9 | Pass |
-| Reference | Power law and size modulus; analytic P80; log-log interpolation reproduces the model. Definition-based, not a published worked example | 1e-12 / 1e-9 | Pass |
+| Invariants | Exact parameters recovered from model data by both methods; the nonlinear fit is never worse in % passing than the linearised one; equation (2) inverts (1); monotonic, capped at 100; JSON round trip (hypothesis) | 1e-9 / 1e-7 | Pass |
+| Reference | NAPIER1996 Table A3.2, pp. 384–385 (nonlinear method): crusher product k = 22.9 mm, m = 0.715. Plus the power law, size modulus, analytic P80 and exact log-log interpolation (definition-based) | half a unit of the printed digit; 1e-12 / 1e-9 | Pass |
 | Oracle | `MC3-GGSRR-25-GGS-001`, `MC3-GGSRR-25-GGS-002`, `MC3-GGSRR-20-GGS-001` (edge: half the points at 100 %, 78 % in the pan): slope, intercept, fitted curve, fitted P80/P50 | rel 1e-6 | Pass |
 | Validity | Fewer than two points, points at 0 %, decreasing curve, invalid parameters | — | Pass |
 

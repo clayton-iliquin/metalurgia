@@ -492,6 +492,7 @@ detalles de la API antigua se descartan.
 | D5 | Unidades base | µm para tamaño de partícula, m para equipos (tabla 3.1) | H0 | Aceptada — [005](docs/decisions/005-unidades-base.md) |
 | D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 | Abierta |
 | D7 | Diseño de `SizeSeries` y `Stream` (datos, inmutabilidad, operaciones, serialización, igualdad) | Ver registro | H1 | Aceptada — [007](docs/decisions/007-diseno-stream.md) |
+| D8 | Método de ajuste de Rosin-Rammler y Gaudin-Schuhmann | Linealizado por defecto (Moly-Cop); no lineal opcional (NAPIER1996, Tabla A3.2) | H1 | Aceptada — [008](docs/decisions/008-metodo-ajuste-psd.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

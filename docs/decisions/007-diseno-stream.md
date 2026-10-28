@@ -85,8 +85,9 @@ guardan en caché, así no hay estado que invalidar):
   `metal_tph_by_class(element)`: finos metálicos en t/h (factor de la unidad declarada:
   `%` → 10⁻², `g/t` y `ppm` → 10⁻⁶). Es una conversión explícita de una magnitud derivada
   cuyo nombre lleva la unidad; las leyes guardadas no se convierten.
-- `fit_rosin_rammler()`, `fit_gaudin_schuhmann()`: ajustes sobre los puntos con
-  0 < pasante < 100 (ver fichas).
+- `fit_rosin_rammler(method=)`, `fit_gaudin_schuhmann(method=)`: ajustes sobre los puntos
+  con 0 < pasante < 100 (ver fichas; método de ajuste en el registro
+  [008](008-metodo-ajuste-psd.md)).
 - Si la corriente no tiene sólidos, las derivadas granulométricas y las leyes globales no
   están definidas y levantan `ValueError` con ese motivo; `solids_pct` vale 0.
 

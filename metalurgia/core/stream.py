@@ -363,23 +363,29 @@ class Stream:
             )
         return self.size_series.as_array()[keep], passing[keep]
 
-    def fit_rosin_rammler(self) -> psd.RosinRammlerFit:
+    def fit_rosin_rammler(self, *, method: psd.FitMethod = "linearized") -> psd.RosinRammlerFit:
         """Rosin-Rammler fit on the sieves with 0 < % passing < 100.
 
         Sieves at 0 % or 100 % passing carry no information on the slope of the
         linearised distribution and are left out (model card ``core.psd.rosin_rammler``).
+        ``method`` is ``"linearized"`` (default) or ``"nonlinear"``
+        (:func:`metalurgia.core.psd.fit_rosin_rammler`, decision 008).
         """
         sizes, passing = self._fit_points()
-        return psd.fit_rosin_rammler(sizes_um=sizes, passing_pct=passing)
+        return psd.fit_rosin_rammler(sizes_um=sizes, passing_pct=passing, method=method)
 
-    def fit_gaudin_schuhmann(self) -> psd.GaudinSchuhmannFit:
+    def fit_gaudin_schuhmann(
+        self, *, method: psd.FitMethod = "linearized"
+    ) -> psd.GaudinSchuhmannFit:
         """Gates-Gaudin-Schuhmann fit on the sieves with 0 < % passing < 100.
 
         A sieve at 100 % passing only says that the size modulus is below it, so it is
-        left out (model card ``core.psd.gaudin_schuhmann``).
+        left out (model card ``core.psd.gaudin_schuhmann``). ``method`` is
+        ``"linearized"`` (default) or ``"nonlinear"``
+        (:func:`metalurgia.core.psd.fit_gaudin_schuhmann`, decision 008).
         """
         sizes, passing = self._fit_points()
-        return psd.fit_gaudin_schuhmann(sizes_um=sizes, passing_pct=passing)
+        return psd.fit_gaudin_schuhmann(sizes_um=sizes, passing_pct=passing, method=method)
 
     # ------------------------------------------------------------ derived: assays
     @property

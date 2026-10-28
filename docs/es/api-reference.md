@@ -83,7 +83,7 @@ retained=, ...)` (masa retenida por clase, en cualquier unidad).
 `retained_frac`,
 `passing_pct`, `p80_um`, `p50_um`, `passing_size_um(percent_passing=, method="loglog")`,
 `elements`, `assay(element)`, `metal_tph(element)`, `metal_tph_by_class(element)`,
-`fit_rosin_rammler()`, `fit_gaudin_schuhmann()`.
+`fit_rosin_rammler(method=)`, `fit_gaudin_schuhmann(method=)`.
 
 **Operaciones** (devuelven corrientes nuevas): `split_by_fraction(fraction=)`,
 `split_by_partition(partition_frac=, water_frac=)` (ambas devuelven
@@ -131,8 +131,12 @@ retained=, ...)` (masa retenida por clase, en cualquier unidad).
 | `passing_size_um(sizes_um=, passing_pct=, percent_passing=, method="loglog")` | Pxx por interpolacion entre las mallas que lo encierran (`"loglog"`, `"semilog"`, `"linear"`) |
 | `rosin_rammler_passing_pct(size_um=, k_um=, n=)` | `100 (1 − exp(−(x/k)ⁿ))` |
 | `gaudin_schuhmann_passing_pct(size_um=, k_um=, m=)` | `100 min(1, (x/k)ᵐ)` |
-| `fit_rosin_rammler(sizes_um=, passing_pct=)` | `RosinRammlerFit(k_um, n, r_squared, n_points)` |
-| `fit_gaudin_schuhmann(sizes_um=, passing_pct=)` | `GaudinSchuhmannFit(k_um, m, r_squared, n_points)` |
+| `fit_rosin_rammler(sizes_um=, passing_pct=, method="linearized")` | `RosinRammlerFit(k_um, n, r_squared, n_points, method)` |
+| `fit_gaudin_schuhmann(sizes_um=, passing_pct=, method="linearized")` | `GaudinSchuhmannFit(k_um, m, r_squared, n_points, method)` |
+
+`method` es `"linearized"` (minimos cuadrados sobre la forma linealizada, como Moly-Cop
+Tools) o `"nonlinear"` (minimos cuadrados sobre el % pasante, como los parametros impresos
+en Napier-Munn et al. 1996, Tabla A3.2); ver [decision 008](../decisions/008-metodo-ajuste-psd.md).
 
 Fichas de modelo (en ingles): [`core.psd.interpolation`](../models/core.psd.interpolation.md),
 [`core.psd.rosin_rammler`](../models/core.psd.rosin_rammler.md),

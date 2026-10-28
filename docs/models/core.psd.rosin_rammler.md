@@ -33,7 +33,19 @@ At `x = k`, `F = 100 (1 − 1/e) = 63.21 %`. Inverse (passing size at `P` %):
 
 and fitted by ordinary least squares on the points given; `R²` is that of the linearised
 regression. Every point must satisfy 0 < F < 100 (equation (3) is undefined at 0 % and
-100 %). `Stream.fit_rosin_rammler()` uses the sieves with 0 < F < 100 and pairs each
+100 %).
+
+**Fitting methods** (decision 008), chosen with `method=`:
+
+| Method | Minimises | Reproduces |
+|---|---|---|
+| `"linearized"` (default) | Squared error of equation (3) | Moly-Cop Tools 3.0 (`MC3-GGSRR-*-RR-*`), v0.1 results |
+| `"nonlinear"` | Squared error in % passing, unweighted, all points; started from the linearised fit | NAPIER1996, Table A3.2 (crusher and AG mill products) |
+
+The two criteria give different parameters on the same data (crusher product of
+NAPIER1996: k = 9.06 mm linearised, 10.4 mm nonlinear). `r_squared` is computed where the
+fit was made, and the result records `method`. A nonlinear fit that does not converge
+raises `ConvergenceError`. `Stream.fit_rosin_rammler()` uses the sieves with 0 < F < 100 and pairs each
 cumulative passing with its sieve aperture (the definition of cumulative passing).
 
 ## Symbols and units
@@ -90,12 +102,20 @@ measured by `r_squared`, and it does not report a range warning.
 
 ```
 
+### Example left out
+
+NAPIER1996, Table A3.2 also gives a hydrocyclone overflow (a = 50.5 µm, b = 0.893). Neither
+method reproduces it at the printed precision: the nonlinear fit gives a = 50.84 µm,
+b = 0.893, and the linearised fit a = 50.38 µm, b = 0.896. No weighting, point removal or
+fitting space tried reproduces 50.5, so it may be a misprint. A test with a 1 % tolerance
+would not check anything the two other examples do not, so it is not used.
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
-| Invariants | Exact parameters recovered from model data; equation (2) inverts (1); monotonic and bounded; JSON round trip (hypothesis) | 1e-9 | Pass |
-| Reference | 63.21 % at `x = k`; analytic P80. Definition-based, not a published worked example | 1e-12 | Pass |
+| Invariants | Exact parameters recovered from model data by both methods; the nonlinear fit is never worse in % passing than the linearised one; equation (2) inverts (1); monotonic and bounded; JSON round trip (hypothesis) | 1e-9 / 1e-7 | Pass |
+| Reference | NAPIER1996 Table A3.2, pp. 384–386 (nonlinear method): crusher product a = 10.4 mm, b = 1.289; AG mill product a = 190.7 µm, b = 0.820. Plus 63.21 % at `x = k` and the analytic P80 (definition-based) | half a unit of the printed digit; 1e-12 | Pass |
 | Oracle | `MC3-GGSRR-25-RR-001`, `MC3-GGSRR-25-RR-002` (edge: fitted curve does not reach 80 %), `MC3-GGSRR-20-RR-001` (edge: 78 % of the sample in the pan): slope, intercept, fitted curve, fitted P80/P50 | rel 1e-6 | Pass |
 | Validity | Fewer than two points, points at 0 % or 100 %, decreasing curve, invalid parameters | — | Pass |
 

@@ -15,6 +15,7 @@ Design: decision records ``docs/decisions/003-especies-minerales.md`` and
 """
 
 from metalurgia.core.psd import (
+    FIT_METHODS,
     GaudinSchuhmannFit,
     RosinRammlerFit,
     fit_gaudin_schuhmann,
@@ -38,6 +39,7 @@ from metalurgia.core.stream import ASSAY_UNITS, Assay, Stream, StreamSplit, mix
 
 __all__ = [
     "ASSAY_UNITS",
+    "FIT_METHODS",
     "TYLER_MESHES",
     "WATER_DENSITY_TM3",
     "dilution_ratio",

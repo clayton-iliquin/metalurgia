@@ -12,18 +12,40 @@ from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from metalurgia.core import SizeSeries, Stream
 from metalurgia.core.psd import (
     GaudinSchuhmannFit,
     fit_gaudin_schuhmann,
     gaudin_schuhmann_passing_pct,
     passing_size_um,
 )
+from metalurgia.errors import ConvergenceError
 
 k_values = st.floats(min_value=10.0, max_value=1e5)
 m_values = st.floats(min_value=0.2, max_value=3.0)
+
+
+# NAPIER1996, Table A3.2 (p. 384): crusher product. The size column is headed "µm" in the
+# book but holds millimetres (Figure A3.6 is plotted in mm); here converted to µm.
+CRUSHER_SIZES_UM = [25400, 19000, 13200, 9500, 6700, 3350, 2360, 1700, 1180]
+CRUSHER_RETAINED_PCT = [0.5, 5.1, 19.3, 19.9, 18.2, 15.1, 4.5, 3.2, 3.0, 11.2]
+
+
+def crusher_stream() -> Stream:
+    return Stream.from_retained(
+        size_series=SizeSeries(sizes_um=CRUSHER_SIZES_UM),
+        retained=CRUSHER_RETAINED_PCT,
+        solids_tph=1.0,
+        water_m3h=0.0,
+        solids_density_tm3=2.7,
+    )
+
+
+def _ggs(x: Any, k: float, m: float) -> Any:
+    return 100.0 * (x / k) ** m
 
 
 def molycop_mid_sizes(sizes: list[float]) -> np.ndarray:
@@ -61,6 +83,45 @@ class TestInvariants:
         fit = GaudinSchuhmannFit(k_um=k, m=m, r_squared=0.9, n_points=4)
         assert GaudinSchuhmannFit.from_dict(json.loads(json.dumps(fit.to_dict()))) == fit
 
+    # The first call imports scipy.optimize, which can exceed the dev-profile deadline.
+    @settings(deadline=None)
+    @given(k=k_values, shape=m_values, noise=st.lists(st.floats(-0.5, 0.5), min_size=8, max_size=8))
+    def test_nonlinear_fit_is_no_worse_in_percent_passing(
+        self, k: float, shape: float, noise: list[float]
+    ) -> None:
+        # On noisy data the nonlinear fit minimises the squared error in % passing, so it
+        # can never do worse there than the linearised fit it starts from.
+        sizes = k * np.geomspace(0.2, 0.9, 8)
+        clean = gaudin_schuhmann_passing_pct(size_um=sizes, k_um=k, m=shape)
+        passing = np.clip(clean + np.array(noise), 0.5, 99.5)
+        passing = np.maximum.accumulate(passing)
+        if np.unique(passing).size < 3:
+            return
+        try:
+            linear = fit_gaudin_schuhmann(sizes_um=sizes, passing_pct=passing)
+            nonlinear = fit_gaudin_schuhmann(
+                sizes_um=sizes, passing_pct=passing, method="nonlinear"
+            )
+        except ValueError:
+            return
+
+        def sse(fit: Any) -> float:
+            model = _ggs(sizes, fit.k_um, fit.m)
+            return float(np.sum((model - passing) ** 2))
+
+        assert sse(nonlinear) <= sse(linear) * (1 + 1e-9) + 1e-12
+
+    # The first call imports scipy.optimize, which can exceed the dev-profile deadline.
+    @settings(deadline=None)
+    @given(k=k_values, shape=m_values)
+    def test_nonlinear_fit_recovers_exact_parameters(self, k: float, shape: float) -> None:
+        sizes = k * np.geomspace(0.2, 0.9, 8)
+        passing = gaudin_schuhmann_passing_pct(size_um=sizes, k_um=k, m=shape)
+        fit = fit_gaudin_schuhmann(sizes_um=sizes, passing_pct=passing, method="nonlinear")
+        assert fit.k_um == pytest.approx(k, rel=1e-7)
+        assert fit.m == pytest.approx(shape, rel=1e-7)
+        assert GaudinSchuhmannFit.from_dict(json.loads(json.dumps(fit.to_dict()))) == fit
+
 
 @pytest.mark.reference
 class TestReference:
@@ -88,6 +149,20 @@ class TestReference:
         passing = gaudin_schuhmann_passing_pct(size_um=sizes, k_um=2000.0, m=0.85)
         got = passing_size_um(sizes_um=sizes, passing_pct=passing, percent_passing=80)
         assert got == pytest.approx(2000 * 0.8 ** (1 / 0.85), rel=1e-9)
+
+    def test_napier1996_table_a3_2_crusher_product(self) -> None:
+        """NAPIER1996, Table A3.2 and Figure A3.6, pp. 384-385: crusher product.
+
+        Printed: k = 22.9 mm (±0.05) and m = 0.715 (±0.0005) for Eq. A3.3. The printed
+        parameters come from an unweighted nonlinear least-squares fit of the power law
+        (not capped at 100 %) on cumulative % passing using all nine sieves (decision
+        008); the default linearised fit gives m ≈ 0.764.
+        """
+        fit = crusher_stream().fit_gaudin_schuhmann(method="nonlinear")
+        assert fit.n_points == 9 and fit.method == "nonlinear"
+        assert fit.k_um / 1000 == pytest.approx(22.9, abs=0.05)
+        assert fit.m == pytest.approx(0.715, abs=0.0005)
+        assert crusher_stream().fit_gaudin_schuhmann().m == pytest.approx(0.764, abs=0.001)
 
 
 @pytest.mark.oracle(tool="molycop", model_id="core.psd.gaudin_schuhmann")
@@ -181,3 +256,30 @@ class TestValidity:
     def test_model_rejects_booleans_and_text(self, size: object) -> None:
         with pytest.raises(ValueError, match="size_um"):
             gaudin_schuhmann_passing_pct(size_um=size, k_um=1.0, m=1.0)
+
+    def test_unknown_fit_method(self) -> None:
+        with pytest.raises(ValueError, match="^method"):
+            fit_gaudin_schuhmann(
+                sizes_um=[100, 200, 400], passing_pct=[20, 50, 80], method="spline"
+            )
+        with pytest.raises(ValueError, match="^method"):
+            GaudinSchuhmannFit.from_dict(
+                {"k_um": 1.0, "m": 1.0, "r_squared": 1.0, "n_points": 2, "method": "x"}
+            )
+
+    def test_nonlinear_fit_that_does_not_converge(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        import scipy.optimize
+
+        class Stalled:
+            x = np.array([0.0, 0.0])
+            status = 0
+            nfev = 7
+            cost = 12.5
+            message = "maximum number of function evaluations exceeded"
+
+        monkeypatch.setattr(scipy.optimize, "least_squares", lambda *a, **k: Stalled())
+        with pytest.raises(ConvergenceError, match="did not converge") as info:
+            fit_gaudin_schuhmann(
+                sizes_um=[100, 200, 400], passing_pct=[20, 50, 80], method="nonlinear"
+            )
+        assert info.value.iterations == 7 and info.value.residual == 12.5

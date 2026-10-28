@@ -17,16 +17,18 @@ which points to use (e.g. dropping sieves at 0 % or 100 % passing) is the caller
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 from metalurgia.core._validation import check_keys, finite_float, float_array, positive
+from metalurgia.errors import ConvergenceError
 
 __all__ = [
+    "FIT_METHODS",
     "INTERPOLATION_METHODS",
     "GaudinSchuhmannFit",
     "RosinRammlerFit",
@@ -39,6 +41,11 @@ __all__ = [
 
 #: Interpolation spaces accepted by :func:`passing_size_um`; the first is the default.
 INTERPOLATION_METHODS = ("loglog", "semilog", "linear")
+
+#: Fitting methods of :func:`fit_rosin_rammler` and :func:`fit_gaudin_schuhmann`; the
+#: first is the default (decision 008).
+FIT_METHODS = ("linearized", "nonlinear")
+FitMethod = Literal["linearized", "nonlinear"]
 
 
 def _paired_curve(
@@ -213,14 +220,17 @@ class RosinRammlerFit:
     Attributes:
         k_um: Size at 63.2 % passing (µm).
         n: Distribution spread (dimensionless).
-        r_squared: Coefficient of determination of the linearised regression.
+        r_squared: Coefficient of determination of the fit, in the space where it was
+            fitted (linearised form, or % passing for the nonlinear method).
         n_points: Number of points used in the fit.
+        method: ``"linearized"`` or ``"nonlinear"`` (see :func:`fit_rosin_rammler`).
     """
 
     k_um: float
     n: float
     r_squared: float
     n_points: int
+    method: str = "linearized"
 
     def passing_pct(self, *, size_um: float) -> float:
         """Model cumulative percent passing at ``size_um`` (µm)."""
@@ -238,6 +248,7 @@ class RosinRammlerFit:
             "n": self.n,
             "r_squared": self.r_squared,
             "n_points": self.n_points,
+            "method": self.method,
         }
 
     @classmethod
@@ -246,7 +257,7 @@ class RosinRammlerFit:
         check_keys(
             data,
             required={"k_um", "n", "r_squared", "n_points"},
-            optional=set(),
+            optional={"method"},
             name="rosin_rammler_fit",
         )
         return cls(
@@ -254,6 +265,7 @@ class RosinRammlerFit:
             n=positive(data["n"], "n"),
             r_squared=finite_float(data["r_squared"], "r_squared"),
             n_points=_n_points(data["n_points"]),
+            method=_fit_method(data.get("method", "linearized")),
         )
 
 
@@ -264,14 +276,17 @@ class GaudinSchuhmannFit:
     Attributes:
         k_um: Size modulus, the size at which 100 % passes (µm).
         m: Distribution slope on log-log axes (dimensionless).
-        r_squared: Coefficient of determination of the linearised regression.
+        r_squared: Coefficient of determination of the fit, in the space where it was
+            fitted (log-log, or % passing for the nonlinear method).
         n_points: Number of points used in the fit.
+        method: ``"linearized"`` or ``"nonlinear"`` (see :func:`fit_gaudin_schuhmann`).
     """
 
     k_um: float
     m: float
     r_squared: float
     n_points: int
+    method: str = "linearized"
 
     def passing_pct(self, *, size_um: float) -> float:
         """Model cumulative percent passing at ``size_um`` (µm), capped at 100."""
@@ -289,6 +304,7 @@ class GaudinSchuhmannFit:
             "m": self.m,
             "r_squared": self.r_squared,
             "n_points": self.n_points,
+            "method": self.method,
         }
 
     @classmethod
@@ -297,7 +313,7 @@ class GaudinSchuhmannFit:
         check_keys(
             data,
             required={"k_um", "m", "r_squared", "n_points"},
-            optional=set(),
+            optional={"method"},
             name="gaudin_schuhmann_fit",
         )
         return cls(
@@ -305,6 +321,7 @@ class GaudinSchuhmannFit:
             m=positive(data["m"], "m"),
             r_squared=finite_float(data["r_squared"], "r_squared"),
             n_points=_n_points(data["n_points"]),
+            method=_fit_method(data.get("method", "linearized")),
         )
 
 
@@ -315,6 +332,65 @@ def _n_points(value: Any) -> int:
     if isinstance(value, float) and not value.is_integer() or value < 1:
         raise ValueError(f"n_points must be a positive integer, got {value!r}")
     return int(value)
+
+
+def _fit_method(method: Any) -> str:
+    if method not in FIT_METHODS:
+        raise ValueError(f"method must be one of {FIT_METHODS}, got {method!r}")
+    return str(method)
+
+
+def _nonlinear_fit(
+    model: Callable[[NDArray[np.float64], float, float], NDArray[np.float64]],
+    sizes: NDArray[np.float64],
+    passing: NDArray[np.float64],
+    k0: float,
+    shape0: float,
+    name: str,
+) -> tuple[float, float, float]:
+    """Unweighted least squares on % passing, started from the linearised fit.
+
+    The parameters are optimised as ``ln k`` and ``ln shape`` so that both stay positive.
+    Returns ``(k, shape, R²)`` with R² computed on % passing.
+
+    Raises:
+        ConvergenceError: If the optimiser stops without converging or returns
+            non-finite parameters.
+    """
+    from scipy.optimize import least_squares  # scipy is a core dependency (ROADMAP 3.6)
+
+    def residuals(q: NDArray[np.float64]) -> NDArray[np.float64]:
+        return model(sizes, math.exp(q[0]), math.exp(q[1])) - passing
+
+    with np.errstate(over="ignore", invalid="ignore"):
+        result = least_squares(
+            residuals,
+            x0=np.array([math.log(k0), math.log(shape0)]),
+            method="lm",
+            xtol=1e-12,
+            ftol=1e-12,
+            gtol=1e-12,
+        )
+    k, shape = (math.exp(v) if abs(v) < 700 else math.inf for v in result.x)
+    if result.status <= 0 or not (math.isfinite(k) and math.isfinite(shape)):
+        raise ConvergenceError(
+            iterations=int(result.nfev),
+            residual=float(result.cost),
+            message=f"nonlinear {name} fit did not converge ({result.message})",
+        )
+    fitted = model(sizes, k, shape)
+    ss_res = float(np.sum((passing - fitted) ** 2))
+    ss_tot = float(np.sum((passing - passing.mean()) ** 2))
+    return k, shape, 1.0 - ss_res / ss_tot if ss_tot > 0 else 1.0
+
+
+def _rr_model(x: NDArray[np.float64], k: float, n: float) -> NDArray[np.float64]:
+    return 100.0 * (1.0 - np.exp(-((x / k) ** n)))
+
+
+def _ggs_power_law(x: NDArray[np.float64], k: float, m: float) -> NDArray[np.float64]:
+    # The fit uses the power law itself, not capped at 100 %, like NAPIER1996 Table A3.2.
+    return 100.0 * (x / k) ** m
 
 
 def _require_spread(passing: NDArray[np.float64], y: NDArray[np.float64]) -> None:
@@ -361,23 +437,33 @@ def fit_rosin_rammler(
     *,
     sizes_um: Sequence[float] | NDArray[np.float64],
     passing_pct: Sequence[float] | NDArray[np.float64],
+    method: FitMethod = "linearized",
 ) -> RosinRammlerFit:
-    """Least-squares Rosin-Rammler fit on the linearised distribution.
+    """Least-squares Rosin-Rammler fit (decision 008).
 
-    ``ln(−ln(1 − F/100)) = n · ln(x) − n · ln(k)`` is fitted by ordinary least squares on
-    every point given, so all of them must satisfy 0 < F < 100.
+    - ``method="linearized"`` (default): ``ln(−ln(1 − F/100)) = n · ln(x) − n · ln(k)`` is
+      fitted by ordinary least squares, as Moly-Cop Tools does (oracle cases).
+    - ``method="nonlinear"``: unweighted least squares on % passing itself, started from
+      the linearised fit; this is how the parameters of NAPIER1996 Table A3.2 were
+      obtained.
+
+    Every point given is used, so all of them must satisfy 0 < F < 100.
 
     Args:
         sizes_um: Sizes (µm), at least two distinct ones.
         passing_pct: Cumulative percent passing at each size, strictly between 0 and 100.
+        method: ``"linearized"`` or ``"nonlinear"``.
 
     Returns:
-        The fitted parameters and the R² of the linearised regression.
+        The fitted parameters, the R² of the fit (in the space where it was fitted) and
+        the method.
 
     Raises:
         ValueError: If fewer than two points are given, a point is at 0 % or 100 %
             passing, all the points share one passing value, the fitted spread is not
-            positive (a curve that decreases with size) or the size modulus is not finite.
+            positive (a curve that decreases with size), the size modulus is not finite,
+            or ``method`` is unknown.
+        ConvergenceError: If the nonlinear fit does not converge.
 
     References:
         ROSIN1933 (pending verification); NAPIER1996, Appendix 3, Eqs A3.5-A3.6
@@ -390,6 +476,7 @@ def fit_rosin_rammler(
         >>> round(fit.k_um), round(fit.n, 2)
         (500, 1.2)
     """
+    fit_method = _fit_method(method)
     sizes, passing = _paired_curve(sizes_um, passing_pct)
     if sizes.size < 2:
         raise ValueError("sizes_um must hold at least two points to fit a distribution")
@@ -406,11 +493,11 @@ def fit_rosin_rammler(
             f"passing_pct gives a non-positive Rosin-Rammler spread n = {slope:.3g}; "
             "the distribution must increase with size"
         )
+    k = _size_modulus(-intercept / slope, "Rosin-Rammler")
+    if fit_method == "nonlinear":
+        k, slope, r_squared = _nonlinear_fit(_rr_model, sizes, passing, k, slope, "Rosin-Rammler")
     return RosinRammlerFit(
-        k_um=_size_modulus(-intercept / slope, "Rosin-Rammler"),
-        n=slope,
-        r_squared=r_squared,
-        n_points=sizes.size,
+        k_um=k, n=slope, r_squared=r_squared, n_points=sizes.size, method=fit_method
     )
 
 
@@ -418,23 +505,32 @@ def fit_gaudin_schuhmann(
     *,
     sizes_um: Sequence[float] | NDArray[np.float64],
     passing_pct: Sequence[float] | NDArray[np.float64],
+    method: FitMethod = "linearized",
 ) -> GaudinSchuhmannFit:
-    """Least-squares Gates-Gaudin-Schuhmann fit on log-log axes.
+    """Least-squares Gates-Gaudin-Schuhmann fit (decision 008).
 
-    ``ln(F) = m · ln(x) + ln(100) − m · ln(k)`` is fitted by ordinary least squares on
-    every point given, so all of them must satisfy 0 < F <= 100.
+    - ``method="linearized"`` (default): ``ln(F) = m · ln(x) + ln(100) − m · ln(k)`` is
+      fitted by ordinary least squares on log-log axes, as Moly-Cop Tools does.
+    - ``method="nonlinear"``: unweighted least squares of the power law
+      ``F = 100 (x/k)ᵐ`` (not capped at 100 %) on % passing, started from the linearised
+      fit, as for the parameters of NAPIER1996 Table A3.2.
+
+    Every point given is used, so all of them must satisfy 0 < F <= 100.
 
     Args:
         sizes_um: Sizes (µm), at least two distinct ones.
         passing_pct: Cumulative percent passing at each size, in (0, 100].
+        method: ``"linearized"`` or ``"nonlinear"``.
 
     Returns:
-        The fitted parameters and the R² of the linearised regression.
+        The fitted parameters, the R² of the fit (in the space where it was fitted) and
+        the method.
 
     Raises:
         ValueError: If fewer than two points are given, a point is at 0 % passing, all
-            the points share one passing value, the fitted slope is not positive or the
-            size modulus is not finite.
+            the points share one passing value, the fitted slope is not positive, the
+            size modulus is not finite, or ``method`` is unknown.
+        ConvergenceError: If the nonlinear fit does not converge.
 
     References:
         GAUDIN1926; SCHUHMANN1940 (pending verification); NAPIER1996, Appendix 3,
@@ -447,6 +543,7 @@ def fit_gaudin_schuhmann(
         >>> round(fit.k_um, -1), round(fit.m, 2)
         (2000.0, 0.85)
     """
+    fit_method = _fit_method(method)
     sizes, passing = _paired_curve(sizes_um, passing_pct)
     if sizes.size < 2:
         raise ValueError("sizes_um must hold at least two points to fit a distribution")
@@ -462,9 +559,11 @@ def fit_gaudin_schuhmann(
             f"passing_pct gives a non-positive Gaudin-Schuhmann slope m = {slope:.3g}; "
             "the distribution must increase with size"
         )
+    k = _size_modulus((math.log(100.0) - intercept) / slope, "Gaudin-Schuhmann")
+    if fit_method == "nonlinear":
+        k, slope, r_squared = _nonlinear_fit(
+            _ggs_power_law, sizes, passing, k, slope, "Gaudin-Schuhmann"
+        )
     return GaudinSchuhmannFit(
-        k_um=_size_modulus((math.log(100.0) - intercept) / slope, "Gaudin-Schuhmann"),
-        m=slope,
-        r_squared=r_squared,
-        n_points=sizes.size,
+        k_um=k, m=slope, r_squared=r_squared, n_points=sizes.size, method=fit_method
     )
