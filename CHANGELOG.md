@@ -101,11 +101,12 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
 
 ### Known issues
 
-- Maturity after H1 (model cards): N2 for `core.pulp`, `core.psd.interpolation`,
-  `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix`,
-  `core.stream.water`, `core.size_series` and `conversions.units`. `core.stream.split`
-  stays at N0 (no published worked example); the owner accepted this for H1 and it is
-  revalidated in H2 (decision record 010).
+- Maturity after H1 (model cards): N2 for every H1 model with an oracle:
+  `core.pulp`, `core.psd.interpolation`, `core.psd.rosin_rammler`,
+  `core.psd.gaudin_schuhmann`, `core.stream.mix`, `core.stream.water`,
+  `core.stream.split`, `core.size_series` and `conversions.units`. `core.stream.split`
+  reached N2 with the dense-medium and screen examples of Wills & Finch (2016); decision
+  record 011 replaces the N0 exception of record 010.
 - Wills & Napier-Munn (2006) contains printed values inconsistent with its own
   equations (Example 3.2, stream 2: 1.82 t/h where Eq. 3.8 gives 2.95 t/h) or rounded
   from rounded intermediates; the reference tests assert the first-principles values

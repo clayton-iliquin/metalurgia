@@ -2,7 +2,7 @@
 model_id: core.stream.split
 name: Splitting of a stream by fraction or partition curve
 family: core
-maturity: N0
+maturity: N2
 sources: [WILLS2016, MC3]
 oracles: [MC3-Splitter]
 ---
@@ -70,18 +70,14 @@ concept belongs to dense-medium separation (ROADMAP H5) and is not built in H1.
 | Oracle | `MC3-Splitter-001` (40 %), `-002` (5 %), `-003` (edge: 100 % to output 1, output 2 empty): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement is met, but none of the verified books has a
-worked example of a split by fraction or by partition curve, so N1 is not reached.
-Levels are cumulative (ROADMAP 5).
+Maturity **N2**: published examples reproduced (N1: WILLS2016 Tables 11.1 and 11.5 and
+Example 8.1) and three Moly-Cop cases, one near the edge (N2). Decision record 011.
 
-NAPIER1996 Table 5.5 (p. 126) was considered and rejected. It gives balanced cyclone
-feed, underflow and overflow (340, 198 and 142 t/h) with % retained per size class.
-Deriving the partition `cᵢ = U uᵢ / (F fᵢ)` from the feed and underflow and applying
-`split_by_partition` reproduces the published overflow only within about 0.14 points
-(the rounding of the one-decimal columns allows up to about 0.19). But the predicted
-overflow is just `(F fᵢ − U uᵢ) / O`: the test would check that JKMBal's balanced data
-close by size, not anything the split computes, so it would be circular. The cyclone
-examples of WILLS2006 are water balances (milestone H4).
+NAPIER1996 Table 5.5 (p. 126) was considered and rejected as a reference: deriving the
+partition `cᵢ = U uᵢ / (F fᵢ)` from its balanced feed and underflow and applying it gives
+an overflow that is just `(F fᵢ − U uᵢ) / O`, so the test would only check that the
+book's balanced data close by size. WILLS2016 Example 9.2 is rejected for the same
+reason (its partition is computed from the same products).
 
 ## References
 

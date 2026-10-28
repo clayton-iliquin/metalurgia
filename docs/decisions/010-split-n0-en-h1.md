@@ -1,6 +1,7 @@
 # 010 — `core.stream.split` cierra H1 en N0
 
-- Estado: aceptada (decisión del responsable)
+- Estado: reemplazada por [011](011-split-n2-en-h1.md) (fue aceptada por el responsable;
+  después se encontró un ejemplo publicado y `core.stream.split` llegó a N2 en H1)
 - Fecha: 2026-10-28
 - Decisión de ROADMAP: D10 (nueva, H1)
 
