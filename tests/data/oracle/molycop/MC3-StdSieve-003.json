@@ -73,7 +73,7 @@
   "tolerances": {
     "rel": 1e-06
   },
-  "notes": "Tyler rows follow metalurgia.core.sizes.TYLER_MESHES (2.5, 3, 3.5 ... 400 mesh); the workbook gives 2.5-14 mesh in mm and 16-400 mesh in um. The ISO column descends from 1000 um in steps of 2**(1/4). Explicit calculation. Edited cells: Std Series!J46=20.",
+  "notes": "Tyler rows follow metalurgia.core.sizes.TYLER_MESHES (2.5, 3, 3.5 ... 400 mesh); the workbook gives 2.5-14 mesh in mm and 16-400 mesh in um. The ISO column descends from the reference opening in J46 (20 um) in steps of 2**(1/4). Explicit calculation. Edited cells: Std Series!J46=20.",
   "source_cells": {
     "inputs": {
       "tyler_200_mesh_opening_in": "Std Series!E61",
