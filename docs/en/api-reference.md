@@ -54,7 +54,8 @@ retained=, ...)` (mass retained per class, any unit).
 
 **Derived properties** (computed from the primaries, never stored):
 `total_solids_tph`, `pulp_tph`, `solids_m3h`, `pulp_m3h`, `solids_pct`,
-`solids_vol_pct`, `pulp_density_tm3`, `solids_concentration_gpl`, `retained_frac`,
+`solids_vol_pct`, `pulp_density_tm3`, `solids_concentration_gpl`, `dilution_ratio`,
+`retained_frac`,
 `passing_pct`, `p80_um`, `p50_um`, `passing_size_um(percent_passing=, method="loglog")`,
 `elements`, `assay(element)`, `metal_tph(element)`, `metal_tph_by_class(element)`,
 `fit_rosin_rammler()`, `fit_gaudin_schuhmann()`.
@@ -95,6 +96,7 @@ retained=, ...)` (mass retained per class, any unit).
 | `solids_vol_pct(solids_pct=, solids_density_tm3=)` | % solids by volume |
 | `solids_pct_from_vol_pct(solids_vol_pct=, solids_density_tm3=)` | % solids by weight |
 | `solids_concentration_gpl(solids_pct=, solids_density_tm3=)` | g of solids per litre of pulp |
+| `dilution_ratio(solids_pct=)` | Water mass per unit mass of solids, `(100 − P) / P` |
 | `solids_pct_from_concentration_gpl(solids_concentration_gpl=, solids_density_tm3=)` | % solids by weight |
 
 ### Size distributions (`metalurgia.core.psd`)

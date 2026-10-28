@@ -17,6 +17,7 @@ from hypothesis import strategies as st
 from metalurgia.core import SizeSeries, Stream
 from metalurgia.core.pulp import (
     WATER_DENSITY_TM3,
+    dilution_ratio,
     pulp_density_tm3,
     solids_concentration_gpl,
     solids_pct_from_concentration_gpl,
@@ -51,6 +52,13 @@ class TestInvariants:
             solids_concentration_gpl=gpl, solids_density_tm3=rho_s
         )
         assert back == pytest.approx(pct, abs=1e-9)
+
+    @given(pct=st.floats(min_value=0.01, max_value=100.0))
+    def test_dilution_ratio_matches_the_definition(self, pct: float) -> None:
+        # Water mass per unit mass of solids: (100 - P) / P, and back to P.
+        ratio = dilution_ratio(solids_pct=pct)
+        assert ratio >= 0
+        assert 100.0 / (1.0 + ratio) == pytest.approx(pct, rel=1e-12)
 
     @given(rho_s=solids_densities, pct=percents)
     def test_pulp_density_between_water_and_solids(self, rho_s: float, pct: float) -> None:
@@ -183,6 +191,11 @@ class TestOracle:
 
 @pytest.mark.validity
 class TestValidity:
+    @pytest.mark.parametrize("pct", [0.0, -1.0, 100.5, float("nan")])
+    def test_dilution_ratio_rejects_percent_outside_0_100(self, pct: float) -> None:
+        with pytest.raises(ValueError, match="solids_pct"):
+            dilution_ratio(solids_pct=pct)
+
     @pytest.mark.parametrize("rho_s", [0.0, -2.7])
     def test_rejects_non_positive_solids_density(self, rho_s: float) -> None:
         with pytest.raises(ValueError, match="solids_density_tm3"):

@@ -79,7 +79,8 @@ retained=, ...)` (masa retenida por clase, en cualquier unidad).
 
 **Propiedades derivadas** (se calculan desde las primarias, nunca se guardan):
 `total_solids_tph`, `pulp_tph`, `solids_m3h`, `pulp_m3h`, `solids_pct`,
-`solids_vol_pct`, `pulp_density_tm3`, `solids_concentration_gpl`, `retained_frac`,
+`solids_vol_pct`, `pulp_density_tm3`, `solids_concentration_gpl`, `dilution_ratio`,
+`retained_frac`,
 `passing_pct`, `p80_um`, `p50_um`, `passing_size_um(percent_passing=, method="loglog")`,
 `elements`, `assay(element)`, `metal_tph(element)`, `metal_tph_by_class(element)`,
 `fit_rosin_rammler()`, `fit_gaudin_schuhmann()`.
@@ -120,6 +121,7 @@ retained=, ...)` (masa retenida por clase, en cualquier unidad).
 | `solids_vol_pct(solids_pct=, solids_density_tm3=)` | % solidos en volumen |
 | `solids_pct_from_vol_pct(solids_vol_pct=, solids_density_tm3=)` | % solidos en peso |
 | `solids_concentration_gpl(solids_pct=, solids_density_tm3=)` | g de solidos por litro de pulpa |
+| `dilution_ratio(solids_pct=)` | Masa de agua por unidad de masa de solidos, `(100 − P) / P` |
 | `solids_pct_from_concentration_gpl(solids_concentration_gpl=, solids_density_tm3=)` | % solidos en peso |
 
 ### Granulometria (`metalurgia.core.psd`)

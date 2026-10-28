@@ -15,7 +15,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from metalurgia.core import ASSAY_UNITS, Assay, SizeSeries, Stream, mix
+from metalurgia.core import ASSAY_UNITS, Assay, SizeSeries, Stream, dilution_ratio, mix
 
 SERIES = SizeSeries.sqrt2(top_um=1000.0, n_sieves=5)
 N = SERIES.n_classes
@@ -72,6 +72,12 @@ class TestInvariants:
             assert 1.0 - 1e-12 <= s.pulp_density_tm3 <= s.solids_density_tm3 + 1e-12
         assert 0.0 <= s.solids_pct <= 100.0
         assert 0.0 <= s.solids_vol_pct <= s.solids_pct + 1e-9
+        if s.total_solids_tph > 0:
+            assert s.dilution_ratio == pytest.approx(s.water_m3h / total, rel=1e-12)
+            if s.water_m3h > 0:
+                assert s.dilution_ratio == pytest.approx(
+                    dilution_ratio(solids_pct=s.solids_pct), rel=1e-9
+                )
 
     @given(s=streams())
     def test_size_fractions_are_in_0_1_and_sum_to_1(self, s: Stream) -> None:
@@ -455,7 +461,7 @@ class TestValidity:
     def test_no_solids_derived_properties_are_refused(self) -> None:
         s = Stream(**self._kwargs(solids_tph=[0, 0], assays={"Cu": Assay(unit="%", values=[1, 1])}))
         assert s.solids_pct == 0.0
-        for attribute in ("retained_frac", "passing_pct", "p80_um"):
+        for attribute in ("retained_frac", "passing_pct", "p80_um", "dilution_ratio"):
             with pytest.raises(ValueError, match="no solids"):
                 getattr(s, attribute)
         with pytest.raises(ValueError, match="no solids"):

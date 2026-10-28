@@ -72,7 +72,8 @@ Son propiedades o métodos que se calculan cada vez desde las primarias (son bar
 guardan en caché, así no hay estado que invalidar):
 
 - `total_solids_tph`, `pulp_tph`, `solids_pct`, `solids_m3h`, `pulp_m3h`,
-  `pulp_density_tm3`, `solids_vol_pct`, `solids_concentration_gpl`.
+  `pulp_density_tm3`, `solids_vol_pct`, `solids_concentration_gpl`, `dilution_ratio`
+  (masa de agua por masa de sólidos; añadida en H1 para los ejemplos de WILLS2006).
 - `retained_frac` (n + 1 fracciones que suman 1), `passing_pct` (pasante acumulado en
   cada una de las n mallas).
 - `passing_size_um(percent_passing=, method="loglog")`, `p80_um`, `p50_um`: interpolación

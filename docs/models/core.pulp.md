@@ -29,6 +29,9 @@ pp. 52–53):
 
 `C = 1000 · ρp · w` (3) (g of solids per litre of pulp)
 
+`R = (1 − w) / w` (4) (dilution ratio: water mass per unit mass of solids; WILLS2006,
+Eq. 3.11, p. 53)
+
 Inversions: `w = (1/ρp − 1/ρw) / (1/ρs − 1/ρw)` from (1);
 `w = φ ρs / (φ ρs + (1 − φ) ρw)` from (2); `w = c / (ρw + c (1 − ρw/ρs))` with
 `c = C/1000` from (3). For a stream, `ρp = (Ms + Mw) / (Ms/ρs + Mw/ρw)` with the mass
@@ -44,6 +47,7 @@ flows of solids and water.
 | `w` | `solids_pct` / 100 | — | Solids by weight |
 | `φ` | `solids_vol_pct` / 100 | — | Solids by volume |
 | `C` | `solids_concentration_gpl` | g/L | Solids concentration |
+| `R` | `dilution_ratio` | — | Water mass per unit mass of solids |
 
 ## Parameters
 

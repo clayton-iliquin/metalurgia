@@ -25,6 +25,7 @@ from metalurgia.core.psd import (
 )
 from metalurgia.core.pulp import (
     WATER_DENSITY_TM3,
+    dilution_ratio,
     pulp_density_tm3,
     solids_concentration_gpl,
     solids_pct_from_concentration_gpl,
@@ -39,6 +40,7 @@ __all__ = [
     "ASSAY_UNITS",
     "TYLER_MESHES",
     "WATER_DENSITY_TM3",
+    "dilution_ratio",
     "Assay",
     "GaudinSchuhmannFit",
     "RosinRammlerFit",

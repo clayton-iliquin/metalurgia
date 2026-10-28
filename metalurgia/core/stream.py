@@ -296,6 +296,16 @@ class Stream:
         volume = self.pulp_m3h
         return 1000.0 * self.total_solids_tph / volume if volume > 0 else 0.0
 
+    @property
+    def dilution_ratio(self) -> float:
+        """Mass of water per unit mass of dry solids (WILLS2006, Eq. 3.11).
+
+        Raises:
+            ValueError: If the stream has no solids.
+        """
+        total = self._require_solids("dilution ratio")
+        return self.water_m3h * pulp.WATER_DENSITY_TM3 / total
+
     # --------------------------------------------------------------- derived: PSD
     def _require_solids(self, what: str) -> float:
         total = self.total_solids_tph

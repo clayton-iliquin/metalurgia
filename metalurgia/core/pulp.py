@@ -27,6 +27,7 @@ from metalurgia.core._validation import finite_float, in_closed_range, positive
 
 __all__ = [
     "WATER_DENSITY_TM3",
+    "dilution_ratio",
     "pulp_density_tm3",
     "solids_concentration_gpl",
     "solids_pct_from_concentration_gpl",
@@ -102,6 +103,28 @@ def solids_pct_from_pulp_density(*, pulp_density_tm3: float, solids_density_tm3:
         )
     w = (1.0 / rho_p - 1.0 / WATER_DENSITY_TM3) / (1.0 / rho_s - 1.0 / WATER_DENSITY_TM3)
     return min(100.0, max(0.0, 100.0 * w))
+
+
+def dilution_ratio(*, solids_pct: float) -> float:
+    """Dilution ratio: mass of water per unit mass of dry solids, ``(100 − P) / P``.
+
+    Args:
+        solids_pct: Solids by weight, in (0, 100].
+
+    Raises:
+        ValueError: If ``solids_pct`` is outside (0, 100].
+
+    References:
+        WILLS2006, chapter 3, Eq. 3.11 (p. 53).
+
+    Examples:
+        >>> round(dilution_ratio(solids_pct=30), 4)
+        2.3333
+    """
+    pct = finite_float(solids_pct, "solids_pct")
+    if not 0 < pct <= 100:
+        raise ValueError(f"solids_pct must be in (0, 100], got {solids_pct!r}")
+    return (100.0 - pct) / pct
 
 
 def solids_vol_pct(*, solids_pct: float, solids_density_tm3: float) -> float:
