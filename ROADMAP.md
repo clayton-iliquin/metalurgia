@@ -26,7 +26,7 @@ publicados verificados (WILLS2006, NAPIER1996) quedan en N2 `core.pulp`,
 `core.psd.interpolation`, `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`,
 `core.stream.mix` y `core.stream.water`. `core.stream.split` queda en N0 (oráculo de N2
 cumplido, sin ejemplo publicado; la Tabla 5.5 de NAPIER1996 se descartó por circular):
-es el único modelo con oráculo que no llega a N2, y **requiere la aceptación del
+es el único modelo que cumple el requisito de oráculo de N2 sin llegar a N2, y **requiere la aceptación del
 responsable**. `core.size_series` y `conversions.units` quedan en N1: sus
 tablas de referencia cuentan para N1 (registro 009), pero tienen menos de tres casos de
 oráculo. Ver fichas en `docs/models/`.
