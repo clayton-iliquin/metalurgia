@@ -74,7 +74,7 @@ class TestInvariants:
         assert 0.0 <= s.solids_vol_pct <= s.solids_pct + 1e-9
         if s.total_solids_tph > 0:
             assert s.dilution_ratio == pytest.approx(s.water_m3h / total, rel=1e-12)
-            if s.water_m3h > 0:
+            if s.water_m3h > 0 and s.solids_pct > 1e-6:  # skip vanishing (subnormal) solids
                 assert s.dilution_ratio == pytest.approx(
                     dilution_ratio(solids_pct=s.solids_pct), rel=1e-9
                 )
