@@ -84,7 +84,9 @@ class TestInvariants:
 class TestReference:
     """Published worked examples, plus one check built from the definitions.
 
-    Sources (docs/references.md): WILLS2006 = Wills, B.A., Napier-Munn, T.J. (2006),
+    Sources (docs/references.md): WILLS2016 = Wills, B.A., Finch, J.A. (2016), 8th ed.;
+    NAPIER2014 = Napier-Munn, T.J. (2014), *Statistical Methods for Mineral Engineers*;
+    WILLS2006 = Wills, B.A., Napier-Munn, T.J. (2006),
     *Wills' Mineral Processing Technology*, 7th ed., Butterworth-Heinemann; NAPIER1996 =
     Napier-Munn, T.J. et al. (1996), *Mineral Comminution Circuits*, JKMRC. Tolerances
     are half a unit of the last printed digit (ROADMAP 6.4) unless a test says otherwise.
@@ -284,6 +286,67 @@ class TestReference:
         stream = self._stream(solids_tph=feed_tph, solids_density_tm3=3.7, solids_pct=50)
         assert stream.pulp_m3h == pytest.approx(1024, abs=0.5)
         assert stream.solids_vol_pct == pytest.approx(21.3, abs=0.05)
+
+    def test_wills2016_example_3_17(self) -> None:
+        """WILLS2016 (Wills & Finch, 8th ed., 2016), Example 3.17, p. 86: thickener fed at
+        30 % solids, underflow at 65 % solids, no solids to the overflow.
+
+        Printed: water recovery to the overflow 0.769.
+        """
+        dry = self._stream(solids_tph=100, solids_density_tm3=2.7, water_m3h=0)
+        feed = dry.with_solids_pct(solids_pct=30)
+        underflow = dry.with_solids_pct(solids_pct=65)
+        recovery = 1 - underflow.water_m3h / feed.water_m3h
+        assert recovery == pytest.approx(0.769, abs=0.0005)
+
+    def test_wills2016_example_3_18(self) -> None:
+        """WILLS2016, Example 3.18, p. 86: cyclone feed at 55 %, overflow at 41 % and
+        underflow at 70 % solids.
+
+        Printed: dilution ratios 0.818, 1.439 and 0.429; solids split to the underflow
+        0.614; water split to the underflow 0.322. The solids split from the exact ratios
+        is 0.6144 (the printed 0.614; the three-decimal ratios would give 0.615).
+        Splitting a 55 % feed with those splits gives products at 70 % and 41 % solids
+        (a consistency check of the water handling of ``split_by_partition``).
+        """
+        f, o, u = (dilution_ratio(solids_pct=p) for p in (55, 41, 70))
+        assert (f, o, u) == (
+            pytest.approx(0.818, abs=0.0005),
+            pytest.approx(1.439, abs=0.0005),
+            pytest.approx(0.429, abs=0.0005),
+        )
+        solids_split = (f - o) / (u - o)
+        water_split = solids_split * u / f
+        assert solids_split == pytest.approx(0.614, abs=0.0005)
+        assert water_split == pytest.approx(0.322, abs=0.0005)
+        feed = self._stream(solids_tph=100, solids_density_tm3=2.7, solids_pct=55)
+        split = feed.split_by_partition(
+            partition_frac=[solids_split, solids_split], water_frac=water_split
+        )
+        assert split.first.solids_pct == pytest.approx(70, rel=1e-12)
+        assert split.second.solids_pct == pytest.approx(41, rel=1e-12)
+
+    def test_wills2016_example_9_4(self) -> None:
+        """WILLS2016, Example 9.4, p. 216 (problem statement): 28 % solids by volume of
+        solids of specific gravity 3.1, quoted as 55 % solids by weight (integer, ±0.5).
+        """
+        pct = solids_pct_from_vol_pct(solids_vol_pct=28, solids_density_tm3=3.1)
+        assert pct == pytest.approx(55, abs=0.5)
+
+    def test_wills2016_example_12_2(self) -> None:
+        """WILLS2016, Example 12.2, p. 324: flotation feed at 35 % solids, ore specific
+        gravity 3. Printed: 2.19 m³ of pulp per tonne of solids.
+        """
+        stream = self._stream(solids_tph=1000, solids_density_tm3=3.0, solids_pct=35)
+        assert stream.pulp_m3h / stream.total_solids_tph == pytest.approx(2.19, abs=0.005)
+
+    def test_napier2014_example_3_9_marcy_scale(self) -> None:
+        """NAPIER2014 (Napier-Munn, *Statistical Methods for Mineral Engineers*, JKMRC,
+        2014), Example 3.9, pp. 96-97: a Marcy-scale pulp density of 1.15 for solids of
+        relative density 3.0. Printed: 19.6 % solids by weight.
+        """
+        pct = solids_pct_from_pulp_density(pulp_density_tm3=1.15, solids_density_tm3=3.0)
+        assert pct == pytest.approx(19.6, abs=0.05)
 
     def test_napier1996_table_5_5(self) -> None:
         """NAPIER1996, Table 5.5, p. 126: cyclone streams (solids and water in t/h).

@@ -149,6 +149,19 @@ class TestReference:
         fit = fit_rosin_rammler(sizes_um=SIZES, passing_pct=passing)
         assert fit.passing_size_um(percent_passing=80) == pytest.approx(interpolated, rel=0.02)
 
+    def test_napier2014_section_13_5_p80_p50(self) -> None:
+        """NAPIER2014 (Napier-Munn, *Statistical Methods for Mineral Engineers*, JKMRC,
+        2014), section 13.5, pp. 553 and 558-559: P80 and P50 of the cyclone overflow of
+        NAPIER1996 Table A3.2 from its printed Rosin-Rammler parameters (a = 50.5 µm,
+        b = 0.893).
+
+        Printed: P80 = 86.0 µm and P50 = 33.5 µm. This checks the model inverse, not a
+        fit.
+        """
+        fit = RosinRammlerFit(k_um=50.5, n=0.893, r_squared=1.0, n_points=11)
+        assert fit.passing_size_um(percent_passing=80) == pytest.approx(86.0, abs=0.05)
+        assert fit.passing_size_um(percent_passing=50) == pytest.approx(33.5, abs=0.05)
+
     def test_napier1996_table_a3_2_crusher_product(self) -> None:
         """NAPIER1996, Table A3.2 and Figure A3.6, pp. 384-385: crusher product.
 

@@ -3,7 +3,7 @@ model_id: core.psd.rosin_rammler
 name: Rosin-Rammler size distribution and fit
 family: core
 maturity: N2
-sources: [ROSIN1933, NAPIER1996, MC3]
+sources: [ROSIN1933, NAPIER1996, NAPIER2014, MC3]
 oracles: [MC3-GGSRR-RR]
 ---
 
@@ -115,7 +115,7 @@ would not check anything the two other examples do not, so it is not used.
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Exact parameters recovered from model data by both methods; the nonlinear fit is never worse in % passing than the linearised one; equation (2) inverts (1); monotonic and bounded; JSON round trip (hypothesis) | 1e-9 / 1e-7 | Pass |
-| Reference | NAPIER1996 Table A3.2, pp. 384–386 (nonlinear method): crusher product a = 10.4 mm, b = 1.289; AG mill product a = 190.7 µm, b = 0.820. Plus 63.21 % at `x = k` and the analytic P80 (definition-based) | half a unit of the printed digit; 1e-12 | Pass |
+| Reference | NAPIER1996 Table A3.2, pp. 384–386 (nonlinear method): crusher product a = 10.4 mm, b = 1.289; AG mill product a = 190.7 µm, b = 0.820. NAPIER2014 section 13.5 (pp. 553, 558–559): P80 = 86.0 µm and P50 = 33.5 µm from a = 50.5 µm, b = 0.893 (model inverse). Plus 63.21 % at `x = k` and the analytic P80 (definition-based) | half a unit of the printed digit; 1e-12 | Pass |
 | Oracle | `MC3-GGSRR-25-RR-001`, `MC3-GGSRR-25-RR-002` (edge: fitted curve does not reach 80 %), `MC3-GGSRR-20-RR-001` (edge: 78 % of the sample in the pan): slope, intercept, fitted curve, fitted P80/P50 | rel 1e-6 | Pass |
 | Validity | Fewer than two points, points at 0 % or 100 %, decreasing curve, invalid parameters | — | Pass |
 
@@ -127,6 +127,8 @@ to both.
 
 ## References
 
+- NAPIER2014: Napier-Munn, T.J. (2014). *Statistical Methods for Mineral Engineers*.
+  JKMRC, Brisbane. Section 13.5 (pp. 553–559). Verified.
 - ROSIN1933: Rosin, P., Rammler, E. (1933). The laws governing the fineness of powdered
   coal. *Journal of the Institute of Fuel* 7, 29–36. Pending verification.
 - NAPIER1996: Napier-Munn, T.J., Morrell, S., Morrison, R.D., Kojovic, T. (1996).

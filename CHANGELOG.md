@@ -33,8 +33,11 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
   doctests (`docs` marker).
 - H1: reference tests from verified published worked examples: Wills & Napier-Munn
   (2006, 7th ed.) Examples 3.1–3.4 and 3.7–3.9, Table 4.3 and the chapter 9 examples on
-  pp. 215 and 218; Napier-Munn et al. (1996) Tables 4.1, 5.5, A3.1 and A3.2. Sources
-  registered in `docs/references.md` (`WILLS2006`, `NAPIER1996` verified; `KING2001`).
+  pp. 215 and 218; Wills & Finch (2016, 8th ed.) Examples 3.17, 3.18, 8.1, 9.4, 12.2
+  and Tables 11.1 and 11.5 (the dense-medium split reference); Napier-Munn et al. (1996)
+  Tables 4.1, 5.5, A3.1 and A3.2; Napier-Munn (2014) Example 3.9 and section 13.5.
+  Sources registered in `docs/references.md` (`WILLS2006`, `WILLS2016`, `NAPIER1996`,
+  `NAPIER2014` verified; `KING2001`).
 - H1: Moly-Cop cases from edited copies for the sieve series (`MC3-StdSieve-002`,
   `-003`) and the unit conversions (`MC3-ConvFactors-*-002`, `-003`); published tables
   count as N1 references for definitional models (decision record 009).

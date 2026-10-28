@@ -3,7 +3,7 @@ model_id: core.pulp
 name: Pulp (slurry) properties
 family: core
 maturity: N2
-sources: [WILLS2006, NAPIER1996, MC3]
+sources: [WILLS2006, WILLS2016, NAPIER1996, NAPIER2014, MC3]
 oracles: [MC3-Slurries]
 ---
 
@@ -97,15 +97,20 @@ ValueError: pulp_density_tm3 must be in [1, 2.8] (between water and the dry soli
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Round trips weight↔density, weight↔volume, weight↔g/L; density between water and solids; volume % ≤ weight %; monotonic (hypothesis) | 1e-9 | Pass |
-| Reference | WILLS2006 Examples 3.1, 3.2, 3.3, 3.7, 3.8, 3.9 (pp. 52–53, 68–69) and the chapter 9 text examples on pp. 215 and 218; NAPIER1996 Table 5.5 (p. 126). Where the book's figure is inconsistent with its own equation (Ex. 3.2, stream 2) or comes from rounded intermediates (Ex. 3.1, 3.7, 3.9, p. 215), the first-principles value is asserted and the test says why. Plus one definition-based case in exact rational arithmetic | half a unit of the printed digit; 1e-12 | Pass |
+| Reference | WILLS2006 Examples 3.1, 3.2, 3.3, 3.7, 3.8, 3.9 (pp. 52–53, 68–69) and the chapter 9 text examples on pp. 215 and 218; WILLS2016 Examples 3.17, 3.18 (p. 86), 9.4 (p. 216) and 12.2 (p. 324); NAPIER1996 Table 5.5 (p. 126); NAPIER2014 Example 3.9 (pp. 96–97, Marcy scale). Where the book's figure is inconsistent with its own equation (Ex. 3.2, stream 2) or comes from rounded intermediates (Ex. 3.1, 3.7, 3.9, p. 215), the first-principles value is asserted and the test says why. Plus one definition-based case in exact rational arithmetic | half a unit of the printed digit; 1e-12 | Pass |
 | Oracle | `MC3-Slurries-Intensive-001`, `-002` (edge: 4.6 t/m³ solids, pulp at 1.02 t/m³), `-003` (edge: 1.5 t/m³ solids, pulp at 1.49 t/m³, 99 % solids, 1400 g/L), `MC3-Slurries-Extensive-001` | rel 1e-6 | Pass |
 | Validity | Impossible densities and percentages, non-numbers | — | Pass |
 
-Maturity **N2**: published worked examples reproduced (N1: WILLS2006, NAPIER1996) and
+Maturity **N2**: published worked examples reproduced (N1: WILLS2006, WILLS2016,
+NAPIER1996, NAPIER2014) and
 four Moly-Cop cases, two near the edges of the range (N2).
 
 ## References
 
+- WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
+  8th ed. Examples 3.17, 3.18 (p. 86), 9.4 (p. 216), 12.2 (p. 324). Verified.
+- NAPIER2014: Napier-Munn, T.J. (2014). *Statistical Methods for Mineral Engineers*.
+  JKMRC, Brisbane. Example 3.9 (pp. 96–97). Verified.
 - WILLS2006: Wills, B.A., Napier-Munn, T.J. (2006). *Wills' Mineral Processing
   Technology*, 7th ed. Butterworth-Heinemann. Chapter 3, Eqs 3.6–3.11 (pp. 52–53).
   Verified.
