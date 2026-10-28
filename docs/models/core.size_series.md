@@ -1,0 +1,75 @@
+---
+model_id: core.size_series
+name: Sieve size series (custom, geometric, sqrt(2), Tyler)
+family: core
+maturity: N0
+sources: [WILLS2016, MC3]
+oracles: [MC3-StdSieve]
+---
+
+# Sieve size series
+
+## Purpose
+
+Defines the size classes shared by every stream of a circuit (ROADMAP 3.2, decision
+007): `n` sieve apertures in µm, strictly descending, give `n + 1` classes (class 0 on
+the coarsest sieve, the pan last). Implementation: `metalurgia.core.SizeSeries` and
+`metalurgia.core.sizes.tyler_opening_um`; `metalurgia.conversions.tyler_mesh_to_um` and
+`um_to_tyler_mesh` use the same table.
+
+## Equations
+
+- Geometric series: `sᵢ = s₀ / rⁱ`, `i = 0 … n−1` (`SizeSeries.geometric`); the default
+  series has `r = √2` (`SizeSeries.sqrt2`).
+- Tyler series (WILLS2016, chapter 4, pending verification): anchored at 200 mesh =
+  0.0029 in = 73.66 µm, `s = 73.66 µm · 2^(k/4)`, where `k` counts fourth-root-of-2 steps
+  from 200 mesh. Even `k` is the basic √2 series (… 65, 100, 150, 200 …); odd `k` the
+  intermediate sieves (… 80, 115, 170 …). Supported designations: 2.5 to 400 mesh.
+
+## Symbols and units
+
+| Symbol | Argument | Unit | Description |
+|---|---|---|---|
+| `sᵢ` | `sizes_um` | µm | Sieve apertures, coarsest first |
+| `s₀` | `top_um` | µm | Coarsest aperture |
+| `r` | `ratio` | — | Ratio between consecutive apertures, > 1 |
+| — | `coarsest_mesh`, `finest_mesh` | mesh | Tyler designations |
+
+## Parameters
+
+None.
+
+## Validity range
+
+| Variable | Min | Max | Source |
+|---|---|---|---|
+| `sizes_um` | > 0, strictly descending, ≥ 1 sieve | — | Definition |
+| Tyler designation | 2.5 mesh | 400 mesh | Table of `core.sizes` |
+
+Invalid input raises `ValueError` naming the argument. Real woven-wire apertures differ
+from the geometric Tyler values by up to about 1 % (commercial tables round them); the
+library uses the geometric definition.
+
+## Differences from reference software
+
+`Utilities_Std Sieve Series.xlsx` (MC3) computes the Tyler and ISO columns with the
+same geometric definition; they agree to 1e-6. The workbook's ASTM E11 column and its
+inch-designated sieves above 2.5 mesh are not implemented.
+
+## Validation
+
+| Layer | Cases | Tolerance | Status |
+|---|---|---|---|
+| Invariants | Descending with constant ratio; class bounds cover 0 to ∞ without gaps; JSON round trip; Tyler intermediate ratio (hypothesis) | 1e-9 / 1e-12 | Pass |
+| Reference | Tyler anchor and ratios, √2 series. Definition-based, not a published worked example | 1e-15 / default | Pass |
+| Oracle | `MC3-StdSieve-001`: 32 Tyler openings (2.5–400 mesh) and 19 ISO openings below 1 mm | rel 1e-6 | Pass |
+| Validity | Empty, repeated, ascending, non-positive, infinite or text sizes; bad constructor arguments; immutability | — | Pass |
+
+Maturity **N0**: one oracle case (N2 needs three, one near an edge) and no verified
+published worked example (N1).
+
+## References
+
+- WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
+  8th ed., chapter 4. Pending verification.
+- MC3: Moly-Cop Tools 3.0, `Utilities_Std Sieve Series.xlsx` (oracle only).

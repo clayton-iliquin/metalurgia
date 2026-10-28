@@ -42,5 +42,5 @@
   "tolerances": {
     "rel": 0.00025
   },
-  "notes": "Tolerance = half a unit of the last digit Moly-Cop prints (0.2271 for gpm to m3/h has four significant figures: 0.00005/0.2271 = 2.2e-4), the ROADMAP 6.4 rule for printed values. The library factors come from the exact unit definitions (NIST SP 811)."
+  "notes": "Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811)."
 }

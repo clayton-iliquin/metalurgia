@@ -1,0 +1,71 @@
+---
+model_id: core.stream.split
+name: Splitting of a stream by fraction or partition curve
+family: core
+maturity: N0
+sources: [MC3]
+oracles: [MC3-Splitter]
+---
+
+# Splitting of a stream
+
+## Purpose
+
+Divides a stream into two products: by a fixed fraction (a flow splitter, a
+distributor) or by a partition curve per size class (the generic form of every
+classifier; H2 cyclones and H5 screens apply their curves through it). Implementation:
+`Stream.split_by_fraction(fraction=)` and `Stream.split_by_partition(partition_frac=,
+water_frac=)`, both returning `StreamSplit(first=, second=)`.
+
+## Equations
+
+For each size class `i`, with `cᵢ` the fraction sent to `first`:
+
+`m_first,i = cᵢ · mᵢ`, `m_second,i = mᵢ − m_first,i`; water: `W_first = w · W`,
+`W_second = (1 − w) · W`.
+
+`split_by_fraction(fraction=f)` is the special case `cᵢ = w = f`. Assays by class are
+unchanged in both products (a size split does not change the composition of a size
+class), and so is the solids density.
+
+## Symbols and units
+
+| Symbol | Argument | Unit | Description |
+|---|---|---|---|
+| `cᵢ` | `partition_frac` | — | Fraction of class `i` to `first`, in [0, 1] |
+| `w` | `water_frac` | — | Fraction of the water to `first`, in [0, 1] |
+| `f` | `fraction` | — | Fraction of everything to `first`, in [0, 1] |
+
+## Parameters
+
+None (the partition curve is an input; the models that produce it come in H2).
+
+## Validity range
+
+Fractions outside [0, 1] or a partition curve with a length other than `n_classes`
+raise `ValueError`. A product may be empty; its size distribution and global assays are
+then undefined and raise `ValueError` if requested.
+
+## Differences from reference software
+
+`Utilities_Flow Splitter.xlsx` (MC3) splits by a fixed fraction only. For an empty
+output it reports pulp density and % solids by volume as 0 and copies the feed size
+distribution; the library reports water density (1 t/m³), 0 %, and no size
+distribution (`MC3-Splitter-003`).
+
+## Validation
+
+| Layer | Cases | Tolerance | Status |
+|---|---|---|---|
+| Invariants | Conservation of solids per class, water and metal per class; mixing the products restores the feed (hypothesis) | 1e-12 / 1e-9 | Pass |
+| Reference | Hand-computed split of a small stream (docstring). Definition-based | exact | Pass |
+| Oracle | `MC3-Splitter-001` (40 %), `-002` (5 %), `-003` (edge: 100 % to output 1, output 2 empty): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
+| Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
+
+Maturity **N0**: the N2 oracle requirement is met; no verified published worked
+example yet (N1).
+
+## References
+
+- MC3: Moly-Cop Tools 3.0, `Utilities_Flow Splitter.xlsx` (oracle only).
+- Decision record `docs/decisions/007-diseno-stream.md`, section 5.
