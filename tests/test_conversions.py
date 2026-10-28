@@ -82,6 +82,68 @@ class TestReference:
         assert call() == pytest.approx(printed, abs=half_unit, rel=1e-15)
 
 
+# NAPIER1996, Table A3.1 (p. 378): ISO 565 / ASTM E11 apertures (µm) and the Tyler mesh
+# designation the table pairs with each one.
+NAPIER1996_TABLE_A3_1 = {
+    8000: 2.5,
+    6700: 3,
+    5600: 3.5,
+    4750: 4,
+    4000: 5,
+    3350: 6,
+    2800: 7,
+    2360: 8,
+    2000: 9,
+    1700: 10,
+    1400: 12,
+    1180: 14,
+    1000: 16,
+    850: 20,
+    710: 24,
+    600: 28,
+    500: 32,
+    425: 35,
+    355: 42,
+    300: 48,
+    250: 60,
+    212: 65,
+    180: 80,
+    150: 100,
+    125: 115,
+    106: 150,
+    90: 170,
+    75: 200,
+    63: 250,
+    53: 270,
+    45: 325,
+    38: 400,
+}
+
+
+@pytest.mark.reference
+class TestTylerEquivalents:
+    """NAPIER1996 (Napier-Munn et al., 1996, *Mineral Comminution Circuits*, JKMRC),
+    Table A3.1, p. 378: Tyler mesh equivalents of the ISO/ASTM test-sieve apertures.
+
+    The table pairs each ISO aperture with the nearest Tyler designation; it is not the
+    nominal Tyler opening, which differs from the paired aperture by up to 3.2 % (e.g.
+    400 mesh: 36.83 µm against 38 µm). With ``rel_tol=0.035`` ``um_to_tyler_mesh`` returns
+    the table's designation for all 32 apertures; the default (1 %) is kept for nominal
+    Tyler openings (``core.size_series`` card).
+    """
+
+    def test_every_iso_aperture_maps_to_the_table_designation(self) -> None:
+        for aperture_um, mesh in NAPIER1996_TABLE_A3_1.items():
+            assert cv.um_to_tyler_mesh(size_um=aperture_um, rel_tol=0.035) == mesh, aperture_um
+
+    def test_largest_gap_is_3_2_percent(self) -> None:
+        gaps = [
+            abs(aperture / cv.tyler_mesh_to_um(mesh=mesh) - 1)
+            for aperture, mesh in NAPIER1996_TABLE_A3_1.items()
+        ]
+        assert max(gaps) == pytest.approx(0.032, abs=0.0005)
+
+
 @pytest.mark.oracle(tool="molycop", model_id="conversions.units")
 class TestOracle:
     """Moly-Cop Tools 3.0 ``Utilities_Conv. Factors.xlsx``, factors for one unit."""

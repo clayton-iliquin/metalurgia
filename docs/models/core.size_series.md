@@ -3,7 +3,7 @@ model_id: core.size_series
 name: Sieve size series (custom, geometric, sqrt(2), Tyler)
 family: core
 maturity: N0
-sources: [WILLS2016, MC3]
+sources: [WILLS2016, NAPIER1996, MC3]
 oracles: [MC3-StdSieve]
 ---
 
@@ -50,6 +50,13 @@ Invalid input raises `ValueError` naming the argument. Real woven-wire apertures
 from the geometric Tyler values by up to about 1 % (commercial tables round them); the
 library uses the geometric definition.
 
+Tables of "Tyler equivalents", such as NAPIER1996 Table A3.1 (p. 378), pair each ISO 565
+or ASTM E11 aperture with the nearest Tyler designation. That is a different quantity
+from the nominal Tyler opening: the two differ by up to 3.2 % (400 mesh: 36.83 µm nominal
+against the 38 µm sieve paired with it). `um_to_tyler_mesh` keeps its 1 % default for
+nominal openings; with `rel_tol=0.035` it returns the table's designation for every
+aperture in Table A3.1 (reference test in `tests/test_conversions.py`).
+
 ## Differences from reference software
 
 `Utilities_Std Sieve Series.xlsx` (MC3) computes the Tyler and ISO columns with the
@@ -72,4 +79,6 @@ published worked example (N1).
 
 - WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
   8th ed., chapter 4. Pending verification.
+- NAPIER1996: Napier-Munn, T.J., Morrell, S., Morrison, R.D., Kojovic, T. (1996).
+  *Mineral Comminution Circuits*. JKMRC, Brisbane. Table A3.1 (p. 378). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Std Sieve Series.xlsx` (oracle only).
