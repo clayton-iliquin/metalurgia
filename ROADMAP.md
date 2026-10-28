@@ -450,6 +450,12 @@ el ápex?".
 | 5e | HPGR (JK 402) y VertiMill | Literatura JKMRC | MC `HPGRSim_Open`, `VertiMillSim_Reverse`; JKSimMet |
 | 5f | Flotación (cinética portada sobre `Stream`, bancos de celdas) y desgaste de medios | García-Zúñiga; Klimpel; Moly-Cop | MC `Media Charge_*` |
 
+Nota: la separación en medio denso y la concentración gravitacional reparten por
+**clases de densidad**, no de tamaño. Puede hacer falta un concepto de corriente por
+clases de densidad (relacionado con las especies minerales de D3). En H1 solo se
+comprobó que `split_by_partition` reproduce WILLS2016, Tabla 11.5, con las fracciones
+de densidad puestas en clases de tamaño de relleno.
+
 **Salida:** catálogo de equipos suficiente para plantas de cobre típicas, todos en N1+.
 
 ### H6 — Capa agéntica v1 (iteración 6) → release 1.0

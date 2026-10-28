@@ -3,7 +3,7 @@ model_id: core.stream.split
 name: Splitting of a stream by fraction or partition curve
 family: core
 maturity: N0
-sources: [MC3]
+sources: [WILLS2016, MC3]
 oracles: [MC3-Splitter]
 ---
 
@@ -53,12 +53,20 @@ output it reports pulp density and % solids by volume as 0 and copies the feed s
 distribution; the library reports water density (1 t/m³), 0 %, and no size
 distribution (`MC3-Splitter-003`).
 
+## Classes other than sizes
+
+The tin-ore references of WILLS2016 (Tables 11.1 and 11.5) are split by **density**
+fractions, not size classes. The test maps the nine density fractions onto placeholder
+size classes: the per-class split arithmetic (mass × partition, assays unchanged) does
+not depend on what the classes mean. A stream with density classes as a first-class
+concept belongs to dense-medium separation (ROADMAP H5) and is not built in H1.
+
 ## Validation
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Conservation of solids per class, water and metal per class; mixing the products restores the feed (hypothesis) | 1e-12 / 1e-9 | Pass |
-| Reference | Hand-computed split of a small stream (docstring). Definition-based | exact | Pass |
+| Reference | WILLS2016 Table 11.5 (p. 262): a published dense-medium partition curve applied class by class to a tin-ore feed with Sn assays (sinks 40.26 % at 2.65 % Sn, 95.29 % Sn recovery; floats 0.09 % Sn); Table 11.1 (p. 255): ideal cut at 2.75; Example 8.1 (p. 182): screen of given efficiency. Plus a hand-computed split (docstring) | ±0.02 on masses, ±0.03 on distributions (Table 11.5, see the test); half a unit of the printed digit otherwise | Pass |
 | Oracle | `MC3-Splitter-001` (40 %), `-002` (5 %), `-003` (edge: 100 % to output 1, output 2 empty): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
 
@@ -77,5 +85,7 @@ examples of WILLS2006 are water balances (milestone H4).
 
 ## References
 
+- WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
+  8th ed. Table 11.1 (p. 255), Table 11.5 (p. 262), Example 8.1 (p. 182). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Flow Splitter.xlsx` (oracle only).
 - Decision record `docs/decisions/007-diseno-stream.md`, section 5.

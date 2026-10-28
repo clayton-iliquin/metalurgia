@@ -188,8 +188,99 @@ class TestInvariants:
 
 @pytest.mark.reference
 class TestReference:
-    """A published worked example (WILLS2006, Example 3.4) and hand-computed cases from
-    the definitions (decision 007)."""
+    """Published worked examples (WILLS2006 Example 3.4; WILLS2016 Tables 11.1 and 11.5
+    and Example 8.1) and hand-computed cases from the definitions (decision 007).
+
+    WILLS2016 = Wills, B.A., Finch, J.A. (2016), *Wills' Mineral Processing Technology*,
+    8th ed. Tolerances: half a unit of the printed digit unless a test says otherwise.
+    """
+
+    # WILLS2016, Table 11.1 (p. 255) and Table 11.5 (p. 262): heavy-liquid analysis of a
+    # tin ore in nine density fractions (-2.55, 2.55-2.60, ... 2.85-2.90, +2.90). Feed
+    # mass % and % Sn of each fraction.
+    TIN_FEED_WT_PCT = [1.57, 9.22, 26.11, 19.67, 11.91, 10.92, 7.87, 2.55, 10.18]
+    TIN_FEED_SN_PCT = [0.003, 0.04, 0.04, 0.04, 0.17, 0.34, 0.37, 1.30, 9.60]
+
+    def _tin_feed(self) -> Stream:
+        """The tin-ore feed as a Stream. Its nine classes are density fractions, mapped
+        onto placeholder size classes (eight dummy sieves): the per-class split arithmetic
+        does not depend on what the classes mean, only on their masses and assays."""
+        return Stream(
+            size_series=SizeSeries.geometric(top_um=1000.0, ratio=2.0, n_sieves=8),
+            solids_tph=self.TIN_FEED_WT_PCT,
+            water_m3h=0.0,
+            solids_density_tm3=2.7,
+            assays={"Sn": Assay(unit="%", values=self.TIN_FEED_SN_PCT)},
+        )
+
+    def test_wills2016_table_11_5_dense_medium_partition(self) -> None:
+        """WILLS2016, Table 11.5, p. 262 (= WILLS2006, Table 11.5, p. 263): the tin-ore
+        feed separated with a published partition curve (Ep 0.07 at a cut density of
+        2.75), class by class, the assay of each fraction being the same in sinks and
+        floats.
+
+        The products are a prediction from the partition values, not a back-calculation,
+        so this is an independent check of ``split_by_partition`` with assays. Printed:
+        sinks 40.26 % of the feed at 2.65 % Sn with 95.29 % of the Sn; floats 59.74 % at
+        0.09 % Sn. The table has three small internal inconsistencies that move its totals
+        by 0.01-0.02: sinks of the 2.85-2.90 fraction printed 2.32 (2.55 × 0.905 = 2.308),
+        Sn distribution of the +2.90 sinks printed 87.31 (it must equal the feed's 87.34),
+        and Sn distribution of the -2.55 floats printed 0.04 (the feed shows 0.004). Hence
+        ±0.02 on masses and ±0.03 on distributions.
+        """
+        feed = self._tin_feed()
+        partition_pct = [0.0, 6.0, 13.5, 27.0, 44.0, 63.0, 79.5, 90.5, 100.0]
+        split = feed.split_by_partition(
+            partition_frac=[p / 100 for p in partition_pct], water_frac=0.0
+        )
+        sinks, floats = split.first, split.second
+        assert feed.assay("Sn") == pytest.approx(1.12, abs=0.005)
+        assert sinks.total_solids_tph == pytest.approx(40.26, abs=0.02)
+        assert sinks.assay("Sn") == pytest.approx(2.65, abs=0.005)
+        recovery = 100 * sinks.metal_tph("Sn") / feed.metal_tph("Sn")
+        assert recovery == pytest.approx(95.29, abs=0.03)
+        assert 100 - recovery == pytest.approx(4.71, abs=0.03)
+        assert floats.total_solids_tph == pytest.approx(59.74, abs=0.02)
+        assert floats.assay("Sn") == pytest.approx(0.09, abs=0.005)
+
+    def test_wills2016_table_11_1_ideal_cut(self) -> None:
+        """WILLS2016, Table 11.1 and the text after it, p. 255: the same feed with an ideal
+        cut at 2.75 (every fraction from 2.75 up sinks).
+
+        Printed: sinks yield 31.52 %, Sn recovery 96.22 %, floats 0.062 % Sn and sinks
+        3.41 % Sn. The exact sinks grade is 3.416 (the book's own route,
+        96.22 × 1.12 / 31.52, also gives 3.42), so 3.41 is a truncation: the test asserts
+        3.416 within 0.01, which covers it.
+        """
+        feed = self._tin_feed()
+        split = feed.split_by_partition(partition_frac=[0, 0, 0, 0, 0, 1, 1, 1, 1], water_frac=0.0)
+        sinks, floats = split.first, split.second
+        assert sinks.total_solids_tph == pytest.approx(31.52, abs=0.005)
+        recovery = 100 * sinks.metal_tph("Sn") / feed.metal_tph("Sn")
+        assert recovery == pytest.approx(96.22, abs=0.005)
+        assert floats.assay("Sn") == pytest.approx(0.062, abs=0.0005)
+        assert sinks.assay("Sn") == pytest.approx(3.416, abs=0.01)
+
+    def test_wills2016_example_8_1_screen(self) -> None:
+        """WILLS2016, Example 8.1, p. 182: a 25.4 mm screen with 85 % efficiency (recovery
+        of the -25.4 mm material to the underflow) on a feed with 50 % finer than 25.4 mm
+        and 25 % finer than 12.7 mm, all the -12.7 mm material reporting to the
+        underflow.
+
+        The partition to the underflow (0 for +25.4 mm, 0.70 for -25.4+12.7 mm, 1 for
+        -12.7 mm) follows from those givens (0.85 × 50 = 42.5 of which 25 is -12.7 mm).
+        Printed: 58.8 % of the underflow is finer than 12.7 mm.
+        """
+        feed = Stream.from_retained(
+            size_series=SizeSeries(sizes_um=[25_400, 12_700]),
+            retained=[50, 25, 25],
+            solids_tph=100.0,
+            water_m3h=0.0,
+            solids_density_tm3=2.7,
+        )
+        underflow = feed.split_by_partition(partition_frac=[0, 0.70, 1.0], water_frac=0.0).first
+        assert underflow.total_solids_tph == pytest.approx(42.5, rel=1e-12)
+        assert underflow.passing_pct[1] == pytest.approx(58.8, abs=0.05)
 
     def test_feed_properties(self) -> None:
         feed = _feed()
