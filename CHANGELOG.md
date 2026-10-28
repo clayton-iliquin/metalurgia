@@ -8,8 +8,9 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased]
 
-Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
-`0.2.0.dev0`.
+Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite, both completed.
+H1 was completed on 2026-10-28 after the reviewer's approval and the owner's review
+(ROADMAP 7.3). Version `0.2.0.dev0`.
 
 ### Added
 

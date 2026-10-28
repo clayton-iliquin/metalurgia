@@ -11,7 +11,7 @@
 | Hito | Nombre | Iteraciones | Estado |
 |---|---|---|---|
 | H0 | Fundaciones | 0 | Completado |
-| H1 | Núcleo de corrientes | 1 | En revisión |
+| H1 | Núcleo de corrientes | 1 | Completado (2026-10-28) |
 | H2 | Clasificación | 2 | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4 | Balance y calibración | 4a, 4b | Pendiente |
@@ -21,7 +21,8 @@
 
 H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
 
-H1: entregables completos; pendiente la revisión con el responsable. Con ejemplos
+H1: completado el 2026-10-28. Cumple la definición de terminado de ROADMAP 7.3: revisión
+aprobada por el revisor y revisada por el responsable, que la dio por completada. Con ejemplos
 publicados verificados (WILLS2006, WILLS2016, NAPIER1996, NAPIER2014) todos los modelos de
 H1 con oráculo están en N2: `core.pulp`, `core.psd.interpolation`,
 `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix`,
