@@ -105,8 +105,9 @@ def passing_size_um(
             the target is not bracketed by the measured points.
 
     References:
-        NAPIER1996, Table 4.1 (p. 62): F80 and P80 of a Bond test, reproduced by the
-        default; MC3 (observed behaviour). Model card
+        MC3 (observed behaviour; the default). NAPIER1996, Table 4.1 (p. 62): F80 and
+        P80 of a Bond test, method not stated; linear and log-log both agree within the
+        printed precision. Model card
         ``docs/models/core.psd.interpolation.md``.
 
     Examples:

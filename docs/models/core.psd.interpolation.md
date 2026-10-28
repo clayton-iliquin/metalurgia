@@ -39,16 +39,17 @@ point is already above `P`, a `ValueError` asks for a wider sieve series.
 - A Gates-Gaudin-Schuhmann distribution, `F = 100 (x/k)ᵐ`, is a straight line on log-log
   axes, so equation (1) is exact for it between any two sieves (checked by a hypothesis
   test).
-- It reproduces the published F80 and P80 of the Bond test in NAPIER1996, Table 4.1
-  (p. 62), at the printed precision. The book does not state its interpolation method;
-  linear interpolation also rounds to the printed values, semi-log does not for F80.
+- NAPIER1996, Table 4.1 (p. 62) does not settle it. It prints F80 = 2540 µm and
+  P80 = 57 µm for a Bond test without stating the method. Linear interpolation gives
+  2540.2 µm, log-log 2541.7 µm (2540 only if read as rounded to 10 µm), semi-log
+  2531.2 µm; both linear and log-log give the printed P80. The reference test asserts
+  linear within ±0.5 µm and log-log within ±5 µm.
 - It is the method Moly-Cop Tools 3.0 uses for every D80 and D50 in its workbooks (MC3;
   observed behaviour, reproduced to 1e-6 in the oracle cases below). Following ROADMAP
   4.2, where the reference software implements a variant whose published source has not
   been verified, the observed behaviour is used and declared as such.
-- No published worked example of P80 interpolation has been verified yet. The choice is
-  therefore exposed as an argument (`method`), and the default is documented here rather
-  than presented as a standard.
+- The choice is exposed as an argument (`method`), and the default is documented here
+  rather than presented as a standard.
 
 ## Symbols and units
 
@@ -109,11 +110,12 @@ the smallest size is returned.
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Result between the bracketing sieves; monotonic in the target; independent of point order; exact on GGS curves (hypothesis) | 1e-12 / 1e-9 | Pass |
-| Reference | NAPIER1996 Table 4.1 (p. 62): F80 = 2540 µm and P80 = 57 µm with the default log-log method; WILLS2006 Table 4.3 (p. 94): weight % and cumulative % passing from the masses retained (the two top rows, which the book adjusted, left out). Plus equations (1)–(3) evaluated by hand | ±5 µm, ±0.5 µm, ±0.05 %; 1e-12 | Pass |
+| Reference | NAPIER1996 Table 4.1 (p. 62): F80 = 2540 µm and P80 = 57 µm, method not stated (linear within ±0.5 µm, default log-log within ±5 µm: the printed F80 is ambiguous); WILLS2006 Table 4.3 (p. 94): weight % and cumulative % passing from the masses retained (the two top rows, which the book adjusted, left out). Plus equations (1)–(3) evaluated by hand | ±0.5 / ±5 µm, ±0.5 µm, ±0.05 %; 1e-12 | Pass |
 | Oracle | `MC3-SizeDist-20-001`, `-20-002` (edge: D80 between the two coarsest loaded sieves), `-25-001`; `MC3-SizeFit-001`; D80 in `MC3-Mixer-001…003`, `MC3-Splitter-001…003`, `MC3-Diluter-001…003`; fitted D80/D50 in `MC3-GGSRR-*` | rel 1e-6 | Pass |
 | Validity | Unbracketed target, target outside (0, 100), unknown method, non-monotonic curve, malformed curves | — | Pass |
 
-Maturity **N2**: a published example reproduced (N1: NAPIER1996 Table 4.1) and more than
+Maturity **N2**: published examples reproduced (N1: NAPIER1996 Table 4.1 within its
+printed precision, WILLS2006 Table 4.3) and more than
 three Moly-Cop cases, one near the edge (N2). NAPIER1996 Table 5.5 also prints P80s, but
 they come from spline interpolation (and extrapolation for the underflow) in JKMBal, so
 they are not used.

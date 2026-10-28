@@ -139,9 +139,13 @@ class TestReference:
     def test_napier1996_table_4_1_f80_p80(self) -> None:
         """NAPIER1996, Table 4.1 (Bond ball-mill grindability test), p. 62.
 
-        Printed: feed F80 = 2540 µm (to the nearest 10 µm, hence ±5) and product
-        P80 = 57 µm (±0.5). The book does not state its interpolation method; the default
-        log-log interpolation reproduces both (linear does too; semi-log misses F80).
+        Printed: feed F80 = 2540 µm and product P80 = 57 µm (±0.5). The book does not
+        state its interpolation method, and the printed F80 is ambiguous: linear
+        interpolation gives 2540.2 µm (2540 to the unit), log-log 2541.7 µm (2540 only if
+        the value is read as rounded to 10 µm) and semi-log 2531.2 µm (neither). So the
+        test asserts linear within ±0.5 and the default log-log within ±5; it does not
+        decide between them. P80 is 56.8 µm by either method. The default rests on
+        Moly-Cop and on log-log being exact for Gaudin-Schuhmann curves (model card).
         """
         feed = Stream.from_passing(
             size_series=SizeSeries(sizes_um=[3350, 2800, 2360, 1700, 850, 425, 212, 150, 75]),
@@ -157,8 +161,14 @@ class TestReference:
             water_m3h=0.0,
             solids_density_tm3=2.7,
         )
+        assert feed.passing_size_um(percent_passing=80, method="linear") == pytest.approx(
+            2540, abs=0.5
+        )
         assert feed.p80_um == pytest.approx(2540, abs=5)
         assert product.p80_um == pytest.approx(57, abs=0.5)
+        assert product.passing_size_um(percent_passing=80, method="linear") == pytest.approx(
+            57, abs=0.5
+        )
 
     def test_wills2006_table_4_3_sieve_test(self) -> None:
         """WILLS2006, Table 4.3 (results of a typical sieve test), p. 94 (= WILLS2016,
