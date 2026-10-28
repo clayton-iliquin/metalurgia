@@ -2,11 +2,35 @@
   "id": "MC3-ConvFactors-Rounded-001",
   "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
   "model_id": "conversions.units",
-  "description": "Conversion factors that Moly-Cop prints rounded to 4-6 significant figures: flow, mass, power, specific energy",
+  "description": "Conversion factors that Moly-Cop prints rounded to 4-6 significant figures: flow, mass, power, specific energy, applied to the values entered in the sheet",
   "inputs": {
-    "one_unit": {
+    "usgpm": {
       "sheet": "Conversion Factors",
-      "cell": "D11"
+      "cell": "D53"
+    },
+    "flow_m3h": {
+      "sheet": "Conversion Factors",
+      "cell": "D52"
+    },
+    "short_tph": {
+      "sheet": "Conversion Factors",
+      "cell": "D32"
+    },
+    "solids_tph": {
+      "sheet": "Conversion Factors",
+      "cell": "D31"
+    },
+    "hp": {
+      "sheet": "Conversion Factors",
+      "cell": "D88"
+    },
+    "power_kw": {
+      "sheet": "Conversion Factors",
+      "cell": "D87"
+    },
+    "kwh_per_short_ton": {
+      "sheet": "Conversion Factors",
+      "cell": "D82"
     }
   },
   "expected": {
@@ -42,5 +66,5 @@
   "tolerances": {
     "rel": 0.00025
   },
-  "notes": "Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811)."
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811)."
 }

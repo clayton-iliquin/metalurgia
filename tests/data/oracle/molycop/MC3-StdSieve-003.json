@@ -1,0 +1,88 @@
+{
+  "id": "MC3-StdSieve-003",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Std Sieve Series.xlsx",
+  "extracted_on": "2026-10-28",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
+  "model_id": "core.size_series",
+  "description": "Standard sieve series, range edge: the fourth-root-of-2 series below a 20 um reference reaches sub-micron sizes",
+  "inputs": {
+    "tyler_200_mesh_opening_in": 0.0029,
+    "iso_reference_um": 20.0
+  },
+  "expected": {
+    "tyler_opening_mm_2p5_to_14_mesh": [
+      7.928375033291338,
+      6.666942144281736,
+      5.606207749830425,
+      4.7142399999999975,
+      3.964187516645669,
+      3.333471072140868,
+      2.8031038749152124,
+      2.3571199999999988,
+      1.9820937583228344,
+      1.666735536070434,
+      1.4015519374576062,
+      1.1785599999999994
+    ],
+    "tyler_opening_um_16_to_400_mesh": [
+      991.0468791614172,
+      833.367768035217,
+      700.7759687288032,
+      589.2799999999997,
+      495.5234395807086,
+      416.6838840176085,
+      350.3879843644016,
+      294.63999999999993,
+      247.76171979035436,
+      208.3419420088043,
+      175.19399218220082,
+      147.31999999999996,
+      123.8808598951772,
+      104.17097100440216,
+      87.59699609110042,
+      73.65999999999998,
+      61.94042994758861,
+      52.085485502201095,
+      43.79849804555022,
+      36.83
+    ],
+    "iso_series_um_below_reference": [
+      16.817928305074293,
+      14.142135623730953,
+      11.892071150027213,
+      10.000000000000002,
+      8.408964152537147,
+      7.071067811865476,
+      5.946035575013607,
+      5.000000000000001,
+      4.204482076268573,
+      3.535533905932738,
+      2.9730177875068033,
+      2.5000000000000004,
+      2.1022410381342866,
+      1.767766952966369,
+      1.4865088937534017,
+      1.2500000000000002,
+      1.0511205190671433,
+      0.8838834764831845,
+      0.7432544468767008
+    ]
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Tyler rows follow metalurgia.core.sizes.TYLER_MESHES (2.5, 3, 3.5 ... 400 mesh); the workbook gives 2.5-14 mesh in mm and 16-400 mesh in um. The ISO column descends from 1000 um in steps of 2**(1/4). Explicit calculation. Edited cells: Std Series!J46=20.",
+  "source_cells": {
+    "inputs": {
+      "tyler_200_mesh_opening_in": "Std Series!E61",
+      "iso_reference_um": "Std Series!J46"
+    },
+    "expected": {
+      "tyler_opening_mm_2p5_to_14_mesh": "Std Series!F34:F45",
+      "tyler_opening_um_16_to_400_mesh": "Std Series!F46:F65",
+      "iso_series_um_below_reference": "Std Series!J47:J65"
+    }
+  }
+}

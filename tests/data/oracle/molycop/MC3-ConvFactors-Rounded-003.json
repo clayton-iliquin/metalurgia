@@ -1,0 +1,52 @@
+{
+  "id": "MC3-ConvFactors-Rounded-003",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
+  "extracted_on": "2026-10-28",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
+  "model_id": "conversions.units",
+  "description": "Flow, mass, power and specific-energy factors, range edge: zero, very small and very large values",
+  "inputs": {
+    "usgpm": 0.0,
+    "flow_m3h": 0.5,
+    "short_tph": 100000.0,
+    "solids_tph": 0.0,
+    "hp": 0.25,
+    "power_kw": 100000.0,
+    "kwh_per_short_ton": 0.1
+  },
+  "expected": {
+    "usgpm_to_m3h": 0.0,
+    "m3h_to_usgpm": 2.2015,
+    "short_ton_to_t": 90720.0,
+    "t_to_short_ton": 0.0,
+    "hp_to_kw": 0.18642803877703207,
+    "kw_to_hp": 134100.0,
+    "kwh_per_short_ton_to_kwht": 0.11022927689594357
+  },
+  "tolerances": {
+    "rel": 0.00025
+  },
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811). Edited cells: Conversion Factors!D53=0, D52=0.5, D32=100000, D31=0, D88=0.25, D87=100000, D82=0.1.",
+  "source_cells": {
+    "inputs": {
+      "usgpm": "Conversion Factors!D53",
+      "flow_m3h": "Conversion Factors!D52",
+      "short_tph": "Conversion Factors!D32",
+      "solids_tph": "Conversion Factors!D31",
+      "hp": "Conversion Factors!D88",
+      "power_kw": "Conversion Factors!D87",
+      "kwh_per_short_ton": "Conversion Factors!D82"
+    },
+    "expected": {
+      "usgpm_to_m3h": "Conversion Factors!G53",
+      "m3h_to_usgpm": "Conversion Factors!H52",
+      "short_ton_to_t": "Conversion Factors!I32",
+      "t_to_short_ton": "Conversion Factors!J31",
+      "hp_to_kw": "Conversion Factors!F88",
+      "kw_to_hp": "Conversion Factors!G87",
+      "kwh_per_short_ton_to_kwht": "Conversion Factors!F82"
+    }
+  }
+}

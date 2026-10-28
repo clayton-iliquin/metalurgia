@@ -3,12 +3,15 @@
   "tool": "Moly-Cop Tools",
   "tool_version": "3.0",
   "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
-  "extracted_on": "2026-10-27",
+  "extracted_on": "2026-10-28",
   "extraction": "openpyxl data_only (valores cacheados de la planilla)",
   "model_id": "conversions.units",
-  "description": "Conversion factors that Moly-Cop prints with enough digits: length and pressure",
+  "description": "Conversion factors that Moly-Cop prints with enough digits: length and pressure, applied to the values entered in the sheet",
   "inputs": {
-    "one_unit": 1.0
+    "inches": 1.0,
+    "feet": 1.0,
+    "psi": 1.0,
+    "pressure_kpa": 1.0
   },
   "expected": {
     "in_to_cm": 2.54,
@@ -20,10 +23,13 @@
   "tolerances": {
     "rel": 1e-06
   },
-  "notes": "The library builds each factor from the exact unit definitions (NIST SP 811). Moly-Cop's psi factors carry 7 significant figures, so they agree to within 3e-7.",
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). The library builds each factor from the exact unit definitions (NIST SP 811). Moly-Cop's psi factors carry 7 significant figures, so they agree to within 3e-7.",
   "source_cells": {
     "inputs": {
-      "one_unit": "Conversion Factors!D11"
+      "inches": "Conversion Factors!D11",
+      "feet": "Conversion Factors!D12",
+      "psi": "Conversion Factors!D92",
+      "pressure_kpa": "Conversion Factors!D95"
     },
     "expected": {
       "in_to_cm": "Conversion Factors!F11",

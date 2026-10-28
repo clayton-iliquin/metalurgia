@@ -1,0 +1,52 @@
+{
+  "id": "MC3-ConvFactors-Rounded-002",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
+  "extracted_on": "2026-10-28",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
+  "model_id": "conversions.units",
+  "description": "Flow, mass, power and specific-energy factors applied to plant values",
+  "inputs": {
+    "usgpm": 5000.0,
+    "flow_m3h": 1200.0,
+    "short_tph": 1000.0,
+    "solids_tph": 450.0,
+    "hp": 1500.0,
+    "power_kw": 3000.0,
+    "kwh_per_short_ton": 12.0
+  },
+  "expected": {
+    "usgpm_to_m3h": 1135.5,
+    "m3h_to_usgpm": 5283.599999999999,
+    "short_ton_to_t": 907.2,
+    "t_to_short_ton": 496.0305,
+    "hp_to_kw": 1118.5682326621925,
+    "kw_to_hp": 4023.0,
+    "kwh_per_short_ton_to_kwht": 13.227513227513228
+  },
+  "tolerances": {
+    "rel": 0.00025
+  },
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811). Edited cells: Conversion Factors!D53=5000, D52=1200, D32=1000, D31=450, D88=1500, D87=3000, D82=12.",
+  "source_cells": {
+    "inputs": {
+      "usgpm": "Conversion Factors!D53",
+      "flow_m3h": "Conversion Factors!D52",
+      "short_tph": "Conversion Factors!D32",
+      "solids_tph": "Conversion Factors!D31",
+      "hp": "Conversion Factors!D88",
+      "power_kw": "Conversion Factors!D87",
+      "kwh_per_short_ton": "Conversion Factors!D82"
+    },
+    "expected": {
+      "usgpm_to_m3h": "Conversion Factors!G53",
+      "m3h_to_usgpm": "Conversion Factors!H52",
+      "short_ton_to_t": "Conversion Factors!I32",
+      "t_to_short_ton": "Conversion Factors!J31",
+      "hp_to_kw": "Conversion Factors!F88",
+      "kw_to_hp": "Conversion Factors!G87",
+      "kwh_per_short_ton_to_kwht": "Conversion Factors!F82"
+    }
+  }
+}

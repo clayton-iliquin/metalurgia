@@ -1,0 +1,42 @@
+{
+  "id": "MC3-ConvFactors-Exact-003",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
+  "extracted_on": "2026-10-28",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
+  "model_id": "conversions.units",
+  "description": "Length and pressure factors, range edge: 0.001 in, 0 ft, -14.5 psi (gauge vacuum), 100000 kPa",
+  "inputs": {
+    "inches": 0.001,
+    "feet": 0.0,
+    "psi": -14.5,
+    "pressure_kpa": 100000.0
+  },
+  "expected": {
+    "in_to_cm": 0.00254,
+    "in_to_m": 2.54e-05,
+    "ft_to_m": 0.0,
+    "psi_to_kpa": -99.97400675824287,
+    "kpa_to_psi": 14503.769999999999
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). The library builds each factor from the exact unit definitions (NIST SP 811). Moly-Cop's psi factors carry 7 significant figures, so they agree to within 3e-7. Edited cells: Conversion Factors!D11=0.001, D12=0, D92=-14.5, D95=100000.",
+  "source_cells": {
+    "inputs": {
+      "inches": "Conversion Factors!D11",
+      "feet": "Conversion Factors!D12",
+      "psi": "Conversion Factors!D92",
+      "pressure_kpa": "Conversion Factors!D95"
+    },
+    "expected": {
+      "in_to_cm": "Conversion Factors!F11",
+      "in_to_m": "Conversion Factors!G11",
+      "ft_to_m": "Conversion Factors!G12",
+      "psi_to_kpa": "Conversion Factors!J92",
+      "kpa_to_psi": "Conversion Factors!G95"
+    }
+  }
+}

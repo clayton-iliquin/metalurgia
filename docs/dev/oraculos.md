@@ -111,7 +111,7 @@ demás se generaron cambiando entradas en una copia (la descripción del caso di
 
 | Id | Planilla (`Utilities/`) | Hoja | `model_id` | Usado en |
 |---|---|---|---|---|
-| `MC3-StdSieve-001` | `Utilities_Std Sieve Series.xlsx` | Std Series | `core.size_series` | `tests/core/test_sizes.py` |
+| `MC3-StdSieve-001` … `-003` | `Utilities_Std Sieve Series.xlsx` | Std Series | `core.size_series` | `tests/core/test_sizes.py` |
 | `MC3-Mixer-001` … `-003` | `Utilities_Mixer.xlsx` | Data_File | `core.stream.mix` | `tests/core/test_stream.py` |
 | `MC3-Splitter-001` … `-003` | `Utilities_Flow Splitter.xlsx` | Data_File | `core.stream.split` | `tests/core/test_stream.py` |
 | `MC3-Diluter-001` … `-003` | `Utilities_Diluter.xlsx` | Data_File | `core.stream.water` | `tests/core/test_stream.py` |
@@ -121,7 +121,7 @@ demás se generaron cambiando entradas en una copia (la descripción del caso di
 | `MC3-SizeFit-001` | `Utilities_Size Distribution_Fit.xlsx` | Test1 | `core.psd.interpolation` | `tests/core/test_psd_interpolation.py` |
 | `MC3-GGSRR-20-GGS-001`, `MC3-GGSRR-25-GGS-001`, `-002` | `Utilities_Size Distribution GGS-RR.xlsx` | Sieving Test_20/25 Screens, Model GGS | `core.psd.gaudin_schuhmann` | `tests/core/test_psd_gaudin_schuhmann.py` |
 | `MC3-GGSRR-20-RR-001`, `MC3-GGSRR-25-RR-001`, `-002` | `Utilities_Size Distribution GGS-RR.xlsx` | Sieving Test_20/25 Screens, Model RR | `core.psd.rosin_rammler` | `tests/core/test_psd_rosin_rammler.py` |
-| `MC3-ConvFactors-Exact-001`, `MC3-ConvFactors-Rounded-001` | `Utilities_Conv. Factors.xlsx` | Conversion Factors | `conversions.units` | `tests/test_conversions.py` |
+| `MC3-ConvFactors-Exact-001` … `-003`, `MC3-ConvFactors-Rounded-001` … `-003` | `Utilities_Conv. Factors.xlsx` | Conversion Factors | `conversions.units` | `tests/test_conversions.py` |
 
 ## JKSimMet 6.2
 

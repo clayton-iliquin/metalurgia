@@ -2,11 +2,23 @@
   "id": "MC3-ConvFactors-Exact-001",
   "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
   "model_id": "conversions.units",
-  "description": "Conversion factors that Moly-Cop prints with enough digits: length and pressure",
+  "description": "Conversion factors that Moly-Cop prints with enough digits: length and pressure, applied to the values entered in the sheet",
   "inputs": {
-    "one_unit": {
+    "inches": {
       "sheet": "Conversion Factors",
       "cell": "D11"
+    },
+    "feet": {
+      "sheet": "Conversion Factors",
+      "cell": "D12"
+    },
+    "psi": {
+      "sheet": "Conversion Factors",
+      "cell": "D92"
+    },
+    "pressure_kpa": {
+      "sheet": "Conversion Factors",
+      "cell": "D95"
     }
   },
   "expected": {
@@ -34,5 +46,5 @@
   "tolerances": {
     "rel": 1e-06
   },
-  "notes": "The library builds each factor from the exact unit definitions (NIST SP 811). Moly-Cop's psi factors carry 7 significant figures, so they agree to within 3e-7."
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). The library builds each factor from the exact unit definitions (NIST SP 811). Moly-Cop's psi factors carry 7 significant figures, so they agree to within 3e-7."
 }

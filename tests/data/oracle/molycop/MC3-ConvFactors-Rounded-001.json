@@ -3,12 +3,18 @@
   "tool": "Moly-Cop Tools",
   "tool_version": "3.0",
   "source_file": "Utilities/Utilities_Conv. Factors.xlsx",
-  "extracted_on": "2026-10-27",
+  "extracted_on": "2026-10-28",
   "extraction": "openpyxl data_only (valores cacheados de la planilla)",
   "model_id": "conversions.units",
-  "description": "Conversion factors that Moly-Cop prints rounded to 4-6 significant figures: flow, mass, power, specific energy",
+  "description": "Conversion factors that Moly-Cop prints rounded to 4-6 significant figures: flow, mass, power, specific energy, applied to the values entered in the sheet",
   "inputs": {
-    "one_unit": 1.0
+    "usgpm": 1.0,
+    "flow_m3h": 1.0,
+    "short_tph": 1.0,
+    "solids_tph": 1.0,
+    "hp": 1.0,
+    "power_kw": 1.0,
+    "kwh_per_short_ton": 1.0
   },
   "expected": {
     "usgpm_to_m3h": 0.2271,
@@ -22,10 +28,16 @@
   "tolerances": {
     "rel": 0.00025
   },
-  "notes": "Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811).",
+  "notes": "Each row of the sheet converts the value entered in column D (base workbook: 1). Tolerance = half a unit of the last digit Moly-Cop prints; the justification is in docs/models/conversions.units.md (ROADMAP 6.4). The library factors come from the exact unit definitions (NIST SP 811).",
   "source_cells": {
     "inputs": {
-      "one_unit": "Conversion Factors!D11"
+      "usgpm": "Conversion Factors!D53",
+      "flow_m3h": "Conversion Factors!D52",
+      "short_tph": "Conversion Factors!D32",
+      "solids_tph": "Conversion Factors!D31",
+      "hp": "Conversion Factors!D88",
+      "power_kw": "Conversion Factors!D87",
+      "kwh_per_short_ton": "Conversion Factors!D82"
     },
     "expected": {
       "usgpm_to_m3h": "Conversion Factors!G53",

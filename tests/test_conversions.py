@@ -146,28 +146,34 @@ class TestTylerEquivalents:
 
 @pytest.mark.oracle(tool="molycop", model_id="conversions.units")
 class TestOracle:
-    """Moly-Cop Tools 3.0 ``Utilities_Conv. Factors.xlsx``, factors for one unit."""
+    """Moly-Cop Tools 3.0 ``Utilities_Conv. Factors.xlsx``: each row converts the value
+    entered in column D (1 in the base workbook; plant values and range edges in the
+    edited copies)."""
 
+    # expected key -> (input key, conversion)
     CALLS = {
-        "in_to_cm": lambda: cv.inches_to_m(inches=1) * 100,
-        "in_to_m": lambda: cv.inches_to_m(inches=1),
-        "ft_to_m": lambda: cv.feet_to_m(feet=1),
-        "psi_to_kpa": lambda: cv.psi_to_kpa(psi=1),
-        "kpa_to_psi": lambda: cv.kpa_to_psi(pressure_kpa=1),
-        "usgpm_to_m3h": lambda: cv.usgpm_to_m3h(usgpm=1),
-        "m3h_to_usgpm": lambda: cv.m3h_to_usgpm(flow_m3h=1),
-        "short_ton_to_t": lambda: cv.short_tph_to_tph(short_tph=1),
-        "t_to_short_ton": lambda: cv.tph_to_short_tph(solids_tph=1),
-        "hp_to_kw": lambda: cv.hp_to_kw(hp=1),
-        "kw_to_hp": lambda: cv.kw_to_hp(power_kw=1),
-        "kwh_per_short_ton_to_kwht": lambda: cv.kwh_per_short_ton_to_kwht(kwh_per_short_ton=1),
+        "in_to_cm": ("inches", lambda v: cv.inches_to_m(inches=v) * 100),
+        "in_to_m": ("inches", lambda v: cv.inches_to_m(inches=v)),
+        "ft_to_m": ("feet", lambda v: cv.feet_to_m(feet=v)),
+        "psi_to_kpa": ("psi", lambda v: cv.psi_to_kpa(psi=v)),
+        "kpa_to_psi": ("pressure_kpa", lambda v: cv.kpa_to_psi(pressure_kpa=v)),
+        "usgpm_to_m3h": ("usgpm", lambda v: cv.usgpm_to_m3h(usgpm=v)),
+        "m3h_to_usgpm": ("flow_m3h", lambda v: cv.m3h_to_usgpm(flow_m3h=v)),
+        "short_ton_to_t": ("short_tph", lambda v: cv.short_tph_to_tph(short_tph=v)),
+        "t_to_short_ton": ("solids_tph", lambda v: cv.tph_to_short_tph(solids_tph=v)),
+        "hp_to_kw": ("hp", lambda v: cv.hp_to_kw(hp=v)),
+        "kw_to_hp": ("power_kw", lambda v: cv.kw_to_hp(power_kw=v)),
+        "kwh_per_short_ton_to_kwht": (
+            "kwh_per_short_ton",
+            lambda v: cv.kwh_per_short_ton_to_kwht(kwh_per_short_ton=v),
+        ),
     }
 
-    def test_factors(self, oracle_case: dict[str, Any]) -> None:
-        assert oracle_case["inputs"]["one_unit"] == 1.0
-        rel = oracle_case["tolerances"]["rel"]
+    def test_conversions(self, oracle_case: dict[str, Any]) -> None:
+        inputs, rel = oracle_case["inputs"], oracle_case["tolerances"]["rel"]
         for name, expected in oracle_case["expected"].items():
-            assert self.CALLS[name]() == pytest.approx(expected, rel=rel), name
+            key, convert = self.CALLS[name]
+            assert convert(inputs[key]) == pytest.approx(expected, rel=rel), name
 
 
 @pytest.mark.validity
