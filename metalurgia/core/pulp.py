@@ -114,7 +114,7 @@ def solids_vol_pct(*, solids_pct: float, solids_density_tm3: float) -> float:
     w = in_closed_range(solids_pct, "solids_pct", 0.0, 100.0) / 100.0
     rho_s = positive(solids_density_tm3, "solids_density_tm3")
     solids_volume = w / rho_s
-    return 100.0 * solids_volume / (solids_volume + (1.0 - w) / WATER_DENSITY_TM3)
+    return min(100.0, 100.0 * (solids_volume / (solids_volume + (1.0 - w) / WATER_DENSITY_TM3)))
 
 
 def solids_pct_from_vol_pct(*, solids_vol_pct: float, solids_density_tm3: float) -> float:
@@ -127,7 +127,7 @@ def solids_pct_from_vol_pct(*, solids_vol_pct: float, solids_density_tm3: float)
     phi = in_closed_range(solids_vol_pct, "solids_vol_pct", 0.0, 100.0) / 100.0
     rho_s = positive(solids_density_tm3, "solids_density_tm3")
     solids_mass = phi * rho_s
-    return 100.0 * solids_mass / (solids_mass + (1.0 - phi) * WATER_DENSITY_TM3)
+    return min(100.0, 100.0 * (solids_mass / (solids_mass + (1.0 - phi) * WATER_DENSITY_TM3)))
 
 
 def solids_concentration_gpl(*, solids_pct: float, solids_density_tm3: float) -> float:
