@@ -2,8 +2,8 @@
 model_id: core.stream.water
 name: Water addition and removal (dilution to a target percent solids)
 family: core
-maturity: N0
-sources: [MC3]
+maturity: N2
+sources: [WILLS2006, MC3]
 oracles: [MC3-Diluter]
 ---
 
@@ -54,14 +54,16 @@ including negative dilution water (`MC3-Diluter-002`) and complete dewatering
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Adding water changes only water and is undone by removing it; the target percent solids is reached; scaling keeps intensive properties (hypothesis) | 1e-12 / 1e-9 | Pass |
-| Reference | Definition-based (feed properties of a hand-computed stream) | 1e-12 | Pass |
+| Reference | WILLS2006 Examples 3.3 (p. 53) and 3.7 (p. 68): water to bring dry solids to 40 % and 35 % solids, via `with_solids_pct` | half a unit of the printed digit | Pass |
 | Oracle | `MC3-Diluter-001` (65 → 35 %), `-002` (65 → 70 %, water removed), `-003` (edge: 350 t/h to 100 % solids) | rel 1e-6 | Pass |
 | Validity | Negative water beyond what the stream carries, `solids_pct` of 0, stream without solids | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement is met; no verified published worked
-example yet (N1).
+Maturity **N2**: published examples reproduced (N1: WILLS2006 Examples 3.3 and 3.7) and
+three Moly-Cop cases, one near the edge (N2).
 
 ## References
 
+- WILLS2006: Wills, B.A., Napier-Munn, T.J. (2006). *Wills' Mineral Processing
+  Technology*, 7th ed. Examples 3.3 (p. 53) and 3.7 (p. 68). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Diluter.xlsx` (oracle only).
 - Decision record `docs/decisions/007-diseno-stream.md`, section 5.

@@ -21,9 +21,13 @@
 
 H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
 
-H1: entregables completos; pendiente la revisión con el responsable. Los modelos de H1
-cumplen el requisito de oráculo de N2 pero quedan en N0 hasta verificar un ejemplo
-publicado (N1); ver fichas en `docs/models/`.
+H1: entregables completos; pendiente la revisión con el responsable. Con ejemplos
+publicados verificados (WILLS2006, NAPIER1996) quedan en N2 `core.pulp`,
+`core.psd.interpolation`, `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`,
+`core.stream.mix` y `core.stream.water`. `core.stream.split` queda en N0 (oráculo de N2
+cumplido, sin ejemplo publicado). `core.size_series` y `conversions.units` quedan en N0 a
+la espera de decidir si las tablas de NIST SP 811 y de Napier-Munn cuentan como N1. Ver
+fichas en `docs/models/`.
 
 ---
 
@@ -194,6 +198,8 @@ cuánto confiar y qué advertir.
 | N1 | Referencia | Reproduce al menos un ejemplo resuelto de una fuente F1/F2 |
 | N2 | Oráculo | Coincide con al menos un software F3 en ≥ 3 casos, incluido uno cerca de los bordes del rango |
 | N3 | Planta | Validado con al menos un conjunto de datos de planta |
+
+Los niveles son acumulativos: un modelo está en N2 solo si también cumple N1 (y N0).
 
 Regla de publicación: un modelo entra a `main` con **N1 como mínimo**. La capa agéntica (H6)
 expone por defecto modelos N1+ e informa el nivel en cada respuesta.

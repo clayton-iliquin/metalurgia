@@ -2,7 +2,7 @@
 model_id: core.psd.interpolation
 name: Passing-size interpolation between sieves (P80, P50, Pxx)
 family: core
-maturity: N0
+maturity: N2
 sources: [NAPIER1996, WILLS2006, MC3]
 oracles: [MC3-SizeDist, MC3-SizeFit, MC3-Mixer, MC3-Splitter, MC3-Diluter, MC3-GGSRR]
 ---
@@ -109,12 +109,14 @@ the smallest size is returned.
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Result between the bracketing sieves; monotonic in the target; independent of point order; exact on GGS curves (hypothesis) | 1e-12 / 1e-9 | Pass |
-| Reference | Equations (1)–(3) evaluated by hand on one curve; measured points returned exactly. Definition-based, not a published example | 1e-12 | Pass |
+| Reference | NAPIER1996 Table 4.1 (p. 62): F80 = 2540 µm and P80 = 57 µm with the default log-log method; WILLS2006 Table 4.3 (p. 94): weight % and cumulative % passing from the masses retained (the two top rows, which the book adjusted, left out). Plus equations (1)–(3) evaluated by hand | ±5 µm, ±0.5 µm, ±0.05 %; 1e-12 | Pass |
 | Oracle | `MC3-SizeDist-20-001`, `-20-002` (edge: D80 between the two coarsest loaded sieves), `-25-001`; `MC3-SizeFit-001`; D80 in `MC3-Mixer-001…003`, `MC3-Splitter-001…003`, `MC3-Diluter-001…003`; fitted D80/D50 in `MC3-GGSRR-*` | rel 1e-6 | Pass |
 | Validity | Unbracketed target, target outside (0, 100), unknown method, non-monotonic curve, malformed curves | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement (≥ 3 cases, one near the edge) is met, but
-N1 needs a verified published worked example, which is still missing.
+Maturity **N2**: a published example reproduced (N1: NAPIER1996 Table 4.1) and more than
+three Moly-Cop cases, one near the edge (N2). NAPIER1996 Table 5.5 also prints P80s, but
+they come from spline interpolation (and extrapolation for the underflow) in JKMBal, so
+they are not used.
 
 ## References
 

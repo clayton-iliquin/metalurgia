@@ -2,7 +2,7 @@
 model_id: core.psd.gaudin_schuhmann
 name: Gates-Gaudin-Schuhmann size distribution and fit
 family: core
-maturity: N0
+maturity: N2
 sources: [GAUDIN1926, SCHUHMANN1940, NAPIER1996, MC3]
 oracles: [MC3-GGSRR-GGS]
 ---
@@ -107,9 +107,11 @@ A fit with a non-positive slope raises `ValueError`. The model is an empirical s
 | Oracle | `MC3-GGSRR-25-GGS-001`, `MC3-GGSRR-25-GGS-002`, `MC3-GGSRR-20-GGS-001` (edge: half the points at 100 %, 78 % in the pan): slope, intercept, fitted curve, fitted P80/P50 | rel 1e-6 | Pass |
 | Validity | Fewer than two points, points at 0 %, decreasing curve, invalid parameters | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement is met, but no published worked example of a
-GGS fit has been verified (N1). The v0.1 tests cited a web example (k = 2000 µm,
-m = 0.85, P80 ≈ 1540 µm) that could not be verified and is not used.
+Maturity **N2**: the published parameters of NAPIER1996 Table A3.2 (crusher product)
+are reproduced (N1) and three Moly-Cop cases, one near the edge, agree (N2). As for
+Rosin-Rammler, the reference validates the `"nonlinear"` method and the oracle cases the
+default `"linearized"` one (decision 008). The v0.1 tests cited a web example
+(k = 2000 µm, m = 0.85, P80 ≈ 1540 µm) that could not be verified and is not used.
 
 ## References
 

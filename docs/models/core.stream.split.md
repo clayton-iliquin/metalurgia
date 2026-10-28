@@ -62,8 +62,10 @@ distribution (`MC3-Splitter-003`).
 | Oracle | `MC3-Splitter-001` (40 %), `-002` (5 %), `-003` (edge: 100 % to output 1, output 2 empty): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement is met; no verified published worked
-example yet (N1).
+Maturity **N0**: the N2 oracle requirement is met, but none of the verified books has a
+worked example of a split by fraction or by partition curve at the precision needed
+(the cyclone examples of WILLS2006 are water balances, a milestone H4 topic), so N1 is
+not reached. Levels are cumulative (ROADMAP 5).
 
 ## References
 

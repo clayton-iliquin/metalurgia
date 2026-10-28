@@ -2,7 +2,7 @@
 model_id: core.psd.rosin_rammler
 name: Rosin-Rammler size distribution and fit
 family: core
-maturity: N0
+maturity: N2
 sources: [ROSIN1933, NAPIER1996, MC3]
 oracles: [MC3-GGSRR-RR]
 ---
@@ -119,8 +119,11 @@ would not check anything the two other examples do not, so it is not used.
 | Oracle | `MC3-GGSRR-25-RR-001`, `MC3-GGSRR-25-RR-002` (edge: fitted curve does not reach 80 %), `MC3-GGSRR-20-RR-001` (edge: 78 % of the sample in the pan): slope, intercept, fitted curve, fitted P80/P50 | rel 1e-6 | Pass |
 | Validity | Fewer than two points, points at 0 % or 100 %, decreasing curve, invalid parameters | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement is met, but no published worked example of a
-Rosin-Rammler fit has been verified (N1).
+Maturity **N2**: the published parameters of NAPIER1996 Table A3.2 are reproduced (N1)
+and three Moly-Cop cases, two near the edges, agree (N2). Each layer validates a
+different fitting method: the reference examples the `"nonlinear"` method, the oracle
+cases the default `"linearized"` one (decision 008); the distribution itself is common
+to both.
 
 ## References
 

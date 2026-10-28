@@ -2,8 +2,8 @@
 model_id: core.stream.mix
 name: Mixing of process streams
 family: core
-maturity: N0
-sources: [MC3]
+maturity: N2
+sources: [WILLS2006, MC3]
 oracles: [MC3-Mixer]
 ---
 
@@ -60,15 +60,17 @@ the library returns that sieve size (see `core.psd.interpolation`).
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Conservation of solids per class, water, solids volume and metal; commutative; associative; independent of assay key order (hypothesis) | 1e-9 | Pass |
-| Reference | Volume-conserving density of a two-ore mix; zero-mass class assays; water streams with or without assays in both orders. Definition-based | 1e-12 | Pass |
+| Reference | WILLS2006 Example 3.4 (pp. 53–54): two slurries mixed, 44.9 % solids (inputs as printed). Plus the volume-conserving density of a two-ore mix, zero-mass class assays and water streams in both orders (definition-based) | half a unit of the printed digit; 1e-12 | Pass |
 | Oracle | `MC3-Mixer-001`, `-002`, `-003` (edge: dry solids at 100 % solids into a slurry at 15 %): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Empty list, non-streams, different size series, incompatible assays | — | Pass |
 
-Maturity **N0**: the N2 oracle requirement is met; no verified published worked
-example yet (N1).
+Maturity **N2**: a published example reproduced (N1: WILLS2006 Example 3.4) and three
+Moly-Cop cases, one near the edge (N2).
 
 ## References
 
+- WILLS2006: Wills, B.A., Napier-Munn, T.J. (2006). *Wills' Mineral Processing
+  Technology*, 7th ed. Example 3.4, pp. 53–54. Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Mixer.xlsx` (oracle only).
 - Decision records `docs/decisions/003-especies-minerales.md` and
   `docs/decisions/007-diseno-stream.md`.

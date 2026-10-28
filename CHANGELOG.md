@@ -31,6 +31,16 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
   and range support (`{"sheet", "range"}`) in `tools/oracle/extract_molycop.py`.
 - H1: the examples of `docs/en`, `docs/es`, the model cards and the READMEs run as
   doctests (`docs` marker).
+- H1: reference tests from verified published worked examples: Wills & Napier-Munn
+  (2006, 7th ed.) Examples 3.1–3.4 and 3.7–3.9, Table 4.3 and the chapter 9 examples on
+  pp. 215 and 218; Napier-Munn et al. (1996) Tables 4.1, 5.5, A3.1 and A3.2. Sources
+  registered in `docs/references.md` (`WILLS2006`, `NAPIER1996` verified; `KING2001`).
+- H1: `core.pulp.dilution_ratio` and `Stream.dilution_ratio` (water mass per unit mass
+  of solids).
+- H1: `method="nonlinear"` in `fit_rosin_rammler`, `fit_gaudin_schuhmann` and
+  `Stream.fit_*` (least squares on % passing, as in Napier-Munn et al. 1996, Table
+  A3.2); the default `"linearized"` is unchanged. Fit results record the method.
+  Decision record 008.
 - Empty v2 subpackages `core`, `units`, `flowsheet`, `balance`, `fitting` and `calc`,
   each documenting its purpose and the milestone that fills it.
 - `metalurgia.errors`: `ModelRangeWarning` and `ConvergenceError`, exported from the
@@ -88,9 +98,15 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
 
 ### Known issues
 
-- No model introduced in H1 has a verified published worked example yet, so all of them
-  are at maturity N0 even though they meet the oracle requirement of N2 (see the model
-  cards and `docs/references.md`).
+- Maturity after H1 (model cards): N2 for `core.pulp`, `core.psd.interpolation`,
+  `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix` and
+  `core.stream.water`. `core.stream.split` stays at N0 (no published worked example).
+  `core.size_series` and `conversions.units` stay at N0 pending the owner's decision on
+  whether reference tables (NIST SP 811, Napier-Munn Table A3.1) count as N1.
+- Wills & Napier-Munn (2006) contains printed values inconsistent with its own
+  equations (Example 3.2, stream 2: 1.82 t/h where Eq. 3.8 gives 2.95 t/h) or rounded
+  from rounded intermediates; the reference tests assert the first-principles values
+  and say so.
 
 ## [0.1.0] - 2026-10-27
 
