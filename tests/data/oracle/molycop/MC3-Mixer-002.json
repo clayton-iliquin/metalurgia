@@ -4,7 +4,7 @@
   "tool_version": "3.0",
   "source_file": "Utilities/Utilities_Mixer.xlsx",
   "extracted_on": "2026-10-27",
-  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
   "model_id": "core.stream.mix",
   "description": "Mixer, edited inputs: 500 t/h at 40 % solids mixed with 120 t/h at 72 % solids",
   "inputs": {
@@ -141,7 +141,7 @@
     "psd_abs_pct": 1e-09,
     "p80_rel": 1e-06
   },
-  "notes": "Explicit calculation. Moly-Cop reports a D80 of 0 when no pair of sieves strictly brackets 80 % (e.g. a sieve at exactly 80 % passing); the library returns that sieve size (core.psd.interpolation model card). The workbook has one ore density for all streams.",
+  "notes": "Explicit calculation. Moly-Cop reports a D80 of 0 when no pair of sieves strictly brackets 80 % (e.g. a sieve at exactly 80 % passing); the library returns that sieve size (core.psd.interpolation model card). The workbook has one ore density for all streams. Edited cells: Data_File!G14=500, H14=120, G20=40, H20=72.",
   "source_cells": {
     "inputs": {
       "solids_density_tm3": "Data_File!E10",

@@ -4,7 +4,7 @@
   "tool_version": "3.0",
   "source_file": "Utilities/Utilities_Size Distribution.xlsx",
   "extracted_on": "2026-10-27",
-  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
   "model_id": "core.psd.interpolation",
   "description": "Sieving test with 20 screens, edited weights: coarse sample whose D80 lies between the two coarsest loaded sieves",
   "inputs": {
@@ -85,7 +85,7 @@
     "psd_abs_pct": 1e-09,
     "p80_rel": 1e-06
   },
-  "notes": "Explicit calculation. retained_g[0] is the material on the coarsest sieve (class 0); the pan weight is the sample weight minus the sum of the sieves. Moly-Cop interpolates D80 and D50 log-log between the bracketing sieves.",
+  "notes": "Explicit calculation. retained_g[0] is the material on the coarsest sieve (class 0); the pan weight is the sample weight minus the sum of the sieves. Moly-Cop interpolates D80 and D50 log-log between the bracketing sieves. Edited cells: Sieving Test_20 Screens!H7=600, F15=150, F16=10.",
   "source_cells": {
     "inputs": {
       "sample_g": "Sieving Test_20 Screens!H7",

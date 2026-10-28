@@ -4,7 +4,7 @@
   "tool_version": "3.0",
   "source_file": "Utilities/Utilities_Size Distribution GGS-RR.xlsx",
   "extracted_on": "2026-10-27",
-  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
   "model_id": "core.psd.rosin_rammler",
   "description": "Rosin-Rammler fit of the 25-screen sieving test, edited weights (finer sample)",
   "inputs": {
@@ -99,7 +99,7 @@
   "tolerances": {
     "rel": 1e-06
   },
-  "notes": "Linear regression in log10 space (Excel SLOPE and INTERCEPT). Moly-Cop pairs the cumulative passing at sieve i with the geometric mean of sieves i-1 and i (the coarsest sieve with itself); the library pairs it with sieve i. The oracle test rebuilds the Moly-Cop pairing to compare the regression itself. The fitted P80/P50 are interpolated log-log on the fitted column at the sieve sizes. RR: points at 100 % passing (0 % retained) are left out, as in the workbook.",
+  "notes": "Linear regression in log10 space (Excel SLOPE and INTERCEPT). Moly-Cop pairs the cumulative passing at sieve i with the geometric mean of sieves i-1 and i (the coarsest sieve with itself); the library pairs it with sieve i. The oracle test rebuilds the Moly-Cop pairing to compare the regression itself. The fitted P80/P50 are interpolated log-log on the fitted column at the sieve sizes. RR: points at 100 % passing (0 % retained) are left out, as in the workbook. Edited cells: Sieving Test_25 Screens!F19=150, F20=200, F21=300.",
   "source_cells": {
     "inputs": {
       "sizes_um": "Sieving Test_25 Screens!E15:E39",

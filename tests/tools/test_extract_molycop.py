@@ -97,6 +97,11 @@ class TestExtractCase:
         for group in ("inputs", "expected"):
             assert all(type(v) is float for v in case[group].values())
 
+    def test_edited_copy_and_note(self, workbook: Path) -> None:
+        case = tool.extract_case(workbook, _spec(notes="Base."), edited_copy=True, note="K6=2.8.")
+        assert case["extraction"] == tool.EXTRACTION_EDITED
+        assert case["notes"] == "Base. K6=2.8."
+
     def test_overrides(self, workbook: Path) -> None:
         case = tool.extract_case(workbook, _spec(), case_id="MC3-Test-002", description="d")
         assert (case["id"], case["description"]) == ("MC3-Test-002", "d")

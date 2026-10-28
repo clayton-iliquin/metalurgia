@@ -12,6 +12,7 @@ Usage::
 
     python tools/oracle/extract_molycop.py WORKBOOK SPEC [-o OUT] [--id ID]
         [--description TEXT] [--extracted-on YYYY-MM-DD]
+        [--edited-copy] [--note TEXT]
 
 ``WORKBOOK`` is the path to the Moly-Cop workbook (it stays outside the repository);
 ``SPEC`` is a JSON file in ``tools/oracle/specs/``. The case is written to ``OUT``, or
@@ -47,6 +48,8 @@ from typing import Any
 TOOL = "Moly-Cop Tools"
 TOOL_VERSION = "3.0"
 EXTRACTION = "openpyxl data_only (valores cacheados de la planilla)"
+# Cases generated from an edited copy (docs/dev/oraculos.md, section 3).
+EXTRACTION_EDITED = "Excel recalculation (COM) of an edited copy, then openpyxl data_only"
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_OUT_DIR = REPO_ROOT / "tests" / "data" / "oracle" / "molycop"
 
@@ -221,6 +224,8 @@ def extract_case(
     case_id: str | None = None,
     description: str | None = None,
     extracted_on: dt.date | None = None,
+    edited_copy: bool = False,
+    note: str | None = None,
 ) -> dict[str, Any]:
     """Build an oracle case (ROADMAP 6.3 format) from a workbook and a spec.
 
@@ -230,6 +235,9 @@ def extract_case(
         case_id: Overrides ``spec["id"]`` (use it for new cases from edited inputs).
         description: Overrides ``spec["description"]``.
         extracted_on: Extraction date; defaults to today.
+        edited_copy: The workbook is a copy whose inputs were edited and recalculated in
+            Excel; recorded in the ``extraction`` field.
+        note: Text appended to the spec notes (e.g. the edited cells and their values).
 
     Returns:
         The case as a JSON-serialisable dictionary.
@@ -269,13 +277,13 @@ def extract_case(
         "tool_version": TOOL_VERSION,
         "source_file": spec["source_file"],
         "extracted_on": (extracted_on or dt.date.today()).isoformat(),
-        "extraction": EXTRACTION,
+        "extraction": EXTRACTION_EDITED if edited_copy else EXTRACTION,
         "model_id": spec["model_id"],
         "description": description if description is not None else spec.get("description", ""),
         "inputs": values["inputs"],
         "expected": values["expected"],
         "tolerances": dict(spec["tolerances"]),
-        "notes": spec.get("notes", ""),
+        "notes": " ".join(part for part in (spec.get("notes", ""), note) if part),
         "source_cells": source_cells,
     }
 
@@ -296,6 +304,12 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--id", dest="case_id", help="case id (overrides the spec id)")
     parser.add_argument("--description", help="case description (overrides the spec)")
     parser.add_argument(
+        "--edited-copy",
+        action="store_true",
+        help="the workbook is an edited copy recalculated in Excel (recorded in 'extraction')",
+    )
+    parser.add_argument("--note", help="text appended to the notes (e.g. the edited cells)")
+    parser.add_argument(
         "--extracted-on",
         type=dt.date.fromisoformat,
         help="extraction date YYYY-MM-DD (default: today)",
@@ -314,6 +328,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             case_id=args.case_id,
             description=args.description,
             extracted_on=args.extracted_on,
+            edited_copy=args.edited_copy,
+            note=args.note,
         )
     except (ExtractionError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)

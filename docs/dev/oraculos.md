@@ -66,7 +66,7 @@ python tools/oracle/extract_molycop.py \
 ```
 
 Opciones: `-o RUTA` (por defecto `tests/data/oracle/molycop/<id>.json`), `--id`,
-`--description` y `--extracted-on AAAA-MM-DD`. El JSON resultante agrega el campo
+`--description`, `--extracted-on AAAA-MM-DD`, `--edited-copy` y `--note` (ver sección 3). El JSON resultante agrega el campo
 opcional `source_cells` (ROADMAP 6.3). En Moly-Cop registra la hoja!celda de cada valor.
 
 ### 3. Casos nuevos
@@ -77,8 +77,11 @@ Para generar otro caso con la misma planilla:
    incluir al menos un caso cerca de los bordes del rango del modelo (requisito de N2).
 2. Recalcular y guardar en Excel. openpyxl no recalcula: sin este paso, los valores
    cacheados serían los anteriores o estarían vacíos.
-3. Extraer con el mismo spec y un id nuevo:
-   `--id MC3-Slurries-Intensive-002 --description "…"`.
+3. Extraer con el mismo spec y un id nuevo, marcando la copia editada y anotando las
+   celdas cambiadas:
+   `--id MC3-Slurries-Intensive-002 --description "…" --edited-copy --note "Edited cells: Intensive Properties!K6=4.6, E12=1.02."`.
+   `--edited-copy` deja en `extraction` que el caso viene de un recálculo en Excel de una
+   copia editada; `--note` agrega el texto a las notas del spec.
 4. Revisar el JSON (entradas coherentes con lo que se cambió) y versionarlo junto con el
    test que lo usa.
 

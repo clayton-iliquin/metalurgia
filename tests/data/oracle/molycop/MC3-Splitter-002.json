@@ -4,7 +4,7 @@
   "tool_version": "3.0",
   "source_file": "Utilities/Utilities_Flow Splitter.xlsx",
   "extracted_on": "2026-10-27",
-  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
   "model_id": "core.stream.split",
   "description": "Flow splitter, edited input: 5 % of the feed to output 1",
   "inputs": {
@@ -144,7 +144,7 @@
     "psd_abs_pct": 1e-09,
     "p80_rel": 1e-06
   },
-  "notes": "Explicit calculation. For an empty output Moly-Cop reports pulp density and volume percent as 0 and copies the feed size distribution; the library reports water density (1 t/m3), 0 % and no size distribution.",
+  "notes": "Explicit calculation. For an empty output Moly-Cop reports pulp density and volume percent as 0 and copies the feed size distribution; the library reports water density (1 t/m3), 0 % and no size distribution. Edited cells: Data_File!F10=0.05.",
   "source_cells": {
     "inputs": {
       "fraction_to_output1": "Data_File!F10",
