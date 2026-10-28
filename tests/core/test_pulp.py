@@ -82,16 +82,19 @@ class TestInvariants:
 
 @pytest.mark.reference
 class TestReference:
-    """Definition-based check, NOT a published worked example.
+    """Published worked examples, plus one check built from the definitions.
 
-    No published worked example could be verified for H1. The candidate, Wills & Finch
-    (2016), Example 3.5 (two slurry streams given by volumetric flow and % solids), was
-    only found paraphrased in a secondary web source without the book's printed answer,
-    so it is not used (see docs/references.md, WILLS2016, pending verification). The
-    expected values are built from the definitions of pulp density (total mass / total
-    volume), percent solids (solids mass / pulp mass), volume percent (solids volume /
-    pulp volume) and concentration (solids mass / pulp volume), in exact rational
-    arithmetic, independently of the harmonic-mean formulas of the module.
+    Sources (docs/references.md): WILLS2006 = Wills, B.A., Napier-Munn, T.J. (2006),
+    *Wills' Mineral Processing Technology*, 7th ed., Butterworth-Heinemann; NAPIER1996 =
+    Napier-Munn, T.J. et al. (1996), *Mineral Comminution Circuits*, JKMRC. Tolerances
+    are half a unit of the last printed digit (ROADMAP 6.4) unless a test says otherwise.
+    Where the book's printed figure is inconsistent with its own equation or rounding,
+    the test asserts the first-principles value and the docstring says why. Densities
+    printed in kg/m³ are entered in t/m³ (divided by 1000).
+
+    The definition-based tests at the end build the expected values in exact rational
+    arithmetic from the definitions of pulp density, percent solids, volume percent and
+    concentration, independently of the formulas of the module.
     """
 
     # 1000 t of dry solids of density 3.2 t/m³ mixed with 600 m³ (= 600 t) of water.
@@ -109,6 +112,186 @@ class TestReference:
             "vol_pct": float(100 * solids_m3 / pulp_m3),  # 34.2465… %
             "gpl": float(1000 * self.SOLIDS_T / pulp_m3),  # 1095.89… g/L
         }
+
+    @staticmethod
+    def _stream(
+        *,
+        solids_tph: float,
+        solids_density_tm3: float,
+        water_m3h: float | None = None,
+        solids_pct: float | None = None,
+    ) -> Stream:
+        """A one-class stream: the size distribution plays no role in these examples."""
+        return Stream.from_retained(
+            size_series=SizeSeries(sizes_um=[1.0]),
+            retained=[1.0, 0.0],
+            solids_tph=solids_tph,
+            solids_density_tm3=solids_density_tm3,
+            water_m3h=water_m3h,
+            solids_pct=solids_pct,
+        )
+
+    def test_wills2006_example_3_1(self) -> None:
+        """WILLS2006, Example 3.1, pp. 52-53: density can of 1 L filled in 7 s, pulp at
+        1400 kg/m³, quartz at 2650 kg/m³.
+
+        Printed: 45.9 % solids, 0.51 m³/h, 330.5 kg/h of quartz. The exact mass flow is
+        330.39 kg/h; the printed 330.5 multiplies the unrounded flow by the rounded 45.9 %,
+        so the test asserts 330.39 with a tolerance (0.15 kg/h) that also covers it.
+        """
+        pct = solids_pct_from_pulp_density(pulp_density_tm3=1.4, solids_density_tm3=2.65)
+        assert pct == pytest.approx(45.9, abs=0.05)
+        pulp_m3h = 1e-3 / 7.0 * 3600.0  # 1 L in 7 s
+        assert pulp_m3h == pytest.approx(0.51, abs=0.005)
+        solids_kgh = 1000.0 * pulp_m3h * 1.4 * pct / 100.0
+        assert solids_kgh == pytest.approx(330.39, abs=0.15)
+        stream = self._stream(
+            solids_tph=solids_kgh / 1000.0, solids_density_tm3=2.65, solids_pct=pct
+        )
+        assert stream.pulp_m3h == pytest.approx(pulp_m3h, rel=1e-12)
+        assert stream.pulp_density_tm3 == pytest.approx(1.4, rel=1e-12)
+
+    def test_wills2006_example_3_2(self) -> None:
+        """WILLS2006, Example 3.2, p. 53: two streams of 5.0 m³/h at 40 % and 3.4 m³/h at
+        55 % solids, solids at 3000 kg/m³.
+
+        Printed: 1364 and 1579 kg/m³, 2.73 t/h for stream 1, 1.82 t/h for stream 2 and
+        4.55 t/h in total. The stream-2 figure is inconsistent with the book's own Eq. 3.8
+        (3.4 × 3000 × (1579 − 1000) / 2000 = 2953 kg/h), so the test asserts 2.95 t/h, and
+        the total is not checked.
+        """
+        rho_1 = pulp_density_tm3(solids_pct=40, solids_density_tm3=3.0)
+        rho_2 = pulp_density_tm3(solids_pct=55, solids_density_tm3=3.0)
+        assert rho_1 == pytest.approx(1.364, abs=0.0005)
+        assert rho_2 == pytest.approx(1.579, abs=0.0005)
+        assert 5.0 * rho_1 * 0.40 == pytest.approx(2.73, abs=0.005)
+        assert 3.4 * rho_2 * 0.55 == pytest.approx(2.95, abs=0.005)
+
+    def test_wills2006_example_3_3(self) -> None:
+        """WILLS2006, Example 3.3, p. 53: 500 t/h of solids (2700 kg/m³) at 40 % solids,
+        5 min conditioning.
+
+        Printed: 185.2 m³/h of solids, 750 t/h of water, 935.2 m³/h of pulp, a 77.9 m³
+        tank. The book's sum line shows "750 + 182.2"; the addend is a typo for 185.2 (the
+        printed total 935.2 is right).
+        """
+        stream = self._stream(solids_tph=500, solids_density_tm3=2.7, solids_pct=40)
+        assert stream.dilution_ratio == pytest.approx(1.5, rel=1e-12)
+        assert stream.solids_m3h == pytest.approx(185.2, abs=0.05)
+        assert stream.water_m3h == pytest.approx(750, abs=0.5)
+        assert stream.pulp_m3h == pytest.approx(935.2, abs=0.05)
+        assert stream.pulp_m3h * 5 / 60 == pytest.approx(77.9, abs=0.05)
+
+    def test_wills2006_example_3_7(self) -> None:
+        """WILLS2006, Example 3.7 (second part), p. 68: 49.4 t/h of solids (2900 kg/m³)
+        at 35 % solids.
+
+        Printed: 17.0 m³/h of solids, 91.7 m³/h of water, 108.7 m³/h of pulp. The pulp
+        figure is the sum of the two rounded terms (exact 108.78), so its tolerance is
+        0.1 m³/h.
+        """
+        stream = self._stream(solids_tph=49.4, solids_density_tm3=2.9, solids_pct=35)
+        assert stream.solids_m3h == pytest.approx(17.0, abs=0.05)
+        assert stream.water_m3h == pytest.approx(91.7, abs=0.05)
+        assert stream.pulp_m3h == pytest.approx(108.7, abs=0.1)
+
+    def test_wills2006_example_3_8(self) -> None:
+        """WILLS2006, Example 3.8, p. 69: dilution ratios at 30, 50 and 15 % solids.
+
+        Printed: 2.33, 1.00 and 5.67 (Eq. 3.11).
+        """
+        for pct, printed in ((30, 2.33), (50, 1.00), (15, 5.67)):
+            assert dilution_ratio(solids_pct=pct) == pytest.approx(printed, abs=0.005)
+            stream = self._stream(solids_tph=20, solids_density_tm3=2.7, solids_pct=pct)
+            assert stream.dilution_ratio == pytest.approx(printed, abs=0.005)
+
+    def test_wills2006_example_3_9(self) -> None:
+        """WILLS2006, Example 3.9, p. 69: quartz (2650 kg/m³); pulp densities 1130 (feed),
+        1280 (underflow) and 1040 kg/m³ (overflow); a 2 L underflow sample taken in 3.1 s.
+
+        Printed: 18.5, 35.1 and 6.2 % solids; dilution ratios 4.4, 1.8 and 15.1;
+        underflow 2.32 m³/h carrying 1.04 t/h of solids. The overflow ratio follows from
+        the rounded 6.2 % (exact 15.19), so the test asserts 15.19 with a tolerance of 0.1
+        that also covers the printed 15.1.
+        """
+        densities = {"feed": 1.130, "underflow": 1.280, "overflow": 1.040}
+        pct = {
+            name: solids_pct_from_pulp_density(pulp_density_tm3=rho, solids_density_tm3=2.65)
+            for name, rho in densities.items()
+        }
+        assert pct["feed"] == pytest.approx(18.5, abs=0.05)
+        assert pct["underflow"] == pytest.approx(35.1, abs=0.05)
+        assert pct["overflow"] == pytest.approx(6.2, abs=0.05)
+        assert dilution_ratio(solids_pct=pct["feed"]) == pytest.approx(4.4, abs=0.05)
+        assert dilution_ratio(solids_pct=pct["underflow"]) == pytest.approx(1.8, abs=0.05)
+        assert dilution_ratio(solids_pct=pct["overflow"]) == pytest.approx(15.19, abs=0.1)
+        underflow_m3h = 2e-3 / 3.1 * 3600.0
+        assert underflow_m3h == pytest.approx(2.32, abs=0.005)
+        solids_tph = underflow_m3h * 1.280 * pct["underflow"] / 100.0
+        assert solids_tph == pytest.approx(1.04, abs=0.005)
+        stream = self._stream(
+            solids_tph=solids_tph, solids_density_tm3=2.65, solids_pct=pct["underflow"]
+        )
+        assert stream.pulp_m3h == pytest.approx(underflow_m3h, rel=1e-12)
+
+    def test_wills2006_chapter_9_page_215(self) -> None:
+        """WILLS2006, chapter 9, text example on p. 215 (leading to Table 9.1): quartz
+        (2700 kg/m³); pulp densities 1670 (feed), 1890 (underflow), 1460 kg/m³ (overflow).
+
+        Printed: 63.7 % feed solids; dilution ratios 0.57, 0.34 and 1.00; underflow mass
+        split 0.652 from the water balance. The split uses the two-decimal ratios; the
+        unrounded ratios give 0.649, so the test asserts 0.649 with a tolerance (0.004)
+        that also covers the printed 0.652.
+        """
+        ratios = {}
+        for name, rho, printed in (
+            ("feed", 1.670, 0.57),
+            ("underflow", 1.890, 0.34),
+            ("overflow", 1.460, 1.00),
+        ):
+            pct = solids_pct_from_pulp_density(pulp_density_tm3=rho, solids_density_tm3=2.7)
+            if name == "feed":
+                assert pct == pytest.approx(63.7, abs=0.05)
+            ratios[name] = self._stream(
+                solids_tph=1.0, solids_density_tm3=2.7, solids_pct=pct
+            ).dilution_ratio
+            assert ratios[name] == pytest.approx(printed, abs=0.005)
+        # Water balance F·Rf = U·Ru + (F − U)·Ro  =>  U/F = (Ro − Rf) / (Ro − Ru).
+        split = (ratios["overflow"] - ratios["feed"]) / (ratios["overflow"] - ratios["underflow"])
+        assert split == pytest.approx(0.649, abs=0.004)
+
+    def test_wills2006_chapter_9_page_218(self) -> None:
+        """WILLS2006, chapter 9, cyclone-sizing text example on p. 218: 201.5 t/h of new
+        feed, 300 % circulating load, ore of specific gravity 3.7, cyclone feed at 50 %
+        solids.
+
+        Printed: 806 t/h to the cyclones, slurry density 1.574 kg/L, 1024 m³/h, 21.3 %
+        solids by volume.
+        """
+        feed_tph = 201.5 * (1 + 300 / 100)
+        assert feed_tph == pytest.approx(806, abs=0.5)
+        assert pulp_density_tm3(solids_pct=50, solids_density_tm3=3.7) == pytest.approx(
+            1.574, abs=0.0005
+        )
+        assert solids_vol_pct(solids_pct=50, solids_density_tm3=3.7) == pytest.approx(
+            21.3, abs=0.05
+        )
+        stream = self._stream(solids_tph=feed_tph, solids_density_tm3=3.7, solids_pct=50)
+        assert stream.pulp_m3h == pytest.approx(1024, abs=0.5)
+        assert stream.solids_vol_pct == pytest.approx(21.3, abs=0.05)
+
+    def test_napier1996_table_5_5(self) -> None:
+        """NAPIER1996, Table 5.5, p. 126: cyclone streams (solids and water in t/h).
+
+        Printed: feed of 340 t/h at 49 % solids carries 354 t/h of water; balanced feed
+        340/298, overflow 142/195 and underflow 198/103 t/h (solids/water) give 53.3, 42.1
+        and 65.8 % solids. The solids density does not enter these figures (2.7 is used).
+        """
+        measured = self._stream(solids_tph=340, solids_density_tm3=2.7, solids_pct=49)
+        assert measured.water_m3h == pytest.approx(354, abs=0.5)
+        for solids, water, printed in ((340, 298, 53.3), (142, 195, 42.1), (198, 103, 65.8)):
+            stream = self._stream(solids_tph=solids, solids_density_tm3=2.7, water_m3h=water)
+            assert stream.solids_pct == pytest.approx(printed, abs=0.05)
 
     def test_density_from_definition(self) -> None:
         e = self._expected()

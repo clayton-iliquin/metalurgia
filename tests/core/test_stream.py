@@ -188,7 +188,8 @@ class TestInvariants:
 
 @pytest.mark.reference
 class TestReference:
-    """Hand-computed cases from the definitions (decision 007), NOT published examples."""
+    """A published worked example (WILLS2006, Example 3.4) and hand-computed cases from
+    the definitions (decision 007)."""
 
     def test_feed_properties(self) -> None:
         feed = _feed()
@@ -200,6 +201,36 @@ class TestReference:
         assert feed.assay("Cu") == pytest.approx(1.06)
         assert feed.metal_tph("Cu") == pytest.approx(1.06)
         assert feed.solids_concentration_gpl == pytest.approx(1000 * 100 / (100 / 2.7 + 50))
+
+    def test_wills2006_example_3_4(self) -> None:
+        """WILLS2006 (Wills & Napier-Munn, 7th ed., 2006), Example 3.4, pp. 53-54: 2.73 t/h
+        of solids at 40 % mixed with 1.82 t/h at 55 % (inputs exactly as printed in the
+        example; the 1.82 t/h carried over from Example 3.2 is itself inconsistent with
+        that example, see tests/core/test_pulp.py).
+
+        Printed: 4.10 and 1.49 t/h of water, 10.14 t/h of slurry, 44.9 % solids. The
+        exact water of stream 1 is 4.095, a half-way case for the printed 4.10, so its
+        tolerance is 0.006. The printed 10.14 t/h of slurry adds the rounded terms (exact
+        10.134), so that check asserts 10.134 within 0.01, which covers 10.14.
+        """
+        series = SizeSeries(sizes_um=[1.0])
+
+        def stream(solids_tph: float, pct: float) -> Stream:
+            return Stream.from_retained(
+                size_series=series,
+                retained=[1, 0],
+                solids_tph=solids_tph,
+                solids_pct=pct,
+                solids_density_tm3=3.0,
+            )
+
+        one, two = stream(2.73, 40), stream(1.82, 55)
+        assert one.water_m3h == pytest.approx(4.10, abs=0.006)
+        assert two.water_m3h == pytest.approx(1.49, abs=0.005)
+        mixed = mix(streams=[one, two])
+        assert mixed.pulp_tph == pytest.approx(10.134, abs=0.01)  # printed 10.14
+        assert mixed.total_solids_tph == pytest.approx(4.55, abs=0.005)
+        assert mixed.solids_pct == pytest.approx(44.9, abs=0.05)
 
     def test_mixing_densities_conserves_solids_volume(self) -> None:
         # 100 t/h of 2.7 t/m³ (37.04 m³/h) + 50 t/h of 4.5 t/m³ (11.11 m³/h):
