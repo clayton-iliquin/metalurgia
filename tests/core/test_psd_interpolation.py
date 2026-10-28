@@ -124,14 +124,61 @@ class TestInvariants:
 
 @pytest.mark.reference
 class TestReference:
-    """Definition-based checks of the three interpolation formulas, NOT a worked example.
+    """Published examples (NAPIER1996 Table 4.1, WILLS2006 Table 4.3) and checks of the
+    three interpolation formulas written from the formulas themselves.
 
-    No published worked example of P80 interpolation could be verified for H1 (see the
-    model card). Each expected value is written from the interpolation formula itself.
+    Sources (docs/references.md): NAPIER1996 = Napier-Munn, T.J. et al. (1996),
+    *Mineral Comminution Circuits*, JKMRC; WILLS2006 = Wills, B.A., Napier-Munn, T.J.
+    (2006), *Wills' Mineral Processing Technology*, 7th ed. Tolerances are half a unit of
+    the last printed digit (ROADMAP 6.4).
     """
 
     SIZES = [850, 1180, 1700, 2360]
     PASSING = [55.0, 64.0, 87.0, 99.0]
+
+    def test_napier1996_table_4_1_f80_p80(self) -> None:
+        """NAPIER1996, Table 4.1 (Bond ball-mill grindability test), p. 62.
+
+        Printed: feed F80 = 2540 µm (to the nearest 10 µm, hence ±5) and product
+        P80 = 57 µm (±0.5). The book does not state its interpolation method; the default
+        log-log interpolation reproduces both (linear does too; semi-log misses F80).
+        """
+        feed = Stream.from_passing(
+            size_series=SizeSeries(sizes_um=[3350, 2800, 2360, 1700, 850, 425, 212, 150, 75]),
+            passing_pct=[100.00, 89.50, 73.41, 51.10, 28.57, 19.53, 13.64, 11.30, 7.40],
+            solids_tph=1.0,
+            water_m3h=0.0,
+            solids_density_tm3=2.7,
+        )
+        product = Stream.from_passing(
+            size_series=SizeSeries(sizes_um=[75, 63, 53, 38]),
+            passing_pct=[100.00, 88.10, 75.09, 56.69],
+            solids_tph=1.0,
+            water_m3h=0.0,
+            solids_density_tm3=2.7,
+        )
+        assert feed.p80_um == pytest.approx(2540, abs=5)
+        assert product.p80_um == pytest.approx(57, abs=0.5)
+
+    def test_wills2006_table_4_3_sieve_test(self) -> None:
+        """WILLS2006, Table 4.3 (results of a typical sieve test), p. 94.
+
+        Masses retained (g) on 250, 180, 125, 90, 63 and 45 µm and in the pan. Printed
+        weight % and cumulative % undersize to one decimal (±0.05). The first two rows are
+        left out: the book prints 0.1 % on +250 µm (0.02 g of 44.54 g is 0.045 %) and
+        offsets it in the next row, so they do not follow from the masses by rounding.
+        """
+        stream = Stream.from_retained(
+            size_series=SizeSeries(sizes_um=[250, 180, 125, 90, 63, 45]),
+            retained=[0.02, 1.32, 4.23, 9.44, 13.10, 11.56, 4.87],
+            solids_tph=1.0,
+            water_m3h=0.0,
+            solids_density_tm3=2.7,
+        )
+        weight_pct = (100 * stream.retained_frac).tolist()
+        assert weight_pct[2:] == pytest.approx([9.5, 21.2, 29.4, 26.0, 10.9], abs=0.05)
+        passing = stream.passing_pct.tolist()
+        assert passing[1:] == pytest.approx([97.0, 87.5, 66.3, 36.9, 10.9], abs=0.05)
 
     def test_semilog(self) -> None:
         log_d80 = math.log(1180) + (80 - 64) / (87 - 64) * (math.log(1700) - math.log(1180))
