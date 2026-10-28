@@ -232,6 +232,43 @@ class TestReference:
         assert mixed.total_solids_tph == pytest.approx(4.55, abs=0.005)
         assert mixed.solids_pct == pytest.approx(44.9, abs=0.05)
 
+    @pytest.mark.parametrize(
+        ("solids_tph", "rho_s", "pct", "water", "pulp_m3h", "pulp_tol", "where"),
+        [
+            # WILLS2006, Example 3.3, p. 53: 750 t/h of water, 935.2 m³/h of pulp.
+            (500.0, 2.7, 40.0, 750.0, 935.2, 0.05, "Ex. 3.3"),
+            # WILLS2006, Example 3.7, p. 68: 91.7 m³/h of water, 108.7 m³/h of pulp (the
+            # printed pulp adds rounded terms; exact 108.78, hence 0.1).
+            (49.4, 2.9, 35.0, 91.7, 108.7, 0.1, "Ex. 3.7"),
+        ],
+    )
+    def test_wills2006_water_to_reach_percent_solids(
+        self,
+        solids_tph: float,
+        rho_s: float,
+        pct: float,
+        water: float,
+        pulp_m3h: float,
+        pulp_tol: float,
+        where: str,
+    ) -> None:
+        """WILLS2006 (Wills & Napier-Munn, 7th ed., 2006), Examples 3.3 (p. 53) and 3.7
+        (p. 68): water needed to bring dry solids to a percent solids, via
+        ``with_solids_pct`` (model ``core.stream.water``). Water tolerance: half a unit of
+        the printed digit (750 → 0.5, 91.7 → 0.05).
+        """
+        dry = Stream(
+            size_series=SizeSeries(sizes_um=[1.0]),
+            solids_tph=[solids_tph, 0],
+            water_m3h=0.0,
+            solids_density_tm3=rho_s,
+        )
+        wet = dry.with_solids_pct(solids_pct=pct)
+        water_tol = 0.5 if water >= 100 else 0.05
+        assert wet.water_m3h == pytest.approx(water, abs=water_tol), where
+        assert wet.pulp_m3h == pytest.approx(pulp_m3h, abs=pulp_tol), where
+        assert dry.add_water(water_m3h=wet.water_m3h) == wet
+
     def test_mixing_densities_conserves_solids_volume(self) -> None:
         # 100 t/h of 2.7 t/m³ (37.04 m³/h) + 50 t/h of 4.5 t/m³ (11.11 m³/h):
         # 150 t/h in 48.15 m³/h of solids, i.e. 3.115 t/m³.
