@@ -24,12 +24,12 @@ H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
 H1: entregables completos; pendiente la revisión con el responsable. Con ejemplos
 publicados verificados (WILLS2006, NAPIER1996) quedan en N2 `core.pulp`,
 `core.psd.interpolation`, `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`,
-`core.stream.mix` y `core.stream.water`. `core.stream.split` queda en N0 (oráculo de N2
-cumplido, sin ejemplo publicado; la Tabla 5.5 de NAPIER1996 se descartó por circular):
-es el único modelo que cumple el requisito de oráculo de N2 sin llegar a N2, y **requiere la aceptación del
-responsable**. `core.size_series` y `conversions.units` quedan en N1: sus
-tablas de referencia cuentan para N1 (registro 009), pero tienen menos de tres casos de
-oráculo. Ver fichas en `docs/models/`.
+`core.stream.mix` y `core.stream.water`, y también `core.size_series` y
+`conversions.units` (sus tablas de referencia cuentan para N1, registro 009).
+`core.stream.split` queda en N0 (oráculo de N2 cumplido, sin ejemplo publicado; la Tabla
+5.5 de NAPIER1996 se descartó por circular). **Decisión del responsable:** H1 se cierra
+con `core.stream.split` en N0, y se revalida en H2
+([registro 010](docs/decisions/010-split-n0-en-h1.md)). Ver fichas en `docs/models/`.
 
 ---
 
@@ -376,7 +376,8 @@ la ficha o se corrige el modelo.
 | `metalurgia.conversions`: mallas, pulgadas, psi | Referencia | MC `Utilities_Conv. Factors` |
 | Capa `docs` sobre las guías: ejecutar los ejemplos de `docs/en/*.md` y `docs/es/*.md` (`--doctest-glob` o equivalente) | Documentación: los ejemplos de las guías corren y dan lo que dicen | — |
 
-**Salida:** núcleo en N2 donde hay oráculo.
+**Salida:** núcleo en N2 donde hay oráculo, salvo `core.stream.split`, que cierra H1 en
+N0 por decisión del responsable y se revalida en H2 (registro 010).
 
 ### H2 — Clasificación (iteración 2)
 
@@ -390,6 +391,10 @@ la ficha o se corrige el modelo.
 | Hidrociclón Nageswararao (JK 200/201) | Nageswararao (1978); JKSM6 M200.x | JKSimMet |
 | Hidrociclón Plitt | Plitt (1976) | MC `CycloSim_Single` |
 | Procedimiento de oráculo JKSimMet (`docs/dev/oraculo-jksimmet.md`) | — | — |
+| Revalidar `core.stream.split` (N0 desde H1) con curvas de partición publicadas | Wills & Napier-Munn (2006), cap. 9, Tabla 9.1; King (2001), Ej. 4.5 | MC `CycloSim_Single` |
+
+**Criterio de entrada:** `core.stream.split` debe llegar a N1 como mínimo antes de
+validar los modelos de clasificación que lo usan (registro 010).
 
 **Salida:** ambos ciclones en N2.
 
@@ -505,6 +510,7 @@ detalles de la API antigua se descartan.
 | D7 | Diseño de `SizeSeries` y `Stream` (datos, inmutabilidad, operaciones, serialización, igualdad) | Ver registro | H1 | Aceptada — [007](docs/decisions/007-diseno-stream.md) |
 | D8 | Método de ajuste de Rosin-Rammler y Gaudin-Schuhmann | Linealizado por defecto (Moly-Cop); no lineal opcional (NAPIER1996, Tabla A3.2) | H1 | Aceptada — [008](docs/decisions/008-metodo-ajuste-psd.md) |
 | D9 | Tablas publicadas como referencia de modelos de definición | Cuentan para N1 (NIST SP 811, Napier-Munn Tabla A3.1) | H1 | Aceptada — [009](docs/decisions/009-tablas-como-referencia.md) |
+| D10 | `core.stream.split` al cierre de H1 | Cierra en N0; se revalida en H2 | H1 | Aceptada (responsable) — [010](docs/decisions/010-split-n0-en-h1.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

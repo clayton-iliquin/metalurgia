@@ -35,6 +35,9 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
   (2006, 7th ed.) Examples 3.1–3.4 and 3.7–3.9, Table 4.3 and the chapter 9 examples on
   pp. 215 and 218; Napier-Munn et al. (1996) Tables 4.1, 5.5, A3.1 and A3.2. Sources
   registered in `docs/references.md` (`WILLS2006`, `NAPIER1996` verified; `KING2001`).
+- H1: Moly-Cop cases from edited copies for the sieve series (`MC3-StdSieve-002`,
+  `-003`) and the unit conversions (`MC3-ConvFactors-*-002`, `-003`); published tables
+  count as N1 references for definitional models (decision record 009).
 - H1: `core.pulp.dilution_ratio` and `Stream.dilution_ratio` (water mass per unit mass
   of solids).
 - H1: `method="nonlinear"` in `fit_rosin_rammler`, `fit_gaudin_schuhmann` and
@@ -99,11 +102,10 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
 ### Known issues
 
 - Maturity after H1 (model cards): N2 for `core.pulp`, `core.psd.interpolation`,
-  `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix` and
-  `core.stream.water`. `core.stream.split` stays at N0 (no published worked example).
-  `core.size_series` and `conversions.units` are at N1: published reference tables
-  count as N1 for definitional models (decision record 009), and they have fewer than
-  three oracle cases.
+  `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix`,
+  `core.stream.water`, `core.size_series` and `conversions.units`. `core.stream.split`
+  stays at N0 (no published worked example); the owner accepted this for H1 and it is
+  revalidated in H2 (decision record 010).
 - Wills & Napier-Munn (2006) contains printed values inconsistent with its own
   equations (Example 3.2, stream 2: 1.82 t/h where Eq. 3.8 gives 2.95 t/h) or rounded
   from rounded intermediates; the reference tests assert the first-principles values
