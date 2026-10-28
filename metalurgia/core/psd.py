@@ -191,6 +191,11 @@ def gaudin_schuhmann_passing_pct(
 
 
 def _sizes(size_um: Any) -> NDArray[np.float64]:
+    if any(
+        isinstance(v, (bool, np.bool_, str, bytes))
+        for v in np.ravel(np.asarray(size_um, dtype=object))
+    ):
+        raise ValueError("size_um must be a number or a sequence of numbers (not booleans or text)")
     x = np.asarray(size_um, dtype=float)
     if not np.all(np.isfinite(x)) or np.any(x < 0):
         raise ValueError("size_um must be finite and >= 0 (µm)")
@@ -245,7 +250,7 @@ class RosinRammlerFit:
             k_um=positive(data["k_um"], "k_um"),
             n=positive(data["n"], "n"),
             r_squared=finite_float(data["r_squared"], "r_squared"),
-            n_points=int(data["n_points"]),
+            n_points=_n_points(data["n_points"]),
         )
 
 
@@ -296,8 +301,40 @@ class GaudinSchuhmannFit:
             k_um=positive(data["k_um"], "k_um"),
             m=positive(data["m"], "m"),
             r_squared=finite_float(data["r_squared"], "r_squared"),
-            n_points=int(data["n_points"]),
+            n_points=_n_points(data["n_points"]),
         )
+
+
+def _n_points(value: Any) -> int:
+    """Validate a point count read from JSON: a positive integer, not a boolean."""
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer)):
+        raise ValueError(f"n_points must be a positive integer, got {value!r}")
+    if isinstance(value, float) and not value.is_integer() or value < 1:
+        raise ValueError(f"n_points must be a positive integer, got {value!r}")
+    return int(value)
+
+
+def _require_spread(passing: NDArray[np.float64], y: NDArray[np.float64]) -> None:
+    """Reject curves that carry no slope information (all points at one passing value)."""
+    if np.unique(passing).size < 2 or not float(np.ptp(y)) > 0:
+        raise ValueError(
+            "passing_pct must hold at least two distinct values to fit a distribution "
+            "(all the points given have the same percent passing, so the slope is undefined)"
+        )
+
+
+def _size_modulus(log_k: float, model: str) -> float:
+    """``exp(log_k)``, rejecting a modulus that overflows or is not finite."""
+    try:
+        k = math.exp(log_k)
+    except OverflowError:
+        k = math.inf
+    if not (math.isfinite(k) and k > 0):
+        raise ValueError(
+            f"passing_pct gives a {model} size modulus that is not finite "
+            f"(ln k = {log_k:.3g}); the curve is too flat to fit"
+        )
+    return k
 
 
 def _open_percent(percent_passing: float) -> float:
@@ -336,8 +373,8 @@ def fit_rosin_rammler(
 
     Raises:
         ValueError: If fewer than two points are given, a point is at 0 % or 100 %
-            passing, or the fitted spread is not positive (a curve that decreases with
-            size).
+            passing, all the points share one passing value, the fitted spread is not
+            positive (a curve that decreases with size) or the size modulus is not finite.
 
     References:
         ROSIN1933; KING2012, ch. 2 (pending verification). Model card
@@ -358,14 +395,18 @@ def fit_rosin_rammler(
             "(the linearised form is undefined at 0 % and 100 %)"
         )
     y = np.log(-np.log(1.0 - passing / 100.0))
+    _require_spread(passing, y)
     slope, intercept, r_squared = _linear_fit(np.log(sizes), y)
-    if slope <= 0:
+    if not (math.isfinite(slope) and slope > 0):
         raise ValueError(
             f"passing_pct gives a non-positive Rosin-Rammler spread n = {slope:.3g}; "
             "the distribution must increase with size"
         )
     return RosinRammlerFit(
-        k_um=math.exp(-intercept / slope), n=slope, r_squared=r_squared, n_points=sizes.size
+        k_um=_size_modulus(-intercept / slope, "Rosin-Rammler"),
+        n=slope,
+        r_squared=r_squared,
+        n_points=sizes.size,
     )
 
 
@@ -387,8 +428,9 @@ def fit_gaudin_schuhmann(
         The fitted parameters and the R² of the linearised regression.
 
     Raises:
-        ValueError: If fewer than two points are given, a point is at 0 % passing, or
-            the fitted slope is not positive.
+        ValueError: If fewer than two points are given, a point is at 0 % passing, all
+            the points share one passing value, the fitted slope is not positive or the
+            size modulus is not finite.
 
     References:
         GAUDIN1926; SCHUHMANN1940; KING2012, ch. 2 (pending verification). Model
@@ -407,14 +449,16 @@ def fit_gaudin_schuhmann(
         raise ValueError(
             "passing_pct must be > 0 for a Gaudin-Schuhmann fit (log of 0 % is undefined)"
         )
-    slope, intercept, r_squared = _linear_fit(np.log(sizes), np.log(passing))
-    if slope <= 0:
+    y = np.log(passing)
+    _require_spread(passing, y)
+    slope, intercept, r_squared = _linear_fit(np.log(sizes), y)
+    if not (math.isfinite(slope) and slope > 0):
         raise ValueError(
             f"passing_pct gives a non-positive Gaudin-Schuhmann slope m = {slope:.3g}; "
             "the distribution must increase with size"
         )
     return GaudinSchuhmannFit(
-        k_um=math.exp((math.log(100.0) - intercept) / slope),
+        k_um=_size_modulus((math.log(100.0) - intercept) / slope, "Gaudin-Schuhmann"),
         m=slope,
         r_squared=r_squared,
         n_points=sizes.size,

@@ -152,3 +152,32 @@ class TestValidity:
     def test_from_dict_rejects_missing_keys(self) -> None:
         with pytest.raises(ValueError, match="missing keys"):
             GaudinSchuhmannFit.from_dict({"k_um": 1, "m": 1})
+
+    @pytest.mark.parametrize(
+        ("sizes", "passing"),
+        [([1873, 2786], [32.7, 32.7]), ([100, 200, 400], [50.0, 50.0, 50.0])],
+    )
+    def test_curves_without_spread_are_refused(
+        self, sizes: list[float], passing: list[float]
+    ) -> None:
+        with pytest.raises(ValueError, match="^passing_pct"):
+            fit_gaudin_schuhmann(sizes_um=sizes, passing_pct=passing)
+
+    def test_too_flat_a_curve_gives_no_finite_modulus(self) -> None:
+        with pytest.raises(ValueError, match="^passing_pct.*not finite"):
+            fit_gaudin_schuhmann(sizes_um=[1000, 1001], passing_pct=[50.0, 50.0000001])
+
+    @pytest.mark.parametrize("n_points", [True, 0, -2, 2.5, "3", None])
+    def test_from_dict_validates_n_points(self, n_points: object) -> None:
+        data = {"k_um": 1.0, "m": 1.0, "r_squared": 1.0, "n_points": n_points}
+        with pytest.raises(ValueError, match="^n_points"):
+            GaudinSchuhmannFit.from_dict(data)
+
+    def test_from_dict_accepts_integral_n_points(self) -> None:
+        data = {"k_um": 1.0, "m": 1.0, "r_squared": 1.0, "n_points": 3.0}
+        assert GaudinSchuhmannFit.from_dict(data).n_points == 3
+
+    @pytest.mark.parametrize("size", [True, [1.0, False], "10"])
+    def test_model_rejects_booleans_and_text(self, size: object) -> None:
+        with pytest.raises(ValueError, match="size_um"):
+            gaudin_schuhmann_passing_pct(size_um=size, k_um=1.0, m=1.0)
