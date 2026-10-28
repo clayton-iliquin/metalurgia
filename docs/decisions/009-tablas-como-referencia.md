@@ -25,6 +25,7 @@ equivalencias entre aberturas ISO/ASTM y mallas Tyler.
 
 ## Consecuencias
 
-- `conversions.units` y `core.size_series` pasan a N1: tienen referencia, pero menos de
-  tres casos de oráculo (dos y uno), así que no llegan a N2.
+- `conversions.units` y `core.size_series` pasan a N1 con su tabla de referencia. Con
+  los casos de oráculo agregados después (seis y tres, con casos en el borde del rango)
+  llegan a N2.
 - ROADMAP 5 remite a este registro.

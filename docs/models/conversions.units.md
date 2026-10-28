@@ -2,7 +2,7 @@
 model_id: conversions.units
 name: Explicit unit conversions
 family: conversions
-maturity: N1
+maturity: N2
 sources: [NIST811, MC3]
 oracles: [MC3-ConvFactors]
 ---
@@ -55,9 +55,9 @@ Tyler opening and raises otherwise.
 
 `Utilities_Conv. Factors.xlsx` (MC3) prints rounded factors. Length factors and the
 psi factors (7 significant figures) agree with the library to within 3e-7
-(`MC3-ConvFactors-Exact-001`, tolerance rel 1e-6). The flow, mass, power and
+(`MC3-ConvFactors-Exact-*`, tolerance rel 1e-6). The flow, mass, power and
 specific-energy factors are printed with 4 to 6 significant figures
-(`MC3-ConvFactors-Rounded-001`). Their tolerance is half a unit of the last printed
+(`MC3-ConvFactors-Rounded-*`). Their tolerance is half a unit of the last printed
 digit, the ROADMAP 6.4 rule for printed values: 0.2271 (US gpm to m³/h) has four
 significant figures, so 0.00005 / 0.2271 = 2.2e-4, rounded up to rel 2.5e-4 for the
 whole case. The difference comes from Moly-Cop's rounding, not from the library, whose
@@ -69,12 +69,12 @@ factors match NIST811 to every printed digit.
 |---|---|---|---|
 | Invariants | Round trips and linearity of every pair; Tyler round trip (hypothesis) | 1e-12 | Pass |
 | Reference | NIST811 appendix B.8 factors (inch, foot, bar, psi, US gallon, short ton, horsepower), verified 2026-10-27 | half a unit of the last printed digit | Pass |
-| Oracle | `MC3-ConvFactors-Exact-001`, `MC3-ConvFactors-Rounded-001` | rel 1e-6; rel 2.5e-4 (above) | Pass |
+| Oracle | `MC3-ConvFactors-Exact-001` … `-003`, `MC3-ConvFactors-Rounded-001` … `-003`: the factors applied to 1 (base), to plant values (`-002`) and to range edges (`-003`: zero, −14.5 psi gauge, 0.001 in, 10⁵ kPa, t/h and kW) | rel 1e-6; rel 2.5e-4 (above) | Pass |
 | Validity | Negative magnitudes, non-numbers, unknown mesh, size that is not a Tyler sieve, positional call | — | Pass |
 
-Maturity **N1**: the factors reproduce a verified published table (NIST811, appendix
-B.8), which counts as the N1 reference for a definitional model (decision 009). N2 needs
-three oracle cases; there are two.
+Maturity **N2**: the factors reproduce a verified published table (NIST811, appendix
+B.8), which counts as the N1 reference for a definitional model (decision 009), and six
+Moly-Cop cases, two at the range edges, agree (N2).
 
 ## References
 
