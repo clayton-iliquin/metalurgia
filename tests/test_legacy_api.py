@@ -6,6 +6,9 @@ itself is tested in ``tests/core/``. Physics checks of the retired legacy module
 ``tests/test_conversions.py`` (v0.1) and ``tests/test_granulometry.py`` were migrated
 there; the checks of v0.1 API details (mesh-count limits, column names, sorting) were
 dropped (ROADMAP 9), except the ones below that pin behaviour existing callers rely on.
+
+Layers: every class is ``regression`` (the v0.1 results are the approved baseline);
+the input checks inside them are also ``validity``.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ CUM_PASSING = [99.0, 95.0, 78.0, 55.0, 38.0, 22.0, 12.0, 7.5, 4.5, 3.0]
 HAS_PANDAS = importlib.util.find_spec("pandas") is not None
 
 
+@pytest.mark.regression
 class TestSlurryWrappers:
     def test_still_exported_from_the_package(self) -> None:
         assert metalurgia.solids_to_density is solids_to_density
@@ -63,6 +67,7 @@ class TestSlurryWrappers:
         with pytest.raises(ValueError, match=name):
             call()  # type: ignore[operator]
 
+    @pytest.mark.validity
     def test_mill_charge_level_unchanged(self) -> None:
         # (1.13 - 1.26 H/D) * 100: H/D = 0.5 gives 50 %, H = 0 gives 113 %.
         assert mill_charge_level(1.0, 2.0) == pytest.approx(50.0)
@@ -72,6 +77,7 @@ class TestSlurryWrappers:
                 mill_charge_level(*args)
 
 
+@pytest.mark.regression
 class TestGranulometricCurve:
     def test_interpolation_matches_the_core(self) -> None:
         curve = GranulometricCurve(SIZES, CUM_PASSING)
@@ -82,6 +88,7 @@ class TestGranulometricCurve:
         assert curve.d80() == curve.d_size(80)
         assert curve.d50() == curve.d_size(50)
 
+    @pytest.mark.validity
     def test_sorts_and_validates_like_v01(self) -> None:
         curve = GranulometricCurve([100, 50, 200], [80, 50, 95])
         assert curve.sizes.tolist() == [50, 100, 200]
@@ -101,6 +108,7 @@ class TestGranulometricCurve:
         assert GranulometricCurve(SIZES, CUM_PASSING).to_dataframe().shape == (10, 2)
 
 
+@pytest.mark.regression
 class TestLegacyFits:
     def test_rosin_rammler_delegates_to_the_core(self) -> None:
         curve = GranulometricCurve(SIZES, CUM_PASSING)
@@ -118,11 +126,29 @@ class TestLegacyFits:
         assert (result.k, result.m) == (core.k_um, core.m)
         assert max(result.fitted_values) <= 100.0
 
+    @pytest.mark.validity
     def test_need_two_usable_points(self) -> None:
         with pytest.raises(ValueError, match="At least 2"):
             legacy_fit_rr(GranulometricCurve([50, 100, 200], [0.0, 100.0, 100.0]))
         with pytest.raises(ValueError, match="At least 2"):
             legacy_fit_ggs(GranulometricCurve([50, 100, 200], [0.0, 0.0, 10.0]))
+
+    @pytest.mark.validity
+    def test_degenerate_fits_now_raise(self) -> None:
+        # v0.1 returned k = inf here; since H1 the core refuses the fit (CHANGELOG).
+        flat = GranulometricCurve([300, 600, 1200], [40.0, 40.0, 40.0])
+        for fit in (legacy_fit_rr, legacy_fit_ggs):
+            with pytest.raises(ValueError, match="^passing_pct"):
+                fit(flat)
+
+    def test_plateau_returns_the_smallest_size(self) -> None:
+        # Changed in H1 (CHANGELOG): v0.1 returned 521 µm.
+        assert GranulometricCurve([277, 521, 1000], [20, 20, 90]).d_size(20) == 277.0
+
+    @pytest.mark.validity
+    def test_booleans_are_rejected(self) -> None:
+        with pytest.raises(ValueError, match="specific_gravity"):
+            solids_to_density(True, 50.0)
 
     def test_recovers_known_parameters(self) -> None:
         sizes = np.array([38, 53, 75, 106, 150, 212, 300, 425, 600, 850], dtype=float)

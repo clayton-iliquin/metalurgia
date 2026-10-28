@@ -53,10 +53,20 @@ Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite. Version
 ### Changed
 
 - H1: `solids_to_density`, `density_to_solids`, `GranulometricCurve`,
-  `fit_rosin_rammler` and `fit_gaudin_schumann` keep their v0.1 signatures and results
-  but now delegate to `metalurgia.core` (decision 007, section 9).
-- H1: `density_to_solids` raises `ValueError` for a pulp density outside
-  [1, specific gravity] instead of returning percent solids outside [0, 100].
+  `fit_rosin_rammler` and `fit_gaudin_schumann` keep their v0.1 signatures and result
+  types and now delegate to `metalurgia.core` (decision 007, section 9). Valid inputs
+  give the same results, with these exceptions:
+  - `density_to_solids` raises `ValueError` for a pulp density outside
+    [1, specific gravity] instead of returning percent solids outside [0, 100].
+  - On a plateau of the curve (several sieves at the same percent passing),
+    `GranulometricCurve.d_size` returns the smallest size that reaches the target; v0.1
+    returned the largest. Example: passing [20, 20, 90] at [277, 521, 1000] µm gives a
+    D20 of 277 µm (v0.1: 521 µm).
+  - Degenerate fits (every point at the same percent passing, or a curve so flat that
+    the size modulus is not finite) raise `ValueError`; v0.1 returned `k = inf` or
+    meaningless parameters.
+  - Booleans are no longer accepted as numbers (e.g. `solids_to_density(True, 50)`
+    raises `ValueError`).
 - H1: several v0.1 examples in the API reference were wrong (inconsistent reverse and
   SAG circuit inputs, a missing `feed_humidity`, undefined variables) and are fixed.
 - `pandas` is no longer installed by default: install `metalurgia[pandas]` to use

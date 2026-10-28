@@ -31,19 +31,28 @@ def curves(draw: st.DrawFn) -> tuple[list[float], list[float]]:
     return sizes, passing
 
 
-def assert_like_molycop(got: Any, expected: float, rel: float) -> None:
-    """Compare with a Moly-Cop D80/D50, where 0 means 'no strictly bracketing sieves'."""
-    if expected == 0.0:
-        # Documented difference (model card): Moly-Cop writes 0 when no pair of sieves
-        # strictly brackets the target. The library either returns the sieve that sits
-        # exactly on the target or refuses to extrapolate.
-        try:
-            value = got()
-        except ValueError:
-            return
-        assert value > 0
+def assert_like_molycop(
+    sizes: Any, passing: Any, target: float, expected: float, rel: float
+) -> None:
+    """Compare a log-log passing size with a Moly-Cop D80/D50.
+
+    Moly-Cop writes 0 when no pair of sieves strictly brackets the target (documented
+    difference, model card). Then the library must return the sieve that sits exactly on
+    the target if there is one, and otherwise refuse to extrapolate.
+    """
+
+    def got() -> float:
+        return passing_size_um(sizes_um=sizes, passing_pct=passing, percent_passing=target)
+
+    if expected != 0.0:
+        assert got() == pytest.approx(expected, rel=rel)
         return
-    assert got() == pytest.approx(expected, rel=rel)
+    on_target = [s for s, p in zip(sizes, passing) if p == target]
+    if on_target:
+        assert got() == min(on_target)
+    else:
+        with pytest.raises(ValueError, match="outside the measured range"):
+            got()
 
 
 @pytest.mark.invariants
@@ -167,11 +176,7 @@ class TestOracle:
             self._check_sieving_test(i, e, tol)
         else:
             sizes, passing = i["sizes_um"], i["passing_pct"]  # D50 on the fitted curve
-            assert_like_molycop(
-                lambda: passing_size_um(sizes_um=sizes, passing_pct=passing, percent_passing=50),
-                e["p50_um"],
-                tol["p80_rel"],
-            )
+            assert_like_molycop(sizes, passing, 50.0, e["p50_um"], tol["p80_rel"])
 
     @staticmethod
     def _check_sieving_test(i: dict[str, Any], e: dict[str, Any], tol: dict[str, float]) -> None:
@@ -187,8 +192,11 @@ class TestOracle:
         assert stream.passing_pct.tolist() == pytest.approx(
             e["passing_pct"], abs=tol["psd_abs_pct"]
         )
-        assert_like_molycop(lambda: stream.p80_um, e["p80_um"], tol["p80_rel"])
-        assert_like_molycop(lambda: stream.p50_um, e["p50_um"], tol["p80_rel"])
+        sizes, passing = stream.size_series.sizes_um, stream.passing_pct.tolist()
+        assert_like_molycop(sizes, passing, 80.0, e["p80_um"], tol["p80_rel"])
+        assert_like_molycop(sizes, passing, 50.0, e["p50_um"], tol["p80_rel"])
+        if e["p80_um"] != 0.0:
+            assert stream.p80_um == pytest.approx(e["p80_um"], rel=tol["p80_rel"])
 
 
 @pytest.mark.validity

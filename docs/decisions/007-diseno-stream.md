@@ -103,10 +103,13 @@ guardan en caché, así no hay estado que invalidar):
   (convenciones, sección 3).
 - **Leyes en la mezcla.** Todas las corrientes con sólidos deben declarar los mismos
   elementos con las mismas unidades; si no, `ValueError` (no se inventan leyes ni se
-  convierten unidades). Una corriente sin sólidos (agua) puede no declarar leyes. En una
-  clase donde la masa total es cero la ley no tiene significado físico; por convención se
-  toma el promedio simple de las leyes de las corrientes que las declaran, de modo que
-  dividir y volver a mezclar devuelve las mismas leyes.
+  convierten unidades). Una corriente sin sólidos (agua) no aporta masa con ley: sus
+  leyes se usan solo si coinciden con esa declaración y, si no, se ignoran, sea cual sea
+  el orden de las corrientes. Si ninguna corriente tiene sólidos, la primera que declara
+  leyes fija los elementos. En una clase donde la masa total es cero la ley no tiene
+  significado físico; por convención se toma el promedio simple de las leyes de las
+  corrientes que coinciden con la declaración, de modo que dividir y volver a mezclar
+  devuelve las mismas leyes.
 
 ### 6. Serialización
 
@@ -156,13 +159,24 @@ porcentaje de sólidos fuera de [0, 100] (corrige el error conocido de v0.1).
 
 - `solids_to_density`, `density_to_solids` y `mill_charge_level` siguen en
   `metalurgia.conversions` y exportados desde `metalurgia`, con la misma firma posicional.
-  Las dos primeras son envoltorios delgados sobre `core.pulp`; `density_to_solids` hereda
-  la nueva validación de rango. `mill_charge_level` no cambia (es geometría de molino y se
-  porta a `calc.comminution` en H3).
+  Las dos primeras son envoltorios delgados sobre `core.pulp`. `mill_charge_level` no
+  cambia (es geometría de molino y se porta a `calc.comminution` en H3).
 - `GranulometricCurve`, `fit_rosin_rammler(curve)` y `fit_gaudin_schumann(curve)` siguen en
-  `metalurgia.granulometry` y exportados desde `metalurgia`, con los mismos resultados v0.1
-  (`RosinRammlerResult`, `GaudinSchumannResult`). Delegan la interpolación y los ajustes en
-  `core.psd`.
+  `metalurgia.granulometry` y exportados desde `metalurgia`, con los mismos tipos de
+  resultado v0.1 (`RosinRammlerResult`, `GaudinSchumannResult`). Delegan la interpolación
+  y los ajustes en `core.psd`.
+- Se conservan las firmas y los resultados en los casos válidos, pero **no** todo el
+  comportamiento de v0.1. Cambia, y queda en `CHANGELOG.md`:
+  - `density_to_solids` rechaza una densidad de pulpa fuera de [1, gravedad específica]
+    (antes devolvía un % de sólidos fuera de [0, 100]);
+  - en una meseta de la curva (varias mallas con el mismo % pasante) `d_size` devuelve
+    la malla menor que alcanza el valor; v0.1 devolvía la mayor (p. ej. pasante
+    [20, 20, 90] en [277, 521, 1000] µm: D20 era 521 y ahora es 277);
+  - un ajuste degenerado (todos los puntos con el mismo % pasante, o una curva tan
+    plana que el módulo de tamaño no es finito) levanta `ValueError`; v0.1 devolvía
+    `k = inf` o valores sin sentido;
+  - los booleanos ya no se aceptan como números (`solids_to_density(True, 50)` levanta
+    `ValueError`).
 - `metalurgia.conversions` pasa a ser el módulo de conversiones explícitas de unidades
   (ROADMAP 3.1); los envoltorios de pulpa conviven allí hasta que se retire la API v0.1.
 - No se emite `DeprecationWarning` todavía: los módulos v0.1 sin portar (hidrociclón,
