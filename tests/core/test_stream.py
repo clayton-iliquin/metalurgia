@@ -188,14 +188,15 @@ class TestInvariants:
 
 @pytest.mark.reference
 class TestReference:
-    """Published worked examples (WILLS2006 Example 3.4; WILLS2016 Tables 11.1 and 11.5
-    and Example 8.1) and hand-computed cases from the definitions (decision 007).
+    """Published worked examples (WILLS2006 Example 3.4; WILLS2016 Tables 11.1 and 11.5),
+    a consistency check against WILLS2016 Example 8.1, and hand-computed cases from the
+    definitions (decision 007).
 
     WILLS2016 = Wills, B.A., Finch, J.A. (2016), *Wills' Mineral Processing Technology*,
     8th ed. Tolerances: half a unit of the printed digit unless a test says otherwise.
     """
 
-    # WILLS2016, Table 11.1 (p. 255) and Table 11.5 (p. 262): heavy-liquid analysis of a
+    # WILLS2016, Table 11.1 (pp. 254-255) and Table 11.5 (p. 262): heavy-liquid analysis of a
     # tin ore in nine density fractions (-2.55, 2.55-2.60, ... 2.85-2.90, +2.90). Feed
     # mass % and % Sn of each fraction.
     TIN_FEED_WT_PCT = [1.57, 9.22, 26.11, 19.67, 11.91, 10.92, 7.87, 2.55, 10.18]
@@ -244,7 +245,8 @@ class TestReference:
         assert floats.assay("Sn") == pytest.approx(0.09, abs=0.005)
 
     def test_wills2016_table_11_1_ideal_cut(self) -> None:
-        """WILLS2016, Table 11.1 and the text after it, p. 255: the same feed with an ideal
+        """WILLS2016, Table 11.1 (p. 255) and the ideal-cut figures in the text (p. 254),
+        pp. 254-255: the same feed with an ideal
         cut at 2.75 (every fraction from 2.75 up sinks).
 
         Printed: sinks yield 31.52 %, Sn recovery 96.22 %, floats 0.062 % Sn and sinks
@@ -269,7 +271,9 @@ class TestReference:
 
         The partition to the underflow (0 for +25.4 mm, 0.70 for -25.4+12.7 mm, 1 for
         -12.7 mm) follows from those givens (0.85 × 50 = 42.5 of which 25 is -12.7 mm).
-        Printed: 58.8 % of the underflow is finer than 12.7 mm.
+        Printed: 58.8 % of the underflow is finer than 12.7 mm. Because the 0.70 is derived
+        from the same givens as the printed answer, this is a consistency check of
+        ``split_by_partition``, not an independent reference; Table 11.5 is the reference.
         """
         feed = Stream.from_retained(
             size_series=SizeSeries(sizes_um=[25_400, 12_700]),

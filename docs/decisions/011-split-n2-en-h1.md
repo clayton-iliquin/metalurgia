@@ -14,11 +14,13 @@ publicado que no fuera circular. Después se verificó Wills & Finch (2016, 8.ª
   aplicada clase por clase a una alimentación de estaño con leyes de Sn. Los productos
   son una predicción a partir de la curva, no un cálculo hacia atrás desde productos
   medidos.
-- Tabla 11.1 (p. 255): corte ideal en 2,75 sobre la misma alimentación.
-- Ejemplo 8.1 (p. 182): harnero con eficiencia dada.
+- Tabla 11.1 (pp. 254–255): corte ideal en 2,75 sobre la misma alimentación.
+- Ejemplo 8.1 (p. 182): harnero con eficiencia dada. Es solo una comprobación de
+  consistencia: la partición (0,70) sale de los mismos datos que la respuesta impresa.
 
-`split_by_partition` reproduce los tres (`tests/core/test_stream.py`). Con los tres casos
-de oráculo `MC3-Splitter-*` (uno en el borde), el modelo cumple N1 y N2.
+`split_by_partition` reproduce los tres (`tests/core/test_stream.py`); la referencia
+independiente es la Tabla 11.5. Con los tres casos de oráculo `MC3-Splitter-*` (uno en
+el borde), el modelo cumple N1 y N2.
 
 ## Decisión
 

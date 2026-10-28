@@ -66,12 +66,13 @@ concept belongs to dense-medium separation (ROADMAP H5) and is not built in H1.
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Conservation of solids per class, water and metal per class; mixing the products restores the feed (hypothesis) | 1e-12 / 1e-9 | Pass |
-| Reference | WILLS2016 Table 11.5 (p. 262): a published dense-medium partition curve applied class by class to a tin-ore feed with Sn assays (sinks 40.26 % at 2.65 % Sn, 95.29 % Sn recovery; floats 0.09 % Sn); Table 11.1 (p. 255): ideal cut at 2.75; Example 8.1 (p. 182): screen of given efficiency. Plus a hand-computed split (docstring) | ±0.02 on masses, ±0.03 on distributions (Table 11.5, see the test); half a unit of the printed digit otherwise | Pass |
+| Reference | WILLS2016 Table 11.5 (p. 262): a published dense-medium partition curve applied class by class to a tin-ore feed with Sn assays (sinks 40.26 % at 2.65 % Sn, 95.29 % Sn recovery; floats 0.09 % Sn); Table 11.1 (pp. 254–255): ideal cut at 2.75. Consistency check (not an independent reference, its partition comes from the same givens): Example 8.1 (p. 182), screen of given efficiency. Plus a hand-computed split (docstring) | ±0.02 on masses, ±0.03 on distributions (Table 11.5, see the test); half a unit of the printed digit otherwise | Pass |
 | Oracle | `MC3-Splitter-001` (40 %), `-002` (5 %), `-003` (edge: 100 % to output 1, output 2 empty): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
 
-Maturity **N2**: published examples reproduced (N1: WILLS2016 Tables 11.1 and 11.5 and
-Example 8.1) and three Moly-Cop cases, one near the edge (N2). Decision record 011.
+Maturity **N2**: published examples reproduced (N1: WILLS2016 Table 11.5, the
+independent reference, and Table 11.1; Example 8.1 is a consistency check) and three
+Moly-Cop cases, one near the edge (N2). Decision record 011.
 
 NAPIER1996 Table 5.5 (p. 126) was considered and rejected as a reference: deriving the
 partition `cᵢ = U uᵢ / (F fᵢ)` from its balanced feed and underflow and applying it gives
@@ -82,6 +83,6 @@ reason (its partition is computed from the same products).
 ## References
 
 - WILLS2016: Wills, B.A., Finch, J.A. (2016). *Wills' Mineral Processing Technology*,
-  8th ed. Table 11.1 (p. 255), Table 11.5 (p. 262), Example 8.1 (p. 182). Verified.
+  8th ed. Table 11.1 (pp. 254–255), Table 11.5 (p. 262), Example 8.1 (p. 182). Verified.
 - MC3: Moly-Cop Tools 3.0, `Utilities_Flow Splitter.xlsx` (oracle only).
 - Decision record `docs/decisions/007-diseno-stream.md`, section 5.
