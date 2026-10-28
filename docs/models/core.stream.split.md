@@ -63,9 +63,17 @@ distribution (`MC3-Splitter-003`).
 | Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
 
 Maturity **N0**: the N2 oracle requirement is met, but none of the verified books has a
-worked example of a split by fraction or by partition curve at the precision needed
-(the cyclone examples of WILLS2006 are water balances, a milestone H4 topic), so N1 is
-not reached. Levels are cumulative (ROADMAP 5).
+worked example of a split by fraction or by partition curve, so N1 is not reached.
+Levels are cumulative (ROADMAP 5).
+
+NAPIER1996 Table 5.5 (p. 126) was considered and rejected. It gives balanced cyclone
+feed, underflow and overflow (340, 198 and 142 t/h) with % retained per size class.
+Deriving the partition `cᵢ = U uᵢ / (F fᵢ)` from the feed and underflow and applying
+`split_by_partition` reproduces the published overflow only within about 0.14 points
+(the rounding of the one-decimal columns allows up to about 0.19). But the predicted
+overflow is just `(F fᵢ − U uᵢ) / O`: the test would check that JKMBal's balanced data
+close by size, not anything the split computes, so it would be circular. The cyclone
+examples of WILLS2006 are water balances (milestone H4).
 
 ## References
 
