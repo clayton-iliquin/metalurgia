@@ -41,6 +41,12 @@ class _SplitterParams(UnitParams):
             raise ValueError(f"fraction must be in [0, 1], got {self.fraction!r}")
 
 
+@dataclass(frozen=True, kw_only=True)
+class _CountParams(UnitParams):
+    count: int
+    weights: tuple[float, ...] = ()
+
+
 class _Splitter(Unit):
     """Sends ``fraction`` of everything to ``first``; flags fractions above 0.9."""
 
@@ -85,6 +91,13 @@ class TestInvariants:
     def test_result_round_trips_through_json(self, f: float) -> None:
         result = _Splitter(params=_SplitterParams(fraction=f)).run(FEED)
         assert UnitResult.from_dict(json.loads(json.dumps(result.to_dict()))) == result
+
+    @given(n=st.integers(min_value=0, max_value=1000))
+    def test_integral_floats_become_int_fields(self, n: int) -> None:
+        params = _CountParams.from_dict({"count": float(n), "weights": [1, 2]})
+        assert params.count == n and isinstance(params.count, int)
+        assert params.weights == (1, 2)
+        assert _CountParams.from_dict({"count": 2.5}).count == 2.5  # not integral: kept
 
     @given(f=st.floats(min_value=0, max_value=1))
     def test_unit_round_trips_through_json(self, f: float) -> None:

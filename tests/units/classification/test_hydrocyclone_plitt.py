@@ -225,6 +225,15 @@ class TestValidity:
         with pytest.raises(ValueError, match=name):
             replace(BASE, **change)
 
+    def test_integral_float_cyclone_count_is_accepted(self) -> None:
+        data = PlittHydrocyclone(params=BASE).to_dict()
+        data["params"]["n_cyclones"] = 2.0
+        unit = unit_from_dict(json.loads(json.dumps(data)))
+        assert unit.params.n_cyclones == 2 and isinstance(unit.params.n_cyclones, int)
+        direct = replace(BASE, n_cyclones=3.0)  # type: ignore[arg-type]
+        assert direct.n_cyclones == 3 and isinstance(direct.n_cyclones, int)
+        assert unit == PlittHydrocyclone(params=BASE)
+
     def test_feed_requirements(self) -> None:
         unit = PlittHydrocyclone(params=BASE)
         with pytest.raises(ValueError, match="solids and water"):

@@ -267,6 +267,21 @@ def _to_json(value: Any) -> Any:
     return value
 
 
+def _is_int_field(field_type: Any) -> bool:
+    # Annotations are strings under ``from __future__ import annotations``.
+    return field_type is int or field_type == "int"
+
+
+def _from_json(value: Any, field_type: Any) -> Any:
+    if isinstance(value, list):
+        return tuple(value)
+    # JSON writers and other languages may give 2.0 for an integer: accept an integral
+    # float for an ``int`` field and store it as ``int``.
+    if _is_int_field(field_type) and isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
 @dataclass(frozen=True, kw_only=True)
 class UnitParams:
     """Base class of the immutable parameter objects of the units (decision 012, §2).
@@ -283,6 +298,9 @@ class UnitParams:
     def from_dict(cls, data: Mapping[str, Any]) -> Any:
         """Inverse of :meth:`to_dict`: validates the keys, then the values (constructor).
 
+        Lists become tuples, and an integral float (``2.0``) given for an ``int`` field
+        becomes ``int``.
+
         Raises:
             ValueError: If a required field is missing, a key is unknown or a value is
                 invalid.
@@ -295,7 +313,8 @@ class UnitParams:
         }
         optional = {f.name for f in fields} - required
         check_keys(data, required=required, optional=optional, name=f"{cls.__name__}")
-        values = {k: tuple(v) if isinstance(v, list) else v for k, v in data.items()}
+        types = {f.name: f.type for f in fields}
+        values = {k: _from_json(v, types[k]) for k, v in data.items()}
         return cls(**values)
 
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 
@@ -116,7 +117,10 @@ class PlittHydrocycloneParams(UnitParams):
             "liquid_viscosity_cp",
         ):
             positive(getattr(self, name), name)
-        n = self.n_cyclones
+        n: Any = self.n_cyclones
+        if isinstance(n, float) and n.is_integer():  # 2.0 from JSON or a calculation
+            n = int(n)
+            object.__setattr__(self, "n_cyclones", n)
         if isinstance(n, bool) or not isinstance(n, int) or n < 1:
             raise ValueError(f"n_cyclones must be an integer >= 1, got {n!r}")
         if self.vortex_finder_diameter_m >= self.diameter_m:
