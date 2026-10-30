@@ -12,7 +12,7 @@
 |---|---|---|---|
 | H0 | Fundaciones | 0 | Completado |
 | H1 | Núcleo de corrientes | 1 | Completado (2026-10-28) |
-| H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | Pendiente |
+| H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | En revisión |
 | H2b | Ciclón de Nageswararao y oráculo JKSimMet | 2b | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4 | Balance y calibración | 4a, 4b | Pendiente |
@@ -31,6 +31,16 @@ H1 con oráculo están en N2: `core.pulp`, `core.psd.interpolation`,
 registro 011, que reemplaza la excepción del 010), `core.size_series` y
 `conversions.units` (sus tablas de referencia cuentan para N1, registro 009). Ver fichas
 en `docs/models/`.
+
+H2: en revisión (2026-10-30), con el alcance del registro 013. Interfaz de equipos
+(registro 012); `classification.partition.plitt` en N2 (NAPIER2014 Ej. 6.14, KING2001
+Ej. 4.5, WILLS2006 Tabla 9.1; tres casos `CycloSim_Single`, uno en el borde);
+`classification.partition.whiten` en N1 (NAPIER2014 Ej. 6.9–6.10; su oráculo JKSimMet
+quedó en H2b); ajuste mínimo de ambas curvas; `core.stream.split` revalidado.
+**La salida de H2 no se cumple:** `classification.hydrocyclone.plitt` queda en N0. No se
+encontró un ejemplo resuelto publicado del modelo, y `CycloSim_Single` implementa la
+variante CIMM (otras correlaciones), así que solo valida la parte común (bypass desde el
+reparto de flujo y productos). Caminos posibles en su ficha; decide el responsable.
 
 ---
 

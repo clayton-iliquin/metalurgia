@@ -10,10 +10,31 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite, both completed.
 H1 was completed on 2026-10-28 after the reviewer's approval and the owner's review
-(ROADMAP 7.3). Version `0.2.0.dev0`.
+(ROADMAP 7.3). H2 (classification) is in review, with the scope of decision record 013;
+the Nageswararao cyclone and the JKSimMet oracle moved to the new milestone H2b.
+Version `0.2.0.dev0`.
 
 ### Added
 
+- H2: `metalurgia.units` with the common equipment interface (decision record 012):
+  `Unit` (immutable parameters, `with_params`, `run(feed)`, model registry and
+  `unit_from_dict`), `UnitParams`, `UnitResult` (named products, quantities, per-class
+  partition, curves, validity report), `ValidityReport` / `ValidityIssue`, declared
+  `ValidityRange`s and `ModelInfo` metadata; one `ModelRangeWarning` per out-of-range run.
+- H2: `metalurgia.units.classification`: Whiten (with fish-hook), Rosin-Rammler (Plitt)
+  and logistic corrected curves, fines and coarse bypass and the Kelsall correction,
+  the measured partition of a reconciled survey (`partition_from_streams`), minimal
+  least-squares fits `fit_whiten` and `fit_plitt` with standard errors, the density
+  correction of the cut size, and the units `WhitenClassifier` (JK 210/211, N1),
+  `PlittClassifier` (N2) and `PlittHydrocyclone` (N0).
+- H2: reference tests from Napier-Munn (2014) Ex. 6.9-6.10 and 6.14, King (2001)
+  Ex. 4.5, Wills & Napier-Munn (2006) Table 9.1 and Wills & Finch (2016) Ex. 9.2;
+  six Moly-Cop `CycloSim_Single` oracle cases (five from edited copies, two near the
+  edge); `KING2001` verified; `FLINTOFF1987` and `GUTIERREZ1986` registered.
+- H2: model cards for `classification.partition.whiten`,
+  `classification.partition.plitt` and `classification.hydrocyclone.plitt`, a
+  contract test between registered units and their cards, API reference in
+  `docs/en` and `docs/es`, decision records 012 and 013.
 - H1: `metalurgia.core` with `SizeSeries` (custom, geometric, sqrt(2) and Tyler series),
   the immutable `Stream` (solids per size class, water, solids density, optional assays
   per class and element in `%`, `g/t` or `ppm`), its derived properties (percent
@@ -69,6 +90,8 @@ H1 was completed on 2026-10-28 after the reviewer's approval and the owner's rev
 
 ### Changed
 
+- H2: the `docs` marker of the doctests is applied by a root `conftest.py`, so
+  `pytest -m docs docs/models` selects the Markdown examples (it deselected them).
 - H1: `solids_to_density`, `density_to_solids`, `GranulometricCurve`,
   `fit_rosin_rammler` and `fit_gaudin_schumann` keep their v0.1 signatures and result
   types and now delegate to `metalurgia.core` (decision 007, section 9). Valid inputs
@@ -105,6 +128,11 @@ H1 was completed on 2026-10-28 after the reviewer's approval and the owner's rev
 
 ### Known issues
 
+- H2: `classification.hydrocyclone.plitt` is at N0, so the H2 exit criterion (Plitt
+  cyclone at N2) is not met. No published worked example of the model was found, and
+  Moly-Cop `CycloSim_Single` implements the CIMM variant of Plitt's model (other
+  correlations): it validates only the bypass from the flow split and the products.
+- H2: the Whiten curve stays at N1 until the JKSimMet cases of H2b.
 - Maturity after H1 (model cards): N2 for every H1 model with an oracle:
   `core.pulp`, `core.psd.interpolation`, `core.psd.rosin_rammler`,
   `core.psd.gaudin_schuhmann`, `core.stream.mix`, `core.stream.water`,
