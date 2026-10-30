@@ -2,7 +2,7 @@
 model_id: classification.partition.plitt
 name: Plitt (Reid / Rosin-Rammler) partition curve with bypass
 family: classification
-maturity: N0
+maturity: N2
 sources: [NAPIER1996, NAPIER2014, KING2001, WILLS2016, WILLS2006]
 oracles: [MC3-CycloSim]
 ---
@@ -72,8 +72,14 @@ parameter values. `Bf + Bc ≤ 1` and all fractions in [0, 1], else `ValueError`
 ## Differences from reference software
 
 Moly-Cop `CycloSim_Single` (MC3) evaluates Eq. (2) with `Bf = λ·Bpw` and a coarse
-bypass `Bpc`; given its `d50c`, `m`, `Bf`, `Bc` and water bypass, the library curve is
-the same calculation (see Validation). Its class sizes use the convention above.
+bypass `Bpc`; given its `d50c`, `m`, `Bf`, `Bc` and water bypass, the library gives the
+same products. One difference: the workbook writes Eq. (1) with the rounded constant
+0.693 (as printed in KING2001 Eq. 4.149 and WILLS2016 Eq. 9.18a) instead of `ln 2`
+(NAPIER1996 Eq. 12.5). Its nominal `d50c` is then the size where the corrected
+partition is `1 − 2^(−0.693/ln 2)` = 0.49995, not 0.5. The library keeps `ln 2`, so that
+`c(d50c) = 1/2` holds by definition; the workbook curve is the library curve with
+`d50c · (ln 2 / 0.693)^(1/m)` (a relative change of about 1e-4/m), which is what the
+oracle test passes. The class sizes follow the convention above.
 
 ## Fitting
 
@@ -83,9 +89,48 @@ unweighted least squares on the actual partition, fitting `d50c`, `m` and (unles
 regresses Eq. 12.6 (NAPIER2014 Ex. 6.14 shows both). Standard errors as in
 `fit_whiten`.
 
+## Example
+
+```pycon
+>>> from metalurgia.core import SizeSeries, Stream
+>>> from metalurgia.units.classification import (PlittClassifier, PlittCurveParams,
+...     class_sizes_um, fit_plitt, partition_from_streams)
+>>> feed = Stream.from_passing(size_series=SizeSeries.sqrt2(top_um=600, n_sieves=8),
+...     passing_pct=[95, 85, 72, 60, 48, 38, 30, 23], solids_tph=100, solids_pct=60,
+...     solids_density_tm3=2.7)
+>>> cyclone = PlittClassifier(params=PlittCurveParams(d50c_um=120, m=2.2,
+...                                                   water_to_underflow_frac=0.35))
+>>> result = cyclone.run(feed)
+>>> under, over = result.product("underflow"), result.product("overflow")
+>>> round(under.total_solids_tph, 1), round(over.p80_um, 1), round(under.solids_pct, 1)
+(73.2, 100.2, 75.8)
+>>> measured = partition_from_streams(feed=feed, underflow=under)
+>>> fit = fit_plitt(size_um=class_sizes_um(feed.size_series), partition_frac=measured)
+>>> round(fit.d50c_um, 1), round(fit.sharpness, 2), round(fit.bypass_frac, 2)
+(120.0, 2.2, 0.35)
+
+```
+
 ## Validation
 
-(Draft: filled in when the tests exist.)
+| Layer | Cases | Tolerance | Status |
+|---|---|---|---|
+| Invariants | Monotonic curve with the cut at `d50c`; bypass and Kelsall correction are inverse; conservation per class and of water; partitions sum to 1; products equal `Stream.split_by_partition` with the exposed partition (H2 revalidation of `core.stream.split`); exact data fitted back by both methods; JSON round trips (hypothesis) | 1e-9 to 1e-12; fit 1e-5 relative | Pass |
+| Reference | NAPIER2014 Ex. 6.14 (pp. 285–286): predicted corrected efficiencies at the printed `d50c` 17.017 µm and `m` 2.306, the Solver (non-linear) fit and the linear regression of Eq. 6.19 (slope 2.1585244, intercept −6.173562); KING2001 Ex. 4.5 (pp. 120–121): density correction of `d50c` (10.65 and 6.87 µm), bypass of 18.5 % and recovery to overflow 49.2 %; WILLS2006 Table 9.1 (p. 216): partition from the products (100.0 … 37.2 %) and water recovery `R` = 0.39 (Eq. 9.15); WILLS2016 Ex. 9.2: Kelsall correction | see below | Pass |
+| Oracle | `MC3-CycloSim-001` (base case), `-002` (4 cyclones, 62 % solids), `-003` (edge: `m` = 1.31 below the typical 1.5–3.5, fines bypass 0.50, coarse bypass 0.01): class sizes, actual and corrected partition, solids, water, pulp flow, % solids and % passing of both products | rel 1e-6 | Pass |
+| Validity | Impossible parameters name the argument; inputs of the fits and of the measured partition are checked | — | Pass |
+
+Tolerances of the references: as in `classification.partition.whiten`, NAPIER2014
+prints the sizes of Ex. 6.14 rounded to 0.1 µm, so each predicted point is compared
+within half a printed unit plus the effect of a 0.05 µm size change, and the fits on the
+printed data are required within 0.1 standard error of the printed estimates (standard
+errors within 5 %). KING2001 Ex. 4.5 evaluates the partition with λ = 6.686, a slip for
+its own 6.689; the test asserts the exact 0.5082 (printed 0.5079) and the printed 49.2 %.
+The logistic curve of that example is `logistic_corrected_partition`; the example tests
+the bypass and the density correction shared with this model.
+
+Maturity **N2**: published worked examples reproduced (N1: NAPIER2014 Ex. 6.14,
+KING2001 Ex. 4.5, WILLS2006 Table 9.1) and three Moly-Cop cases, one near the edge (N2).
 
 ## References
 

@@ -1,0 +1,110 @@
+{
+  "id": "MC3-CycloSim-001",
+  "source_file": "Hydrocyclones/CycloSim_Single.xlsx",
+  "model_id": "classification.partition.plitt",
+  "description": "CycloSim_Single base case: Rosin-Rammler partition with fines and coarse bypass applied to the feed, given the d50c, m and bypasses computed by the workbook",
+  "inputs": {
+    "n_cyclones": {
+      "sheet": "Data_File",
+      "cell": "C13"
+    },
+    "solids_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "I16"
+    },
+    "solids_tph": {
+      "sheet": "Data_File",
+      "cell": "C21"
+    },
+    "water_m3h": {
+      "sheet": "Data_File",
+      "cell": "D21"
+    },
+    "sizes_um": {
+      "sheet": "Data_File",
+      "range": "E31:E50"
+    },
+    "feed_passing_pct": {
+      "sheet": "Data_File",
+      "range": "I31:I50"
+    },
+    "d50c_um": {
+      "sheet": "Cyclone_Model",
+      "cell": "B20"
+    },
+    "m": {
+      "sheet": "Cyclone_Model",
+      "cell": "A28"
+    },
+    "water_bypass_frac": {
+      "sheet": "Cyclone_Model",
+      "cell": "C28"
+    },
+    "fines_bypass_frac": {
+      "sheet": "Cyclone_Model",
+      "cell": "D28"
+    },
+    "coarse_bypass_frac": {
+      "sheet": "Cyclone_Model",
+      "cell": "E28"
+    }
+  },
+  "expected": {
+    "underflow_solids_tph": {
+      "sheet": "Reports",
+      "cell": "F45"
+    },
+    "overflow_solids_tph": {
+      "sheet": "Reports",
+      "cell": "G45"
+    },
+    "underflow_water_m3h": {
+      "sheet": "Reports",
+      "cell": "F46"
+    },
+    "overflow_water_m3h": {
+      "sheet": "Reports",
+      "cell": "G46"
+    },
+    "underflow_pulp_m3h": {
+      "sheet": "Reports",
+      "cell": "F48"
+    },
+    "overflow_pulp_m3h": {
+      "sheet": "Reports",
+      "cell": "G48"
+    },
+    "underflow_solids_pct": {
+      "sheet": "Reports",
+      "cell": "F51"
+    },
+    "overflow_solids_pct": {
+      "sheet": "Reports",
+      "cell": "G51"
+    },
+    "underflow_passing_pct": {
+      "sheet": "Reports",
+      "range": "F21:F40"
+    },
+    "overflow_passing_pct": {
+      "sheet": "Reports",
+      "range": "G21:G40"
+    },
+    "partition_frac": {
+      "sheet": "Reports",
+      "range": "I21:I41"
+    },
+    "corrected_partition_frac": {
+      "sheet": "Reports",
+      "range": "J21:J41"
+    },
+    "class_sizes_um": {
+      "sheet": "Data_File",
+      "range": "F31:F51"
+    }
+  },
+  "tolerances": {
+    "rel": 1e-06
+  },
+  "notes": "Explicit calculation. d50c, m and the bypasses are outputs of the workbook's own cyclone correlations (a CIMM variant of Plitt's model, see the model card classification.hydrocyclone.plitt); here they are inputs of the partition curve. Products are totals over n_cyclones."
+}

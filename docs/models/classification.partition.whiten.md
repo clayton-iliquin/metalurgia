@@ -2,7 +2,7 @@
 model_id: classification.partition.whiten
 name: Whiten efficiency (partition) curve with bypass (JK 210/211)
 family: classification
-maturity: N0
+maturity: N1
 sources: [NAPIER1996, NAPIER2014, JKSM6, WILLS2016]
 oracles: []
 ---
@@ -101,9 +101,49 @@ at the solution, `s² (JᵀJ)⁻¹` with `s² = SSE / (n − p)` (the linearised
 Minitab and SolvStat print in NAPIER2014 Ex. 6.10 and Excel Hint 6.4). Confidence
 intervals, weights and model comparison are H4b.
 
+## Example
+
+```pycon
+>>> from metalurgia.core import SizeSeries, Stream
+>>> from metalurgia.units.classification import (WhitenClassifier, WhitenParams,
+...     class_sizes_um, fit_whiten, partition_from_streams)
+>>> feed = Stream.from_passing(size_series=SizeSeries.sqrt2(top_um=600, n_sieves=8),
+...     passing_pct=[95, 85, 72, 60, 48, 38, 30, 23], solids_tph=100, solids_pct=60,
+...     solids_density_tm3=2.7)
+>>> cyclone = WhitenClassifier(params=WhitenParams(d50c_um=120, alpha=3.5,
+...                                                water_to_underflow_frac=0.35))
+>>> result = cyclone.run(feed)
+>>> round(result.product("underflow").total_solids_tph, 1)
+73.6
+>>> measured = partition_from_streams(feed=feed, underflow=result.product("underflow"))
+>>> fit = fit_whiten(size_um=class_sizes_um(feed.size_series), partition_frac=measured)
+>>> round(fit.d50c_um, 1), round(fit.sharpness, 2), round(fit.bypass_frac, 2)
+(120.0, 3.5, 0.35)
+
+```
+
 ## Validation
 
-(Draft: filled in when the tests exist.)
+| Layer | Cases | Tolerance | Status |
+|---|---|---|---|
+| Invariants | Cut at `d50c` for any `α`, `β`; monotonic in [0, 1] without fish-hook; bypass and Kelsall correction are inverse; conservation of solids per class and water, partitions sum to 1; products equal `Stream.split_by_partition` with the exposed partition (H2 revalidation of `core.stream.split`); exact data are fitted back; JSON round trips (hypothesis) | 1e-9 to 1e-12; fit 1e-5 relative | Pass |
+| Reference | NAPIER2014 Ex. 6.9 (p. 272): predicted efficiencies at the printed parameters; Ex. 6.9–6.10 (pp. 272–275): fitted `Rf`, `α`, `d50c` and their standard errors; WILLS2016 Ex. 9.2 (pp. 206–207): Kelsall correction with `Rf` = 0.32 | see below | Pass |
+| Oracle | JKSimMet models 210/211: deferred to H2b (decision record 013) | — | Pending |
+| Validity | Impossible parameters name the argument; fish-hook truncation reported with `ModelRangeWarning` | — | Pass |
+
+Tolerances of the references (ROADMAP 6.4 allows a justified change). NAPIER2014 prints
+the sizes of Ex. 6.9 to 0.1 µm but its spreadsheet used the unrounded sizes; at the
+steep part of the curve a 0.05 µm change moves the efficiency by up to 0.16 %, so each
+predicted point is compared within half a printed unit plus that effect, computed from
+the local slope. For the same reason a fit on the printed data cannot repeat the printed
+estimates to the last digit (SST 23.96 instead of 24.55): the test requires each fitted
+parameter within 0.1 standard error of the printed one and the standard errors within
+5 % of the Minitab ones. WILLS2016 Ex. 9.2 corrects unrounded partitions; correcting the
+printed (rounded) ones allows 0.125 points.
+
+Maturity **N1**: published worked examples reproduced (NAPIER2014 Ex. 6.9–6.10;
+WILLS2016 Ex. 9.2 for the bypass correction). N2 needs JKSimMet cases (models 210/211),
+deferred to H2b.
 
 ## References
 
