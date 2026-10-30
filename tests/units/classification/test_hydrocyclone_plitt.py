@@ -194,9 +194,30 @@ class TestValidity:
         )
         with pytest.warns(ModelRangeWarning, match="diameter_m = 0.66"):
             result = PlittHydrocyclone(params=big).run(FEED)
-        (issue,) = result.validity.issues
-        assert (issue.low, issue.high, issue.source) == (0.102, 0.381, "NAPIER1996")
+        issues = {issue.variable: issue for issue in result.validity.issues}
+        issue = issues["diameter_m"]
+        assert (issue.low, issue.high, issue.source) == (0.031, 0.508, "ZHAO2023")
         assert issue.kind == "range"
+        assert issues["inlet_to_diameter_ratio"].value == pytest.approx(0.235 / 0.66)
+
+    @pytest.mark.parametrize(
+        "change, variable",
+        [
+            ({"inlet_diameter_m": 0.13}, "inlet_to_diameter_ratio"),
+            ({"vortex_finder_diameter_m": 0.03}, "vortex_finder_to_diameter_ratio"),
+            ({"apex_diameter_m": 0.2}, "apex_to_diameter_ratio"),
+            ({"free_vortex_height_m": 2.5}, "free_vortex_height_to_diameter_ratio"),
+            ({"f3": 3.0}, "pressure_kpa"),
+        ],
+    )
+    def test_each_declared_range_is_checked(self, change: dict[str, Any], variable: str) -> None:
+        result = _run(replace(BASE, **change))
+        assert variable in {issue.variable for issue in result.validity.issues}
+
+    def test_dense_feed_is_flagged(self) -> None:
+        dense = FEED.with_solids_pct(solids_pct=78)  # about 57 % solids by volume
+        result = _run(BASE, dense)
+        assert "feed_solids_vol_frac" in {issue.variable for issue in result.validity.issues}
 
     def test_in_range_does_not_warn(self) -> None:
         with warnings.catch_warnings():

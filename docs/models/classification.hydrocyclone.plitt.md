@@ -3,7 +3,7 @@ model_id: classification.hydrocyclone.plitt
 name: Plitt hydrocyclone model (Flintoff et al. 1987 form)
 family: classification
 maturity: N0
-sources: [PLITT1976, FLINTOFF1987, NAPIER1996, KING2001, WILLS2016]
+sources: [PLITT1976, FLINTOFF1987, NAPIER1996, KING2001, WILLS2016, ZHAO2023]
 oracles: [MC3-CycloSim]
 ---
 
@@ -35,6 +35,11 @@ exponential bracket. KING2001 Eq. 4.169 (p. 123) and Plitt's form use the power 
 it and `Dc² h`; the library follows KING2001. KING2001 writes the constant as 2.96 for
 the flow in cm³/s; with the flow in L/min (1 L/min = 16.67 cm³/s) it is
 `2.96 · 16.67^−0.15 = 1.94`, the constant of NAPIER1996 and Plitt used here.
+ZHAO2023 Eq. 2 (p. 3) prints the same form (power outside the exponential, `Dc² h`).
+
+Note on Eq. 12.39: ZHAO2023 Eq. 4 (p. 3) prints the flow split with `exp(0.0055 Cv)`;
+NAPIER1996 Eq. 12.39 has `exp(0.0054 Cv)`, which the library uses. The difference is
+0.2 % in `S` at `Cv` = 20 %.
 
 Note on Eq. 12.36: WILLS2006 Eq. 9.17 (p. 216) prints the same equation with
 `exp(0.063 Cv)`; WILLS2016 Eq. 9.22 (p. 211) prints `exp(0.06 Cv)`. The library uses
@@ -78,7 +83,20 @@ survey (fitting infrastructure: H4b).
 
 | Variable | Min | Max | Source |
 |---|---|---|---|
-| `diameter_m` | 0.102 | 0.381 | NAPIER1996 p. 319 (range of the databases of the empirical models) |
+| `diameter_m` | 0.031 | 0.508 | ZHAO2023 Table 1 (p. 6): range of Plitt's database |
+| `inlet_diameter_m / diameter_m` | 0.14 | 0.30 | ZHAO2023 Table 1 |
+| `vortex_finder_diameter_m / diameter_m` | 0.12 | 0.53 | ZHAO2023 Table 1 |
+| `apex_diameter_m / diameter_m` | 0.06 | 0.40 | ZHAO2023 Table 1 |
+| `free_vortex_height_m / diameter_m` | 0.95 | 5.52 | ZHAO2023 Table 1 |
+| Feed solids by volume (fraction) | 0 | 0.47 | ZHAO2023 Table 1 |
+| `pressure_kpa` (computed) | 17 | 200 | ZHAO2023 Table 1 |
+
+The ratios are reported in `validity.issues` as `inlet_to_diameter_ratio`,
+`vortex_finder_to_diameter_ratio`, `apex_to_diameter_ratio`,
+`free_vortex_height_to_diameter_ratio` and `feed_solids_vol_frac` (kind `"range"`).
+NAPIER1996 p. 319 gives only a general caution for the empirical cyclone models
+(about 102–380 mm); ZHAO2023 tabulates the ranges of Plitt's own database, which the
+library uses.
 
 Outside the range the result is computed and flagged. A flow split too small to carry
 the classified solids (`Rf < 0`) is clipped to 0 and flagged.
@@ -136,7 +154,7 @@ model have no oracle.
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | Conservation of solids per class and water; products equal `Stream.split_by_partition` with the exposed partition; each calibration factor scales its correlation (and `F3` the flow split as `P^−0.24`); more cyclones lower the pressure as `Q^1.8` and raise the cut as `Q^−0.45`; design trends of the exponents (vortex finder, apex); JSON round trips (hypothesis) | 1e-12 | Pass |
-| Reference | None: no published worked example of the Plitt hydrocyclone model was found in the verified sources (NAPIER1996, KING2001, WILLS2006, WILLS2016, NAPIER2014 give the equations without a numerical example; KING2001 Ex. 10.2 shows its results only as graphs) | — | Missing |
+| Reference | None: no published worked example of the Plitt hydrocyclone model was found. NAPIER1996, KING2001, WILLS2006, WILLS2016, NAPIER2014 and ZHAO2023 give the equations without a reproducible numerical example (ZHAO2023 shows its 70 laboratory runs only as figures and keeps the data in online supplementary material); KING2001 Ex. 10.2 shows results only as graphs; PERICLEOUS1986 Table 2 (p. 41) prints Plitt-predicted flow rate, flow split and corrected cut size for Kelsall's 3-inch cyclone at 2.76 bar, but not the inlet, vortex finder, apex and free-vortex dimensions or the feed those predictions need, so they cannot be reproduced | — | Missing |
 | Oracle | `MC3-CycloSim-Bypass-001` (base geometry), `-002` (4 cyclones, 62 % solids), `-003` (edge: water bypass 0.083, underflow at 95 % solids): water bypass from the flow split and products. The correlations themselves have no oracle (see above) | rel 1e-6 | Pass (partial) |
 | Validity | Diameter outside 0.102–0.381 m and a flow split that cannot carry the solids are reported with `ModelRangeWarning`; impossible geometry and feeds name the argument | — | Pass |
 

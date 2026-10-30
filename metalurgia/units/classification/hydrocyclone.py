@@ -6,7 +6,8 @@ partition curve of :mod:`metalurgia.units.classification.partition`. Model card:
 ``docs/models/classification.hydrocyclone.plitt.md``.
 
 References:
-    NAPIER1996 Eqs 12.36–12.39 (p. 315) and p. 319; KING2001 Eqs 4.161–4.169
+    NAPIER1996 Eqs 12.36–12.39 (p. 315); ZHAO2023 Eqs 1–4 (p. 3) and Table 1 (p. 6,
+    validity range); KING2001 Eqs 4.161–4.169
     (pp. 121–123); WILLS2006 Eq. 9.17 (p. 216); WILLS2016 Eq. 9.22 (p. 211, printed
     with exp(0.06 Cv) instead of 0.063); PLITT1976; FLINTOFF1987.
 """
@@ -164,12 +165,20 @@ class PlittHydrocyclone(Unit):
         name="Plitt hydrocyclone model (Flintoff et al. 1987 form)",
         family="classification",
         maturity="N0",
-        sources=("PLITT1976", "FLINTOFF1987", "NAPIER1996", "KING2001", "WILLS2016"),
+        sources=("PLITT1976", "FLINTOFF1987", "NAPIER1996", "KING2001", "WILLS2016", "ZHAO2023"),
         products=("overflow", "underflow"),
-        ranges=(
-            ValidityRange(
-                variable="diameter_m", low=0.102, high=0.381, unit="m", source="NAPIER1996"
-            ),
+        ranges=tuple(
+            ValidityRange(variable=name, low=low, high=high, unit=unit, source="ZHAO2023")
+            for name, low, high, unit in (
+                # Ranges of Plitt's database, ZHAO2023 Table 1 (p. 6).
+                ("diameter_m", 0.031, 0.508, "m"),
+                ("inlet_to_diameter_ratio", 0.14, 0.30, "-"),
+                ("vortex_finder_to_diameter_ratio", 0.12, 0.53, "-"),
+                ("apex_to_diameter_ratio", 0.06, 0.40, "-"),
+                ("free_vortex_height_to_diameter_ratio", 0.95, 5.52, "-"),
+                ("feed_solids_vol_frac", 0.0, 0.47, "-"),
+                ("pressure_kpa", 17.0, 200.0, "kPa"),
+            )
         ),
     )
     params_type = PlittHydrocycloneParams
@@ -227,7 +236,16 @@ class PlittHydrocyclone(Unit):
         raw_rf = water_recovery_from_flow_split(
             flow_split=split, feed_solids_vol_frac=phi, corrected_recovery_frac=recovery
         )
-        issues = check_ranges(self.info.ranges, {"diameter_m": p.diameter_m})
+        checked = {
+            "diameter_m": p.diameter_m,
+            "inlet_to_diameter_ratio": p.inlet_diameter_m / p.diameter_m,
+            "vortex_finder_to_diameter_ratio": p.vortex_finder_diameter_m / p.diameter_m,
+            "apex_to_diameter_ratio": p.apex_diameter_m / p.diameter_m,
+            "free_vortex_height_to_diameter_ratio": p.free_vortex_height_m / p.diameter_m,
+            "feed_solids_vol_frac": phi,
+            "pressure_kpa": pressure,
+        }
+        issues = check_ranges(self.info.ranges, checked)
         rf = min(max(raw_rf, 0.0), 1.0)
         if rf != raw_rf:
             issues.append(
