@@ -7,6 +7,7 @@ Documentacion completa de todas las funciones y clases publicas de la biblioteca
 ## Tabla de contenido
 
 - [Modulo core (v2)](#modulo-core-v2)
+- [Modulo units (v2)](#modulo-units-v2)
 - [Modulo conversions (unidades)](#modulo-conversions-unidades)
 - [Modulo conversions](#modulo-conversions)
 - [Modulo recovery](#modulo-recovery)
@@ -141,6 +142,63 @@ en Napier-Munn et al. 1996, Tabla A3.2); ver [decision 008](../decisions/008-met
 Fichas de modelo (en ingles): [`core.psd.interpolation`](../models/core.psd.interpolation.md),
 [`core.psd.rosin_rammler`](../models/core.psd.rosin_rammler.md),
 [`core.psd.gaudin_schuhmann`](../models/core.psd.gaudin_schuhmann.md).
+
+---
+
+## Modulo units (v2)
+
+`metalurgia.units` contiene los modelos de equipos (desde el hito H2). Diseno: registro
+de decision [012](../decisions/012-interfaz-equipos.md). Cada equipo se construye con
+`Unit(params=...)`, donde los parametros son una dataclass inmutable, y se simula con
+`unit.run(feed)`, que devuelve un `UnitResult`. Un resultado fuera del rango de validez
+declarado del modelo se calcula igual: trae los problemas en `result.validity` y `run`
+emite una `ModelRangeWarning`.
+
+| Nombre | Descripcion |
+|---|---|
+| `Unit` | Clase base: `params`, `with_params(**cambios)` (otro equipo), `run(feed)`, `to_dict()`, atributo de clase `info` (`ModelInfo`) |
+| `UnitResult` | `model_id`, `params`, `products` (corrientes por nombre), `quantities` (escalares con sufijo de unidad), `partition` (fraccion de cada clase de tamano de la alimentacion que va a cada producto), `curves` (otras salidas por clase), `validity`; `product(nombre)`, `to_dict()`, `from_dict()` |
+| `ValidityReport`, `ValidityIssue` | `ok`, `issues`; cada problema tiene `variable`, `value`, `low`, `high`, `source`, `message` |
+| `ModelInfo`, `ValidityRange` | Metadatos del modelo: `model_id`, `name`, `family`, `maturity`, `sources`, `products`, `ranges` |
+| `unit_from_dict(data)`, `registered_units()` | Reconstruye un equipo desde `Unit.to_dict()`; los equipos registrados por `model_id` |
+
+### Clasificacion (`metalurgia.units.classification`)
+
+Convencion de particion: la fraccion de cada clase de tamano de la alimentacion que va a
+la **descarga** (underflow). El tamano representativo de cada clase es
+`class_sizes_um(size_series)`.
+
+| Equipo / funcion | Descripcion | Ficha |
+|---|---|---|
+| `WhitenClassifier(params=WhitenParams(d50c_um=, alpha=, water_to_underflow_frac=, beta=0, fines_bypass_frac=None))` | Curva de eficiencia de Whiten con bypass (JK 210/211) | [`classification.partition.whiten`](../models/classification.partition.whiten.md) (N1) |
+| `PlittClassifier(params=PlittCurveParams(d50c_um=, m=, water_to_underflow_frac=, fines_bypass_frac=None, coarse_bypass_frac=0))` | Curva de particion de Plitt (Rosin-Rammler) con bypass de finos y de gruesos | [`classification.partition.plitt`](../models/classification.partition.plitt.md) (N2) |
+| `PlittHydrocyclone(params=PlittHydrocycloneParams(diameter_m=, inlet_diameter_m=, vortex_finder_diameter_m=, apex_diameter_m=, free_vortex_height_m=, n_cyclones=1, f1=1, f2=1, f3=1, f4=1, ...))` | Hidrociclon de Plitt: presion, tamano de corte, reparto de flujo, nitidez y productos desde la geometria y la alimentacion | [`classification.hydrocyclone.plitt`](../models/classification.hydrocyclone.plitt.md) (N0) |
+| `whiten_corrected_partition`, `rosin_rammler_corrected_partition`, `logistic_corrected_partition` | Curvas corregidas como funciones de `size_um=` | |
+| `actual_partition(corrected=, fines_bypass_frac=, coarse_bypass_frac=0)`, `corrected_partition(actual=, ...)` | Bypass y correccion de Kelsall | |
+| `partition_from_streams(feed=, underflow=)` | Particion medida de un muestreo reconciliado, `U_i / F_i` | |
+| `fit_whiten(size_um=, partition_frac=, bypass_frac=None, beta=0)`, `fit_plitt(..., method="nonlinear")` | Ajustes minimos por minimos cuadrados; `PartitionFit` con los parametros, `sse` y errores estandar | |
+| `d50c_for_solids_density(...)`, `whiten_beta_star(...)`, `water_recovery_from_flow_split(...)` | Correccion del corte por densidad, el `β*` de Whiten, el bypass desde el reparto de flujo | |
+
+```pycon
+>>> from metalurgia.core import SizeSeries, Stream
+>>> from metalurgia.units.classification import (PlittClassifier, PlittCurveParams,
+...     class_sizes_um, fit_plitt, partition_from_streams)
+>>> feed = Stream.from_passing(size_series=SizeSeries.sqrt2(top_um=600, n_sieves=8),
+...     passing_pct=[95, 85, 72, 60, 48, 38, 30, 23], solids_tph=100, solids_pct=60,
+...     solids_density_tm3=2.7)
+>>> cyclone = PlittClassifier(params=PlittCurveParams(d50c_um=120, m=2.2,
+...                                                   water_to_underflow_frac=0.35))
+>>> result = cyclone.run(feed)
+>>> sorted(result.products), result.validity.ok
+(['overflow', 'underflow'], True)
+>>> round(result.product("overflow").p80_um, 1)
+100.2
+>>> survey = partition_from_streams(feed=feed, underflow=result.product("underflow"))
+>>> fit = fit_plitt(size_um=class_sizes_um(feed.size_series), partition_frac=survey)
+>>> round(fit.d50c_um, 1), round(fit.sharpness, 2), round(fit.bypass_frac, 2)
+(120.0, 2.2, 0.35)
+
+```
 
 ---
 

@@ -90,6 +90,15 @@ Maturity **N2**: published examples reproduced (N1: WILLS2016 Table 11.5, the
 independent reference, and Table 11.1; Example 8.1 is a consistency check) and three
 Moly-Cop cases, one near the edge (N2). Decision record 011.
 
+**H2 revalidation** (decision record 011, light task). The classification units of H2
+apply their partition curves through `split_by_partition`. For random feeds and
+parameters, their products are exactly (`==`) the two products of `split_by_partition`
+with the partition the unit exposes and its water recovery
+(`TestSplitRevalidation` in `tests/units/classification/test_partition.py`, and the
+same check in `test_hydrocyclone_plitt.py`). The six `MC3-CycloSim-*` cases split a
+21-class feed through it to rel 1e-6. WILLS2006 Table 9.1 (p. 216) reproduces the
+partition rebuilt from the products of a cyclone (`partition_from_streams`).
+
 NAPIER1996 Table 5.5 (p. 126) was considered and rejected as a reference: deriving the
 partition `cᵢ = U uᵢ / (F fᵢ)` from its balanced feed and underflow and applying it gives
 an overflow that is just `(F fᵢ − U uᵢ) / O`, so the test would only check that the
