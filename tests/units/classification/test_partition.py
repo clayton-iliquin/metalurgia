@@ -248,10 +248,13 @@ class TestReference:
         (SE 0.016756), alpha 6.2732 (SE 0.46645), d50c 39.3664 µm (SE 0.501816); SST
         24.551.
 
-        The printed sizes are rounded (see ``_size_rounding_bound``), so the fit on the
-        printed data cannot match to the last digit: it lands within 0.1 standard error
-        of each printed estimate (SST 23.96 instead of 24.55), and its standard errors
-        within 5 % of Minitab's.
+        The book fitted unrounded data; the printed sizes are rounded to 0.1 µm and the
+        efficiencies to 0.1 %, so a fit on the printed data cannot repeat the printed
+        estimates to the last digit (SST 23.96 instead of 24.55). Monte Carlo with
+        uniform rounding errors (in the model card) moves the fitted parameters by at
+        most 0.08 standard error at the 95th percentile (sizes 0.07, efficiencies 0.03);
+        the test requires each parameter within 0.1 standard error of the printed one and
+        the standard errors within 5 % of Minitab's.
         """
         fit = fit_whiten(
             size_um=self.EX69_SIZE_UM, partition_frac=np.array(self.EX69_EFF_PCT) / 100
@@ -270,8 +273,14 @@ class TestReference:
         Printed: linear regression of Eq. 6.19, slope m 2.1585244 (SE 0.07265037) and
         intercept -6.173562 (SE 0.207773814), so d50c 17.48 µm; Solver fit d50c 17.017 µm
         (SE 0.436), m 2.306 (SE 0.172), SST 0.00652; predicted efficiencies at the Solver
-        parameters. With the rounded printed data both fits land within 0.1 standard
-        error of the printed estimates.
+        parameters.
+
+        Two rounding causes separate a fit on the printed data from the printed
+        estimates: the efficiencies, printed to 2 decimals (0.998 to 3), dominate, and
+        the sizes, printed to 0.1 µm, add less. Monte Carlo with uniform rounding errors
+        (model card) gives, at the 95th percentile, 0.18 standard error from the
+        efficiencies, 0.07 from the sizes and 0.19 from both; the test requires the fits
+        within 0.25 standard error of the printed estimates (observed: below 0.07).
         """
 
         def predicted(d: Any) -> Any:
@@ -282,8 +291,8 @@ class TestReference:
         assert np.all(np.abs(got - self.EX614_PRED) <= bound)
 
         nls = fit_plitt(size_um=self.EX614_SIZE_UM, partition_frac=self.EX614_EFF, bypass_frac=0)
-        assert abs(nls.d50c_um - 17.017) < 0.1 * 0.436
-        assert abs(nls.sharpness - 2.306) < 0.1 * 0.172
+        assert abs(nls.d50c_um - 17.017) < 0.25 * 0.436
+        assert abs(nls.sharpness - 2.306) < 0.25 * 0.172
         assert nls.std_errors["d50c_um"] == pytest.approx(0.436, rel=0.05)
         assert nls.std_errors["sharpness"] == pytest.approx(0.172, rel=0.05)
         assert nls.sse == pytest.approx(0.00652, rel=0.05)
@@ -294,9 +303,9 @@ class TestReference:
             bypass_frac=0,
             method="linearized",
         )
-        assert abs(lin.sharpness - 2.1585244) < 0.1 * 0.07265037
+        assert abs(lin.sharpness - 2.1585244) < 0.25 * 0.07265037
         intercept = -lin.sharpness * math.log(lin.d50c_um)
-        assert abs(intercept - (-6.173562)) < 0.1 * 0.207773814
+        assert abs(intercept - (-6.173562)) < 0.25 * 0.207773814
         assert lin.d50c_um == pytest.approx(17.48, abs=0.05)
         assert lin.std_errors["sharpness"] == pytest.approx(0.07265037, rel=0.05)
 

@@ -135,10 +135,13 @@ Tolerances of the references (ROADMAP 6.4 allows a justified change). NAPIER2014
 the sizes of Ex. 6.9 to 0.1 µm but its spreadsheet used the unrounded sizes; at the
 steep part of the curve a 0.05 µm change moves the efficiency by up to 0.16 %, so each
 predicted point is compared within half a printed unit plus that effect, computed from
-the local slope. For the same reason a fit on the printed data cannot repeat the printed
-estimates to the last digit (SST 23.96 instead of 24.55): the test requires each fitted
-parameter within 0.1 standard error of the printed one and the standard errors within
-5 % of the Minitab ones. WILLS2016 Ex. 9.2 corrects unrounded partitions; correcting the
+the local slope. A fit on the printed data cannot repeat the printed estimates to the
+last digit (SST 23.96 instead of 24.55): the book fitted unrounded data, while the
+printed sizes are rounded to 0.1 µm and the efficiencies to 0.1 %. Monte Carlo with
+uniform rounding errors (1000 draws) moves the fitted parameters by at most 0.08
+standard error at the 95th percentile (sizes 0.07, efficiencies 0.03); the test
+requires each fitted parameter within 0.1 standard error of the printed one and the
+standard errors within 5 % of the Minitab ones. WILLS2016 Ex. 9.2 corrects unrounded partitions; correcting the
 printed (rounded) ones allows 0.125 points.
 
 Maturity **N1**: published worked examples reproduced (NAPIER2014 Ex. 6.9–6.10;

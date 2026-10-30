@@ -7,7 +7,8 @@ partition curve of :mod:`metalurgia.units.classification.partition`. Model card:
 
 References:
     NAPIER1996 Eqs 12.36–12.39 (p. 315) and p. 319; KING2001 Eqs 4.161–4.169
-    (pp. 121–123); WILLS2016 Eqs 9.22–9.23 (p. 211); PLITT1976; FLINTOFF1987.
+    (pp. 121–123); WILLS2006 Eq. 9.17 (p. 216); WILLS2016 Eq. 9.22 (p. 211, printed
+    with exp(0.06 Cv) instead of 0.063); PLITT1976; FLINTOFF1987.
 """
 
 from __future__ import annotations

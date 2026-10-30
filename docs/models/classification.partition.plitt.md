@@ -120,11 +120,15 @@ regresses Eq. 12.6 (NAPIER2014 Ex. 6.14 shows both). Standard errors as in
 | Oracle | `MC3-CycloSim-001` (base case), `-002` (4 cyclones, 62 % solids), `-003` (edge: `m` = 1.31 below the typical 1.5–3.5, fines bypass 0.50, coarse bypass 0.01): class sizes, actual and corrected partition, solids, water, pulp flow, % solids and % passing of both products | rel 1e-6 | Pass |
 | Validity | Impossible parameters name the argument; inputs of the fits and of the measured partition are checked | — | Pass |
 
-Tolerances of the references: as in `classification.partition.whiten`, NAPIER2014
-prints the sizes of Ex. 6.14 rounded to 0.1 µm, so each predicted point is compared
-within half a printed unit plus the effect of a 0.05 µm size change, and the fits on the
-printed data are required within 0.1 standard error of the printed estimates (standard
-errors within 5 %). KING2001 Ex. 4.5 evaluates the partition with λ = 6.686, a slip for
+Tolerances of the references. NAPIER2014 Ex. 6.14 fitted unrounded data, but prints the
+efficiencies to 2 decimals (0.998 to 3) and the sizes to 0.1 µm. Each predicted point is
+compared within half a printed unit plus the effect of a 0.05 µm size change (local
+slope). For the fits, both rounding causes were simulated (Monte Carlo, uniform
+rounding errors, 2000 draws): at the 95th percentile they move `d50c` and `m` by 0.18
+standard error through the efficiencies (the dominant cause), 0.07 through the sizes
+and 0.19 through both. The fits on the printed data are therefore required within
+0.25 standard error of the printed estimates (observed: below 0.07), and their
+standard errors within 5 %. KING2001 Ex. 4.5 evaluates the partition with λ = 6.686, a slip for
 its own 6.689; the test asserts the exact 0.5082 (printed 0.5079) and the printed 49.2 %.
 The logistic curve of that example is `logistic_corrected_partition`; the example tests
 the bypass and the density correction shared with this model.

@@ -32,7 +32,13 @@ pressure in kPa, densities in g/cm³, `Cv` in %):
 
 Note on Eq. 12.37: the printed equation in NAPIER1996 places `(Dc h/Q)^0.15` inside the
 exponential bracket. KING2001 Eq. 4.169 (p. 123) and Plitt's form use the power outside
-it and `Dc² h`; the library follows KING2001.
+it and `Dc² h`; the library follows KING2001. KING2001 writes the constant as 2.96 for
+the flow in cm³/s; with the flow in L/min (1 L/min = 16.67 cm³/s) it is
+`2.96 · 16.67^−0.15 = 1.94`, the constant of NAPIER1996 and Plitt used here.
+
+Note on Eq. 12.36: WILLS2006 Eq. 9.17 (p. 216) prints the same equation with
+`exp(0.063 Cv)`; WILLS2016 Eq. 9.22 (p. 211) prints `exp(0.06 Cv)`. The library uses
+0.063 (NAPIER1996, WILLS2006).
 
 Products (KING2001 Eqs 4.162–4.167, pp. 121–122): the volumetric recovery of pulp to the
 underflow is `Rv = S/(1 + S)`; the bypass equals the water recovery to underflow `Rf`;
@@ -148,5 +154,6 @@ implements Plitt's model (KING2001, KING2012), as an oracle; or, if the owner ob
 - GUTIERREZ1986: source of the CIMM variant implemented by MC3 (pending verification; not read).
 - NAPIER1996, Eqs 12.36–12.39 (p. 315), range p. 319.
 - KING2001, Eqs 4.161–4.169 (pp. 121–123).
-- WILLS2016, Eqs 9.22–9.23 (p. 211).
+- WILLS2006, Eq. 9.17 (p. 216): Eq. 12.36 with `exp(0.063 Cv)`.
+- WILLS2016, Eq. 9.22 (p. 211): Eq. 12.36 printed with `exp(0.06 Cv)` (see the note).
 - MC3: Moly-Cop Tools 3.0, `Hydrocyclones/CycloSim_Single.xlsx` (oracle only).
