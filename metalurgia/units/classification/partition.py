@@ -69,6 +69,8 @@ __all__ = [
 FloatArray = NDArray[np.float64]
 ArrayLike = Sequence[float] | FloatArray
 LN2 = math.log(2.0)
+# Largest fitted bypass: 1 would leave nothing to classify (d50c and sharpness undefined).
+_BYPASS_MAX = 1.0 - 1e-9
 
 
 # --------------------------------------------------------------------------- class sizes
@@ -322,7 +324,12 @@ class PartitionFit:
         std_errors: Standard errors by parameter name (``d50c_um``, ``sharpness``,
             ``bypass_frac``), linearised estimate ``s² (JᵀJ)⁻¹``; for ``"linearized"``,
             from the regression of Eq. 12.6 (``d50c_um`` then propagated to first order).
+            A parameter at a bound has no standard error (it is left out, and the others
+            are computed with it fixed); if ``JᵀJ`` is singular the mapping is empty.
         n_points: Points used (classes with a finite partition).
+        at_bound: Fitted parameters that ended on a bound of their physical domain
+            (only ``"bypass_frac"`` has bounds, [0, 1)). A bypass at 0 means the data
+            ask for a negative bypass, i.e. the curve does not describe the fines.
     """
 
     model: str
@@ -336,6 +343,7 @@ class PartitionFit:
     residual_std: float
     std_errors: dict[str, float]
     n_points: int
+    at_bound: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """JSON-ready representation."""
@@ -351,6 +359,7 @@ class PartitionFit:
             "residual_std": self.residual_std,
             "std_errors": dict(self.std_errors),
             "n_points": self.n_points,
+            "at_bound": list(self.at_bound),
         }
 
 
@@ -391,7 +400,7 @@ def _nonlinear_fit(
     # Starting point: bypass from the finest points, d50c where the curve crosses its
     # midpoint (log interpolation over the sorted sizes), sharpness 2.
     order = np.argsort(sizes)
-    b0 = float(np.clip(np.min(p), 0.0, 0.9)) if fit_bypass else fixed_b
+    b0 = float(np.clip(np.min(p), 1e-6, 0.9)) if fit_bypass else fixed_b
     mid = b0 + (1.0 - b0) / 2.0
     d0 = float(np.exp(np.interp(mid, np.maximum.accumulate(p[order]), np.log(sizes[order]))))
 
@@ -405,8 +414,18 @@ def _nonlinear_fit(
         return np.asarray(b + (1.0 - b) * curve(sizes, d50, s) - p, dtype=float)
 
     start = [math.log(d0), math.log(2.0)] + ([b0] if fit_bypass else [])
+    # d50c and the sharpness are fitted as logarithms, so they stay > 0; the bypass is
+    # bounded to [0, 1) (trust-region reflective, which supports bounds).
+    lower = [-np.inf, -np.inf] + ([0.0] if fit_bypass else [])
+    upper = [np.inf, np.inf] + ([_BYPASS_MAX] if fit_bypass else [])
     solution = least_squares(
-        residuals, np.array(start), method="lm", xtol=1e-15, ftol=1e-15, gtol=1e-15
+        residuals,
+        np.array(start),
+        method="trf",
+        bounds=(lower, upper),
+        xtol=1e-15,
+        ftol=1e-15,
+        gtol=1e-15,
     )
     if not solution.success:
         raise ConvergenceError(
@@ -421,12 +440,16 @@ def _nonlinear_fit(
     # Jacobian with respect to the natural parameters (d50c, sharpness, bypass): the fit
     # ran in log space for the first two, so rescale those columns by 1/value.
     jac = solution.jac / np.array([d50, s, 1.0][:n_params])
-    try:
-        cov = np.linalg.inv(jac.T @ jac) * s2
-        errors = np.sqrt(np.clip(np.diag(cov), 0.0, None))
-    except np.linalg.LinAlgError:
-        errors = np.full(n_params, np.nan)
     names = ["d50c_um", "sharpness", "bypass_frac"][:n_params]
+    at_bound = ("bypass_frac",) if fit_bypass and (b <= 1e-12 or b >= _BYPASS_MAX) else ()
+    free = [i for i, name in enumerate(names) if name not in at_bound]
+    std_errors: dict[str, float] = {}
+    try:
+        cov = np.linalg.inv(jac[:, free].T @ jac[:, free]) * s2
+        errors = np.sqrt(np.clip(np.diag(cov), 0.0, None))
+        std_errors = {names[i]: float(e) for i, e in zip(free, errors)}
+    except np.linalg.LinAlgError:
+        pass
     return PartitionFit(
         model=model,
         method="nonlinear",
@@ -437,8 +460,9 @@ def _nonlinear_fit(
         bypass_fitted=fit_bypass,
         sse=sse,
         residual_std=math.sqrt(s2),
-        std_errors={name: float(e) for name, e in zip(names, errors)},
+        std_errors=std_errors,
         n_points=int(sizes.size),
+        at_bound=at_bound,
     )
 
 
@@ -451,10 +475,11 @@ def fit_whiten(
 ) -> PartitionFit:
     """Fit the Whiten curve with bypass to a measured or reconciled partition.
 
-    Unweighted least squares (Levenberg-Marquardt) on the actual partition to
-    underflow, ``P = B + (1 − B)(1 − Eoc(d/d50c))``, as in NAPIER2014 Ex. 6.9–6.10.
-    ``d50c`` and ``alpha`` are always fitted; the bypass ``B`` too unless given. The
-    fish-hook ``beta`` is fixed (fitting it is not recommended, JKSM6).
+    Unweighted least squares on the actual partition to underflow,
+    ``P = B + (1 − B)(1 − Eoc(d/d50c))``, as in NAPIER2014 Ex. 6.9–6.10. ``d50c`` and
+    ``alpha`` are always fitted (both > 0); the bypass ``B`` too unless given, bounded to
+    [0, 1) (trust-region reflective). A bypass that ends at a bound is listed in
+    ``at_bound``. The fish-hook ``beta`` is fixed (fitting it is not recommended, JKSM6).
 
     Args:
         size_um: Representative size of each point (µm), e.g. :func:`class_sizes_um`.
@@ -501,8 +526,9 @@ def fit_plitt(
     """Fit the Plitt (Rosin-Rammler) curve with bypass to a measured partition.
 
     ``method="nonlinear"``: unweighted least squares on ``P = B + (1 − B) c(d)``
-    (NAPIER2014 Ex. 6.14, Solver solution), fitting ``d50c``, ``m`` and, unless given,
-    ``B``. ``method="linearized"``: Kelsall-correct with the given ``bypass_frac``
+    (NAPIER2014 Ex. 6.14, Solver solution), fitting ``d50c`` and ``m`` (both > 0) and,
+    unless given, ``B`` bounded to [0, 1) (listed in ``at_bound`` if it ends on a
+    bound). ``method="linearized"``: Kelsall-correct with the given ``bypass_frac``
     (required) and regress Eq. 12.6 of NAPIER1996 by ordinary least squares, using the
     points with ``1e-9 < c < 1 − 1e-9`` (NAPIER2014 Ex. 6.14, regression solution).
 

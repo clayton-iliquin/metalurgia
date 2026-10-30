@@ -544,6 +544,46 @@ class TestValidity:
         with pytest.raises(ValueError, match="sequence of numbers"):
             fit_plitt(size_um=sizes, partition_frac="abcd")  # type: ignore[arg-type]
 
+    def test_fitted_bypass_stays_in_its_domain(self) -> None:
+        """WILLS2016 Ex. 9.2 actual partition (8 classes with a printed mean size) and a
+        free bypass: the unconstrained Plitt optimum is a bypass of -0.0034. The bounded
+        fit stops at 0, lists it in ``at_bound`` and gives no standard error for it."""
+        sizes = [498, 352, 249, 176, 125, 88, 63, 44]
+        s = np.array([95.7, 94.6, 84.8, 74.3, 63.9, 59.8, 42.9, 36.2]) / 100
+        fit = fit_plitt(size_um=sizes, partition_frac=s)
+        assert fit.bypass_frac == pytest.approx(0.0, abs=1e-12)
+        assert fit.at_bound == ("bypass_frac",)
+        assert set(fit.std_errors) == {"d50c_um", "sharpness"}
+        assert json.loads(json.dumps(fit.to_dict()))["at_bound"] == ["bypass_frac"]
+        whiten = fit_whiten(size_um=sizes, partition_frac=s)
+        assert 0.0 < whiten.bypass_frac < 1.0 and whiten.at_bound == ()
+
+    def test_fit_convergence_failure_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        from types import SimpleNamespace
+
+        from metalurgia.errors import ConvergenceError
+        from metalurgia.units.classification import partition as module
+
+        def failing(fun: Any, x0: Any, **kwargs: Any) -> Any:
+            return SimpleNamespace(success=False, nfev=7, fun=fun(x0), message="stalled")
+
+        monkeypatch.setattr(module, "least_squares", failing)
+        with pytest.raises(ConvergenceError, match="fit_plitt did not converge"):
+            fit_plitt(size_um=[10, 20, 40, 80], partition_frac=[0.1, 0.3, 0.7, 0.95])
+
+    def test_singular_jacobian_gives_no_standard_errors(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from metalurgia.units.classification import partition as module
+
+        def singular(matrix: Any) -> Any:
+            raise np.linalg.LinAlgError("singular matrix")
+
+        monkeypatch.setattr(module.np.linalg, "inv", singular)
+        fit = fit_plitt(size_um=[10, 20, 40, 80], partition_frac=[0.1, 0.3, 0.7, 0.95])
+        assert fit.std_errors == {}
+        assert json.loads(json.dumps(fit.to_dict()))["std_errors"] == {}
+
     def test_fit_skips_nan_and_serialises(self) -> None:
         sizes = [5, 10, 20, 40, 80, 160]
         p = list(
