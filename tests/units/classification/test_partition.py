@@ -382,7 +382,7 @@ class TestOracle:
     size (model card, "Differences from reference software").
     """
 
-    def test_case(self, oracle_case: dict[str, Any]) -> None:
+    def test_case(self, oracle_case: dict[str, Any], check_cyclosim_products: Any) -> None:
         i, e = oracle_case["inputs"], oracle_case["expected"]
         rel = oracle_case["tolerances"]["rel"]
         feed = Stream.from_passing(
@@ -402,23 +402,7 @@ class TestOracle:
                 coarse_bypass_frac=i["coarse_bypass_frac"],
             )
         )
-        check_products(unit.run(feed), e, rel)
-
-
-def check_products(result: UnitResult, e: dict[str, Any], rel: float) -> None:
-    """Compare a classifier result with the CycloSim expected outputs (shared helper)."""
-    assert result.curves["size_um"] == pytest.approx(e["class_sizes_um"], rel=rel)
-    assert result.partition["underflow"] == pytest.approx(e["partition_frac"], rel=rel)
-    assert result.curves["corrected_underflow_frac"] == pytest.approx(
-        e["corrected_partition_frac"], rel=rel
-    )
-    for name in ("underflow", "overflow"):
-        stream = result.product(name)
-        assert stream.total_solids_tph == pytest.approx(e[f"{name}_solids_tph"], rel=rel)
-        assert stream.water_m3h == pytest.approx(e[f"{name}_water_m3h"], rel=rel)
-        assert stream.pulp_m3h == pytest.approx(e[f"{name}_pulp_m3h"], rel=rel)
-        assert stream.solids_pct == pytest.approx(e[f"{name}_solids_pct"], rel=rel)
-        assert stream.passing_pct == pytest.approx(e[f"{name}_passing_pct"], rel=rel)
+        check_cyclosim_products(unit.run(feed), e, rel)
 
 
 @pytest.mark.validity

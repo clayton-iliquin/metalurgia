@@ -11,6 +11,11 @@ Partition convention: fraction of each size class of the feed that reports to th
 underflow. Model cards in ``docs/models/classification.*.md``.
 """
 
+from metalurgia.units.classification.hydrocyclone import (
+    PlittHydrocyclone,
+    PlittHydrocycloneParams,
+    water_recovery_from_flow_split,
+)
 from metalurgia.units.classification.partition import (
     PartitionFit,
     PlittClassifier,
@@ -34,6 +39,8 @@ __all__ = [
     "PartitionFit",
     "PlittClassifier",
     "PlittCurveParams",
+    "PlittHydrocyclone",
+    "PlittHydrocycloneParams",
     "WhitenClassifier",
     "WhitenParams",
     "actual_partition",
@@ -46,5 +53,6 @@ __all__ = [
     "partition_from_streams",
     "rosin_rammler_corrected_partition",
     "whiten_beta_star",
+    "water_recovery_from_flow_split",
     "whiten_corrected_partition",
 ]

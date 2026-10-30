@@ -412,7 +412,13 @@ class Unit(ABC):
         info = cls.__dict__.get("info")
         if info is None:
             return
-        if info.model_id in _REGISTRY:
+        known = _REGISTRY.get(info.model_id)
+        if known is not None:
+            # The same class defined again by a second import of its module (pytest's
+            # importlib mode does this for doctests) keeps the first registration.
+            same_module = known.__module__.rsplit(".", 1)[-1] == cls.__module__.rsplit(".", 1)[-1]
+            if known.__qualname__ == cls.__qualname__ and same_module:
+                return
             raise ValueError(f"model_id {info.model_id!r} is already registered")
         _REGISTRY[info.model_id] = cls
 

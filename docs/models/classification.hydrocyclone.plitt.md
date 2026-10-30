@@ -79,15 +79,74 @@ the classified solids (`Rf < 0`) is clipped to 0 and flagged.
 
 ## Differences from reference software
 
-To be completed with the oracle cases.
+Moly-Cop `CycloSim_Single` (MC3), the oracle planned for this model in ROADMAP 8, does
+**not** implement Plitt's correlations. Its own documentation (the About sheet of the
+workbook) says it implements the CIMM model of Gutiérrez and Sepúlveda (1986), which it
+describes as a variation of Plitt's model fitted in Chile in 1983. The structure is the
+same (pressure from flow, corrected cut size, flow split and sharpness from geometry,
+Rosin-Rammler corrected curve, bypass from the flow split), but:
+
+- the pressure, cut-size and flow-split correlations have different exponents and a
+  different dependence on the feed solids concentration, and work in inches, m³/h and
+  feet of slurry head; each has its own calibration constant;
+- the fines bypass is a fitted multiple of the water bypass, and an optional coarse
+  bypass to the overflow is added;
+- the corrected curve uses the rounded constant 0.693 for ln 2 (see
+  `classification.partition.plitt`).
+
+The CIMM correlations are not implemented: their published source (`GUTIERREZ1986`) is
+not available to the project, and ROADMAP 4.2 does not allow taking the formulas from
+the workbook. What the two models share is checked against the workbook: the water
+bypass computed from the flow split (KING2001 Eq. 4.167) and the products, on edited
+copies with the fines bypass equal to the water bypass and no coarse bypass
+(`MC3-CycloSim-Bypass-*`). The pressure, cut size, flow split and sharpness of this
+model have no oracle.
+
+## Example
+
+```pycon
+>>> from metalurgia.core import SizeSeries, Stream
+>>> from metalurgia.units.classification import PlittHydrocyclone, PlittHydrocycloneParams
+>>> feed = Stream.from_passing(size_series=SizeSeries.sqrt2(top_um=850, n_sieves=10),
+...     passing_pct=[97, 90, 80, 68, 56, 46, 37, 30, 24, 19], solids_tph=150,
+...     solids_pct=55, solids_density_tm3=2.7)
+>>> battery = PlittHydrocyclone(params=PlittHydrocycloneParams(diameter_m=0.381,
+...     inlet_diameter_m=0.1, vortex_finder_diameter_m=0.13, apex_diameter_m=0.07,
+...     free_vortex_height_m=1.2, n_cyclones=2))
+>>> result = battery.run(feed)
+>>> q = result.quantities
+>>> round(q["pressure_kpa"], 1), round(q["d50c_um"], 1), round(q["flow_split"], 2)
+(82.5, 197.6, 1.77)
+>>> round(result.product("overflow").p80_um, 1)
+175.7
+>>> wider_apex = battery.with_params(apex_diameter_m=0.09).run(feed)
+>>> round(wider_apex.quantities["d50c_um"], 1), round(wider_apex.quantities["flow_split"], 2)
+(165.3, 4.39)
+
+```
 
 ## Validation
 
-(Draft: filled in when the tests exist.)
+| Layer | Cases | Tolerance | Status |
+|---|---|---|---|
+| Invariants | Conservation of solids per class and water; products equal `Stream.split_by_partition` with the exposed partition; each calibration factor scales its correlation (and `F3` the flow split as `P^−0.24`); more cyclones lower the pressure as `Q^1.8` and raise the cut as `Q^−0.45`; design trends of the exponents (vortex finder, apex); JSON round trips (hypothesis) | 1e-12 | Pass |
+| Reference | None: no published worked example of the Plitt hydrocyclone model was found in the verified sources (NAPIER1996, KING2001, WILLS2006, WILLS2016, NAPIER2014 give the equations without a numerical example; KING2001 Ex. 10.2 shows its results only as graphs) | — | Missing |
+| Oracle | `MC3-CycloSim-Bypass-001` (base geometry), `-002` (4 cyclones, 62 % solids), `-003` (edge: water bypass 0.083, underflow at 95 % solids): water bypass from the flow split and products. The correlations themselves have no oracle (see above) | rel 1e-6 | Pass (partial) |
+| Validity | Diameter outside 0.102–0.381 m and a flow split that cannot carry the solids are reported with `ModelRangeWarning`; impossible geometry and feeds name the argument | — | Pass |
+
+Maturity **N0**. The model is implemented and its invariants and validity checks pass,
+but it reproduces no published worked example (N1) and no reference software with the
+same correlations (N2): the Moly-Cop workbook implements the CIMM variant. The H2 exit
+criterion (Plitt cyclone at N2) is therefore **not met**. Possible routes: a worked
+example from PLITT1976 or FLINTOFF1987 (not available to the project); ModSim, which
+implements Plitt's model (KING2001, KING2012), as an oracle; or, if the owner obtains
+`GUTIERREZ1986`, a separate CIMM model validated against `CycloSim_Single`.
 
 ## References
 
 - PLITT1976, FLINTOFF1987 (pending verification; not read).
+- GUTIERREZ1986: source of the CIMM variant implemented by MC3 (pending verification; not read).
 - NAPIER1996, Eqs 12.36–12.39 (p. 315), range p. 319.
 - KING2001, Eqs 4.161–4.169 (pp. 121–123).
 - WILLS2016, Eqs 9.22–9.23 (p. 211).
+- MC3: Moly-Cop Tools 3.0, `Hydrocyclones/CycloSim_Single.xlsx` (oracle only).
