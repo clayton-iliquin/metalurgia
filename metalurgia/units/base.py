@@ -1,0 +1,494 @@
+"""Common interface of every equipment model: ``Unit``, ``UnitParams``, ``UnitResult``.
+
+Design: decision record ``docs/decisions/012-interfaz-equipos.md``. In short:
+
+- A :class:`Unit` subclass declares its metadata (:class:`ModelInfo`) and its parameter
+  class (a frozen :class:`UnitParams` dataclass), and implements ``_simulate``.
+- ``unit.run(feed)`` checks the feed, simulates, and emits one
+  :class:`~metalurgia.errors.ModelRangeWarning` when the validity report has issues.
+- :class:`UnitResult` holds the named product streams, scalar quantities, the actual
+  per-class partition to each product, other per-class curves and the
+  :class:`ValidityReport`. Everything round-trips through JSON.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import warnings
+from abc import ABC, abstractmethod
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from types import MappingProxyType
+from typing import Any, ClassVar
+
+import numpy as np
+from numpy.typing import NDArray
+
+from metalurgia.core._validation import check_keys, finite_float, float_array, frozen
+from metalurgia.core.stream import Stream
+from metalurgia.errors import ModelRangeWarning
+
+__all__ = [
+    "MATURITY_LEVELS",
+    "ModelInfo",
+    "Unit",
+    "UnitParams",
+    "UnitResult",
+    "ValidityIssue",
+    "ValidityRange",
+    "ValidityReport",
+    "check_ranges",
+    "registered_units",
+    "unit_from_dict",
+]
+
+#: Maturity levels of ROADMAP section 5.
+MATURITY_LEVELS = ("N0", "N1", "N2", "N3")
+
+FloatArray = NDArray[np.float64]
+
+
+def _optional_float(value: Any, name: str) -> float | None:
+    return None if value is None else finite_float(value, name)
+
+
+# ------------------------------------------------------------------------------ validity
+@dataclass(frozen=True, kw_only=True)
+class ValidityRange:
+    """Declared validity range of one model variable (ROADMAP 3.4, P4).
+
+    Args:
+        variable: Name with its unit suffix, as in the parameters or the quantities.
+        low: Lower bound (inclusive), or ``None`` if unbounded below.
+        high: Upper bound (inclusive), or ``None`` if unbounded above.
+        unit: Unit label for messages (``"µm"``, ``"-"``…).
+        source: Key in ``docs/references.md`` the range comes from.
+    """
+
+    variable: str
+    low: float | None
+    high: float | None
+    unit: str
+    source: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation."""
+        return dataclasses.asdict(self)
+
+
+@dataclass(frozen=True, kw_only=True)
+class ValidityIssue:
+    """One reason why a result is outside the validity range of its model.
+
+    Args:
+        variable: The variable concerned (unit-suffixed name).
+        value: Its value in this evaluation.
+        low: Lower bound of the range, ``None`` if none applies.
+        high: Upper bound of the range, ``None`` if none applies.
+        source: Reference key of the range or rule.
+        message: What happened and what it implies, in English.
+    """
+
+    variable: str
+    value: float
+    low: float | None
+    high: float | None
+    source: str
+    message: str
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation."""
+        return dataclasses.asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ValidityIssue:
+        """Inverse of :meth:`to_dict`."""
+        keys = {"variable", "value", "low", "high", "source", "message"}
+        check_keys(data, required=keys, optional=set(), name="validity issue")
+        return cls(
+            variable=str(data["variable"]),
+            value=finite_float(data["value"], "value"),
+            low=_optional_float(data["low"], "low"),
+            high=_optional_float(data["high"], "high"),
+            source=str(data["source"]),
+            message=str(data["message"]),
+        )
+
+
+@dataclass(frozen=True)
+class ValidityReport:
+    """Validity report of one evaluation: ``ok`` is ``True`` when there are no issues.
+
+    Examples:
+        >>> ValidityReport().ok
+        True
+    """
+
+    issues: tuple[ValidityIssue, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "issues", tuple(self.issues))
+        for issue in self.issues:
+            if not isinstance(issue, ValidityIssue):
+                raise ValueError(f"issues must hold ValidityIssue objects, got {issue!r}")
+
+    @property
+    def ok(self) -> bool:
+        """``True`` if the evaluation is inside the declared validity range."""
+        return not self.issues
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation: ``{"ok": ..., "issues": [...]}``."""
+        return {"ok": self.ok, "issues": [issue.to_dict() for issue in self.issues]}
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ValidityReport:
+        """Inverse of :meth:`to_dict`; ``ok`` must agree with the issues."""
+        check_keys(data, required={"ok", "issues"}, optional=set(), name="validity")
+        issues = data["issues"]
+        if not isinstance(issues, Sequence) or isinstance(issues, str):
+            raise ValueError("validity issues must be a list")
+        report = cls(issues=tuple(ValidityIssue.from_dict(item) for item in issues))
+        if data["ok"] is not report.ok:
+            raise ValueError("validity ok must be true exactly when there are no issues")
+        return report
+
+
+def check_ranges(
+    ranges: Sequence[ValidityRange], values: Mapping[str, float]
+) -> list[ValidityIssue]:
+    """Issues for the ``values`` that fall outside their declared ``ranges``.
+
+    Variables without a value in ``values`` are not checked.
+
+    Examples:
+        >>> r = ValidityRange(variable="alpha", low=0.25, high=10, unit="-", source="X")
+        >>> [i.variable for i in check_ranges([r], {"alpha": 12.0})]
+        ['alpha']
+    """
+    issues = []
+    for declared in ranges:
+        if declared.variable not in values:
+            continue
+        value = float(values[declared.variable])
+        below = declared.low is not None and value < declared.low
+        above = declared.high is not None and value > declared.high
+        if below or above:
+            low = "-inf" if declared.low is None else f"{declared.low:g}"
+            high = "inf" if declared.high is None else f"{declared.high:g}"
+            issues.append(
+                ValidityIssue(
+                    variable=declared.variable,
+                    value=value,
+                    low=declared.low,
+                    high=declared.high,
+                    source=declared.source,
+                    message=(
+                        f"{declared.variable} = {value:g} {declared.unit} is outside the "
+                        f"validity range [{low}, {high}] of the model ({declared.source}); "
+                        "the result is an extrapolation"
+                    ),
+                )
+            )
+    return issues
+
+
+# ------------------------------------------------------------------------------ metadata
+@dataclass(frozen=True, kw_only=True)
+class ModelInfo:
+    """Metadata of an equipment model (ROADMAP 3.3; decision 012, section 7).
+
+    Args:
+        model_id: Identifier, the same as the model card ``docs/models/<model_id>.md``.
+        name: Human-readable name.
+        family: Model family (``"classification"``…).
+        maturity: ``"N0"`` to ``"N3"`` (ROADMAP 5), as in the model card.
+        sources: Reference keys (``docs/references.md``).
+        products: Names of the product streams, in order.
+        ranges: Declared validity ranges.
+    """
+
+    model_id: str
+    name: str
+    family: str
+    maturity: str
+    sources: tuple[str, ...]
+    products: tuple[str, ...]
+    ranges: tuple[ValidityRange, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.maturity not in MATURITY_LEVELS:
+            raise ValueError(f"maturity must be one of {MATURITY_LEVELS}, got {self.maturity!r}")
+        object.__setattr__(self, "sources", tuple(self.sources))
+        object.__setattr__(self, "products", tuple(self.products))
+        object.__setattr__(self, "ranges", tuple(self.ranges))
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation (base of the H6 model registry)."""
+        return {
+            "model_id": self.model_id,
+            "name": self.name,
+            "family": self.family,
+            "maturity": self.maturity,
+            "sources": list(self.sources),
+            "products": list(self.products),
+            "ranges": [r.to_dict() for r in self.ranges],
+        }
+
+
+# ---------------------------------------------------------------------------- parameters
+def _to_json(value: Any) -> Any:
+    if isinstance(value, tuple):
+        return [_to_json(v) for v in value]
+    return value
+
+
+@dataclass(frozen=True, kw_only=True)
+class UnitParams:
+    """Base class of the immutable parameter objects of the units (decision 012, §2).
+
+    Subclasses are ``@dataclass(frozen=True, kw_only=True)`` with JSON-typed fields and
+    validate them in ``__post_init__``.
+    """
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation: one key per field."""
+        return {f.name: _to_json(getattr(self, f.name)) for f in dataclasses.fields(self)}
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Any:
+        """Inverse of :meth:`to_dict`: validates the keys, then the values (constructor).
+
+        Raises:
+            ValueError: If a required field is missing, a key is unknown or a value is
+                invalid.
+        """
+        fields = dataclasses.fields(cls)
+        required = {
+            f.name
+            for f in fields
+            if f.default is dataclasses.MISSING and f.default_factory is dataclasses.MISSING
+        }
+        optional = {f.name for f in fields} - required
+        check_keys(data, required=required, optional=optional, name=f"{cls.__name__}")
+        values = {k: tuple(v) if isinstance(v, list) else v for k, v in data.items()}
+        return cls(**values)
+
+
+# -------------------------------------------------------------------------------- result
+def _frozen_vectors(vectors: Mapping[str, Any], name: str) -> Mapping[str, FloatArray]:
+    if not isinstance(vectors, Mapping):
+        raise ValueError(f"{name} must be a mapping of names to sequences of numbers")
+    return MappingProxyType(
+        {str(k): frozen(float_array(v, f"{name}[{k!r}]")) for k, v in vectors.items()}
+    )
+
+
+@dataclass(frozen=True, kw_only=True, eq=False)
+class UnitResult:
+    """Result of ``unit.run(feed)`` (decision 012, section 4).
+
+    Args:
+        model_id: Model that produced the result.
+        params: Parameters used, as ``params.to_dict()``.
+        products: Product streams by name.
+        quantities: Scalar equipment quantities, unit-suffixed names.
+        partition: For each product, the fraction of each feed size class that reports to
+            it (actual curve, bypass included).
+        curves: Other per-size-class outputs of the model (corrected curve…).
+        validity: Validity report.
+    """
+
+    model_id: str
+    params: Mapping[str, Any]
+    products: Mapping[str, Stream]
+    quantities: Mapping[str, float] = field(default_factory=dict)
+    partition: Mapping[str, FloatArray] = field(default_factory=dict)
+    curves: Mapping[str, FloatArray] = field(default_factory=dict)
+    validity: ValidityReport = field(default_factory=ValidityReport)
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.products, Mapping) or not self.products:
+            raise ValueError("products must be a non-empty mapping of names to Stream")
+        for name, stream in self.products.items():
+            if not isinstance(stream, Stream):
+                raise ValueError(f"products[{name!r}] must be a Stream, got {stream!r}")
+        if not isinstance(self.validity, ValidityReport):
+            raise ValueError("validity must be a ValidityReport")
+        if not isinstance(self.params, Mapping) or not isinstance(self.quantities, Mapping):
+            raise ValueError("params and quantities must be mappings")
+        object.__setattr__(self, "params", MappingProxyType(dict(self.params)))
+        object.__setattr__(self, "products", MappingProxyType(dict(self.products)))
+        object.__setattr__(
+            self,
+            "quantities",
+            MappingProxyType(
+                {str(k): finite_float(v, f"quantities[{k!r}]") for k, v in self.quantities.items()}
+            ),
+        )
+        object.__setattr__(self, "partition", _frozen_vectors(self.partition, "partition"))
+        object.__setattr__(self, "curves", _frozen_vectors(self.curves, "curves"))
+
+    def product(self, name: str) -> Stream:
+        """The product stream called ``name``.
+
+        Raises:
+            ValueError: If there is no such product; the message lists the valid names.
+        """
+        try:
+            return self.products[name]
+        except KeyError:
+            raise ValueError(
+                f"name {name!r} is not a product of {self.model_id}; "
+                f"products: {list(self.products)}"
+            ) from None
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, UnitResult):
+            return NotImplemented
+
+        def same(a: Mapping[str, FloatArray], b: Mapping[str, FloatArray]) -> bool:
+            return a.keys() == b.keys() and all(np.array_equal(a[k], b[k]) for k in a)
+
+        return (
+            self.model_id == other.model_id
+            and dict(self.params) == dict(other.params)
+            and dict(self.products) == dict(other.products)
+            and dict(self.quantities) == dict(other.quantities)
+            and same(self.partition, other.partition)
+            and same(self.curves, other.curves)
+            and self.validity == other.validity
+        )
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation (decision 012, section 6)."""
+        return {
+            "model_id": self.model_id,
+            "params": dict(self.params),
+            "products": {k: s.to_dict() for k, s in self.products.items()},
+            "quantities": dict(self.quantities),
+            "partition": {k: v.tolist() for k, v in self.partition.items()},
+            "curves": {k: v.tolist() for k, v in self.curves.items()},
+            "validity": self.validity.to_dict(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> UnitResult:
+        """Inverse of :meth:`to_dict`; validates keys and values."""
+        keys = {"model_id", "params", "products", "quantities", "partition", "curves", "validity"}
+        check_keys(data, required=keys, optional=set(), name="unit result")
+        products = data["products"]
+        if not isinstance(products, Mapping):
+            raise ValueError("products must be a mapping of names to streams")
+        return cls(
+            model_id=str(data["model_id"]),
+            params=data["params"],
+            products={k: Stream.from_dict(v) for k, v in products.items()},
+            quantities=data["quantities"],
+            partition=data["partition"],
+            curves=data["curves"],
+            validity=ValidityReport.from_dict(data["validity"]),
+        )
+
+
+# ---------------------------------------------------------------------------------- unit
+_REGISTRY: dict[str, type[Unit]] = {}
+
+
+class Unit(ABC):
+    """Base class of every equipment model (decision 012).
+
+    Subclasses set the class attributes ``info`` (:class:`ModelInfo`) and
+    ``params_type`` (their :class:`UnitParams` subclass) and implement ``_simulate``.
+    """
+
+    info: ClassVar[ModelInfo]
+    params_type: ClassVar[type[UnitParams]]
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        info = cls.__dict__.get("info")
+        if info is None:
+            return
+        if info.model_id in _REGISTRY:
+            raise ValueError(f"model_id {info.model_id!r} is already registered")
+        _REGISTRY[info.model_id] = cls
+
+    def __init__(self, *, params: UnitParams) -> None:
+        if not isinstance(params, self.params_type):
+            raise ValueError(
+                f"params must be a {self.params_type.__name__}, got {type(params).__name__}"
+            )
+        self._params = params
+
+    @property
+    def params(self) -> Any:
+        """The immutable parameters of this unit."""
+        return self._params
+
+    def with_params(self, **changes: Any) -> Unit:
+        """A new unit of the same model with some parameters changed (no side effects)."""
+        return type(self)(params=dataclasses.replace(self._params, **changes))
+
+    def run(self, feed: Stream) -> UnitResult:
+        """Simulate the unit for ``feed`` (steady state).
+
+        Emits one :class:`~metalurgia.errors.ModelRangeWarning` if the result is outside
+        the validity range of the model; the result is returned anyway, with the detail
+        in ``result.validity``.
+
+        Raises:
+            ValueError: If ``feed`` is not a :class:`~metalurgia.core.Stream`, or the model
+                cannot treat it (the message says why).
+        """
+        if not isinstance(feed, Stream):
+            raise ValueError(f"feed must be a Stream, got {type(feed).__name__}")
+        result = self._simulate(feed)
+        if not result.validity.ok:
+            detail = "; ".join(issue.message for issue in result.validity.issues)
+            warnings.warn(f"{self.info.model_id}: {detail}", ModelRangeWarning, stacklevel=2)
+        return result
+
+    @abstractmethod
+    def _simulate(self, feed: Stream) -> UnitResult:
+        """Model calculation; returns the full result including its validity report."""
+
+    def to_dict(self) -> dict[str, Any]:
+        """``{"model_id": ..., "params": {...}}`` (rebuild with :func:`unit_from_dict`)."""
+        return {"model_id": self.info.model_id, "params": self._params.to_dict()}
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, Unit):
+            return NotImplemented
+        return type(self) is type(other) and self._params == other._params
+
+    def __hash__(self) -> int:
+        return hash((type(self), self._params))
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(params={self._params!r})"
+
+
+def registered_units() -> Mapping[str, type[Unit]]:
+    """Unit classes by ``model_id`` (read-only view)."""
+    return MappingProxyType(_REGISTRY)
+
+
+def unit_from_dict(data: Mapping[str, Any]) -> Unit:
+    """Rebuild a unit from :meth:`Unit.to_dict`.
+
+    Raises:
+        ValueError: If the keys are wrong, the ``model_id`` is unknown (the message lists
+            the known ones) or the parameters are invalid.
+    """
+    check_keys(data, required={"model_id", "params"}, optional=set(), name="unit")
+    model_id = data["model_id"]
+    try:
+        cls = _REGISTRY[model_id]
+    except (KeyError, TypeError):
+        raise ValueError(
+            f"model_id {model_id!r} is not a registered unit; known: {sorted(_REGISTRY)}"
+        ) from None
+    return cls(params=cls.params_type.from_dict(data["params"]))

@@ -1,0 +1,211 @@
+"""The common unit interface (``metalurgia.units.base``), decision record 012.
+
+A minimal test unit (a fixed-fraction splitter) exercises the interface; the real
+models are tested in their own modules.
+"""
+
+from __future__ import annotations
+
+import json
+import warnings
+from dataclasses import dataclass
+from typing import Any
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from metalurgia.core import SizeSeries, Stream
+from metalurgia.errors import ModelRangeWarning
+from metalurgia.units import (
+    ModelInfo,
+    Unit,
+    UnitParams,
+    UnitResult,
+    ValidityIssue,
+    ValidityRange,
+    ValidityReport,
+    check_ranges,
+    unit_from_dict,
+)
+
+
+@dataclass(frozen=True, kw_only=True)
+class _SplitterParams(UnitParams):
+    fraction: float
+    label: str = "test"
+    weights: tuple[float, ...] = (1.0, 2.0)
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.fraction <= 1:
+            raise ValueError(f"fraction must be in [0, 1], got {self.fraction!r}")
+
+
+class _Splitter(Unit):
+    """Sends ``fraction`` of everything to ``first``; flags fractions above 0.9."""
+
+    info = ModelInfo(
+        model_id="test.splitter",
+        name="Test splitter",
+        family="test",
+        maturity="N0",
+        sources=("NONE",),
+        products=("first", "second"),
+        ranges=(ValidityRange(variable="fraction", low=None, high=0.9, unit="-", source="T"),),
+    )
+    params_type = _SplitterParams
+
+    def _simulate(self, feed: Stream) -> UnitResult:
+        f = self.params.fraction
+        split = feed.split_by_fraction(fraction=f)
+        n = feed.size_series.n_classes
+        issues = check_ranges(self.info.ranges, {"fraction": f})
+        return UnitResult(
+            model_id=self.info.model_id,
+            params=self.params.to_dict(),
+            products={"first": split.first, "second": split.second},
+            quantities={"fraction": f},
+            partition={"first": [f] * n, "second": [1 - f] * n},
+            curves={"size_um": list(range(n))},
+            validity=ValidityReport(issues=tuple(issues)),
+        )
+
+
+FEED = Stream(
+    size_series=SizeSeries(sizes_um=[1000, 500]),
+    solids_tph=[10, 30, 60],
+    water_m3h=50,
+    solids_density_tm3=2.7,
+)
+
+
+@pytest.mark.invariants
+class TestInvariants:
+    @given(f=st.floats(min_value=0, max_value=0.9))
+    def test_result_round_trips_through_json(self, f: float) -> None:
+        result = _Splitter(params=_SplitterParams(fraction=f)).run(FEED)
+        assert UnitResult.from_dict(json.loads(json.dumps(result.to_dict()))) == result
+
+    @given(f=st.floats(min_value=0, max_value=1))
+    def test_unit_round_trips_through_json(self, f: float) -> None:
+        unit = _Splitter(params=_SplitterParams(fraction=f, weights=(f, 3.0)))
+        assert unit_from_dict(json.loads(json.dumps(unit.to_dict()))) == unit
+
+
+@pytest.mark.validity
+class TestValidity:
+    def test_out_of_range_warns_once_and_reports(self) -> None:
+        unit = _Splitter(params=_SplitterParams(fraction=0.95))
+        with pytest.warns(ModelRangeWarning, match="test.splitter: fraction = 0.95") as caught:
+            result = unit.run(FEED)
+        assert len(caught) == 1
+        assert caught[0].filename == __file__  # stacklevel points at the caller of run
+        assert not result.validity.ok
+        (issue,) = result.validity.issues
+        assert (issue.variable, issue.value, issue.low, issue.high) == ("fraction", 0.95, None, 0.9)
+        assert result.product("first").total_solids_tph == pytest.approx(95.0)
+
+    def test_in_range_does_not_warn(self) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            assert _Splitter(params=_SplitterParams(fraction=0.5)).run(FEED).validity.ok
+
+    def test_run_requires_a_stream(self) -> None:
+        with pytest.raises(ValueError, match="feed must be a Stream"):
+            _Splitter(params=_SplitterParams(fraction=0.5)).run({"a": FEED})  # type: ignore[arg-type]
+
+    def test_params_type_is_checked_and_keywords_required(self) -> None:
+        with pytest.raises(ValueError, match="params must be a _SplitterParams"):
+            _Splitter(params=object())  # type: ignore[arg-type]
+        with pytest.raises(TypeError):
+            _Splitter(_SplitterParams(fraction=0.5))  # type: ignore[misc]
+
+    def test_with_params_returns_a_new_unit(self) -> None:
+        unit = _Splitter(params=_SplitterParams(fraction=0.5))
+        other = unit.with_params(fraction=0.2)
+        assert unit.params.fraction == 0.5 and other.params.fraction == 0.2
+        assert other != unit
+        assert hash(unit) == hash(_Splitter(params=_SplitterParams(fraction=0.5)))
+        assert "fraction=0.5" in repr(unit)
+        assert unit != 1
+
+    def test_unknown_product_lists_the_names(self) -> None:
+        result = _Splitter(params=_SplitterParams(fraction=0.5)).run(FEED)
+        with pytest.raises(ValueError, match=r"products: \['first', 'second'\]"):
+            result.product("overflow")
+
+    def test_result_arrays_are_read_only(self) -> None:
+        result = _Splitter(params=_SplitterParams(fraction=0.5)).run(FEED)
+        with pytest.raises(ValueError):
+            result.partition["first"][0] = 1.0
+        with pytest.raises(TypeError):
+            result.quantities["fraction"] = 1.0  # type: ignore[index]
+
+    @pytest.mark.parametrize(
+        "mutate, message",
+        [
+            (lambda d: d.pop("validity"), "missing keys"),
+            (lambda d: d.update(extra=1), "unknown keys"),
+            (lambda d: d["validity"].update(ok=False), "ok must be true exactly"),
+            (lambda d: d.update(products={}), "products must be a non-empty"),
+            (lambda d: d.update(products=[]), "products must be a mapping"),
+            (lambda d: d["quantities"].update(x="a"), r"quantities\['x'\]"),
+            (lambda d: d.update(partition=[1]), "partition must be a mapping"),
+            (lambda d: d["validity"].update(issues="x"), "issues must be a list"),
+        ],
+    )
+    def test_result_from_dict_rejects_bad_payloads(self, mutate: Any, message: str) -> None:
+        data = _Splitter(params=_SplitterParams(fraction=0.5)).run(FEED).to_dict()
+        mutate(data)
+        with pytest.raises(ValueError, match=message):
+            UnitResult.from_dict(data)
+
+    def test_result_constructor_checks(self) -> None:
+        with pytest.raises(ValueError, match=r"products\['a'\] must be a Stream"):
+            UnitResult(model_id="x", params={}, products={"a": 1})  # type: ignore[dict-item]
+        with pytest.raises(ValueError, match="validity must be"):
+            UnitResult(
+                model_id="x",
+                params={},
+                products={"a": FEED},
+                validity=None,  # type: ignore[arg-type]
+            )
+        with pytest.raises(ValueError, match="params and quantities"):
+            UnitResult(model_id="x", params=[], products={"a": FEED})  # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="issues must hold"):
+            ValidityReport(issues=("bad",))  # type: ignore[arg-type]
+        assert UnitResult(model_id="x", params={}, products={"a": FEED}) != 1
+
+    @pytest.mark.parametrize(
+        "data, message",
+        [
+            ({"model_id": "nope", "params": {}}, "not a registered unit"),
+            ({"model_id": "test.splitter"}, "missing keys"),
+            ({"model_id": "test.splitter", "params": {}}, r"missing keys: \['fraction'\]"),
+            ({"model_id": "test.splitter", "params": {"fraction": 0.5, "x": 1}}, "unknown"),
+            ({"model_id": "test.splitter", "params": {"fraction": 2}}, "fraction must be"),
+        ],
+    )
+    def test_unit_from_dict_rejects_bad_payloads(self, data: Any, message: str) -> None:
+        with pytest.raises(ValueError, match=message):
+            unit_from_dict(data)
+
+    def test_duplicate_model_id_is_refused(self) -> None:
+        with pytest.raises(ValueError, match="already registered"):
+
+            class _Again(_Splitter):
+                info = _Splitter.info
+
+    def test_model_info(self) -> None:
+        with pytest.raises(ValueError, match="maturity must be one of"):
+            ModelInfo(model_id="x", name="x", family="x", maturity="N9", sources=(), products=())
+        data = _Splitter.info.to_dict()
+        assert data["ranges"][0]["high"] == 0.9 and data["products"] == ["first", "second"]
+
+    def test_check_ranges(self) -> None:
+        r = ValidityRange(variable="x", low=1.0, high=None, unit="m", source="S")
+        assert check_ranges([r], {"x": 1.0}) == []
+        assert check_ranges([r], {"y": 0.0}) == []
+        (issue,) = check_ranges([r], {"x": 0.5})
+        assert "[1, inf]" in issue.message
+        assert ValidityIssue.from_dict(issue.to_dict()) == issue
