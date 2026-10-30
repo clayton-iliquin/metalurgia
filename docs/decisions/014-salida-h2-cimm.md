@@ -32,8 +32,7 @@ entonces:
 ## Resultado de la revisión de fuentes (2026-10-30)
 
 - Los artículos revisados son Zhao et al. (2023, `ZHAO2023`) y Pericleous y Rhodes
-  (1986, `PERICLEOUS1986`); dos de los tres archivos entregados son el mismo artículo.
-  Ninguno enuncia el modelo CIMM ni cita a Gutiérrez y Sepúlveda. Tampoco lo hacen los
+  (1986, `PERICLEOUS1986`). Ninguno enuncia el modelo CIMM ni cita a Gutiérrez y Sepúlveda. Tampoco lo hacen los
   libros verificados (WILLS2006, WILLS2016, KING2001, NAPIER2014; NAPIER1996 en su
   sección de modelos de ciclón, pp. 311–319).
 - Por lo tanto **el modelo CIMM no se implementa** en H2 y queda pendiente de que el

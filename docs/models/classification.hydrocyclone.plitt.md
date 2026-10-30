@@ -94,6 +94,11 @@ survey (fitting infrastructure: H4b).
 The ratios are reported in `validity.issues` as `inlet_to_diameter_ratio`,
 `vortex_finder_to_diameter_ratio`, `apex_to_diameter_ratio`,
 `free_vortex_height_to_diameter_ratio` and `feed_solids_vol_frac` (kind `"range"`).
+ZHAO2023 Table 1 lists a single solids density, 2.60 g/cm³, for Plitt's database.
+Any other density is therefore an extrapolation of the density term of Eq. 12.36,
+`((ρs − 1)/1.6)^k`. It is not declared as a range: a range of one value would flag
+nearly every feed and make the warning meaningless, so this note documents it.
+
 NAPIER1996 p. 319 gives only a general caution for the empirical cyclone models
 (about 102–380 mm); ZHAO2023 tabulates the ranges of Plitt's own database, which the
 library uses.

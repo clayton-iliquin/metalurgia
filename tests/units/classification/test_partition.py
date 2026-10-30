@@ -278,9 +278,13 @@ class TestReference:
         Two rounding causes separate a fit on the printed data from the printed
         estimates: the efficiencies, printed to 2 decimals (0.998 to 3), dominate, and
         the sizes, printed to 0.1 µm, add less. Monte Carlo with uniform rounding errors
-        (model card) gives, at the 95th percentile, 0.18 standard error from the
-        efficiencies, 0.07 from the sizes and 0.19 from both; the test requires the fits
-        within 0.25 standard error of the printed estimates (observed: below 0.07).
+        (model card), 95th percentile: for the non-linear fit, 0.18 standard error from
+        the efficiencies, 0.07 from the sizes and 0.19 from both; for the linearised fit,
+        whose ln ln transform amplifies the rounding near 0 and 1, 0.55 (slope) and 0.60
+        (intercept) standard error, almost all from the efficiencies. The test requires
+        both fits within 0.25 standard error of the printed estimates: justified by the
+        rounding for the non-linear fit, stricter than the rounding justifies for the
+        linearised one (observed: 0.06 and 0.07 standard error).
         """
 
         def predicted(d: Any) -> Any:

@@ -124,11 +124,17 @@ Tolerances of the references. NAPIER2014 Ex. 6.14 fitted unrounded data, but pri
 efficiencies to 2 decimals (0.998 to 3) and the sizes to 0.1 µm. Each predicted point is
 compared within half a printed unit plus the effect of a 0.05 µm size change (local
 slope). For the fits, both rounding causes were simulated (Monte Carlo, uniform
-rounding errors, 2000 draws): at the 95th percentile they move `d50c` and `m` by 0.18
-standard error through the efficiencies (the dominant cause), 0.07 through the sizes
-and 0.19 through both. The fits on the printed data are therefore required within
-0.25 standard error of the printed estimates (observed: below 0.07), and their
-standard errors within 5 %. KING2001 Ex. 4.5 evaluates the partition with λ = 6.686, a slip for
+rounding errors). At the 95th percentile, in the **non-linear fit** they move `d50c`
+and `m` by 0.18 standard error through the efficiencies (the dominant cause), 0.07
+through the sizes and 0.19 through both (2000 draws). In the **linearised fit** the
+ln ln transform amplifies the rounding near 0 and 1: 0.55 standard error on the slope
+and 0.60 on the intercept, almost all from the efficiencies (sizes: 0.09 and 0.11;
+4000 draws). Both fits on the printed data are required within 0.25 standard error of
+the printed estimates, with their standard errors within 5 %. For the non-linear fit
+the bound is what the rounding justifies; for the linearised fit it is stricter than
+the rounding justifies, and is kept because the observed deviations are small (0.06
+standard error on the slope, 0.07 on the intercept; below 0.07 for the non-linear
+fit). KING2001 Ex. 4.5 evaluates the partition with λ = 6.686, a slip for
 its own 6.689; the test asserts the exact 0.5082 (printed 0.5079) and the printed 49.2 %.
 The logistic curve of that example is `logistic_corrected_partition`; the example tests
 the bypass and the density correction shared with this model.
