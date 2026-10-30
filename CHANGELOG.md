@@ -31,7 +31,8 @@ Version `0.2.0.dev0`.
 - H2: reference tests from Napier-Munn (2014) Ex. 6.9-6.10 and 6.14, King (2001)
   Ex. 4.5, Wills & Napier-Munn (2006) Table 9.1 and Wills & Finch (2016) Ex. 9.2;
   six Moly-Cop `CycloSim_Single` oracle cases (five from edited copies, two near the
-  edge); `KING2001` verified; `FLINTOFF1987` and `GUTIERREZ1986` registered.
+  edge); `KING2001` verified; `FLINTOFF1987`, `SEPULVEDA1986` (the CIMM book, cited only)
+  and `GARRIDO2004` (form of the CIMM correlations, no constants) registered.
 - H2: `ValidityIssue.kind` (`"range"` for an extrapolation, `"clipped"` for an output
   clipped to its physical domain); `Unit.run` checks conservation of every result and
   raises `RuntimeError` for a model that breaks it; bounded partition fits (bypass in
@@ -39,8 +40,8 @@ Version `0.2.0.dev0`.
   accepted for integer parameters.
 - H2: Zhao et al. (2023) and Pericleous & Rhodes (1986) registered; the ranges of
   Plitt's database (Zhao et al. 2023, Table 1) are the validity range of the Plitt
-  cyclone. Decision record 014 (new H2 exit criterion; CIMM model only from an F1/F2
-  source).
+  cyclone. Decision record 014: H2 exit approved by the owner (Plitt curve N2, Whiten
+  N1, Plitt cyclone N0); the CIMM model moves to H2b.
 - H2: model cards for `classification.partition.whiten`,
   `classification.partition.plitt` and `classification.hydrocyclone.plitt`, a
   contract test between registered units and their cards, API reference in
@@ -138,12 +139,13 @@ Version `0.2.0.dev0`.
 
 ### Known issues
 
-- H2: the exit criterion of record 014 (a cyclone model at N2) is not met.
-  `classification.hydrocyclone.plitt` is at N0: no published worked example of the
-  model was found, and Moly-Cop `CycloSim_Single` implements the CIMM variant of
-  Plitt's model (other correlations), so it validates only the bypass from the flow
-  split and the products. The CIMM model is not implemented: no F1/F2 source of its
-  equations is available (record 014).
+- H2: `classification.hydrocyclone.plitt` is at N0 and declared not validated, outside
+  the agent layer's default set: no published worked example of the model was found,
+  and Moly-Cop `CycloSim_Single` implements the CIMM variant of Plitt's model (other
+  correlations), so it validates only the bypass from the flow split and the
+  products. The owner accepted H2 on these terms (record 014).
+- H2: the CIMM model is not implemented and moves to H2b: the only public source
+  found (Garrido 2004) gives the form of its correlations without the constants.
 - H2: the Whiten curve stays at N1 until the JKSimMet cases of H2b.
 - Maturity after H1 (model cards): N2 for every H1 model with an oracle:
   `core.pulp`, `core.psd.interpolation`, `core.psd.rosin_rammler`,

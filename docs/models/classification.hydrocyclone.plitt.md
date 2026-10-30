@@ -110,7 +110,7 @@ the classified solids (`Rf < 0`) is clipped to 0 and flagged.
 
 Moly-Cop `CycloSim_Single` (MC3), the oracle planned for this model in ROADMAP 8, does
 **not** implement Plitt's correlations. Its own documentation (the About sheet of the
-workbook) says it implements the CIMM model of Gutiérrez and Sepúlveda (1986), which it
+workbook) says it implements the CIMM model (`SEPULVEDA1986`), which it
 describes as a variation of Plitt's model fitted in Chile in 1983. The structure is the
 same (pressure from flow, corrected cut size, flow split and sharpness from geometry,
 Rosin-Rammler corrected curve, bypass from the flow split), but:
@@ -123,9 +123,10 @@ Rosin-Rammler corrected curve, bypass from the flow split), but:
 - the corrected curve uses the rounded constant 0.693 for ln 2 (see
   `classification.partition.plitt`).
 
-The CIMM correlations are not implemented: their published source (`GUTIERREZ1986`) is
-not available to the project, and ROADMAP 4.2 does not allow taking the formulas from
-the workbook. What the two models share is checked against the workbook: the water
+The CIMM correlations are not implemented: their published source (`SEPULVEDA1986`) is
+not available to the project, the one public source found (`GARRIDO2004`) gives only
+their functional form without constants, and ROADMAP 4.2 does not allow taking the
+formulas from the workbook. The CIMM model is in H2b (decision record 014). What the two models share is checked against the workbook: the water
 bypass computed from the flow split (KING2001 Eq. 4.167) and the products, on edited
 copies with the fines bypass equal to the water bypass and no coarse bypass
 (`MC3-CycloSim-Bypass-*`). The pressure, cut size, flow split and sharpness of this
@@ -161,20 +162,23 @@ model have no oracle.
 | Invariants | Conservation of solids per class and water; products equal `Stream.split_by_partition` with the exposed partition; each calibration factor scales its correlation (and `F3` the flow split as `P^−0.24`); more cyclones lower the pressure as `Q^1.8` and raise the cut as `Q^−0.45`; design trends of the exponents (vortex finder, apex); JSON round trips (hypothesis) | 1e-12 | Pass |
 | Reference | None: no published worked example of the Plitt hydrocyclone model was found. NAPIER1996, KING2001, WILLS2006, WILLS2016, NAPIER2014 and ZHAO2023 give the equations without a reproducible numerical example (ZHAO2023 shows its 70 laboratory runs only as figures and keeps the data in online supplementary material); KING2001 Ex. 10.2 shows results only as graphs; PERICLEOUS1986 Table 2 (p. 41) prints Plitt-predicted flow rate, flow split and corrected cut size for Kelsall's 3-inch cyclone at 2.76 bar, but not the inlet, vortex finder, apex and free-vortex dimensions or the feed those predictions need, so they cannot be reproduced | — | Missing |
 | Oracle | `MC3-CycloSim-Bypass-001` (base geometry), `-002` (4 cyclones, 62 % solids), `-003` (edge: water bypass 0.083, underflow at 95 % solids): water bypass from the flow split and products. The correlations themselves have no oracle (see above) | rel 1e-6 | Pass (partial) |
-| Validity | Diameter outside 0.102–0.381 m and a flow split that cannot carry the solids are reported with `ModelRangeWarning`; impossible geometry and feeds name the argument | — | Pass |
+| Validity | Geometry, feed solids and pressure outside the ranges of Plitt's database (ZHAO2023 Table 1) are reported (kind `"range"`), and a flow split that cannot carry the solids is clipped and reported (kind `"clipped"`), with `ModelRangeWarning`; impossible geometry and feeds name the argument | — | Pass |
 
 Maturity **N0**. The model is implemented and its invariants and validity checks pass,
 but it reproduces no published worked example (N1) and no reference software with the
-same correlations (N2): the Moly-Cop workbook implements the CIMM variant. The H2 exit
-criterion (Plitt cyclone at N2) is therefore **not met**. Possible routes: a worked
-example from PLITT1976 or FLINTOFF1987 (not available to the project); ModSim, which
-implements Plitt's model (KING2001, KING2012), as an oracle; or, if the owner obtains
-`GUTIERREZ1986`, a separate CIMM model validated against `CycloSim_Single`.
+same correlations (N2): the Moly-Cop workbook implements the CIMM variant. The owner
+accepted H2 with this model at N0 (decision record 014): it is declared **not
+validated** and, being N0, stays outside the set of models the agent layer exposes by
+default (ROADMAP 5). Routes to a higher level: a worked example from PLITT1976 or
+FLINTOFF1987 (not available to the project), and ModSim, which implements Plitt's
+model (KING2001, KING2012), as an oracle.
 
 ## References
 
 - PLITT1976, FLINTOFF1987 (pending verification; not read).
-- GUTIERREZ1986: source of the CIMM variant implemented by MC3 (pending verification; not read).
+- SEPULVEDA1986: source of the CIMM variant implemented by MC3 (cited, not consulted).
+- GARRIDO2004: functional form of the CIMM correlations, without constants (not read by
+  the builder).
 - NAPIER1996, Eqs 12.36–12.39 (p. 315), range p. 319.
 - KING2001, Eqs 4.161–4.169 (pp. 121–123).
 - WILLS2006, Eq. 9.17 (p. 216): Eq. 12.36 with `exp(0.063 Cv)`.
