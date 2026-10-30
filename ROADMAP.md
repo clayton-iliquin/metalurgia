@@ -12,7 +12,8 @@
 |---|---|---|---|
 | H0 | Fundaciones | 0 | Completado |
 | H1 | Núcleo de corrientes | 1 | Completado (2026-10-28) |
-| H2 | Clasificación | 2 | Pendiente |
+| H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | Pendiente |
+| H2b | Ciclón de Nageswararao y oráculo JKSimMet | 2b | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4 | Balance y calibración | 4a, 4b | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
@@ -281,8 +282,8 @@ Las estrategias de hypothesis se definen en el módulo de test que las usa; pasa
   y valores calculados). Para generar casos nuevos se modifican las entradas en Excel, se
   recalcula, se guarda y se vuelve a extraer.
 - **JKSimMet**: procedimiento manual documentado en `docs/dev/oraculo-jksimmet.md` (se escribe
-  en H2): armar el caso, simular, exportar tablas, transcribir al JSON y registrar el archivo
-  de proyecto usado.
+  en H2b, registro 013): armar el caso, simular, exportar tablas, transcribir al JSON y
+  registrar el archivo de proyecto usado.
 
 ### 6.4 Tolerancias por defecto
 
@@ -380,19 +381,35 @@ la ficha o se corrige el modelo.
 
 ### H2 — Clasificación (iteración 2)
 
-**Objetivo:** primer equipo real sobre la interfaz común, validado contra dos programas.
+**Objetivo:** primer equipo real sobre la interfaz común, y las curvas de partición que
+permiten comparar un balance de muestreo con los modelos. Alcance reducido por el
+[registro 013](docs/decisions/013-alcance-h2-h2b.md); lo diferido pasa a H2b.
 
 | Entregables | Fuente | Oráculos |
 |---|---|---|
-| Interfaz `Unit`, `UnitResult`, informe de validez | — | — |
-| Curva de eficiencia de Whiten (JK 210/211) | Napier-Munn et al. (1996); JKSM6 | JKSimMet |
-| Curva de Plitt / Rosin-Rammler con bypass | Plitt (1976) | MC `CycloSim_Single` |
-| Hidrociclón Nageswararao (JK 200/201) | Nageswararao (1978); JKSM6 M200.x | JKSimMet |
-| Hidrociclón Plitt | Plitt (1976) | MC `CycloSim_Single` |
-| Procedimiento de oráculo JKSimMet (`docs/dev/oraculo-jksimmet.md`) | — | — |
+| Interfaz `Unit`, `UnitResult`, informe de validez ([registro 012](docs/decisions/012-interfaz-equipos.md)) | — | — |
+| Curva de eficiencia de Whiten (JK 210/211) | Napier-Munn et al. (1996); JKSM6 | JKSimMet (en H2b) |
+| Curva de Plitt / Rosin-Rammler con bypass | Plitt (1976); Napier-Munn et al. (1996) | MC `CycloSim_Single` |
+| Ajuste mínimo de las curvas de Whiten y de Plitt a una partición medida o reconciliada | Napier-Munn (2014), Ej. 6.9–6.11 y 6.14 | — |
+| Hidrociclón Plitt | Plitt (1976); Napier-Munn et al. (1996) | MC `CycloSim_Single` |
 | Revalidar `core.stream.split` junto con los modelos de curva de partición (registro 011) | Wills & Napier-Munn (2006), cap. 9, Tabla 9.1; King (2001), Ej. 4.5 | MC `CycloSim_Single` |
 
-**Salida:** ambos ciclones en N2.
+**Salida:** ciclón de Plitt en N2; curvas de Whiten y de Plitt en el nivel que permitan
+sus fuentes y oráculos disponibles, declarado con honestidad en la ficha.
+
+### H2b — Ciclón de Nageswararao y oráculo JKSimMet (iteración 2b)
+
+**Objetivo:** el segundo modelo de ciclón y el procedimiento para validar contra JKSimMet.
+Diferido desde H2 (registro 013): las corridas de JKSimMet las hace el responsable y hoy
+no tiene tiempo para ellas.
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| Hidrociclón Nageswararao (JK 200/201) | Nageswararao (1978); Napier-Munn et al. (1996), Ecs. 12.40–12.45; JKSM6 M200.x | JKSimMet |
+| Procedimiento de oráculo JKSimMet (`docs/dev/oraculo-jksimmet.md`) y hojas de casos para el responsable | — | — |
+| Casos JKSimMet de la curva de Whiten (JK 210/211) | JKSM6 | JKSimMet |
+
+**Salida:** ciclón de Nageswararao y curva de Whiten en N2.
 
 ### H3 — Molienda y circuitos (iteraciones 3a y 3b)
 
@@ -515,6 +532,7 @@ detalles de la API antigua se descartan.
 | D10 | `core.stream.split` al cierre de H1 | Cierra en N0; se revalida en H2 | H1 | Reemplazada por D11 — [010](docs/decisions/010-split-n0-en-h1.md) |
 | D11 | `core.stream.split` con ejemplo publicado | N2 dentro de H1 (WILLS2016, Tablas 11.1 y 11.5; Ej. 8.1 como comprobación); revalidación liviana en H2 | H1 | Aceptada — [011](docs/decisions/011-split-n2-en-h1.md) |
 | D12 | Interfaz de equipos (`Unit`, parámetros, `run`, `UnitResult`, informe de validez, serialización, metadatos) | Clase base abstracta, parámetros inmutables aparte, partición por clase en el resultado, rangos como datos | H2 | Propuesta — [012](docs/decisions/012-interfaz-equipos.md) |
+| D13 | Alcance de H2 | H2 reducido a curvas de partición, su ajuste y el ciclón de Plitt; Nageswararao y JKSimMet pasan a H2b | H2 | Aceptada (responsable) — [013](docs/decisions/013-alcance-h2-h2b.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

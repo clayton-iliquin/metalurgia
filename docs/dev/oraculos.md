@@ -125,8 +125,9 @@ demás se generaron cambiando entradas en una copia (la descripción del caso di
 
 ## JKSimMet 6.2
 
-*Pendiente (H2).* El procedimiento manual (armar el caso, simular, exportar tablas,
-transcribir al JSON y registrar el archivo de proyecto usado) se escribe en H2 en
+*Pendiente (H2b, registro 013).* El procedimiento manual (armar el caso, simular,
+exportar tablas, transcribir al JSON y registrar el archivo de proyecto usado) se escribe
+en H2b en
 `docs/dev/oraculo-jksimmet.md` (ROADMAP 6.3). Hasta entonces no hay casos de JKSimMet.
 
 ## ModSim 3.6
