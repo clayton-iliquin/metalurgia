@@ -59,6 +59,13 @@ la serialización y los metadatos.
   llama a `_simulate`, y si el informe de validez tiene problemas emite **una**
   `ModelRangeWarning` con `stacklevel=2` (apunta a quien llamó a `run`). El cálculo se
   hace igual (ROADMAP 3.4).
+- Antes de devolver el resultado, `run` comprueba la conservación (relativa 1e-9,
+  ROADMAP 6.4): los productos tienen la serie de tamaños de la alimentación y suman la
+  alimentación clase por clase y en agua, y las particiones suman 1 en cada clase (una
+  por producto). Si no, levanta `RuntimeError` ("internal error in <model_id>"): es un
+  error del modelo, no del usuario, y no debe llegar al solver de circuitos, al balance
+  ni a la capa agéntica. Se usa la excepción estándar, sin crear una clase nueva
+  (convenciones, sección 4). La comprobación cuesta unas pocas sumas por clase.
 - El resultado es determinista: mismos parámetros y misma alimentación dan el mismo
   resultado, sin estado oculto ni números aleatorios.
 - **Equipos con varias entradas.** ROADMAP 3.3 admite `dict[str, Stream]`. Ningún
@@ -89,7 +96,8 @@ Dataclass inmutable con estos campos:
   nombres válidos (útil para un agente).
 - Conservación: la suma de los productos es la alimentación, clase por clase, en sólidos
   y en agua (a 1e-9 relativo, ROADMAP 6.4); para cada clase las particiones de todos los
-  productos suman 1. Lo comprueban las pruebas de invariantes de cada modelo.
+  productos suman 1. `run` lo comprueba en cada llamada (sección 3) y las pruebas de
+  invariantes de cada modelo, con entradas aleatorias.
 - **Partición expuesta.** La partición real se calcula una vez y se aplica con
   `Stream.split_by_partition`; el resultado la expone para que se pueda graficar,
   comparar con datos o reutilizar en un balance (H4). Las curvas corregidas, que no

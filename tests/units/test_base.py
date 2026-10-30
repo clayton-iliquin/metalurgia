@@ -77,6 +77,55 @@ class _Splitter(Unit):
         )
 
 
+@dataclass(frozen=True, kw_only=True)
+class _BuggyParams(UnitParams):
+    bug: str
+
+
+class _Buggy(Unit):
+    """A unit whose result breaks one conservation rule, chosen by its parameter."""
+
+    info = ModelInfo(
+        model_id="test.buggy",
+        name="Buggy splitter",
+        family="test",
+        maturity="N0",
+        sources=(),
+        products=("first", "second"),
+    )
+    params_type = _BuggyParams
+
+    def _simulate(self, feed: Stream) -> UnitResult:
+        bug = self.params.bug
+        split = feed.split_by_fraction(fraction=0.5)
+        first, second = split.first, split.second
+        n = feed.size_series.n_classes
+        partition: dict[str, list[float]] = {"first": [0.5] * n, "second": [0.5] * n}
+        if bug == "lose_solids":
+            first = first.scaled(factor=0.5).with_water(water_m3h=first.water_m3h)
+        elif bug == "lose_water":
+            first = first.with_water(water_m3h=0.0)
+        elif bug == "bad_partition":
+            partition["second"] = [0.6] * n
+        elif bug == "short_partition":
+            partition = {"first": [0.5], "second": [0.5]}
+        elif bug == "missing_partition":
+            partition = {"first": [0.5] * n}
+        elif bug == "other_series":
+            first = Stream(
+                size_series=SizeSeries(sizes_um=[10]),
+                solids_tph=[1, 1],
+                water_m3h=1,
+                solids_density_tm3=2.7,
+            )
+        return UnitResult(
+            model_id=self.info.model_id,
+            params=self.params.to_dict(),
+            products={"first": first, "second": second},
+            partition=partition,
+        )
+
+
 FEED = Stream(
     size_series=SizeSeries(sizes_um=[1000, 500]),
     solids_tph=[10, 30, 60],
@@ -118,6 +167,21 @@ class TestValidity:
         assert (issue.variable, issue.value, issue.low, issue.high) == ("fraction", 0.95, None, 0.9)
         assert issue.kind == "range"
         assert result.product("first").total_solids_tph == pytest.approx(95.0)
+
+    @pytest.mark.parametrize(
+        "bug, message",
+        [
+            ("lose_solids", "feed solids"),
+            ("lose_water", "feed water"),
+            ("bad_partition", "add up to 1"),
+            ("short_partition", "one per size class"),
+            ("missing_partition", "one vector per product"),
+            ("other_series", "size series"),
+        ],
+    )
+    def test_run_refuses_a_result_that_does_not_conserve(self, bug: str, message: str) -> None:
+        with pytest.raises(RuntimeError, match=f"internal error in test.buggy: .*{message}"):
+            _Buggy(params=_BuggyParams(bug=bug)).run(FEED)
 
     def test_in_range_does_not_warn(self) -> None:
         with warnings.catch_warnings():

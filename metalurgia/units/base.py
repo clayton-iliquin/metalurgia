@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import dataclasses
 import inspect
+import math
 import os
 import warnings
 from abc import ABC, abstractmethod
@@ -488,13 +489,20 @@ class Unit(ABC):
         the validity range of the model; the result is returned anyway, with the detail
         in ``result.validity``.
 
+        Every result is checked for conservation before it is returned: the products
+        add up to the feed, class by class and in water, and the partitions of each class
+        add up to 1 (relative 1e-9, ROADMAP 6.4).
+
         Raises:
             ValueError: If ``feed`` is not a :class:`~metalurgia.core.Stream`, or the model
                 cannot treat it (the message says why).
+            RuntimeError: If the model's result does not conserve mass, water or partition
+                (an internal error of the model, never a user error).
         """
         if not isinstance(feed, Stream):
             raise ValueError(f"feed must be a Stream, got {type(feed).__name__}")
         result = self._simulate(feed)
+        _check_conservation(self.info.model_id, feed, result)
         if not result.validity.ok:
             detail = "; ".join(issue.message for issue in result.validity.issues)
             warnings.warn(f"{self.info.model_id}: {detail}", ModelRangeWarning, stacklevel=2)
@@ -518,6 +526,37 @@ class Unit(ABC):
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(params={self._params!r})"
+
+
+CONSERVATION_RTOL = 1e-9
+
+
+def _check_conservation(model_id: str, feed: Stream, result: UnitResult) -> None:
+    """Raise ``RuntimeError`` if ``result`` does not conserve the ``feed`` (decision 012)."""
+
+    def fail(what: str) -> None:
+        raise RuntimeError(f"internal error in {model_id}: {what} (decision record 012)")
+
+    n = feed.size_series.n_classes
+    for name, stream in result.products.items():
+        if stream.size_series != feed.size_series:
+            fail(f"product {name!r} does not share the size series of the feed")
+    scale = max(feed.total_solids_tph, feed.water_m3h, 1.0)
+    atol = CONSERVATION_RTOL * scale
+    solids = np.sum([s.solids_tph for s in result.products.values()], axis=0)
+    if not np.allclose(solids, feed.solids_tph, rtol=CONSERVATION_RTOL, atol=atol):
+        fail("the products do not add up to the feed solids in every size class")
+    water = math.fsum(s.water_m3h for s in result.products.values())
+    if not math.isclose(water, feed.water_m3h, rel_tol=CONSERVATION_RTOL, abs_tol=atol):
+        fail("the products do not add up to the feed water")
+    if result.partition:
+        if set(result.partition) != set(result.products):
+            fail("partition must have one vector per product")
+        vectors = list(result.partition.values())
+        if any(v.size != n for v in vectors):
+            fail(f"each partition vector must have {n} values (one per size class)")
+        if not np.allclose(np.sum(vectors, axis=0), 1.0, rtol=0.0, atol=CONSERVATION_RTOL):
+            fail("the partitions of the products do not add up to 1 in every size class")
 
 
 def _source_file(cls: type) -> str | None:
