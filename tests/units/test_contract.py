@@ -34,6 +34,9 @@ def test_unit_has_a_model_card_with_the_same_maturity(model_id: str) -> None:
 
 @pytest.mark.validity
 def test_library_units_are_registered() -> None:
-    assert {"classification.partition.whiten", "classification.partition.plitt"} <= set(
-        LIBRARY_UNITS
-    )
+    expected = {
+        "classification.partition.whiten",
+        "classification.partition.plitt",
+        "classification.hydrocyclone.plitt",
+    }
+    assert expected <= set(LIBRARY_UNITS)
