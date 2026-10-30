@@ -22,11 +22,11 @@ aprobó de antemano que, si no aparecía una fuente publicada del CIMM, H2 se ce
 
 ## Resultado de la búsqueda de fuentes (2026-10-30)
 
-- Artículos revisados por el constructor: Zhao et al. (2023, `ZHAO2023`) y Pericleous y
+- Artículos revisados: Zhao et al. (2023, `ZHAO2023`) y Pericleous y
   Rhodes (1986, `PERICLEOUS1986`). Ninguno enuncia el modelo CIMM ni cita a Sepúlveda y
   Gutiérrez. Tampoco lo hacen los libros verificados (WILLS2006, WILLS2016, KING2001,
   NAPIER2014; NAPIER1996 en su sección de modelos de ciclón, pp. 311–319).
-- Búsqueda del coordinador: resultado **parcial**. Una memoria de título pública
+- Una búsqueda posterior dio un resultado **parcial**: una memoria de título pública
   (Garrido, 2004, `GARRIDO2004`, Ecs. 3.35–3.40, pp. 36–38) da la forma funcional de un
   Plitt generalizado con constantes ajustables para d50c, nitidez, reparto de flujo y
   presión, en unidades inglesas, y cita como fuente del modelo el libro del CIMM

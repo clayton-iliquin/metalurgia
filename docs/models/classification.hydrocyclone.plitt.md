@@ -177,8 +177,8 @@ model (KING2001, KING2012), as an oracle.
 
 - PLITT1976, FLINTOFF1987 (pending verification; not read).
 - SEPULVEDA1986: source of the CIMM variant implemented by MC3 (cited, not consulted).
-- GARRIDO2004: functional form of the CIMM correlations, without constants (not read by
-  the builder).
+- GARRIDO2004: functional form of the CIMM correlations, without constants (not
+  consulted; pending verification).
 - NAPIER1996, Eqs 12.36–12.39 (p. 315), range p. 319.
 - KING2001, Eqs 4.161–4.169 (pp. 121–123).
 - WILLS2006, Eq. 9.17 (p. 216): Eq. 12.36 with `exp(0.063 Cv)`.

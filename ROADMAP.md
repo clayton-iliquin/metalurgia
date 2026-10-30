@@ -23,7 +23,7 @@
 H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
 
 H1: completado el 2026-10-28. Cumple la definición de terminado de ROADMAP 7.3: revisión
-aprobada por el revisor y revisada por el responsable, que la dio por completada. Con ejemplos
+aprobada y revisión del responsable, que la dio por completada. Con ejemplos
 publicados verificados (WILLS2006, WILLS2016, NAPIER1996, NAPIER2014) todos los modelos de
 H1 con oráculo están en N2: `core.pulp`, `core.psd.interpolation`,
 `core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix`,

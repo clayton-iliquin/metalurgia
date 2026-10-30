@@ -9,7 +9,7 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 ## [Unreleased]
 
 Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite, both completed.
-H1 was completed on 2026-10-28 after the reviewer's approval and the owner's review
+H1 was completed on 2026-10-28 after an approved review and the owner's review
 (ROADMAP 7.3). H2 (classification) is in review, with the scope of decision record 013
 and the exit criterion of record 014; the Nageswararao cyclone and the JKSimMet oracle
 moved to the new milestone H2b.
