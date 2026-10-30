@@ -32,10 +32,10 @@ jobs:
           pip install -e ".[dev,pandas]"
 
       - name: Lint with ruff
-        run: ruff check metalurgia tests tools
+        run: ruff check metalurgia tests tools conftest.py
 
       - name: Check formatting with ruff
-        run: ruff format --check metalurgia tests tools
+        run: ruff format --check metalurgia tests tools conftest.py
 
       - name: Type-check with mypy
         run: mypy metalurgia

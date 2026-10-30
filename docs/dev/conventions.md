@@ -41,8 +41,8 @@ pip install -e ".[dev,pandas]"       # desde la raíz del repositorio
 - Docstrings estilo Google: `Args`, `Returns`, `Raises`, `Examples` y, en todo modelo,
   `References` con las claves de [`docs/references.md`](../references.md), las unidades y
   el rango de validez.
-- `ruff` con línea de 100 caracteres: `ruff check metalurgia tests tools` sin errores y
-  código formateado con `ruff format metalurgia tests tools` (CI corre
+- `ruff` con línea de 100 caracteres: `ruff check metalurgia tests tools conftest.py` sin errores
+  y código formateado con `ruff format metalurgia tests tools conftest.py` (CI corre
   `ruff format --check`). `mypy metalurgia` sin errores.
 - La librería no grafica ni depende de librerías gráficas (ROADMAP 1). Los ejemplos sí
   pueden usar matplotlib.
@@ -95,8 +95,9 @@ class TestRegression: ...      # usa el fixture regression_snapshot
 
 - La capa `docs` está formada por los doctests de los docstrings (`--doctest-modules`) y
   por los ejemplos de las guías `docs/en|es/*.md` y de los README (`--doctest-glob=*.md`;
-  `docs/` y los README están en `testpaths`). `conftest.py` les asigna el marcador `docs`
-  y, si pandas no está instalado, salta uno a uno los ejemplos que lo necesitan. En
+  `docs/` y los README están en `testpaths`). El `conftest.py` de la raíz les asigna el
+  marcador `docs` (así también funciona `pytest -m docs docs/models`, que no carga
+  `tests/conftest.py`) y, si pandas no está instalado, salta uno a uno los ejemplos que lo necesitan. En
   Markdown, un ejemplo se escribe como transcripción de consola (```` ```pycon ```` con
   `>>>` y la salida real) y el bloque termina con una línea en blanco antes del cierre
   ```` ``` ````, para que doctest no tome el cierre como salida esperada.

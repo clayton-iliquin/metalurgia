@@ -41,8 +41,8 @@ pip install -e ".[dev,pandas]"       # from the repository root
 pytest                              # all tests, including doctests
 pytest -m invariants                # one test layer across the library
 pytest -m "not legacy"              # v2 tests only
-ruff check metalurgia tests tools
-ruff format metalurgia tests tools   # CI runs ruff format --check
+ruff check metalurgia tests tools conftest.py
+ruff format metalurgia tests tools conftest.py   # CI runs ruff format --check
 mypy metalurgia
 pytest --cov=metalurgia --cov-report=term-missing
 ```
