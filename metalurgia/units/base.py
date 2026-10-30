@@ -29,6 +29,7 @@ from metalurgia.core.stream import Stream
 from metalurgia.errors import ModelRangeWarning
 
 __all__ = [
+    "ISSUE_KINDS",
     "MATURITY_LEVELS",
     "ModelInfo",
     "Unit",
@@ -44,6 +45,14 @@ __all__ = [
 
 #: Maturity levels of ROADMAP section 5.
 MATURITY_LEVELS = ("N0", "N1", "N2", "N3")
+
+#: Kinds of validity issue (decision 012, section 5):
+#: ``"range"``: an input or computed quantity is outside the range where the model was
+#: established (the result is an extrapolation, not changed by the library);
+#: ``"clipped"``: a model output left its physical domain and the library clipped it
+#: (the result was changed to stay physical). New kinds (e.g. for data that do not
+#: close a balance, H4) are added here and in record 012.
+ISSUE_KINDS = ("range", "clipped")
 
 FloatArray = NDArray[np.float64]
 
@@ -81,20 +90,31 @@ class ValidityIssue:
     """One reason why a result is outside the validity range of its model.
 
     Args:
+        kind: ``"range"`` (outside the declared range: an extrapolation) or
+            ``"clipped"`` (an output was clipped to its physical domain), see
+            :data:`ISSUE_KINDS`.
         variable: The variable concerned (unit-suffixed name).
         value: Its value in this evaluation.
         low: Lower bound of the range, ``None`` if none applies.
         high: Upper bound of the range, ``None`` if none applies.
         source: Reference key of the range or rule.
         message: What happened and what it implies, in English.
+
+    Raises:
+        ValueError: If ``kind`` is not one of :data:`ISSUE_KINDS`.
     """
 
+    kind: str
     variable: str
     value: float
     low: float | None
     high: float | None
     source: str
     message: str
+
+    def __post_init__(self) -> None:
+        if self.kind not in ISSUE_KINDS:
+            raise ValueError(f"kind must be one of {ISSUE_KINDS}, got {self.kind!r}")
 
     def to_dict(self) -> dict[str, Any]:
         """JSON-ready representation."""
@@ -103,9 +123,10 @@ class ValidityIssue:
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> ValidityIssue:
         """Inverse of :meth:`to_dict`."""
-        keys = {"variable", "value", "low", "high", "source", "message"}
+        keys = {"kind", "variable", "value", "low", "high", "source", "message"}
         check_keys(data, required=keys, optional=set(), name="validity issue")
         return cls(
+            kind=str(data["kind"]),
             variable=str(data["variable"]),
             value=finite_float(data["value"], "value"),
             low=_optional_float(data["low"], "low"),
@@ -157,7 +178,7 @@ class ValidityReport:
 def check_ranges(
     ranges: Sequence[ValidityRange], values: Mapping[str, float]
 ) -> list[ValidityIssue]:
-    """Issues for the ``values`` that fall outside their declared ``ranges``.
+    """Issues (kind ``"range"``) for the ``values`` outside their declared ``ranges``.
 
     Variables without a value in ``values`` are not checked.
 
@@ -178,6 +199,7 @@ def check_ranges(
             high = "inf" if declared.high is None else f"{declared.high:g}"
             issues.append(
                 ValidityIssue(
+                    kind="range",
                     variable=declared.variable,
                     value=value,
                     low=declared.low,

@@ -8,6 +8,7 @@ from milestone H2; mills in H3, the remaining families in H5 and dynamic models 
 """
 
 from metalurgia.units.base import (
+    ISSUE_KINDS,
     MATURITY_LEVELS,
     ModelInfo,
     Unit,
@@ -22,6 +23,7 @@ from metalurgia.units.base import (
 )
 
 __all__ = [
+    "ISSUE_KINDS",
     "MATURITY_LEVELS",
     "ModelInfo",
     "Unit",

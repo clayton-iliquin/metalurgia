@@ -227,6 +227,7 @@ class PlittHydrocyclone(Unit):
         if rf != raw_rf:
             issues.append(
                 ValidityIssue(
+                    kind="clipped",
                     variable="water_to_underflow_frac",
                     value=raw_rf,
                     low=0.0,

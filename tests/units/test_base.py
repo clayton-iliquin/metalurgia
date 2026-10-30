@@ -103,6 +103,7 @@ class TestValidity:
         assert not result.validity.ok
         (issue,) = result.validity.issues
         assert (issue.variable, issue.value, issue.low, issue.high) == ("fraction", 0.95, None, 0.9)
+        assert issue.kind == "range"
         assert result.product("first").total_solids_tph == pytest.approx(95.0)
 
     def test_in_range_does_not_warn(self) -> None:
@@ -209,3 +210,14 @@ class TestValidity:
         (issue,) = check_ranges([r], {"x": 0.5})
         assert "[1, inf]" in issue.message
         assert ValidityIssue.from_dict(issue.to_dict()) == issue
+        assert issue.to_dict()["kind"] == "range"
+
+    def test_issue_kind_is_checked(self) -> None:
+        fields = {"variable": "x", "value": 1.0, "low": None, "high": None}
+        fields.update(source="S", message="m")
+        with pytest.raises(ValueError, match="kind must be one of"):
+            ValidityIssue(kind="other", **fields)  # type: ignore[arg-type]
+        data = ValidityIssue(kind="clipped", **fields).to_dict()  # type: ignore[arg-type]
+        del data["kind"]
+        with pytest.raises(ValueError, match="missing keys"):
+            ValidityIssue.from_dict(data)

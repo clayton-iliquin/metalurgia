@@ -196,6 +196,7 @@ class TestValidity:
             result = PlittHydrocyclone(params=big).run(FEED)
         (issue,) = result.validity.issues
         assert (issue.low, issue.high, issue.source) == (0.102, 0.381, "NAPIER1996")
+        assert issue.kind == "range"
 
     def test_in_range_does_not_warn(self) -> None:
         with warnings.catch_warnings():
@@ -207,6 +208,7 @@ class TestValidity:
             result = PlittHydrocyclone(params=replace(BASE, f4=0.01)).run(FEED)
         assert result.quantities["water_to_underflow_frac"] == 0.0
         assert result.validity.issues[0].variable == "water_to_underflow_frac"
+        assert result.validity.issues[0].kind == "clipped"
 
     @pytest.mark.parametrize(
         "change, name",

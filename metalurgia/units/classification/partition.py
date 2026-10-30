@@ -671,6 +671,7 @@ class WhitenClassifier(Unit):
         if np.any(raw < 0):
             issues.append(
                 ValidityIssue(
+                    kind="clipped",
                     variable="beta",
                     value=float(p.beta),
                     low=None,

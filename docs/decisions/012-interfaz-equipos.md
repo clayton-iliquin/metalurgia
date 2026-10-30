@@ -101,16 +101,29 @@ Dataclass inmutable con estos campos:
 
 - `ValidityReport(issues=...)` con una tupla de `ValidityIssue` y la propiedad
   `ok` (`True` si no hay problemas).
-- `ValidityIssue` tiene `variable` (nombre con sufijo de unidad, el mismo que en
-  `quantities` o en los parámetros), `value`, `low` y `high` (límites del rango; `None`
+- `ValidityIssue` tiene `kind`, `variable` (nombre con sufijo de unidad, el mismo que
+  en `quantities` o en los parámetros), `value`, `low` y `high` (límites del rango; `None`
   si un lado no tiene límite o el problema no es un rango), `source` (clave de
   `docs/references.md` de donde sale el rango) y `message` (texto en inglés que dice qué
   pasó y qué implica).
+- `kind` dice, sin leer el mensaje, qué clase de problema es (`ISSUE_KINDS`):
+  - `"range"`: una entrada o una magnitud calculada está fuera del rango en que se
+    estableció el modelo. El resultado es una extrapolación y la librería no lo
+    modifica. `low` y `high` son los límites del rango declarado.
+  - `"clipped"`: una salida del modelo salió de su dominio físico y la librería la
+    recortó (p. ej. la recuperación de agua de Plitt fuera de [0, 1] o el anzuelo de
+    Whiten con eficiencia mayor que 1). El resultado **fue cambiado** para seguir
+    siendo físico; `value` es el valor antes del recorte y `low`/`high`, el dominio.
+  - Los tipos nuevos (p. ej. datos que no cierran un balance o un modelo que no
+    reproduce un muestreo, H4) se agregan a `ISSUE_KINDS` y a este registro. No se
+    agrega una severidad: hoy todo problema es una advertencia (el cálculo sigue) y lo
+    que no puede calcularse levanta una excepción; si H4 necesita graduar, se decide
+    allí.
 - Los rangos de cada modelo se declaran como datos en `ModelInfo.ranges`
   (`ValidityRange(variable, low, high, unit, source)`); la función común
-  `check_ranges` produce los problemas, así la ficha, los metadatos y el código no se
-  desincronizan. Un modelo puede agregar problemas que no son rangos (p. ej. una curva
-  recortada a 1) con el mismo tipo.
+  `check_ranges` produce los problemas (de tipo `"range"`), así la ficha, los
+  metadatos y el código no se desincronizan. Un modelo agrega con el mismo tipo los
+  problemas que no son rangos (de tipo `"clipped"`).
 - Se emite una sola `ModelRangeWarning` por llamada a `run`, con todos los problemas en
   el mensaje. El detalle estructurado queda siempre en `result.validity`.
 

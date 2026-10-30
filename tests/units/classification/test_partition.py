@@ -430,6 +430,7 @@ class TestValidity:
         with pytest.warns(ModelRangeWarning, match="truncated at 1"):
             result = unit.run(feed)
         assert result.validity.issues[0].variable == "beta"
+        assert result.validity.issues[0].kind == "clipped"
         assert result.partition["underflow"].min() == 0.0
 
     def test_jk_211_separate_fines_split(self) -> None:
