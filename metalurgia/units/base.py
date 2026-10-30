@@ -14,6 +14,8 @@ Design: decision record ``docs/decisions/012-interfaz-equipos.md``. In short:
 from __future__ import annotations
 
 import dataclasses
+import inspect
+import os
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Mapping, Sequence
@@ -436,12 +438,12 @@ class Unit(ABC):
             return
         known = _REGISTRY.get(info.model_id)
         if known is not None:
-            # The same class defined again by a second import of its module (pytest's
-            # importlib mode does this for doctests) keeps the first registration.
-            same_module = known.__module__.rsplit(".", 1)[-1] == cls.__module__.rsplit(".", 1)[-1]
-            if known.__qualname__ == cls.__qualname__ and same_module:
-                return
-            raise ValueError(f"model_id {info.model_id!r} is already registered")
+            if _same_definition(known, cls):
+                return  # the same class, imported twice: keep the first registration
+            raise ValueError(
+                f"model_id {info.model_id!r} is already registered by "
+                f"{known.__module__}.{known.__qualname__}"
+            )
         _REGISTRY[info.model_id] = cls
 
     def __init__(self, *, params: UnitParams) -> None:
@@ -497,6 +499,30 @@ class Unit(ABC):
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(params={self._params!r})"
+
+
+def _source_file(cls: type) -> str | None:
+    try:
+        path = inspect.getsourcefile(cls)
+    except TypeError:  # module not importable by name (e.g. built on the fly)
+        return None
+    return None if path is None else os.path.normcase(os.path.realpath(path))
+
+
+def _same_definition(known: type, new: type) -> bool:
+    """Whether ``new`` is ``known`` defined again by a second import of its module.
+
+    Pytest's importlib mode imports a module a second time, under another name, to
+    collect its doctests; the class is then defined again from the same source file.
+    Anything else with the same ``model_id`` (another class, another module or package)
+    is a real duplicate.
+    """
+    if known.__qualname__ != new.__qualname__:
+        return False
+    if known.__module__ == new.__module__:
+        return True
+    source = _source_file(new)
+    return source is not None and source == _source_file(known)
 
 
 def registered_units() -> Mapping[str, type[Unit]]:

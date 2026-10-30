@@ -197,6 +197,36 @@ class TestValidity:
             class _Again(_Splitter):
                 info = _Splitter.info
 
+    def test_same_name_from_another_package_is_a_duplicate(self) -> None:
+        # Same class name and same last module component, but another package: refused.
+        namespace = {
+            "__module__": "otherpackage.test_base",
+            "__qualname__": "_Splitter",
+            "info": _Splitter.info,
+            "params_type": _SplitterParams,
+            "_simulate": _Splitter._simulate,
+        }
+        with pytest.raises(ValueError, match="already registered by .*_Splitter"):
+            type("_Splitter", (Unit,), namespace)
+
+    def test_second_import_of_the_same_module_keeps_the_first_class(self) -> None:
+        import importlib.util
+        import sys
+
+        from metalurgia.units import registered_units
+        from metalurgia.units.classification import partition
+
+        spec = importlib.util.spec_from_file_location("partition_copy", partition.__file__)
+        assert spec is not None and spec.loader is not None
+        copy = importlib.util.module_from_spec(spec)
+        sys.modules["partition_copy"] = copy
+        try:
+            spec.loader.exec_module(copy)
+        finally:
+            del sys.modules["partition_copy"]
+        registered = registered_units()["classification.partition.plitt"]
+        assert registered is partition.PlittClassifier
+
     def test_model_info(self) -> None:
         with pytest.raises(ValueError, match="maturity must be one of"):
             ModelInfo(model_id="x", name="x", family="x", maturity="N9", sources=(), products=())
