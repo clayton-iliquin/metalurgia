@@ -32,15 +32,16 @@ registro 011, que reemplaza la excepción del 010), `core.size_series` y
 `conversions.units` (sus tablas de referencia cuentan para N1, registro 009). Ver fichas
 en `docs/models/`.
 
-H2: en revisión (2026-10-30), con el alcance del registro 013. Interfaz de equipos
-(registro 012); `classification.partition.plitt` en N2 (NAPIER2014 Ej. 6.14, KING2001
-Ej. 4.5, WILLS2006 Tabla 9.1; tres casos `CycloSim_Single`, uno en el borde);
-`classification.partition.whiten` en N1 (NAPIER2014 Ej. 6.9–6.10; su oráculo JKSimMet
-quedó en H2b); ajuste mínimo de ambas curvas; `core.stream.split` revalidado.
-**La salida de H2 no se cumple:** `classification.hydrocyclone.plitt` queda en N0. No se
-encontró un ejemplo resuelto publicado del modelo, y `CycloSim_Single` implementa la
-variante CIMM (otras correlaciones), así que solo valida la parte común (bypass desde el
-reparto de flujo y productos). Caminos posibles en su ficha; decide el responsable.
+H2: en revisión (2026-10-30), con el alcance del registro 013 y la salida del registro
+014. Interfaz de equipos (registro 012); `classification.partition.plitt` en N2
+(NAPIER2014 Ej. 6.14, KING2001 Ej. 4.5, WILLS2006 Tabla 9.1; tres casos
+`CycloSim_Single`, uno en el borde); `classification.partition.whiten` en N1 (NAPIER2014
+Ej. 6.9–6.10; su oráculo JKSimMet quedó en H2b); ajuste mínimo de ambas curvas;
+`core.stream.split` revalidado. **La salida de H2 no se cumple:** ningún modelo de ciclón
+está en N2. `classification.hydrocyclone.plitt` sigue en N0 (sin ejemplo resuelto
+publicado; `CycloSim_Single` implementa la variante CIMM y solo valida la parte común), y
+el modelo CIMM no se implementó porque ni los artículos nuevos ni los libros enuncian sus
+ecuaciones (registro 014, que lista los caminos posibles; decide el responsable).
 
 ---
 
@@ -401,11 +402,13 @@ permiten comparar un balance de muestreo con los modelos. Alcance reducido por e
 | Curva de eficiencia de Whiten (JK 210/211) | Napier-Munn et al. (1996); JKSM6 | JKSimMet (en H2b) |
 | Curva de Plitt / Rosin-Rammler con bypass | Plitt (1976); Napier-Munn et al. (1996) | MC `CycloSim_Single` |
 | Ajuste mínimo de las curvas de Whiten y de Plitt a una partición medida o reconciliada | Napier-Munn (2014), Ej. 6.9–6.11 y 6.14 | — |
-| Hidrociclón Plitt | Plitt (1976); Napier-Munn et al. (1996) | MC `CycloSim_Single` |
+| Hidrociclón Plitt | Plitt (1976); Napier-Munn et al. (1996); Zhao et al. (2023) | MC `CycloSim_Single` (solo la parte común con CIMM) |
+| Hidrociclón CIMM (registro 014), solo con fuente F1/F2 de sus ecuaciones | Gutiérrez y Sepúlveda (1986), no disponible | MC `CycloSim_Single` |
 | Revalidar `core.stream.split` junto con los modelos de curva de partición (registro 011) | Wills & Napier-Munn (2006), cap. 9, Tabla 9.1; King (2001), Ej. 4.5 | MC `CycloSim_Single` |
 
-**Salida:** ciclón de Plitt en N2; curvas de Whiten y de Plitt en el nivel que permitan
-sus fuentes y oráculos disponibles, declarado con honestidad en la ficha.
+**Salida** (registro 014, decisión del responsable del 2026-10-30): curva de Plitt en N2
+y al menos un modelo de ciclón en N2 (el CIMM, con `CycloSim_Single` y una referencia
+publicada); el ciclón de Plitt en su nivel honesto. Reemplaza la salida del registro 013.
 
 ### H2b — Ciclón de Nageswararao y oráculo JKSimMet (iteración 2b)
 
@@ -415,7 +418,7 @@ no tiene tiempo para ellas.
 
 | Entregables | Fuente | Oráculos |
 |---|---|---|
-| Hidrociclón Nageswararao (JK 200/201) | Nageswararao (1978); Napier-Munn et al. (1996), Ecs. 12.40–12.45; JKSM6 M200.x | JKSimMet |
+| Hidrociclón Nageswararao (JK 200/201) | Nageswararao (1978); Napier-Munn et al. (1996), Ecs. 12.40–12.45 (pp. 316–317); JKSM6 M200.x; Zhao et al. (2023), Ecs. 5–8 (versión de Nageswararao et al. 2004; rangos de su base de datos en la Tabla 1) | JKSimMet |
 | Procedimiento de oráculo JKSimMet (`docs/dev/oraculo-jksimmet.md`) y hojas de casos para el responsable | — | — |
 | Casos JKSimMet de la curva de Whiten (JK 210/211) | JKSM6 | JKSimMet |
 
@@ -543,6 +546,7 @@ detalles de la API antigua se descartan.
 | D11 | `core.stream.split` con ejemplo publicado | N2 dentro de H1 (WILLS2016, Tablas 11.1 y 11.5; Ej. 8.1 como comprobación); revalidación liviana en H2 | H1 | Aceptada — [011](docs/decisions/011-split-n2-en-h1.md) |
 | D12 | Interfaz de equipos (`Unit`, parámetros, `run`, `UnitResult`, informe de validez, serialización, metadatos) | Clase base abstracta, parámetros inmutables aparte, partición por clase en el resultado, rangos como datos | H2 | Propuesta — [012](docs/decisions/012-interfaz-equipos.md) |
 | D13 | Alcance de H2 | H2 reducido a curvas de partición, su ajuste y el ciclón de Plitt; Nageswararao y JKSimMet pasan a H2b | H2 | Aceptada (responsable) — [013](docs/decisions/013-alcance-h2-h2b.md) |
+| D14 | Salida de H2 y modelo CIMM | Curva de Plitt en N2 y un ciclón en N2 (CIMM con fuente F1/F2 y `CycloSim_Single`); sin fuente del CIMM no se implementa | H2 | Aceptada (responsable) — [014](docs/decisions/014-salida-h2-cimm.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

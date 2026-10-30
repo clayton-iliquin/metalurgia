@@ -10,8 +10,9 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 Milestones H0 (foundations) and H1 (stream core) of the v2 rewrite, both completed.
 H1 was completed on 2026-10-28 after the reviewer's approval and the owner's review
-(ROADMAP 7.3). H2 (classification) is in review, with the scope of decision record 013;
-the Nageswararao cyclone and the JKSimMet oracle moved to the new milestone H2b.
+(ROADMAP 7.3). H2 (classification) is in review, with the scope of decision record 013
+and the exit criterion of record 014; the Nageswararao cyclone and the JKSimMet oracle
+moved to the new milestone H2b.
 Version `0.2.0.dev0`.
 
 ### Added
@@ -31,6 +32,15 @@ Version `0.2.0.dev0`.
   Ex. 4.5, Wills & Napier-Munn (2006) Table 9.1 and Wills & Finch (2016) Ex. 9.2;
   six Moly-Cop `CycloSim_Single` oracle cases (five from edited copies, two near the
   edge); `KING2001` verified; `FLINTOFF1987` and `GUTIERREZ1986` registered.
+- H2: `ValidityIssue.kind` (`"range"` for an extrapolation, `"clipped"` for an output
+  clipped to its physical domain); `Unit.run` checks conservation of every result and
+  raises `RuntimeError` for a model that breaks it; bounded partition fits (bypass in
+  [0, 1)) that report parameters at a bound in `PartitionFit.at_bound`; integral floats
+  accepted for integer parameters.
+- H2: Zhao et al. (2023) and Pericleous & Rhodes (1986) registered; the ranges of
+  Plitt's database (Zhao et al. 2023, Table 1) are the validity range of the Plitt
+  cyclone. Decision record 014 (new H2 exit criterion; CIMM model only from an F1/F2
+  source).
 - H2: model cards for `classification.partition.whiten`,
   `classification.partition.plitt` and `classification.hydrocyclone.plitt`, a
   contract test between registered units and their cards, API reference in
@@ -128,10 +138,12 @@ Version `0.2.0.dev0`.
 
 ### Known issues
 
-- H2: `classification.hydrocyclone.plitt` is at N0, so the H2 exit criterion (Plitt
-  cyclone at N2) is not met. No published worked example of the model was found, and
-  Moly-Cop `CycloSim_Single` implements the CIMM variant of Plitt's model (other
-  correlations): it validates only the bypass from the flow split and the products.
+- H2: the exit criterion of record 014 (a cyclone model at N2) is not met.
+  `classification.hydrocyclone.plitt` is at N0: no published worked example of the
+  model was found, and Moly-Cop `CycloSim_Single` implements the CIMM variant of
+  Plitt's model (other correlations), so it validates only the bypass from the flow
+  split and the products. The CIMM model is not implemented: no F1/F2 source of its
+  equations is available (record 014).
 - H2: the Whiten curve stays at N1 until the JKSimMet cases of H2b.
 - Maturity after H1 (model cards): N2 for every H1 model with an oracle:
   `core.pulp`, `core.psd.interpolation`, `core.psd.rosin_rammler`,

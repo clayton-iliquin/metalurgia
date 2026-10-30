@@ -1,6 +1,7 @@
 # 013 — Alcance de H2 y nuevo hito H2b
 
-- Estado: aceptada (decisión del responsable, 2026-10-30)
+- Estado: aceptada (decisión del responsable, 2026-10-30); su salida de H2 la
+  reemplaza el registro [014](014-salida-h2-cimm.md)
 - Fecha: 2026-10-30
 - Decisión de ROADMAP: D13 (nueva, H2)
 
