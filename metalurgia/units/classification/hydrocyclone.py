@@ -231,7 +231,8 @@ class PlittHydrocyclone(Unit):
 
         sizes = class_sizes_um(feed.size_series)
         corrected = rosin_rammler_corrected_partition(size_um=sizes, d50c_um=d50c, m=sharpness)
-        recovery = float(np.dot(corrected, feed.retained_frac))
+        # A weighted mean of values in [0, 1]; the sum can round one ulp above 1.
+        recovery = min(float(np.dot(corrected, feed.retained_frac)), 1.0)
         phi = cv / 100.0
         raw_rf = water_recovery_from_flow_split(
             flow_split=split, feed_solids_vol_frac=phi, corrected_recovery_frac=recovery

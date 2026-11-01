@@ -143,6 +143,8 @@ Version `0.2.0.dev0`.
 
 ### Fixed
 
+- H4a: `PlittHydrocyclone` no longer fails on a feed whose corrected solids recovery
+  rounds one ulp above 1 (found by the hypothesis CI profile).
 - H1: the v0.1 gap in `density_to_solids` (pulp density outside [1, specific gravity]
   not rejected), documented in H0 as a strict xfail, is fixed; the xfail is now a normal
   validity test.
