@@ -176,7 +176,9 @@ La documentacion detallada se encuentra en [`docs/es/`](docs/es/).
 
 ## Ejemplos
 
-Dos notebooks de Jupyter en [`examples/`](examples/):
+Tres notebooks de Jupyter en [`examples/`](examples/):
+
+- [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (N0, no validado) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
 
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: analisis granulometrico → F80/P80 → ajuste de modelos de distribucion → energia de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
 - [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce los casos de estudio publicados contra los que se valido la libreria: los ejemplos resueltos y reportes de laboratorio de la guia GMG de eficiencia de Bond, el articulo de cinetica de flotacion de electrum (PPMP 57(6), 2021), la comparacion de bancos de celdas en serie, y el ejemplo clasico de P80 de Gaudin-Schuhmann.

@@ -160,7 +160,9 @@ Detailed documentation is available in the [`docs/en/`](docs/en/) directory.
 
 ## Examples
 
-Two Jupyter notebooks in [`examples/`](examples/):
+Three Jupyter notebooks in [`examples/`](examples/):
+
+- [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — the v2 API on a hydrocyclone survey from published data: streams (percent solids, P80, fits, mixing, splitting, water, assays), the measured partition and the Whiten and Plitt fits compared with the books, the classifier units with their validity report, the Plitt cyclone (N0, not validated) and JSON serialization. It runs as part of the `docs` test layer.
 
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.
 - [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduces the published case studies the library is validated against: the GMG Bond-efficiency worked examples and laboratory test reports, the electrum flotation kinetics paper (PPMP 57(6), 2021), the tanks-in-series bank recovery comparison, and the classic Gaudin-Schuhmann P80 example.

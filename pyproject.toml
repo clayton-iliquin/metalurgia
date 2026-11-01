@@ -53,6 +53,9 @@ dev = [
     "mypy>=1.10",
     # Only for tools/oracle (oracle-case extraction); never imported by the package.
     "openpyxl>=3.1",
+    # Only for the figures of the example notebooks (tests/test_examples.py runs
+    # examples/streams_and_classification.ipynb); never imported by the package.
+    "matplotlib>=3.7",
 ]
 
 [tool.setuptools.dynamic]

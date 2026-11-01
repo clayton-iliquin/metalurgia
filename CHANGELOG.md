@@ -42,6 +42,9 @@ Version `0.2.0.dev0`.
   Plitt's database (Zhao et al. 2023, Table 1) are the validity range of the Plitt
   cyclone. Decision record 014: H2 exit approved by the owner (Plitt curve N2, Whiten
   N1, Plitt cyclone N0); the CIMM model moves to H2b.
+- H2: example notebook `examples/streams_and_classification.ipynb` (the v2 API on a
+  cyclone survey from published data), executed by `tests/test_examples.py` in the
+  `docs` layer; `matplotlib` added to the `dev` extra for its figure.
 - H2: model cards for `classification.partition.whiten`,
   `classification.partition.plitt` and `classification.hydrocyclone.plitt`, a
   contract test between registered units and their cards, API reference in
