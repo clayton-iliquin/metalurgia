@@ -1,9 +1,41 @@
-"""Mass balancing: data reconciliation and product balances on ``Stream`` objects.
+"""Mass balancing of plant surveys: data model, reconciliation and product balances.
 
-Will hold weighted least-squares reconciliation with constraints (flows, sizes and
-assays), the two- and three-product balances, recovery and circulating load, and the
-estimation of standard deviations. The v0.1 ``concentration``, ``recovery`` and
-``hydrocyclone`` balances are ported here.
+Milestone H4a-MVP (decision record 015):
 
-Filled in milestone H4 (iteration 4a). Empty in H0.
+- :class:`Survey`: one sampling campaign, with streams, measurements (each with an
+  explicit standard deviation or error model) and balance nodes; JSON
+  ``schema_version`` 1.
+
+The v0.1 ``concentration``, ``recovery`` and ``hydrocyclone`` balances are ported here
+later; until then they keep working at the top level of the package.
 """
+
+from metalurgia.balance.survey import (
+    NAPIER1996_SIZING,
+    QUANTITIES,
+    SCHEMA_VERSION,
+    Basis,
+    Conservation,
+    ErrorModel,
+    MeasuredValue,
+    Measurement,
+    Survey,
+    SurveyErrorModel,
+    SurveyNode,
+    SurveyStream,
+)
+
+__all__ = [
+    "NAPIER1996_SIZING",
+    "QUANTITIES",
+    "SCHEMA_VERSION",
+    "Basis",
+    "Conservation",
+    "ErrorModel",
+    "MeasuredValue",
+    "Measurement",
+    "Survey",
+    "SurveyErrorModel",
+    "SurveyNode",
+    "SurveyStream",
+]
