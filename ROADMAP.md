@@ -15,7 +15,8 @@
 | H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | Completado (2026-10-31) |
 | H2b | Ciclones de Nageswararao y CIMM, oráculo JKSimMet | 2b | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
-| H4 | Balance y calibración | 4a, 4b | Pendiente |
+| H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | En curso |
+| H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -452,7 +453,18 @@ el ápex?".
 
 ### H4 — Balance y calibración (iteraciones 4a y 4b)
 
-**4a — Reconciliación**
+**4a-MVP — Balance de muestreos** ([registro 015](docs/decisions/015-balance-reconciliacion.md);
+va antes que H3, con su propia topología mínima de muestreo)
+
+| Entregables | Fuente | Oráculos |
+|---|---|---|
+| Paso previo P0: ajuste y resumen desde corrientes, `dilution_ratio`, `run(warn=)` ([registro 016](docs/decisions/016-ayudas-desde-corrientes.md)) | NAPIER1996; WILLS2006; WILLS2016 | — |
+| Modelo de muestreo (JSON, CSV, plantilla Excel opcional) | — | — |
+| Reconciliación por mínimos cuadrados ponderados (flujos, % sólidos, % retenido, leyes globales), observabilidad, redundancia, pruebas chi-cuadrado y por medición, covarianza | WILLS2016 §3.6; NAPIER2014 §3.7–3.9, §13.2; NARASIMHAN2000; CROWE1983; CROWE1986 | MC `CycloBal_Single`, `BallBal_Reverse` |
+| Balance de dos productos con varianzas | WILLS2016; NAPIER2014 | MC `CycloBal_Single` |
+| Comparación modelo–balance (partición, ajuste, `compare_unit`) | Registro 016 | — |
+
+**4a — Reconciliación (resto)**
 
 | Entregables | Fuente | Oráculos |
 |---|---|---|
@@ -551,6 +563,7 @@ detalles de la API antigua se descartan.
 | D12 | Interfaz de equipos (`Unit`, parámetros, `run`, `UnitResult`, informe de validez, serialización, metadatos) | Clase base abstracta, parámetros inmutables aparte, partición por clase en el resultado, rangos como datos | H2 | Aceptada — [012](docs/decisions/012-interfaz-equipos.md) |
 | D13 | Alcance de H2 | H2 reducido a curvas de partición, su ajuste y el ciclón de Plitt; Nageswararao y JKSimMet pasan a H2b | H2 | Aceptada (responsable) — [013](docs/decisions/013-alcance-h2-h2b.md) |
 | D14 | Salida de H2 y modelo CIMM | Salida aprobada: curva de Plitt N2, Whiten N1, ciclón de Plitt N0 (no validado, fuera del conjunto por defecto del agente); el CIMM pasa a H2b y se desbloquea con el libro del CIMM, otra fuente F1 con constantes o una comprobación de caja negra contra `CycloSim_Single` (solo valores) | H2 | Aceptada (responsable) — [014](docs/decisions/014-salida-h2-cimm.md) |
+| D15 | Balance de muestreos (H4a-MVP) | Mínimos cuadrados ponderados por linealización sucesiva y proyección; errores siempre explícitos; tipos de problema `inconsistent`, `gross_error`, `unobservable`, `model_mismatch` | H4a | Aceptada (responsable) — [015](docs/decisions/015-balance-reconciliacion.md) |
 | D16 | Ayudas desde corrientes (paso previo de H4a) | `split_summary`, `fit_*_from_streams` y `to_params`; `dilution_ratio=` en los constructores de `Stream`; `Unit.run(feed, *, warn=True)`. Modifica 007 y 012 | H4a | Aceptada (responsable) — [016](docs/decisions/016-ayudas-desde-corrientes.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,

@@ -18,6 +18,7 @@ from hypothesis import strategies as st
 from metalurgia.core import SizeSeries, Stream
 from metalurgia.errors import ModelRangeWarning
 from metalurgia.units import (
+    ISSUE_KINDS,
     ModelInfo,
     Unit,
     UnitParams,
@@ -343,3 +344,19 @@ class TestValidity:
         del data["kind"]
         with pytest.raises(ValueError, match="missing keys"):
             ValidityIssue.from_dict(data)
+
+    def test_balance_issue_kinds_are_accepted(self) -> None:
+        # Decision 015, section 5: the kinds added for the mass balance (H4a).
+        assert ISSUE_KINDS == (
+            "range",
+            "clipped",
+            "inconsistent",
+            "gross_error",
+            "unobservable",
+            "model_mismatch",
+        )
+        for kind in ISSUE_KINDS[2:]:
+            issue = ValidityIssue(
+                kind=kind, variable="v", value=1.0, low=None, high=2.0, source="S", message="m"
+            )
+            assert ValidityIssue.from_dict(issue.to_dict()) == issue

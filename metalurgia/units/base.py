@@ -50,13 +50,23 @@ __all__ = [
 #: Maturity levels of ROADMAP section 5.
 MATURITY_LEVELS = ("N0", "N1", "N2", "N3")
 
-#: Kinds of validity issue (decision 012, section 5):
+#: Kinds of validity issue (decision 012, section 5; decision 015, section 5):
 #: ``"range"``: an input or computed quantity is outside the range where the model was
 #: established (the result is an extrapolation, not changed by the library);
-#: ``"clipped"``: a model output left its physical domain and the library clipped it
-#: (the result was changed to stay physical). New kinds (e.g. for data that do not
-#: close a balance, H4) are added here and in record 012.
-ISSUE_KINDS = ("range", "clipped")
+#: ``"clipped"``: a model output or an estimate left its physical domain and the library
+#: clipped it (the result was changed to stay physical);
+#: ``"inconsistent"``: survey data fail the global chi-square test of a balance;
+#: ``"gross_error"``: one measurement fails the measurement test (suspect);
+#: ``"unobservable"``: unmeasured quantities the data do not determine;
+#: ``"model_mismatch"``: a model does not reproduce a balanced survey within its errors.
+ISSUE_KINDS = (
+    "range",
+    "clipped",
+    "inconsistent",
+    "gross_error",
+    "unobservable",
+    "model_mismatch",
+)
 
 FloatArray = NDArray[np.float64]
 
@@ -94,9 +104,9 @@ class ValidityIssue:
     """One reason why a result is outside the validity range of its model.
 
     Args:
-        kind: ``"range"`` (outside the declared range: an extrapolation) or
-            ``"clipped"`` (an output was clipped to its physical domain), see
-            :data:`ISSUE_KINDS`.
+        kind: ``"range"`` (outside the declared range: an extrapolation),
+            ``"clipped"`` (an output was clipped to its physical domain), or one of the
+            balance kinds of decision 015; see :data:`ISSUE_KINDS`.
         variable: The variable concerned (unit-suffixed name).
         value: Its value in this evaluation.
         low: Lower bound of the range, ``None`` if none applies.

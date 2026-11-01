@@ -123,7 +123,9 @@ Dataclass inmutable con estos campos:
     Whiten con eficiencia mayor que 1). El resultado **fue cambiado** para seguir
     siendo físico; `value` es el valor antes del recorte y `low`/`high`, el dominio.
   - Los tipos nuevos (p. ej. datos que no cierran un balance o un modelo que no
-    reproduce un muestreo, H4) se agregan a `ISSUE_KINDS` y a este registro. No se
+    reproduce un muestreo, H4) se agregan a `ISSUE_KINDS` y a este registro. El
+    registro [015](015-balance-reconciliacion.md) (sección 5) agregó en H4a
+    `"inconsistent"`, `"gross_error"`, `"unobservable"` y `"model_mismatch"`. No se
     agrega una severidad: hoy todo problema es una advertencia (el cálculo sigue) y lo
     que no puede calcularse levanta una excepción; si H4 necesita graduar, se decide
     allí.
