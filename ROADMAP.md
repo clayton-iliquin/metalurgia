@@ -12,7 +12,7 @@
 |---|---|---|---|
 | H0 | Fundaciones | 0 | Completado |
 | H1 | Núcleo de corrientes | 1 | Completado (2026-10-28) |
-| H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | En revisión |
+| H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | Completado (2026-10-31) |
 | H2b | Ciclones de Nageswararao y CIMM, oráculo JKSimMet | 2b | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4 | Balance y calibración | 4a, 4b | Pendiente |
@@ -32,8 +32,9 @@ registro 011, que reemplaza la excepción del 010), `core.size_series` y
 `conversions.units` (sus tablas de referencia cuentan para N1, registro 009). Ver fichas
 en `docs/models/`.
 
-H2: en revisión (2026-10-30), con el alcance del registro 013 y la salida aprobada por
-el responsable el 2026-10-30 (registro 014), que se cumple: interfaz de equipos
+H2: completado el 2026-10-31. Cumple la definición de terminado de ROADMAP 7.3: revisión
+aprobada y revisión del responsable, que la dio por completada. Alcance del registro 013
+y salida aprobada por el responsable el 2026-10-30 (registro 014): interfaz de equipos
 (registro 012); `classification.partition.plitt` en N2 (NAPIER2014 Ej. 6.14, KING2001
 Ej. 4.5, WILLS2006 Tabla 9.1; tres casos `CycloSim_Single`, uno en el borde);
 `classification.partition.whiten` en N1 (NAPIER2014 Ej. 6.9–6.10; su oráculo JKSimMet
@@ -41,7 +42,8 @@ quedó en H2b); ajuste mínimo de ambas curvas; `core.stream.split` revalidado;
 `classification.hydrocyclone.plitt` en N0, declarado no validado y fuera del conjunto
 por defecto de la capa agéntica (sin ejemplo resuelto publicado; `CycloSim_Single`
 implementa la variante CIMM y solo valida la parte común). El modelo CIMM pasa a H2b: no
-hay fuente publicada con sus constantes.
+hay fuente publicada con sus constantes. Notebook de ejemplo de la API v2:
+`examples/streams_and_classification.ipynb`.
 
 ---
 
@@ -546,7 +548,7 @@ detalles de la API antigua se descartan.
 | D9 | Tablas publicadas como referencia de modelos de definición | Cuentan para N1 (NIST SP 811, Napier-Munn Tabla A3.1) | H1 | Aceptada — [009](docs/decisions/009-tablas-como-referencia.md) |
 | D10 | `core.stream.split` al cierre de H1 | Cierra en N0; se revalida en H2 | H1 | Reemplazada por D11 — [010](docs/decisions/010-split-n0-en-h1.md) |
 | D11 | `core.stream.split` con ejemplo publicado | N2 dentro de H1 (WILLS2016, Tablas 11.1 y 11.5; Ej. 8.1 como comprobación); revalidación liviana en H2 | H1 | Aceptada — [011](docs/decisions/011-split-n2-en-h1.md) |
-| D12 | Interfaz de equipos (`Unit`, parámetros, `run`, `UnitResult`, informe de validez, serialización, metadatos) | Clase base abstracta, parámetros inmutables aparte, partición por clase en el resultado, rangos como datos | H2 | Propuesta — [012](docs/decisions/012-interfaz-equipos.md) |
+| D12 | Interfaz de equipos (`Unit`, parámetros, `run`, `UnitResult`, informe de validez, serialización, metadatos) | Clase base abstracta, parámetros inmutables aparte, partición por clase en el resultado, rangos como datos | H2 | Aceptada — [012](docs/decisions/012-interfaz-equipos.md) |
 | D13 | Alcance de H2 | H2 reducido a curvas de partición, su ajuste y el ciclón de Plitt; Nageswararao y JKSimMet pasan a H2b | H2 | Aceptada (responsable) — [013](docs/decisions/013-alcance-h2-h2b.md) |
 | D14 | Salida de H2 y modelo CIMM | Salida aprobada: curva de Plitt N2, Whiten N1, ciclón de Plitt N0 (no validado, fuera del conjunto por defecto del agente); el CIMM pasa a H2b y se desbloquea con el libro del CIMM, otra fuente F1 con constantes o una comprobación de caja negra contra `CycloSim_Single` (solo valores) | H2 | Aceptada (responsable) — [014](docs/decisions/014-salida-h2-cimm.md) |
 

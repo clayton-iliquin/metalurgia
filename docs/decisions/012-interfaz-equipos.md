@@ -1,6 +1,6 @@
 # 012 — Interfaz de equipos: `Unit`, `UnitResult` e informe de validez
 
-- Estado: propuesta (se acepta con la revisión de H2)
+- Estado: aceptada (con la revisión de H2, 2026-10-31)
 - Fecha: 2026-10-30
 - Decisión de ROADMAP: D12 (nueva, H2)
 

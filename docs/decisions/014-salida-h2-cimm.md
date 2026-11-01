@@ -60,8 +60,8 @@ Para desbloquear el CIMM en H2b hace falta una de estas tres cosas; se decide en
 
 ## Consecuencias
 
-- Con esta salida H2 queda lista para revisión; su estado sigue "En revisión" hasta que
-  el responsable la dé por completada (ROADMAP 7.3).
+- Con esta salida H2 se completó el 2026-10-31, tras la revisión aprobada y la del
+  responsable, que la dio por completada (ROADMAP 7.3).
 - H2b recibe el modelo CIMM además del ciclón de Nageswararao y el oráculo JKSimMet.
 - No hay código del CIMM en el repositorio.
 - El registro 013 sigue vigente en todo lo demás (alcance de H2 y de H2b).
