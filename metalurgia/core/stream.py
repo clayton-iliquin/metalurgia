@@ -167,6 +167,7 @@ class Stream:
         solids_density_tm3: float,
         water_m3h: float | None = None,
         solids_pct: float | None = None,
+        dilution_ratio: float | None = None,
         assays: Mapping[str, Assay] | None = None,
     ) -> Stream:
         """Stream from the mass retained in each size class (any unit, e.g. grams).
@@ -177,8 +178,11 @@ class Stream:
                 class 0 on the coarsest sieve and the pan last. Normalised to fractions.
             solids_tph: Total dry solids (t/h), >= 0.
             solids_density_tm3: Density of the dry solids (t/m³).
-            water_m3h: Water (m³/h). Give this or ``solids_pct``, not both.
+            water_m3h: Water (m³/h). Give exactly one of ``water_m3h``, ``solids_pct``
+                and ``dilution_ratio``.
             solids_pct: Percent solids by weight, in (0, 100].
+            dilution_ratio: Mass of water per unit mass of dry solids, >= 0
+                (WILLS2006, Eq. 3.11): ``water_m3h = dilution_ratio · solids_tph``.
             assays: Optional assays by element.
 
         Examples:
@@ -187,12 +191,21 @@ class Stream:
             ...     solids_density_tm3=2.7)
             >>> s.solids_tph.tolist(), s.water_m3h
             ([0.0, 30.0, 20.0], 50.0)
+            >>> Stream.from_retained(size_series=SizeSeries(sizes_um=[500, 250]),
+            ...     retained=[0, 120, 80], solids_tph=50, dilution_ratio=1.5,
+            ...     solids_density_tm3=2.7).water_m3h
+            75.0
         """
         weights = float_array(retained, "retained", length=size_series.n_classes)
         if np.any(weights < 0) or weights.sum() <= 0:
             raise ValueError("retained must be >= 0 in every class and not all zero")
         total = non_negative(solids_tph, "solids_tph")
-        water = _water_from(water_m3h=water_m3h, solids_pct=solids_pct, solids_tph=total)
+        water = _water_from(
+            water_m3h=water_m3h,
+            solids_pct=solids_pct,
+            dilution_ratio=dilution_ratio,
+            solids_tph=total,
+        )
         return cls(
             size_series=size_series,
             solids_tph=total * weights / weights.sum(),
@@ -211,6 +224,7 @@ class Stream:
         solids_density_tm3: float,
         water_m3h: float | None = None,
         solids_pct: float | None = None,
+        dilution_ratio: float | None = None,
         assays: Mapping[str, Assay] | None = None,
     ) -> Stream:
         """Stream from the cumulative percent passing at each sieve.
@@ -221,8 +235,11 @@ class Stream:
                 [0, 100] and non-increasing from the coarsest to the finest sieve.
             solids_tph: Total dry solids (t/h), >= 0.
             solids_density_tm3: Density of the dry solids (t/m³).
-            water_m3h: Water (m³/h). Give this or ``solids_pct``, not both.
+            water_m3h: Water (m³/h). Give exactly one of ``water_m3h``, ``solids_pct``
+                and ``dilution_ratio``.
             solids_pct: Percent solids by weight, in (0, 100].
+            dilution_ratio: Mass of water per unit mass of dry solids, >= 0
+                (WILLS2006, Eq. 3.11): ``water_m3h = dilution_ratio · solids_tph``.
             assays: Optional assays by element.
 
         Examples:
@@ -242,7 +259,12 @@ class Stream:
         bounds = np.concatenate(([100.0], passing, [0.0]))
         fractions = (bounds[:-1] - bounds[1:]) / 100.0
         total = non_negative(solids_tph, "solids_tph")
-        water = _water_from(water_m3h=water_m3h, solids_pct=solids_pct, solids_tph=total)
+        water = _water_from(
+            water_m3h=water_m3h,
+            solids_pct=solids_pct,
+            dilution_ratio=dilution_ratio,
+            solids_tph=total,
+        )
         return cls(
             size_series=size_series,
             solids_tph=total * fractions,
@@ -506,7 +528,10 @@ class Stream:
         self._require_solids("percent solids")
         return self._replace(
             water_m3h=_water_from(
-                water_m3h=None, solids_pct=solids_pct, solids_tph=self.total_solids_tph
+                water_m3h=None,
+                solids_pct=solids_pct,
+                dilution_ratio=None,
+                solids_tph=self.total_solids_tph,
             )
         )
 
@@ -621,12 +646,28 @@ class Stream:
         )
 
 
-def _water_from(*, water_m3h: float | None, solids_pct: float | None, solids_tph: float) -> float:
-    """Water flow from either ``water_m3h`` or ``solids_pct`` (exactly one given)."""
-    if (water_m3h is None) == (solids_pct is None):
-        raise ValueError("water_m3h or solids_pct: give exactly one of them, not both or neither")
+def _water_from(
+    *,
+    water_m3h: float | None,
+    solids_pct: float | None,
+    dilution_ratio: float | None,
+    solids_tph: float,
+) -> float:
+    """Water flow from ``water_m3h``, ``solids_pct`` or ``dilution_ratio`` (exactly one).
+
+    The dilution ratio is the mass of water per unit mass of dry solids (WILLS2006,
+    Eqs 3.6–3.11), so ``water_m3h = dilution_ratio · solids_tph`` (water at 1 t/m³).
+    """
+    given = [v is not None for v in (water_m3h, solids_pct, dilution_ratio)]
+    if sum(given) != 1:
+        raise ValueError(
+            f"water_m3h, solids_pct or dilution_ratio: give exactly one of them, got {sum(given)}"
+        )
     if water_m3h is not None:
         return non_negative(water_m3h, "water_m3h")
+    if dilution_ratio is not None:
+        ratio = non_negative(dilution_ratio, "dilution_ratio")
+        return ratio * solids_tph / pulp.WATER_DENSITY_TM3
     pct = finite_float(solids_pct, "solids_pct")
     if not 0 < pct <= 100:
         raise ValueError(f"solids_pct must be in (0, 100], got {solids_pct!r}")

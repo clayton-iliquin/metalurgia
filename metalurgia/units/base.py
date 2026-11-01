@@ -5,7 +5,8 @@ Design: decision record ``docs/decisions/012-interfaz-equipos.md``. In short:
 - A :class:`Unit` subclass declares its metadata (:class:`ModelInfo`) and its parameter
   class (a frozen :class:`UnitParams` dataclass), and implements ``_simulate``.
 - ``unit.run(feed)`` checks the feed, simulates, and emits one
-  :class:`~metalurgia.errors.ModelRangeWarning` when the validity report has issues.
+  :class:`~metalurgia.errors.ModelRangeWarning` when the validity report has issues
+  (``run(feed, warn=False)`` keeps the report and emits nothing, decision 016).
 - :class:`UnitResult` holds the named product streams, scalar quantities, the actual
   per-class partition to each product, other per-class curves and the
   :class:`ValidityReport`. Everything round-trips through JSON.
@@ -482,12 +483,13 @@ class Unit(ABC):
         """A new unit of the same model with some parameters changed (no side effects)."""
         return type(self)(params=dataclasses.replace(self._params, **changes))
 
-    def run(self, feed: Stream) -> UnitResult:
+    def run(self, feed: Stream, *, warn: bool = True) -> UnitResult:
         """Simulate the unit for ``feed`` (steady state).
 
         Emits one :class:`~metalurgia.errors.ModelRangeWarning` if the result is outside
         the validity range of the model; the result is returned anyway, with the detail
-        in ``result.validity``.
+        in ``result.validity``. With ``warn=False`` no warning is emitted: the result,
+        its validity report and the conservation check are the same (decision 016).
 
         Every result is checked for conservation before it is returned: the products
         add up to the feed, class by class and in water, and the partitions of each class
@@ -501,9 +503,11 @@ class Unit(ABC):
         """
         if not isinstance(feed, Stream):
             raise ValueError(f"feed must be a Stream, got {type(feed).__name__}")
+        if not isinstance(warn, bool):
+            raise ValueError(f"warn must be True or False, got {warn!r}")
         result = self._simulate(feed)
         _check_conservation(self.info.model_id, feed, result)
-        if not result.validity.ok:
+        if warn and not result.validity.ok:
             detail = "; ".join(issue.message for issue in result.validity.issues)
             warnings.warn(f"{self.info.model_id}: {detail}", ModelRangeWarning, stacklevel=2)
         return result

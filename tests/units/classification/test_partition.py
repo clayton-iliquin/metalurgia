@@ -22,8 +22,11 @@ from metalurgia.core import SizeSeries, Stream, mix
 from metalurgia.errors import ModelRangeWarning
 from metalurgia.units import UnitResult, unit_from_dict
 from metalurgia.units.classification import (
+    PartitionFit,
     PlittClassifier,
     PlittCurveParams,
+    SplitSummary,
+    StreamPartitionFit,
     WhitenClassifier,
     WhitenParams,
     actual_partition,
@@ -31,10 +34,13 @@ from metalurgia.units.classification import (
     corrected_partition,
     d50c_for_solids_density,
     fit_plitt,
+    fit_plitt_from_streams,
     fit_whiten,
+    fit_whiten_from_streams,
     logistic_corrected_partition,
     partition_from_streams,
     rosin_rammler_corrected_partition,
+    split_summary,
     whiten_beta_star,
     whiten_corrected_partition,
 )
@@ -89,6 +95,16 @@ def plitt_units(draw: Any) -> PlittClassifier:
             coarse_bypass_frac=draw(st.floats(min_value=0, max_value=0.4)),
         )
     )
+
+
+# A feed with mass in every class, wide enough to fit any cut size drawn below.
+FIT_FEED = Stream.from_passing(
+    size_series=SERIES,
+    passing_pct=[99, 97, 93, 88, 82, 75, 67, 59, 51, 44, 37, 31, 26, 21],
+    solids_tph=250,
+    solids_pct=55,
+    solids_density_tm3=2.7,
+)
 
 
 def _run_quiet(unit: Any, feed: Stream) -> UnitResult:
@@ -173,6 +189,76 @@ class TestInvariants:
             assert fit.d50c_um == pytest.approx(d50, rel=1e-5), method
             assert fit.sharpness == pytest.approx(m, rel=1e-5), method
             assert fit.bypass_frac == pytest.approx(b, abs=1e-6), method
+
+
+@pytest.mark.invariants
+class TestStreamHelpers:
+    """Stream-level helpers (decision 016): summary, fit from streams and ``to_params``."""
+
+    @given(unit=st.one_of(whiten_units(), plitt_units()), feed=feeds())
+    def test_split_summary_matches_the_unit(self, unit: Any, feed: Stream) -> None:
+        result = _run_quiet(unit, feed)
+        under, over = result.product("underflow"), result.product("overflow")
+        summary = split_summary(feed=feed, underflow=under, overflow=over)
+        has_feed = feed.solids_tph > 0
+        assert summary.n_empty_classes == int(np.count_nonzero(~has_feed))
+        assert np.all(np.isnan(summary.partition_frac[~has_feed]))
+        assert summary.partition_frac[has_feed] == pytest.approx(
+            result.partition["underflow"][has_feed]
+        )
+        assert summary.closure_rel is not None and summary.closure_rel <= 1e-9
+        assert summary.solids_to_underflow_frac == pytest.approx(
+            result.quantities["solids_to_underflow_frac"], rel=1e-12
+        )
+        if feed.water_m3h > 1e-9:  # a subnormal water flow splits to 0
+            rf = result.quantities["water_to_underflow_frac"]
+            assert summary.water_to_underflow_frac == pytest.approx(rf, rel=1e-12, abs=1e-15)
+        elif feed.water_m3h == 0:
+            assert math.isnan(summary.water_to_underflow_frac)
+        assert SplitSummary.from_dict(json.loads(json.dumps(summary.to_dict()))) == summary
+
+    @given(
+        d50=st.floats(min_value=40, max_value=300),
+        m=st.floats(min_value=1, max_value=4),
+        rf=st.floats(min_value=0.05, max_value=0.6),
+    )
+    def test_plitt_fit_to_params_reproduces_the_unit(self, d50: float, m: float, rf: float) -> None:
+        unit = PlittClassifier(
+            params=PlittCurveParams(d50c_um=d50, m=m, water_to_underflow_frac=rf)
+        )
+        result = _run_quiet(unit, FIT_FEED)
+        fitted = fit_plitt_from_streams(feed=FIT_FEED, underflow=result.product("underflow"))
+        params = fitted.to_params()
+        assert params.water_to_underflow_frac == pytest.approx(rf, rel=1e-14)
+        again = _run_quiet(PlittClassifier(params=params), FIT_FEED)
+        for name in ("underflow", "overflow"):
+            assert again.product(name).isclose(result.product(name), rel_tol=1e-6, abs_tol=1e-9)
+        assert again.partition["underflow"] == pytest.approx(
+            result.partition["underflow"], abs=1e-6
+        )
+        assert StreamPartitionFit.from_dict(json.loads(json.dumps(fitted.to_dict()))) == fitted
+
+    @given(
+        d50=st.floats(min_value=40, max_value=300),
+        alpha=st.floats(min_value=1, max_value=6),
+        rf=st.floats(min_value=0.05, max_value=0.6),
+    )
+    def test_whiten_fit_to_params_reproduces_the_unit(
+        self, d50: float, alpha: float, rf: float
+    ) -> None:
+        unit = WhitenClassifier(
+            params=WhitenParams(d50c_um=d50, alpha=alpha, water_to_underflow_frac=rf)
+        )
+        result = _run_quiet(unit, FIT_FEED)
+        fitted = fit_whiten_from_streams(feed=FIT_FEED, underflow=result.product("underflow"))
+        params = fitted.to_params()
+        assert params.water_to_underflow_frac == pytest.approx(rf, rel=1e-14)
+        again = _run_quiet(WhitenClassifier(params=params), FIT_FEED)
+        for name in ("underflow", "overflow"):
+            assert again.product(name).isclose(result.product(name), rel_tol=1e-6, abs_tol=1e-9)
+        assert again.partition["underflow"] == pytest.approx(
+            result.partition["underflow"], abs=1e-6
+        )
 
 
 @pytest.mark.invariants
@@ -596,6 +682,109 @@ class TestValidity:
         fit = fit_plitt(size_um=[10, 20, 40, 80], partition_frac=[0.1, 0.3, 0.7, 0.95])
         assert fit.std_errors == {}
         assert json.loads(json.dumps(fit.to_dict()))["std_errors"] == {}
+
+    def test_split_summary_checks(self) -> None:
+        s = SizeSeries(sizes_um=[100])
+        feed = Stream(size_series=s, solids_tph=[40, 60], water_m3h=50, solids_density_tm3=2.7)
+        under = Stream(size_series=s, solids_tph=[36, 12], water_m3h=10, solids_density_tm3=2.7)
+        over = Stream(size_series=s, solids_tph=[4, 48], water_m3h=40, solids_density_tm3=2.7)
+        assert split_summary(feed=feed, underflow=under, overflow=over).closure_rel == 0.0
+        with pytest.raises(ValueError, match="overflow: feed, underflow and overflow do not"):
+            split_summary(feed=feed, underflow=under, overflow=over.scaled(factor=1.1))
+        with pytest.raises(ValueError, match="overflow must be a Stream"):
+            split_summary(feed=feed, underflow=under, overflow=1)  # type: ignore[arg-type]
+        other = Stream(
+            size_series=SizeSeries(sizes_um=[50]),
+            solids_tph=[1, 1],
+            water_m3h=1,
+            solids_density_tm3=2.7,
+        )
+        with pytest.raises(ValueError, match="overflow must share"):
+            split_summary(feed=feed, underflow=under, overflow=other)
+        with pytest.raises(ValueError, match="more water"):
+            split_summary(feed=feed, underflow=under.with_water(water_m3h=60))
+        empty = feed.scaled(factor=0.0)
+        with pytest.raises(ValueError, match="feed has no solids"):
+            split_summary(feed=empty, underflow=empty)
+
+    def test_dry_feed_needs_an_explicit_water_recovery(self) -> None:
+        series = SizeSeries.sqrt2(top_um=600, n_sieves=8)
+        feed = Stream.from_passing(
+            size_series=series,
+            passing_pct=[95, 85, 72, 60, 48, 38, 30, 23],
+            solids_tph=100,
+            water_m3h=0,
+            solids_density_tm3=2.7,
+        )
+        unit = PlittClassifier(
+            params=PlittCurveParams(
+                d50c_um=150, m=2, fines_bypass_frac=0.2, water_to_underflow_frac=0.3
+            )
+        )
+        fitted = fit_plitt_from_streams(feed=feed, underflow=unit.run(feed).product("underflow"))
+        summary = fitted.summary
+        assert math.isnan(summary.water_to_underflow_frac)
+        assert summary.to_dict()["water_to_underflow_frac"] is None
+        with pytest.raises(ValueError, match="water_to_underflow_frac must be given"):
+            fitted.to_params()
+        params = fitted.to_params(water_to_underflow_frac=0.25)
+        assert isinstance(params, PlittCurveParams)
+        assert params.fines_bypass_frac == pytest.approx(0.2, abs=1e-6)
+        assert params.coarse_bypass_frac == 0.0
+        with pytest.raises(ValueError, match="water_to_underflow_frac"):
+            fitted.fit.to_params(water_to_underflow_frac=1.5)
+
+    def test_whiten_fit_maps_to_jk_211_params(self) -> None:
+        sizes = [10, 20, 40, 80, 160, 320]
+        p = actual_partition(
+            corrected=whiten_corrected_partition(size_um=sizes, d50c_um=45, alpha=3, beta=0.2),
+            fines_bypass_frac=0.25,
+        )
+        params = fit_whiten(size_um=sizes, partition_frac=p, beta=0.2).to_params(
+            water_to_underflow_frac=0.4
+        )
+        assert isinstance(params, WhitenParams)
+        assert (round(params.d50c_um, 6), round(params.alpha, 6), params.beta) == (45.0, 3.0, 0.2)
+        assert params.fines_bypass_frac == pytest.approx(0.25, abs=1e-9)
+        assert params.water_to_underflow_frac == 0.4
+
+    def test_partition_fit_round_trip_and_checks(self) -> None:
+        fit = fit_plitt(size_um=[10, 20, 40, 80, 160], partition_frac=[0.1, 0.3, 0.6, 0.9, 1.0])
+        assert PartitionFit.from_dict(json.loads(json.dumps(fit.to_dict()))) == fit
+        good = fit.to_dict()
+        for key, value, message in [
+            ("model", "logistic", "model must be"),
+            ("std_errors", [1], "std_errors must be a mapping"),
+            ("at_bound", "bypass_frac", "at_bound must be a list"),
+            ("n_points", True, "n_points must be an integer"),
+            ("bypass_fitted", 1, "bypass_fitted must be true or false"),
+            ("d50c_um", "x", "d50c_um must be a number"),
+        ]:
+            with pytest.raises(ValueError, match=message):
+                PartitionFit.from_dict({**good, key: value})
+        with pytest.raises(ValueError, match="unknown keys"):
+            PartitionFit.from_dict({**good, "extra": 1})
+
+    def test_split_summary_from_dict_checks(self) -> None:
+        s = SizeSeries(sizes_um=[100])
+        feed = Stream(size_series=s, solids_tph=[0, 60], water_m3h=50, solids_density_tm3=2.7)
+        under = Stream(size_series=s, solids_tph=[0, 12], water_m3h=10, solids_density_tm3=2.7)
+        good = split_summary(feed=feed, underflow=under).to_dict()
+        assert good["partition_frac"] == [None, 0.2]
+        with_sd = {**good, "partition_sd": [None, 0.01], "closure_rel": 0.0}
+        back = SplitSummary.from_dict(with_sd)
+        assert back.partition_sd is not None and back.partition_sd[1] == 0.01
+        assert back != SplitSummary.from_dict(good) and back == SplitSummary.from_dict(with_sd)
+        for key, value, message in [
+            ("partition_frac", "x", "partition_frac must be a list"),
+            ("partition_frac", [0.1], "one value per size class"),
+            ("partition_sd", [0.1], "partition_sd must have one value"),
+            ("n_empty_classes", "1", "n_empty_classes must be an integer"),
+            ("closure_rel", "x", "closure_rel must be a number"),
+        ]:
+            with pytest.raises(ValueError, match=message):
+                SplitSummary.from_dict({**good, key: value})
+        assert (SplitSummary.from_dict(good) == 1) is False
 
     def test_fit_skips_nan_and_serialises(self) -> None:
         sizes = [5, 10, 20, 40, 80, 160]

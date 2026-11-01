@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from metalurgia.core import ASSAY_UNITS, Assay, SizeSeries, Stream, dilution_ratio, mix
@@ -178,6 +178,20 @@ class TestInvariants:
     @given(s=streams(), pct=st.floats(min_value=0.5, max_value=100.0))
     def test_with_solids_pct_reaches_the_target(self, s: Stream, pct: float) -> None:
         assert s.with_solids_pct(solids_pct=pct).solids_pct == pytest.approx(pct, rel=1e-9)
+
+    @given(s=streams(), ratio=st.floats(min_value=0, max_value=50))
+    def test_dilution_ratio_constructors_agree(self, s: Stream, ratio: float) -> None:
+        assume(s.total_solids_tph > 1e-9)  # the ratio of a subnormal mass is not defined
+        kwargs = {
+            "size_series": s.size_series,
+            "solids_tph": s.total_solids_tph,
+            "solids_density_tm3": s.solids_density_tm3,
+        }
+        built = Stream.from_retained(retained=s.solids_tph, dilution_ratio=ratio, **kwargs)
+        assert built.water_m3h == pytest.approx(ratio * s.total_solids_tph, rel=1e-12)
+        assert built.dilution_ratio == pytest.approx(ratio, rel=1e-9, abs=1e-12)
+        passing = Stream.from_passing(passing_pct=s.passing_pct, dilution_ratio=ratio, **kwargs)
+        assert passing.water_m3h == built.water_m3h
 
     @given(s=streams(), k=st.one_of(st.just(0.0), st.floats(min_value=1e-6, max_value=100.0)))
     def test_scaling_keeps_intensive_properties(self, s: Stream, k: float) -> None:
@@ -721,8 +735,10 @@ class TestValidity:
         ("kwargs", "message"),
         [
             ({"water_m3h": 1, "solids_pct": 50}, "exactly one"),
-            ({}, "exactly one"),
+            ({"solids_pct": 50, "dilution_ratio": 1}, "exactly one"),
+            ({}, "water_m3h, solids_pct or dilution_ratio: give exactly one"),
             ({"solids_pct": 0}, "solids_pct"),
+            ({"dilution_ratio": -1}, "dilution_ratio must be >= 0"),
         ],
     )
     def test_constructors_need_one_water_spec(self, kwargs: dict[str, Any], message: str) -> None:

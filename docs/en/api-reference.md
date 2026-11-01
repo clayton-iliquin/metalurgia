@@ -49,8 +49,10 @@ Stream(*, size_series: SizeSeries, solids_tph, water_m3h: float, solids_density_
 | `assays` | `%`, `g/t`, `ppm` | Optional `{element: Assay(unit=, values=[one per class])}` |
 
 Constructors: `Stream.from_passing(size_series=, passing_pct=, solids_tph=,
-solids_density_tm3=, water_m3h= | solids_pct=, assays=)` and `Stream.from_retained(...,
-retained=, ...)` (mass retained per class, any unit).
+solids_density_tm3=, water_m3h= | solids_pct= | dilution_ratio=, assays=)` and
+`Stream.from_retained(..., retained=, ...)` (mass retained per class, any unit). Exactly
+one of `water_m3h`, `solids_pct` and `dilution_ratio` (water mass per solids mass) is
+given (decision record 016).
 
 **Derived properties** (computed from the primaries, never stored):
 `total_solids_tph`, `pulp_tph`, `solids_m3h`, `pulp_m3h`, `solids_pct`,
@@ -126,7 +128,8 @@ record [012](../decisions/012-interfaz-equipos.md). Every unit is built with
 `Unit(params=...)`, where the parameters are an immutable dataclass, and simulated with
 `unit.run(feed)`, which returns a `UnitResult`. A result outside the declared validity
 range of the model is still computed; it carries the issues in `result.validity` and
-`run` emits one `ModelRangeWarning`.
+`run` emits one `ModelRangeWarning` (`run(feed, warn=False)` emits nothing and keeps the
+report, decision record 016).
 
 | Name | Description |
 |---|---|
@@ -149,7 +152,9 @@ Partition convention: the fraction of each feed size class that reports to the
 | `whiten_corrected_partition`, `rosin_rammler_corrected_partition`, `logistic_corrected_partition` | Corrected curves as functions of `size_um=` | |
 | `actual_partition(corrected=, fines_bypass_frac=, coarse_bypass_frac=0)`, `corrected_partition(actual=, ...)` | Bypass and Kelsall correction | |
 | `partition_from_streams(feed=, underflow=)` | Measured partition of a reconciled survey, `U_i / F_i` | |
-| `fit_whiten(size_um=, partition_frac=, bypass_frac=None, beta=0)`, `fit_plitt(..., method="nonlinear")` | Minimal least-squares fits; `PartitionFit` with the parameters, `sse` and standard errors | |
+| `fit_whiten(size_um=, partition_frac=, bypass_frac=None, beta=0)`, `fit_plitt(..., method="nonlinear")` | Minimal least-squares fits; `PartitionFit` with the parameters, `sse` and standard errors; `fit.to_params(water_to_underflow_frac=)` gives the unit parameters | |
+| `split_summary(feed=, underflow=, overflow=None)` | `SplitSummary`: class sizes, partition, solids split, water recovery to underflow, closure | |
+| `fit_plitt_from_streams(feed=, underflow=, ...)`, `fit_whiten_from_streams(...)` | The fits straight from streams: `StreamPartitionFit(fit, summary)`; `.to_params()` uses the water recovery of the streams (decision record 016) | |
 | `d50c_for_solids_density(...)`, `whiten_beta_star(...)`, `water_recovery_from_flow_split(...)` | Density correction of the cut size, the Whiten `β*`, the bypass from the flow split | |
 
 ```pycon
@@ -170,6 +175,11 @@ Partition convention: the fraction of each feed size class that reports to the
 >>> fit = fit_plitt(size_um=class_sizes_um(feed.size_series), partition_frac=survey)
 >>> round(fit.d50c_um, 1), round(fit.sharpness, 2), round(fit.bypass_frac, 2)
 (120.0, 2.2, 0.35)
+>>> from metalurgia.units.classification import fit_plitt_from_streams
+>>> params = fit_plitt_from_streams(feed=feed, underflow=result.product("underflow")).to_params()
+>>> refit = PlittClassifier(params=params).run(feed, warn=False)
+>>> round(refit.product("overflow").p80_um, 1)
+100.2
 
 ```
 

@@ -183,6 +183,21 @@ class TestValidity:
         with pytest.raises(RuntimeError, match=f"internal error in test.buggy: .*{message}"):
             _Buggy(params=_BuggyParams(bug=bug)).run(FEED)
 
+    def test_warn_false_keeps_the_report_and_emits_nothing(self) -> None:
+        unit = _Splitter(params=_SplitterParams(fraction=0.95))
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            quiet = unit.run(FEED, warn=False)
+        with pytest.warns(ModelRangeWarning):
+            loud = unit.run(FEED)
+        assert quiet == loud and not quiet.validity.ok
+        with pytest.raises(RuntimeError, match="internal error"):
+            _Buggy(params=_BuggyParams(bug="lose_water")).run(FEED, warn=False)
+        with pytest.raises(ValueError, match="warn must be True or False"):
+            unit.run(FEED, warn=1)  # type: ignore[arg-type]
+        with pytest.raises(TypeError):
+            unit.run(FEED, False)  # type: ignore[misc]
+
     def test_in_range_does_not_warn(self) -> None:
         with warnings.catch_warnings():
             warnings.simplefilter("error")

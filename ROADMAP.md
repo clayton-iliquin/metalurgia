@@ -551,6 +551,7 @@ detalles de la API antigua se descartan.
 | D12 | Interfaz de equipos (`Unit`, parámetros, `run`, `UnitResult`, informe de validez, serialización, metadatos) | Clase base abstracta, parámetros inmutables aparte, partición por clase en el resultado, rangos como datos | H2 | Aceptada — [012](docs/decisions/012-interfaz-equipos.md) |
 | D13 | Alcance de H2 | H2 reducido a curvas de partición, su ajuste y el ciclón de Plitt; Nageswararao y JKSimMet pasan a H2b | H2 | Aceptada (responsable) — [013](docs/decisions/013-alcance-h2-h2b.md) |
 | D14 | Salida de H2 y modelo CIMM | Salida aprobada: curva de Plitt N2, Whiten N1, ciclón de Plitt N0 (no validado, fuera del conjunto por defecto del agente); el CIMM pasa a H2b y se desbloquea con el libro del CIMM, otra fuente F1 con constantes o una comprobación de caja negra contra `CycloSim_Single` (solo valores) | H2 | Aceptada (responsable) — [014](docs/decisions/014-salida-h2-cimm.md) |
+| D16 | Ayudas desde corrientes (paso previo de H4a) | `split_summary`, `fit_*_from_streams` y `to_params`; `dilution_ratio=` en los constructores de `Stream`; `Unit.run(feed, *, warn=True)`. Modifica 007 y 012 | H4a | Aceptada (responsable) — [016](docs/decisions/016-ayudas-desde-corrientes.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

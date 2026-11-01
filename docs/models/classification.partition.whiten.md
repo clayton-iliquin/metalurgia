@@ -101,6 +101,19 @@ at the solution, `s² (JᵀJ)⁻¹` with `s² = SSE / (n − p)` (the linearised
 Minitab and SolvStat print in NAPIER2014 Ex. 6.10 and Excel Hint 6.4). Confidence
 intervals, weights and model comparison are H4b.
 
+## Stream-level helpers
+
+Decision record [016](../decisions/016-ayudas-desde-corrientes.md). Wrappers and
+definitions on top of this model; they do not change its maturity.
+
+- `split_summary(feed=, underflow=, overflow=None)`: see the card
+  [`classification.partition.plitt`](classification.partition.plitt.md).
+- `fit_whiten_from_streams(feed=, underflow=, bypass_frac=None, beta=0)` is
+  `split_summary` followed by `fit_whiten`; it returns a `StreamPartitionFit`.
+- `to_params()` gives `WhitenParams` in the JK 211 form: `alpha = sharpness`, the same
+  `beta`, and `fines_bypass_frac = bypass_frac`, with `Rf` from the streams (or the
+  value given to `PartitionFit.to_params(water_to_underflow_frac=)`).
+
 ## Example
 
 ```pycon

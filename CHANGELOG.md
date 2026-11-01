@@ -17,6 +17,13 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a (pre-step, decision record 016): `split_summary` / `SplitSummary` (partition,
+  solids split, water recovery to underflow and closure of a classifier's streams),
+  `fit_plitt_from_streams` and `fit_whiten_from_streams` (`StreamPartitionFit`),
+  `PartitionFit.to_params(water_to_underflow_frac=)` and `PartitionFit.from_dict`;
+  `dilution_ratio=` in `Stream.from_retained` and `Stream.from_passing`;
+  `Unit.run(feed, *, warn=True)` (`warn=False` keeps the validity report and emits no
+  warning).
 - H2: `metalurgia.units` with the common equipment interface (decision record 012):
   `Unit` (immutable parameters, `with_params`, `run(feed)`, model registry and
   `unit_from_dict`), `UnitParams`, `UnitResult` (named products, quantities, per-class

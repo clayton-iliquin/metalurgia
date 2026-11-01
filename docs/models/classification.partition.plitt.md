@@ -89,6 +89,41 @@ unweighted least squares on the actual partition, fitting `d50c`, `m` and (unles
 regresses Eq. 12.6 (NAPIER2014 Ex. 6.14 shows both). Standard errors as in
 `fit_whiten`.
 
+## Stream-level helpers
+
+Decision record [016](../decisions/016-ayudas-desde-corrientes.md). Wrappers and
+definitions on top of this model; they do not change its maturity.
+
+- `split_summary(feed=, underflow=, overflow=None)` returns a `SplitSummary`: class
+  sizes, the partition `U_i/F_i` (NAPIER1996 Eq. 12.1; `nan`/`null` for empty classes),
+  the solids split, the water recovery to underflow `Rf = W_u/W_f` (WILLS2016
+  Ex. 3.17–3.18), and the closure of the three streams when the overflow is given.
+- `fit_plitt_from_streams(feed=, underflow=, bypass_frac=None, method="nonlinear")` is
+  `split_summary` followed by `fit_plitt`; it returns a `StreamPartitionFit`.
+- `PartitionFit.to_params(water_to_underflow_frac=)` and
+  `StreamPartitionFit.to_params()` give `PlittCurveParams` with `m = sharpness`, an
+  explicit `fines_bypass_frac = bypass_frac` (the fitted bypass is not necessarily
+  `Rf`) and `coarse_bypass_frac = 0` (not fitted). The stream version takes `Rf` from
+  the streams.
+
+```pycon
+>>> from metalurgia.core import SizeSeries, Stream
+>>> from metalurgia.units.classification import (PlittClassifier, PlittCurveParams,
+...     fit_plitt_from_streams)
+>>> feed = Stream.from_passing(size_series=SizeSeries.sqrt2(top_um=600, n_sieves=8),
+...     passing_pct=[95, 85, 72, 60, 48, 38, 30, 23], solids_tph=100, solids_pct=60,
+...     solids_density_tm3=2.7)
+>>> result = PlittClassifier(params=PlittCurveParams(d50c_um=120, m=2.2,
+...     water_to_underflow_frac=0.35, fines_bypass_frac=0.2)).run(feed)
+>>> fitted = fit_plitt_from_streams(feed=feed, underflow=result.product("underflow"))
+>>> params = fitted.to_params()
+>>> round(params.d50c_um, 3), round(params.m, 3), round(params.fines_bypass_frac, 3)
+(120.0, 2.2, 0.2)
+>>> round(params.water_to_underflow_frac, 3)
+0.35
+
+```
+
 ## Example
 
 ```pycon

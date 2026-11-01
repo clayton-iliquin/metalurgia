@@ -108,6 +108,29 @@ water_m3h of -1000 would remove more water than the stream carries (215.385 m³/
 
 ```
 
+### Clasificacion: simular y ajustar desde las corrientes
+
+Un clasificador divide una corriente segun su curva de particion. Una curva tambien se
+puede ajustar directamente desde una alimentacion y una descarga (medidas o
+reconciliadas), y el ajuste se convierte en los parametros del equipo, con la
+recuperacion de agua de las corrientes:
+
+```pycon
+>>> from metalurgia.units.classification import (PlittClassifier, PlittCurveParams,
+...     fit_plitt_from_streams)
+>>> ciclon = PlittClassifier(params=PlittCurveParams(d50c_um=300, m=2.0,
+...                                                  water_to_underflow_frac=0.3))
+>>> resultado = ciclon.run(alimentacion, warn=False)  # la validez queda en resultado.validity
+>>> descarga = resultado.product("underflow")
+>>> ajuste = fit_plitt_from_streams(feed=alimentacion, underflow=descarga)
+>>> print(round(ajuste.summary.solids_to_underflow_frac, 3))
+0.729
+>>> parametros = ajuste.to_params()
+>>> print(round(parametros.d50c_um, 1), round(parametros.m, 2), round(parametros.water_to_underflow_frac, 2))
+300.0 2.0 0.3
+
+```
+
 ### Mediciones puntuales: propiedades de pulpa y unidades
 
 ```pycon

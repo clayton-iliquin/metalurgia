@@ -75,8 +75,10 @@ Stream(*, size_series: SizeSeries, solids_tph, water_m3h: float, solids_density_
 | `assays` | `%`, `g/t`, `ppm` | Opcional: `{elemento: Assay(unit=, values=[una por clase])}` |
 
 Constructores: `Stream.from_passing(size_series=, passing_pct=, solids_tph=,
-solids_density_tm3=, water_m3h= | solids_pct=, assays=)` y `Stream.from_retained(...,
-retained=, ...)` (masa retenida por clase, en cualquier unidad).
+solids_density_tm3=, water_m3h= | solids_pct= | dilution_ratio=, assays=)` y
+`Stream.from_retained(..., retained=, ...)` (masa retenida por clase, en cualquier
+unidad). Se da exactamente uno de `water_m3h`, `solids_pct` y `dilution_ratio` (masa de
+agua por masa de solidos; registro de decision 016).
 
 **Propiedades derivadas** (se calculan desde las primarias, nunca se guardan):
 `total_solids_tph`, `pulp_tph`, `solids_m3h`, `pulp_m3h`, `solids_pct`,
@@ -152,7 +154,8 @@ de decision [012](../decisions/012-interfaz-equipos.md). Cada equipo se construy
 `Unit(params=...)`, donde los parametros son una dataclass inmutable, y se simula con
 `unit.run(feed)`, que devuelve un `UnitResult`. Un resultado fuera del rango de validez
 declarado del modelo se calcula igual: trae los problemas en `result.validity` y `run`
-emite una `ModelRangeWarning`.
+emite una `ModelRangeWarning` (`run(feed, warn=False)` no emite nada y conserva el
+informe; registro de decision 016).
 
 | Nombre | Descripcion |
 |---|---|
@@ -176,7 +179,9 @@ la **descarga** (underflow). El tamano representativo de cada clase es
 | `whiten_corrected_partition`, `rosin_rammler_corrected_partition`, `logistic_corrected_partition` | Curvas corregidas como funciones de `size_um=` | |
 | `actual_partition(corrected=, fines_bypass_frac=, coarse_bypass_frac=0)`, `corrected_partition(actual=, ...)` | Bypass y correccion de Kelsall | |
 | `partition_from_streams(feed=, underflow=)` | Particion medida de un muestreo reconciliado, `U_i / F_i` | |
-| `fit_whiten(size_um=, partition_frac=, bypass_frac=None, beta=0)`, `fit_plitt(..., method="nonlinear")` | Ajustes minimos por minimos cuadrados; `PartitionFit` con los parametros, `sse` y errores estandar | |
+| `fit_whiten(size_um=, partition_frac=, bypass_frac=None, beta=0)`, `fit_plitt(..., method="nonlinear")` | Ajustes minimos por minimos cuadrados; `PartitionFit` con los parametros, `sse` y errores estandar; `fit.to_params(water_to_underflow_frac=)` da los parametros del equipo | |
+| `split_summary(feed=, underflow=, overflow=None)` | `SplitSummary`: tamanos de clase, particion, reparto de solidos, recuperacion de agua a la descarga, cierre | |
+| `fit_plitt_from_streams(feed=, underflow=, ...)`, `fit_whiten_from_streams(...)` | Los ajustes directamente desde corrientes: `StreamPartitionFit(fit, summary)`; `.to_params()` usa la recuperacion de agua de las corrientes (registro de decision 016) | |
 | `d50c_for_solids_density(...)`, `whiten_beta_star(...)`, `water_recovery_from_flow_split(...)` | Correccion del corte por densidad, el `β*` de Whiten, el bypass desde el reparto de flujo | |
 
 ```pycon
@@ -197,6 +202,11 @@ la **descarga** (underflow). El tamano representativo de cada clase es
 >>> fit = fit_plitt(size_um=class_sizes_um(feed.size_series), partition_frac=survey)
 >>> round(fit.d50c_um, 1), round(fit.sharpness, 2), round(fit.bypass_frac, 2)
 (120.0, 2.2, 0.35)
+>>> from metalurgia.units.classification import fit_plitt_from_streams
+>>> params = fit_plitt_from_streams(feed=feed, underflow=result.product("underflow")).to_params()
+>>> refit = PlittClassifier(params=params).run(feed, warn=False)
+>>> round(refit.product("overflow").p80_um, 1)
+100.2
 
 ```
 

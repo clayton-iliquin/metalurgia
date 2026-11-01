@@ -98,6 +98,28 @@ water_m3h of -1000 would remove more water than the stream carries (215.385 m³/
 
 ```
 
+### Classification: simulate, then fit from the streams
+
+A classifier unit splits a stream by its partition curve. A curve can also be fitted
+straight from a feed and an underflow (measured or reconciled), and the fit turned into
+the parameters of the unit, with the water recovery of the streams:
+
+```pycon
+>>> from metalurgia.units.classification import (PlittClassifier, PlittCurveParams,
+...     fit_plitt_from_streams)
+>>> cyclone = PlittClassifier(params=PlittCurveParams(d50c_um=300, m=2.0,
+...                                                   water_to_underflow_frac=0.3))
+>>> result = cyclone.run(feed, warn=False)  # validity stays in result.validity
+>>> under = result.product("underflow")
+>>> fitted = fit_plitt_from_streams(feed=feed, underflow=under)
+>>> print(round(fitted.summary.solids_to_underflow_frac, 3))
+0.729
+>>> params = fitted.to_params()
+>>> print(round(params.d50c_um, 1), round(params.m, 2), round(params.water_to_underflow_frac, 2))
+300.0 2.0 0.3
+
+```
+
 ### Single measurements: pulp properties and units
 
 ```pycon

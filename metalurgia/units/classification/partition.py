@@ -9,8 +9,12 @@ as efficiency to overflow, ``Eo = 1 - partition``.
   :func:`logistic_corrected_partition`.
 - Bypass: :func:`actual_partition` (corrected → actual) and :func:`corrected_partition`
   (Kelsall correction, actual → corrected).
-- Measured partition of a reconciled balance: :func:`partition_from_streams`.
-- Fits: :func:`fit_whiten` and :func:`fit_plitt` (minimal; general fitting is H4b).
+- Measured partition of a reconciled balance: :func:`partition_from_streams`, and the
+  whole split of a classifier from its streams: :func:`split_summary`.
+- Fits: :func:`fit_whiten` and :func:`fit_plitt` (minimal; general fitting is H4b), and
+  the same fits straight from streams, :func:`fit_whiten_from_streams` and
+  :func:`fit_plitt_from_streams`, whose result turns into unit parameters with
+  ``to_params`` (decision 016).
 - Units: :class:`WhitenClassifier` (``classification.partition.whiten``) and
   :class:`PlittClassifier` (``classification.partition.plitt``).
 
@@ -26,7 +30,7 @@ References:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Literal
 
@@ -34,7 +38,14 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.optimize import brentq, least_squares
 
-from metalurgia.core._validation import finite_float, float_array, in_closed_range, positive
+from metalurgia.core._validation import (
+    check_keys,
+    finite_float,
+    float_array,
+    frozen,
+    in_closed_range,
+    positive,
+)
 from metalurgia.core.sizes import SizeSeries
 from metalurgia.core.stream import Stream
 from metalurgia.errors import ConvergenceError
@@ -51,6 +62,8 @@ __all__ = [
     "PartitionFit",
     "PlittClassifier",
     "PlittCurveParams",
+    "SplitSummary",
+    "StreamPartitionFit",
     "WhitenClassifier",
     "WhitenParams",
     "actual_partition",
@@ -58,10 +71,13 @@ __all__ = [
     "corrected_partition",
     "d50c_for_solids_density",
     "fit_plitt",
+    "fit_plitt_from_streams",
     "fit_whiten",
+    "fit_whiten_from_streams",
     "logistic_corrected_partition",
     "partition_from_streams",
     "rosin_rammler_corrected_partition",
+    "split_summary",
     "whiten_beta_star",
     "whiten_corrected_partition",
 ]
@@ -362,6 +378,98 @@ class PartitionFit:
             "at_bound": list(self.at_bound),
         }
 
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> PartitionFit:
+        """Inverse of :meth:`to_dict`; validates the keys.
+
+        Raises:
+            ValueError: If a key is missing or unknown, or a value has the wrong type.
+        """
+        keys = {
+            "model",
+            "method",
+            "d50c_um",
+            "sharpness",
+            "bypass_frac",
+            "beta",
+            "bypass_fitted",
+            "sse",
+            "residual_std",
+            "std_errors",
+            "n_points",
+            "at_bound",
+        }
+        check_keys(data, required=keys, optional=set(), name="partition fit")
+        if data["model"] not in ("whiten", "plitt"):
+            raise ValueError(f"model must be 'whiten' or 'plitt', got {data['model']!r}")
+        errors = data["std_errors"]
+        if not isinstance(errors, Mapping):
+            raise ValueError("std_errors must be a mapping of parameter names to numbers")
+        at_bound = data["at_bound"]
+        if isinstance(at_bound, str) or not isinstance(at_bound, Sequence):
+            raise ValueError("at_bound must be a list of parameter names")
+        n_points = data["n_points"]
+        if isinstance(n_points, bool) or not isinstance(n_points, (int, float)):
+            raise ValueError(f"n_points must be an integer, got {n_points!r}")
+        if not isinstance(data["bypass_fitted"], bool):
+            raise ValueError(f"bypass_fitted must be true or false, got {data['bypass_fitted']!r}")
+        return cls(
+            model=str(data["model"]),
+            method=str(data["method"]),
+            d50c_um=finite_float(data["d50c_um"], "d50c_um"),
+            sharpness=finite_float(data["sharpness"], "sharpness"),
+            bypass_frac=finite_float(data["bypass_frac"], "bypass_frac"),
+            beta=finite_float(data["beta"], "beta"),
+            bypass_fitted=data["bypass_fitted"],
+            sse=finite_float(data["sse"], "sse"),
+            residual_std=finite_float(data["residual_std"], "residual_std"),
+            std_errors={str(k): finite_float(v, f"std_errors[{k!r}]") for k, v in errors.items()},
+            n_points=int(n_points),
+            at_bound=tuple(str(name) for name in at_bound),
+        )
+
+    def to_params(self, *, water_to_underflow_frac: float) -> PlittCurveParams | WhitenParams:
+        """Parameters of the matching unit, to simulate with the fitted curve (decision 016).
+
+        - Plitt: :class:`PlittCurveParams` with ``m = sharpness``, the fitted (or fixed)
+          bypass as an explicit ``fines_bypass_frac`` (the fitted bypass is not
+          necessarily the water recovery) and ``coarse_bypass_frac = 0`` (not fitted).
+        - Whiten: :class:`WhitenParams` with ``alpha = sharpness``, the same ``beta``
+          and ``fines_bypass_frac = bypass_frac`` (JK model 211).
+
+        Args:
+            water_to_underflow_frac: Water recovery to underflow ``Rf`` of the unit, in
+                [0, 1]; the fit does not estimate it (see
+                :meth:`StreamPartitionFit.to_params`, which takes it from the streams).
+
+        Raises:
+            ValueError: If ``water_to_underflow_frac`` is outside [0, 1].
+
+        Examples:
+            >>> sizes = [10, 20, 40, 80, 160]
+            >>> p = rosin_rammler_corrected_partition(size_um=sizes, d50c_um=30, m=2)
+            >>> fit = fit_plitt(size_um=sizes, partition_frac=p, bypass_frac=0.0)
+            >>> params = fit.to_params(water_to_underflow_frac=0.3)
+            >>> round(params.d50c_um, 6), round(params.m, 6), params.fines_bypass_frac
+            (30.0, 2.0, 0.0)
+        """
+        rf = in_closed_range(water_to_underflow_frac, "water_to_underflow_frac", 0.0, 1.0)
+        if self.model == "plitt":
+            return PlittCurveParams(
+                d50c_um=self.d50c_um,
+                m=self.sharpness,
+                water_to_underflow_frac=rf,
+                fines_bypass_frac=self.bypass_frac,
+                coarse_bypass_frac=0.0,
+            )
+        return WhitenParams(
+            d50c_um=self.d50c_um,
+            alpha=self.sharpness,
+            beta=self.beta,
+            water_to_underflow_frac=rf,
+            fines_bypass_frac=self.bypass_frac,
+        )
+
 
 def _fit_points(size_um: ArrayLike, partition_frac: ArrayLike) -> tuple[FloatArray, FloatArray]:
     sizes = float_array(size_um, "size_um")
@@ -587,6 +695,308 @@ def fit_plitt(
         std_errors={"d50c_um": d50_error, "sharpness": math.sqrt(float(cov[0, 0]))},
         n_points=int(x.size),
     )
+
+
+# ------------------------------------------------------------------------ stream helpers
+#: Largest relative misclosure accepted by :func:`split_summary` when the overflow is given.
+SPLIT_CLOSURE_RTOL = 1e-6
+
+
+def _nan_list(values: FloatArray) -> list[float | None]:
+    return [float(v) if math.isfinite(v) else None for v in values]
+
+
+def _nan_array(values: Any, name: str) -> FloatArray:
+    if isinstance(values, (str, bytes)) or not isinstance(values, Sequence):
+        raise ValueError(f"{name} must be a list of numbers or null")
+    return np.array(
+        [np.nan if v is None else finite_float(v, f"{name}[{i}]") for i, v in enumerate(values)],
+        dtype=float,
+    )
+
+
+def _optional_nan(value: Any, name: str) -> float:
+    return float("nan") if value is None else finite_float(value, name)
+
+
+def _same_float(a: float, b: float) -> bool:
+    return a == b or (math.isnan(a) and math.isnan(b))
+
+
+@dataclass(frozen=True, kw_only=True, eq=False)
+class SplitSummary:
+    """The split of a classifier, from its feed and underflow streams (decision 016).
+
+    Attributes:
+        size_um: Representative size of each class (:func:`class_sizes_um`).
+        partition_frac: Partition to underflow by class, ``U_i / F_i``
+            (:func:`partition_from_streams`); ``nan`` (JSON ``null``) for classes
+            without feed solids.
+        solids_to_underflow_frac: ``ΣU / ΣF`` of the dry solids.
+        water_to_underflow_frac: Water recovery to underflow ``Rf = W_u / W_f``; ``nan``
+            (JSON ``null``) if the feed carries no water.
+        n_empty_classes: Classes without feed solids.
+        closure_rel: Worst relative misclosure ``|F − U − O|`` by class and in water,
+            over the larger of feed solids and water, when the overflow was given;
+            ``None`` otherwise.
+        partition_sd: Standard deviation of each ``partition_frac`` value, set only when
+            the summary comes from a reconciled balance
+            (``metalurgia.balance.node_partition``); ``None`` otherwise.
+    """
+
+    size_um: FloatArray
+    partition_frac: FloatArray
+    solids_to_underflow_frac: float
+    water_to_underflow_frac: float
+    n_empty_classes: int
+    closure_rel: float | None = None
+    partition_sd: FloatArray | None = None
+
+    def __post_init__(self) -> None:
+        size = np.array(self.size_um, dtype=float)
+        partition = np.array(self.partition_frac, dtype=float)
+        if size.ndim != 1 or partition.shape != size.shape:
+            raise ValueError("partition_frac must have one value per size class")
+        object.__setattr__(self, "size_um", frozen(size))
+        object.__setattr__(self, "partition_frac", frozen(partition))
+        if self.partition_sd is not None:
+            sd = np.array(self.partition_sd, dtype=float)
+            if sd.shape != size.shape:
+                raise ValueError("partition_sd must have one value per size class")
+            object.__setattr__(self, "partition_sd", frozen(sd))
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, SplitSummary):
+            return NotImplemented
+
+        def same(a: FloatArray | None, b: FloatArray | None) -> bool:
+            if a is None or b is None:
+                return a is b
+            return bool(np.array_equal(a, b, equal_nan=True))
+
+        return (
+            same(self.size_um, other.size_um)
+            and same(self.partition_frac, other.partition_frac)
+            and same(self.partition_sd, other.partition_sd)
+            and _same_float(self.solids_to_underflow_frac, other.solids_to_underflow_frac)
+            and _same_float(self.water_to_underflow_frac, other.water_to_underflow_frac)
+            and self.n_empty_classes == other.n_empty_classes
+            and self.closure_rel == other.closure_rel
+        )
+
+    __hash__ = None  # type: ignore[assignment]
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation; ``nan`` becomes ``null``."""
+        water = self.water_to_underflow_frac
+        return {
+            "size_um": self.size_um.tolist(),
+            "partition_frac": _nan_list(self.partition_frac),
+            "solids_to_underflow_frac": self.solids_to_underflow_frac,
+            "water_to_underflow_frac": None if math.isnan(water) else water,
+            "n_empty_classes": self.n_empty_classes,
+            "closure_rel": self.closure_rel,
+            "partition_sd": None if self.partition_sd is None else _nan_list(self.partition_sd),
+        }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> SplitSummary:
+        """Inverse of :meth:`to_dict`; ``null`` becomes ``nan``."""
+        keys = {
+            "size_um",
+            "partition_frac",
+            "solids_to_underflow_frac",
+            "water_to_underflow_frac",
+            "n_empty_classes",
+            "closure_rel",
+            "partition_sd",
+        }
+        check_keys(data, required=keys, optional=set(), name="split summary")
+        n_empty = data["n_empty_classes"]
+        if isinstance(n_empty, bool) or not isinstance(n_empty, (int, float)):
+            raise ValueError(f"n_empty_classes must be an integer, got {n_empty!r}")
+        closure = data["closure_rel"]
+        sd = data["partition_sd"]
+        return cls(
+            size_um=float_array(data["size_um"], "size_um"),
+            partition_frac=_nan_array(data["partition_frac"], "partition_frac"),
+            solids_to_underflow_frac=finite_float(
+                data["solids_to_underflow_frac"], "solids_to_underflow_frac"
+            ),
+            water_to_underflow_frac=_optional_nan(
+                data["water_to_underflow_frac"], "water_to_underflow_frac"
+            ),
+            n_empty_classes=int(n_empty),
+            closure_rel=None if closure is None else finite_float(closure, "closure_rel"),
+            partition_sd=None if sd is None else _nan_array(sd, "partition_sd"),
+        )
+
+
+def split_summary(
+    *, feed: Stream, underflow: Stream, overflow: Stream | None = None
+) -> SplitSummary:
+    """Partition, solids split and water recovery of a classifier from its streams.
+
+    The partition is :func:`partition_from_streams` (NAPIER1996 Eq. 12.1); the solids
+    split and the water recovery to underflow ``Rf = W_u / W_f`` are definitions
+    (WILLS2016 Ex. 3.17–3.18). If ``overflow`` is given, the three streams must close
+    (feed = underflow + overflow by class and in water, relative
+    :data:`SPLIT_CLOSURE_RTOL`); the worst misclosure is reported in ``closure_rel``.
+
+    Raises:
+        ValueError: If the streams do not share the size series, the feed has no solids,
+            the underflow carries more solids (by class) or water than the feed, or the
+            overflow is given and the streams do not close.
+
+    Examples:
+        >>> s = SizeSeries(sizes_um=[100])
+        >>> f = Stream(size_series=s, solids_tph=[40, 60], water_m3h=50, solids_density_tm3=2.7)
+        >>> u = Stream(size_series=s, solids_tph=[36, 12], water_m3h=10, solids_density_tm3=2.7)
+        >>> summary = split_summary(feed=f, underflow=u)
+        >>> summary.partition_frac.tolist(), summary.solids_to_underflow_frac
+        ([0.9, 0.2], 0.48)
+        >>> summary.water_to_underflow_frac
+        0.2
+    """
+    partition = partition_from_streams(feed=feed, underflow=underflow)
+    total = feed.total_solids_tph
+    if total <= 0:
+        raise ValueError("feed has no solids, so its split is undefined")
+    if underflow.water_m3h > feed.water_m3h * (1 + 1e-9) + 1e-12:
+        raise ValueError("underflow carries more water than the feed")
+    closure: float | None = None
+    if overflow is not None:
+        if not isinstance(overflow, Stream):
+            raise ValueError(f"overflow must be a Stream, got {type(overflow).__name__}")
+        if overflow.size_series != feed.size_series:
+            raise ValueError("overflow must share the size_series of the feed")
+        scale = max(total, feed.water_m3h)
+        solids_gap = np.abs(feed.solids_tph - underflow.solids_tph - overflow.solids_tph)
+        water_gap = abs(feed.water_m3h - underflow.water_m3h - overflow.water_m3h)
+        closure = float(max(float(solids_gap.max()), water_gap) / scale)
+        if closure > SPLIT_CLOSURE_RTOL:
+            raise ValueError(
+                f"overflow: feed, underflow and overflow do not close (worst relative "
+                f"misclosure {closure:.3g} > {SPLIT_CLOSURE_RTOL:g}); balance the streams first"
+            )
+    if feed.water_m3h > 0:
+        water = min(underflow.water_m3h / feed.water_m3h, 1.0)
+    else:
+        water = float("nan")
+    return SplitSummary(
+        size_um=class_sizes_um(feed.size_series),
+        partition_frac=partition,
+        solids_to_underflow_frac=min(underflow.total_solids_tph / total, 1.0),
+        water_to_underflow_frac=water,
+        n_empty_classes=int(np.count_nonzero(~np.isfinite(partition))),
+        closure_rel=closure,
+    )
+
+
+@dataclass(frozen=True, kw_only=True)
+class StreamPartitionFit:
+    """A partition curve fitted from streams: the fit and the split it came from.
+
+    Attributes:
+        fit: The curve fit (:class:`PartitionFit`).
+        summary: The split of the streams (:class:`SplitSummary`).
+    """
+
+    fit: PartitionFit
+    summary: SplitSummary
+
+    def to_params(
+        self, *, water_to_underflow_frac: float | None = None
+    ) -> PlittCurveParams | WhitenParams:
+        """Unit parameters with the fitted curve and the water recovery of the streams.
+
+        Args:
+            water_to_underflow_frac: Override of ``Rf``; by default the measured (or
+                reconciled) ``summary.water_to_underflow_frac``.
+
+        Raises:
+            ValueError: If no override is given and the feed carried no water, or the
+                value is outside [0, 1].
+        """
+        rf = self.summary.water_to_underflow_frac
+        if water_to_underflow_frac is not None:
+            rf = water_to_underflow_frac
+        elif math.isnan(rf):
+            raise ValueError(
+                "water_to_underflow_frac must be given: the feed carries no water, so the "
+                "streams do not fix the water recovery"
+            )
+        return self.fit.to_params(water_to_underflow_frac=rf)
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation: ``{"fit": ..., "summary": ...}``."""
+        return {"fit": self.fit.to_dict(), "summary": self.summary.to_dict()}
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> StreamPartitionFit:
+        """Inverse of :meth:`to_dict`."""
+        check_keys(data, required={"fit", "summary"}, optional=set(), name="stream fit")
+        return cls(
+            fit=PartitionFit.from_dict(data["fit"]),
+            summary=SplitSummary.from_dict(data["summary"]),
+        )
+
+
+def fit_plitt_from_streams(
+    *,
+    feed: Stream,
+    underflow: Stream,
+    bypass_frac: float | None = None,
+    method: FitMethod = "nonlinear",
+) -> StreamPartitionFit:
+    """:func:`split_summary` of the streams, then :func:`fit_plitt` on its partition.
+
+    Classes without feed solids are skipped. ``result.to_params()`` gives
+    :class:`PlittCurveParams` with the water recovery of the streams.
+
+    Examples:
+        >>> feed = Stream.from_passing(size_series=SizeSeries.sqrt2(top_um=600, n_sieves=8),
+        ...     passing_pct=[95, 85, 72, 60, 48, 38, 30, 23], solids_tph=100,
+        ...     solids_pct=50, solids_density_tm3=2.7)
+        >>> unit = PlittClassifier(params=PlittCurveParams(d50c_um=150, m=2,
+        ...                                                water_to_underflow_frac=0.3))
+        >>> under = unit.run(feed).product("underflow")
+        >>> params = fit_plitt_from_streams(feed=feed, underflow=under).to_params()
+        >>> round(params.d50c_um, 4), round(params.m, 4), round(params.fines_bypass_frac, 4)
+        (150.0, 2.0, 0.3)
+        >>> round(params.water_to_underflow_frac, 12)
+        0.3
+    """
+    summary = split_summary(feed=feed, underflow=underflow)
+    fit = fit_plitt(
+        size_um=summary.size_um,
+        partition_frac=summary.partition_frac,
+        bypass_frac=bypass_frac,
+        method=method,
+    )
+    return StreamPartitionFit(fit=fit, summary=summary)
+
+
+def fit_whiten_from_streams(
+    *,
+    feed: Stream,
+    underflow: Stream,
+    bypass_frac: float | None = None,
+    beta: float = 0.0,
+) -> StreamPartitionFit:
+    """:func:`split_summary` of the streams, then :func:`fit_whiten` on its partition.
+
+    Classes without feed solids are skipped. ``result.to_params()`` gives
+    :class:`WhitenParams` (JK 211 form) with the water recovery of the streams.
+    """
+    summary = split_summary(feed=feed, underflow=underflow)
+    fit = fit_whiten(
+        size_um=summary.size_um,
+        partition_frac=summary.partition_frac,
+        bypass_frac=bypass_frac,
+        beta=beta,
+    )
+    return StreamPartitionFit(fit=fit, summary=summary)
 
 
 # ---------------------------------------------------------------------------------- units
