@@ -9,6 +9,8 @@ Milestone H4a-MVP (decision record 015):
   (``balance.reconcile.wls``) giving a :class:`ReconciliationResult`;
   :func:`analyze_survey` (degrees of freedom, redundancy, observability before
   sampling) and :func:`circulating_load`.
+- :func:`node_partition`, :func:`fit_node_partition` and :func:`compare_unit`: compare
+  equipment models with the balance (``balance.compare``).
 - :func:`read_survey_csv` and :func:`read_survey_xlsx`: the survey template (CSV
   files, or an Excel workbook with the optional extra ``metalurgia[excel]``).
 - :func:`two_product_split` and :func:`two_product_recovery`: the two-product balance
@@ -21,6 +23,15 @@ The v0.1 ``concentration``, ``recovery`` and ``hydrocyclone`` balances are porte
 later; until then they keep working at the top level of the package.
 """
 
+from metalurgia.balance.compare import (
+    COMPARE_INFO,
+    Compared,
+    ProductComparison,
+    UnitComparison,
+    compare_unit,
+    fit_node_partition,
+    node_partition,
+)
 from metalurgia.balance.reconcile import analyze_survey, circulating_load, reconcile
 from metalurgia.balance.result import (
     RECONCILE_INFO,
@@ -58,17 +69,20 @@ from metalurgia.balance.two_product import (
 )
 
 #: Metadata of the balance models, by ``model_id`` (each has a card in docs/models).
-MODELS = {info.model_id: info for info in (RECONCILE_INFO, TWO_PRODUCT_INFO)}
+MODELS = {info.model_id: info for info in (RECONCILE_INFO, TWO_PRODUCT_INFO, COMPARE_INFO)}
 
 __all__ = [
+    "COMPARE_INFO",
     "MODELS",
     "RECONCILE_INFO",
     "TEMPLATE_TABLES",
+    "Compared",
     "Covariance",
     "Estimate",
     "GlobalTest",
     "MeasurementAdjustment",
     "NodeBalance",
+    "ProductComparison",
     "ReconciliationResult",
     "SolverInfo",
     "StreamBalance",
@@ -76,11 +90,15 @@ __all__ = [
     "Value",
     "analyze_survey",
     "circulating_load",
+    "compare_unit",
+    "fit_node_partition",
+    "node_partition",
     "read_survey_csv",
     "read_survey_xlsx",
     "reconcile",
     "TWO_PRODUCT_INFO",
     "TwoProductEstimate",
+    "UnitComparison",
     "two_product_recovery",
     "two_product_split",
     "NAPIER1996_SIZING",

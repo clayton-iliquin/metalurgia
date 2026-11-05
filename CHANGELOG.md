@@ -17,6 +17,10 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a: `node_partition`, `fit_node_partition` and `compare_unit` (`balance.compare`,
+  N0): the partition of a balanced classifier node with its sd, a Plitt or Whiten fit
+  whose `to_params()` uses the reconciled water recovery, and a class-by-class
+  comparison of a unit with the balance (`model_mismatch` issues).
 - H4a: survey template readers `read_survey_csv` and `read_survey_xlsx` (optional extra
   `metalurgia[excel]`, decision record 017), with errors that name the sheet and cell
   (or the CSV file, row and column); a filled synthetic example in `examples/surveys/`
