@@ -29,7 +29,7 @@ TWO_PRODUCT_INFO = ModelInfo(
     model_id="balance.two_product",
     name="Two-product balance: split, recovery and their variances",
     family="balance",
-    maturity="N1",
+    maturity="N2",
     sources=("WILLS2016", "NAPIER2014"),
     products=(),
 )

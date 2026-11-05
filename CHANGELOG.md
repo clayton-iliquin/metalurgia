@@ -19,6 +19,9 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a: Moly-Cop oracle cases `MC3-CycloBal-001` to `-003` (two from edited copies, one at
+  the edge) and `MC3-BallBal-Reverse-001`; `balance.reconcile.wls` and
+  `balance.two_product` reach N2.
 - H4a: example notebook `examples/mass_balance.ipynb` (template, analysis,
   reconciliation diagnostics, balanced streams, circulating load, Plitt fit and model
   comparison on the synthetic cyclone survey), executed by `tests/test_examples.py`.
@@ -180,6 +183,15 @@ Version `0.2.0.dev0`.
   validity test.
 
 ### Known issues
+
+- H4a: maturity after H4a-MVP: `balance.reconcile.wls` N2, `balance.two_product` N2,
+  `balance.error_model.napier1996_sizing` N1, `balance.compare` N0. Not in the MVP
+  (H4b): splitter nodes with equal outlet composition, the nodal (constraint) test and
+  leak detection, serial gross-error elimination and GLR, assays by size, pulp density
+  and dilution ratio as measurements, weighted partition fits.
+- H4a: the reconciliation compares with Moly-Cop `CycloBal_Single` at the workbook's
+  own split; Moly-Cop adjusts the reciprocal of the % solids and the library the % solids
+  (agreement to 5e-4 relative or better, tolerance 1e-3, documented in the card).
 
 - H2: `classification.hydrocyclone.plitt` is at N0 and declared not validated, outside
   the agent layer's default set: no published worked example of the model was found,

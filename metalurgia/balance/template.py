@@ -232,7 +232,7 @@ def read_survey_xlsx(path: str | Path) -> Survey:
     return _build(tables)
 
 
-# ------------------------------------------------------------------------------- builder
+# ----------------------------------------------------------------- survey construction
 def _get(row: list[_Cell], index: int | None, where: str) -> _Cell:
     if index is None or index >= len(row):
         return _Cell(None, where)

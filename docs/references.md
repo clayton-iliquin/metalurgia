@@ -51,5 +51,5 @@ from reference software" sections can cite them by key.
 | Key | Software | Status |
 |---|---|---|
 | `JKSM6` | JKSimMet 6.2 and its help manual (*JKSimMet V6 Help*), JKTech. Cited in H2 for the efficiency curve of models 200/201 (M200.11–M200.13) and the simple efficiency curves of models 210/211 (equations numbered in the manual; no manual text is reproduced). The manual counts as F2. | pendiente de verificación |
-| `MC3` | Moly-Cop Tools, version 3.0 (Excel workbooks). H1 oracle cases from `Utilities/`: Std Sieve Series, Mixer, Flow Splitter, Diluter, Slurries, Size Distribution, Size Distribution_Fit, Size Distribution GGS-RR, Conv. Factors (`docs/dev/oraculos.md`). H2: `Hydrocyclones/CycloSim_Single.xlsx`. | pendiente de verificación |
+| `MC3` | Moly-Cop Tools, version 3.0 (Excel workbooks). H1 oracle cases from `Utilities/`: Std Sieve Series, Mixer, Flow Splitter, Diluter, Slurries, Size Distribution, Size Distribution_Fit, Size Distribution GGS-RR, Conv. Factors (`docs/dev/oraculos.md`). H2: `Hydrocyclones/CycloSim_Single.xlsx`. H4a: `Hydrocyclones/CycloBal_Single.xlsx`, `Ball Mills/BallBal_Reverse.xlsx`. | pendiente de verificación |
 | `MODSIM3` | ModSim 3.6 (student edition); documentation = `KING2012`. | pendiente de verificación |

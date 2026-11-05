@@ -1,0 +1,95 @@
+{
+  "id": "MC3-BallBal-Reverse-001",
+  "source_file": "Ball Mills/BallBal_Reverse.xlsx",
+  "model_id": "balance.reconcile.wls",
+  "description": "BallBal_Reverse base case: reverse ball-mill circuit (fresh feed and mill discharge to the sump, cyclone underflow to the mill); consistent data (the cyclone feed is computed by the workbook at the circulating load), so nothing is adjusted",
+  "inputs": {
+    "solids_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "R17"
+    },
+    "fresh_feed_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "R15"
+    },
+    "sizes_um": {
+      "sheet": "Data_File",
+      "range": "E25:E44"
+    },
+    "fresh_feed_passing_pct": {
+      "sheet": "Data_File",
+      "range": "I25:I44"
+    },
+    "mill_discharge_passing_pct": {
+      "sheet": "Data_File",
+      "range": "L25:L44"
+    },
+    "cyclone_feed_passing_pct": {
+      "sheet": "Data_File",
+      "range": "O25:O44"
+    },
+    "underflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "R25:R44"
+    },
+    "overflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "U25:U44"
+    },
+    "fresh_feed_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "I48"
+    },
+    "mill_discharge_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "L48"
+    },
+    "cyclone_feed_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "O48"
+    },
+    "underflow_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "R48"
+    },
+    "overflow_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "U48"
+    }
+  },
+  "expected": {
+    "circulating_load": {
+      "sheet": "Data_File",
+      "cell": "Z50"
+    },
+    "cyclone_feed_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "AB46"
+    },
+    "overflow_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "AF46"
+    },
+    "underflow_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "AJ46"
+    },
+    "cyclone_feed_passing_pct": {
+      "sheet": "Data_File",
+      "range": "AD25:AD44"
+    },
+    "overflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "AH25:AH44"
+    },
+    "underflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "AL25:AL44"
+    }
+  },
+  "tolerances": {
+    "flows_rel": 1e-06,
+    "psd_abs_pct": 1e-06
+  },
+  "notes": "Explicit calculation of consistent data: the pre-adjusted streams equal the measured ones (adjustments about 1e-13). The circulating load is underflow over overflow (the overflow equals the fresh feed at steady state)."
+}

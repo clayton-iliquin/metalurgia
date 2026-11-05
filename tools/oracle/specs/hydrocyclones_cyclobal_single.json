@@ -1,0 +1,120 @@
+{
+  "id": "MC3-CycloBal-001",
+  "source_file": "Hydrocyclones/CycloBal_Single.xlsx",
+  "model_id": "balance.reconcile.wls",
+  "description": "CycloBal_Single base case: cyclone feed, underflow and overflow cumulative % passing and % solids; per-class two-product circulating loads, the % solids estimate and their weighted mean; the pre-adjusted streams at that circulating load",
+  "inputs": {
+    "solids_density_tm3": {
+      "sheet": "Data_File",
+      "cell": "N8"
+    },
+    "feed_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "N9"
+    },
+    "sizes_um": {
+      "sheet": "Data_File",
+      "range": "E16:E35"
+    },
+    "feed_passing_pct": {
+      "sheet": "Data_File",
+      "range": "I16:I35"
+    },
+    "underflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "L16:L35"
+    },
+    "overflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "O16:O35"
+    },
+    "feed_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "I39"
+    },
+    "underflow_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "L39"
+    },
+    "overflow_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "O39"
+    },
+    "feed_weight": {
+      "sheet": "Control_Panel",
+      "cell": "E9"
+    },
+    "underflow_weight": {
+      "sheet": "Control_Panel",
+      "cell": "E10"
+    },
+    "overflow_weight": {
+      "sheet": "Control_Panel",
+      "cell": "E11"
+    },
+    "size_component_weight": {
+      "sheet": "Control_Panel",
+      "cell": "E13"
+    },
+    "solids_pct_component_weight": {
+      "sheet": "Control_Panel",
+      "cell": "E14"
+    }
+  },
+  "expected": {
+    "class_circulating_load": {
+      "sheet": "Data_File",
+      "range": "T29:T35"
+    },
+    "size_circulating_load": {
+      "sheet": "Data_File",
+      "cell": "T37"
+    },
+    "solids_pct_circulating_load": {
+      "sheet": "Data_File",
+      "cell": "T39"
+    },
+    "circulating_load": {
+      "sheet": "Data_File",
+      "cell": "T40"
+    },
+    "underflow_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "AD37"
+    },
+    "overflow_solids_tph": {
+      "sheet": "Data_File",
+      "cell": "Z37"
+    },
+    "feed_passing_pct": {
+      "sheet": "Data_File",
+      "range": "X16:X35"
+    },
+    "overflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "AB16:AB35"
+    },
+    "underflow_passing_pct": {
+      "sheet": "Data_File",
+      "range": "AF16:AF35"
+    },
+    "feed_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "X39"
+    },
+    "overflow_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "AB39"
+    },
+    "underflow_solids_pct": {
+      "sheet": "Data_File",
+      "cell": "AF39"
+    }
+  },
+  "tolerances": {
+    "flows_rel": 1e-06,
+    "psd_abs_pct": 1e-06,
+    "rel": 0.001
+  },
+  "notes": "Explicit calculation (the pre-adjustment block; the classifier fit of the workbook needs its solver and is not used). class_circulating_load holds the estimates of the rows where the workbook prints one (sieves 13 to 19, 0-based, of sizes_um). Stream weights act as inverse variances (checked on an edited copy). The workbook adjusts the reciprocal of the % solids, the library the % solids with sd proportional to P^2 / sqrt(weight): equal to first order, hence rel 1e-3 on the % solids; flows and % passing are exact (flows_rel, psd_abs_pct)."
+}

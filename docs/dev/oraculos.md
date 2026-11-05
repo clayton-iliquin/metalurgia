@@ -109,7 +109,9 @@ ROADMAP 6.3. Si la selección no encuentra ningún caso, la recolección falla.
 Specs en `tools/oracle/specs/`. Los casos `-001` son el caso base de la planilla; los
 demás se generaron cambiando entradas en una copia (la descripción del caso dice cuáles).
 Los casos `MC3-CycloSim-Bypass-*` vienen todos de copias editadas (bypass de finos igual
-al de agua y sin bypass de gruesos).
+al de agua y sin bypass de gruesos). En `CycloBal_Single` las entradas son los % pasantes
+(columnas I, L y O), los % de sólidos y los pesos de `Control_Panel`; `-002` y `-003`
+vienen de copias editadas (las celdas cambiadas están en las notas de cada caso).
 
 | Id | Planilla (`Utilities/`, salvo que se indique) | Hoja | `model_id` | Usado en |
 |---|---|---|---|---|
@@ -126,6 +128,8 @@ al de agua y sin bypass de gruesos).
 | `MC3-ConvFactors-Exact-001` … `-003`, `MC3-ConvFactors-Rounded-001` … `-003` | `Utilities_Conv. Factors.xlsx` | Conversion Factors | `conversions.units` | `tests/test_conversions.py` |
 | `MC3-CycloSim-001` … `-003` | `Hydrocyclones/CycloSim_Single.xlsx` | Data_File, Cyclone_Model, Reports | `classification.partition.plitt` | `tests/units/classification/test_partition.py` |
 | `MC3-CycloSim-Bypass-001` … `-003` | `Hydrocyclones/CycloSim_Single.xlsx` | Data_File, Cyclone_Model, Reports | `classification.hydrocyclone.plitt` | `tests/units/classification/test_hydrocyclone_plitt.py` |
+| `MC3-CycloBal-001` … `-003` | `Hydrocyclones/CycloBal_Single.xlsx` | Data_File, Control_Panel | `balance.reconcile.wls` (también `balance.two_product`) | `tests/balance/test_oracle_molycop.py` |
+| `MC3-BallBal-Reverse-001` | `Ball Mills/BallBal_Reverse.xlsx` | Data_File | `balance.reconcile.wls` | `tests/balance/test_oracle_molycop.py` |
 
 ## JKSimMet 6.2
 

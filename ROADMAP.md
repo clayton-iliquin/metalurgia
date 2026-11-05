@@ -50,7 +50,9 @@ H4a-MVP: en revisión (2026-11-05). Paso previo P0 (registro 016), modelo de mue
 plantilla CSV/Excel (registros 015 y 017), reconciliación por mínimos cuadrados
 ponderados `balance.reconcile.wls`, balance de dos productos `balance.two_product`,
 modelo de error de granulometría de NAPIER1996 (N1) y comparación con modelos
-`balance.compare` (N0). Fuentes de reconciliación verificadas: NARASIMHAN2000,
+`balance.compare` (N0); `balance.reconcile.wls` y `balance.two_product` en N2 con los
+oráculos Moly-Cop `CycloBal_Single` (tres casos, uno en el borde) y `BallBal_Reverse`.
+Fuentes de reconciliación verificadas: NARASIMHAN2000,
 CROWE1983, CROWE1986. Notebook de ejemplo: `examples/mass_balance.ipynb`. Niveles de
 madurez en las fichas. Va antes que H3.
 

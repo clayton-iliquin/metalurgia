@@ -379,7 +379,7 @@ RECONCILE_INFO = ModelInfo(
     model_id="balance.reconcile.wls",
     name="Weighted least-squares survey reconciliation (flows, % solids, sizes, assays)",
     family="balance",
-    maturity="N1",
+    maturity="N2",
     sources=("WILLS2016", "NAPIER2014", "NAPIER1996", "NARASIMHAN2000", "CROWE1983", "CROWE1986"),
     products=(),
 )
