@@ -1,0 +1,4 @@
+id,name,kind,solids_density_tm3
+cf,cyclone feed,slurry,
+cu,cyclone underflow,slurry,
+co,cyclone overflow,slurry,

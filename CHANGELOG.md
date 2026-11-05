@@ -17,6 +17,10 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a: survey template readers `read_survey_csv` and `read_survey_xlsx` (optional extra
+  `metalurgia[excel]`, decision record 017), with errors that name the sheet and cell
+  (or the CSV file, row and column); a filled synthetic example in `examples/surveys/`
+  (CSV, `.xlsx` and its JSON twin).
 - H4a: `metalurgia.balance.reconcile` (`balance.reconcile.wls`): weighted least-squares
   reconciliation of a survey (flows, % solids, % retained, global assays) by successive
   linearization and projection of the unmeasured variables, with observability,

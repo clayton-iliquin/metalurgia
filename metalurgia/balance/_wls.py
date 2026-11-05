@@ -36,6 +36,9 @@ OBSERVABILITY_TOLERANCE = 1e-8
 #: Convergence: relative step and relative constraint residual.
 STEP_TOLERANCE = 1e-10
 RESIDUAL_TOLERANCE = 1e-10
+#: Weakly determined variables: objective change and step accepted together.
+OBJECTIVE_TOLERANCE = 1e-12
+WEAK_STEP_TOLERANCE = 1e-6
 MAX_ITERATIONS = 50
 
 
@@ -271,7 +274,14 @@ class Solver:
             history.append(self.objective(z, fixed))
             f, jac, _ = self.net.evaluate(z)
             residual = _residual(f, jac, typ, self.net)
-            if moved <= STEP_TOLERANCE and residual <= RESIDUAL_TOLERANCE:
+            # Converged when nothing moves, or, for weakly determined variables (nearly
+            # equal compositions), when the objective no longer changes and the step is
+            # far below any measurement error.
+            settled = len(history) > 1 and abs(history[-1] - history[-2]) <= (
+                OBJECTIVE_TOLERANCE * max(history[-1], 1.0)
+            )
+            small = moved <= STEP_TOLERANCE or (settled and moved <= WEAK_STEP_TOLERANCE)
+            if small and residual <= RESIDUAL_TOLERANCE:
                 lin, _ = self.linearize(z, fixed)
                 return z, lin, iteration, residual
         raise ConvergenceError(

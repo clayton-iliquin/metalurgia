@@ -45,13 +45,18 @@ dependencies = [
 pandas = [
     "pandas>=2.0",
 ]
+# Read the Excel survey template (`read_survey_xlsx`); see docs/decisions/017.
+excel = [
+    "openpyxl>=3.1",
+]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
     "hypothesis>=6.0",
     "ruff>=0.4",
     "mypy>=1.10",
-    # Only for tools/oracle (oracle-case extraction); never imported by the package.
+    # tools/oracle (oracle-case extraction) and the tests of the Excel survey template
+    # (metalurgia[excel], decision 017).
     "openpyxl>=3.1",
     # Only for the figures of the example notebooks (tests/test_examples.py runs
     # examples/streams_and_classification.ipynb); never imported by the package.

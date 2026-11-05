@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "name": "Synthetic cyclone survey",
+  "solids_density_tm3": 2.8,
+  "sizes_um": [
+    1180.0,
+    834.0,
+    590.0,
+    417.0,
+    295.0,
+    209.0,
+    147.0,
+    104.0,
+    74.0,
+    52.0,
+    37.0
+  ],
+  "psd_basis": "retained",
+  "elements": {
+    "Cu": "%"
+  },
+  "error_model": {
+    "retained_pct": {
+      "preset": "napier1996_sizing"
+    },
+    "assays": {
+      "Cu": {
+        "abs": 0.005,
+        "rel": 0.05,
+        "cap": null
+      }
+    }
+  },
+  "streams": [
+    {
+      "id": "cf",
+      "name": "cyclone feed",
+      "solids_tph": {
+        "value": 390.2,
+        "sd": 8.0
+      },
+      "solids_pct": {
+        "value": 62.1,
+        "sd": 1.0
+      },
+      "retained_pct": [
+        0.8,
+        2.3,
+        4.35,
+        6.74,
+        9.05,
+        9.51,
+        10.06,
+        16.34,
+        7.08,
+        6.03,
+        5.82,
+        26.86
+      ],
+      "assays": {
+        "Cu": 0.764
+      }
+    },
+    {
+      "id": "cu",
+      "name": "cyclone underflow",
+      "solids_pct": {
+        "value": 76.0,
+        "sd": 1.0
+      },
+      "retained_pct": [
+        1.18,
+        3.57,
+        5.65,
+        10.69,
+        12.21,
+        14.14,
+        11.51,
+        9.32,
+        5.13,
+        4.24,
+        3.01,
+        12.0
+      ],
+      "assays": {
+        "Cu": 0.717
+      }
+    },
+    {
+      "id": "co",
+      "name": "cyclone overflow",
+      "solids_pct": {
+        "value": 43.4,
+        "sd": 1.0
+      },
+      "retained_pct": [
+        0.0,
+        0.01,
+        0.0,
+        0.0,
+        0.0,
+        0.24,
+        3.54,
+        7.15,
+        10.5,
+        12.32,
+        10.16,
+        55.85
+      ],
+      "assays": {
+        "Cu": 0.946
+      }
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cyclone",
+      "inputs": [
+        "cf"
+      ],
+      "outputs": [
+        "cu",
+        "co"
+      ],
+      "conserve": {
+        "solids": true,
+        "water": true,
+        "sizes": true,
+        "elements": "all"
+      }
+    }
+  ]
+}

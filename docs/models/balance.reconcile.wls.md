@@ -60,7 +60,11 @@ and the unmeasured follow from the observable part of `B` (NARASIMHAN2000 Eqs 3-
 the null-space basis of `B`, and a measurement is redundant when its column of `G` is
 not zero (NARASIMHAN2000 Eqs 3-30, 3-31 and p. 71). The linearization is repeated at the
 new point until it stops moving (successive linearization); in the linear case one step
-is exact. Rank decisions use singular value decompositions with one relative threshold
+is exact. It stops when the step is below 1e-10 (relative to the size of each
+quantity) with the constraints closed to 1e-10, or, for weakly determined variables
+(streams of nearly equal composition), when the objective no longer changes (1e-12)
+and the step is below 1e-6; otherwise `ConvergenceError` after 50 linearizations.
+Rank decisions use singular value decompositions with one relative threshold
 (`rank_tolerance` = 1e-10) instead of the pivoted QR of the sources; the projection is
 the same.
 

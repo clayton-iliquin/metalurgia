@@ -256,15 +256,15 @@ class TestInvariants:
         # An independent solver (scipy SLSQP) on the same objective and constraints:
         # sizes and Cu measured, product flows unknown (bilinear, redundant).
         streams, nodes = circuit
-        # Well-posed problems only: every product differs from the feed by at least 5
+        # Well-posed problems only: every stream differs from every other by at least 5
         # points of % retained in some class (otherwise the split is nearly undetermined
         # and no solver gives a unique answer).
-        feed_r = streams["feed"].retained_frac
+        fractions = [s.retained_frac for s in streams.values()]
         assume(
             all(
-                np.max(np.abs(s.retained_frac - feed_r)) > 0.05
-                for sid, s in streams.items()
-                if sid != "feed"
+                np.max(np.abs(a - b)) > 0.05
+                for k, a in enumerate(fractions)
+                for b in fractions[k + 1 :]
             )
         )
         survey = noisy(

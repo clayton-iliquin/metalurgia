@@ -565,6 +565,7 @@ detalles de la API antigua se descartan.
 | D14 | Salida de H2 y modelo CIMM | Salida aprobada: curva de Plitt N2, Whiten N1, ciclón de Plitt N0 (no validado, fuera del conjunto por defecto del agente); el CIMM pasa a H2b y se desbloquea con el libro del CIMM, otra fuente F1 con constantes o una comprobación de caja negra contra `CycloSim_Single` (solo valores) | H2 | Aceptada (responsable) — [014](docs/decisions/014-salida-h2-cimm.md) |
 | D15 | Balance de muestreos (H4a-MVP) | Mínimos cuadrados ponderados por linealización sucesiva y proyección; errores siempre explícitos; tipos de problema `inconsistent`, `gross_error`, `unobservable`, `model_mismatch` | H4a | Aceptada (responsable) — [015](docs/decisions/015-balance-reconciliacion.md) |
 | D16 | Ayudas desde corrientes (paso previo de H4a) | `split_summary`, `fit_*_from_streams` y `to_params`; `dilution_ratio=` en los constructores de `Stream`; `Unit.run(feed, *, warn=True)`. Modifica 007 y 012 | H4a | Aceptada (responsable) — [016](docs/decisions/016-ayudas-desde-corrientes.md) |
+| D17 | Plantilla de muestreo | CSV y JSON en el paquete base; lector `.xlsx` de solo lectura en el extra `metalurgia[excel]`; errores con hoja y celda (o archivo, fila y columna); ejemplo sintético en `examples/surveys/` | H4a | Aceptada (responsable) — [017](docs/decisions/017-plantilla-excel.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

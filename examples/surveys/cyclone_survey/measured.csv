@@ -1,0 +1,16 @@
+quantity,size_um,unit,cf,cu,co
+solids_tph,,t/h,390.2,,
+solids_pct,,%,62.1,76.0,43.4
+assay:Cu,,%,0.764,0.717,0.946
+retained_pct,1180,%,0.8,1.18,0.0
+retained_pct,834,%,2.3,3.57,0.01
+retained_pct,590,%,4.35,5.65,0.0
+retained_pct,417,%,6.74,10.69,0.0
+retained_pct,295,%,9.05,12.21,0.0
+retained_pct,209,%,9.51,14.14,0.24
+retained_pct,147,%,10.06,11.51,3.54
+retained_pct,104,%,16.34,9.32,7.15
+retained_pct,74,%,7.08,5.13,10.5
+retained_pct,52,%,6.03,4.24,12.32
+retained_pct,37,%,5.82,3.01,10.16
+retained_pct,pan,%,26.86,12.0,55.85
