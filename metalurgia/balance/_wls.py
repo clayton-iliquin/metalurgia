@@ -1,0 +1,355 @@
+"""Weighted least-squares reconciliation by successive linearization (private).
+
+Decision 015, section 2. At an iterate ``z`` the constraints are linearized,
+``A x + B u = c`` (``x`` measured, ``u`` unmeasured). The unmeasured variables are
+eliminated with the left null space of ``B`` (``Q₂ᵀ B = 0``), which leaves the reduced
+constraints ``G x = d`` with ``G = Q₂ᵀ A``; their rank is the number of degrees of
+freedom ``ν``. In units of the standard deviations (``w = y/σ``) the reconciled
+measurements are the projection of ``w`` on ``{H x = d}``, and the unmeasured variables
+follow from the observable part of ``B``. In the linear case this is one step; in the
+bilinear case the linearization is repeated at the new point until it no longer moves.
+
+Rank decisions use singular value decompositions with one relative threshold
+(:data:`RANK_TOLERANCE`). Methods: NARASIMHAN2000 and CROWE1983 (projection), CROWE1986
+(bilinear case), cited by source and section until their equation numbers are verified.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+from numpy.typing import NDArray
+from scipy.optimize import nnls
+
+from metalurgia.balance._network import Network
+from metalurgia.errors import ConvergenceError
+
+FloatArray = NDArray[np.float64]
+
+#: Relative threshold on singular values for every rank decision.
+RANK_TOLERANCE = 1e-10
+#: A row of the null-space basis of ``B`` larger than this marks an unobservable variable.
+OBSERVABILITY_TOLERANCE = 1e-8
+#: Convergence: relative step and relative constraint residual.
+STEP_TOLERANCE = 1e-10
+RESIDUAL_TOLERANCE = 1e-10
+MAX_ITERATIONS = 50
+
+
+@dataclass
+class Linearization:
+    """The projection matrices at one point (everything the statistics need)."""
+
+    mi: NDArray[np.int64]  # measured (free) variable indices
+    ui: NDArray[np.int64]  # unmeasured (free) variable indices
+    a_hat: FloatArray  # row-scaled A (q × m)
+    b_plus: FloatArray  # u = b_plus @ (c_hat − a_hat x) + null part (p × q)
+    null_proj: FloatArray  # projector on the null space of B, in u units (p × p)
+    observable: NDArray[np.bool_]  # per unmeasured variable
+    rank_b: int
+    v_nu: FloatArray  # m × ν: orthonormal basis of the row space of H (normalized units)
+    s_nu: FloatArray  # ν singular values of G·diag(σ)
+    d_nu: FloatArray  # ν reduced right-hand side
+    c_hat: FloatArray
+    dependent: list[str] = field(default_factory=list)
+
+    @property
+    def dof(self) -> int:
+        return int(self.s_nu.size)
+
+
+@dataclass
+class Solution:
+    """Result of the solver on one network."""
+
+    z: FloatArray
+    lin: Linearization
+    iterations: int
+    history: list[float]
+    max_residual: float
+    fixed: dict[int, float]
+    active_bounds: list[tuple[int, float, float]]  # (index, unbounded value, bound)
+
+
+class Solver:
+    """Reconcile the measurements of ``net`` (measured ``y``, ``sigma``; fixed values)."""
+
+    def __init__(self, net: Network, *, max_iterations: int = MAX_ITERATIONS) -> None:
+        self.net = net
+        self.max_iterations = max_iterations
+        n = net.n
+        self.y = np.zeros(n)
+        self.sigma = np.ones(n)
+        for i, m in net.measured.items():
+            self.y[i] = m.value
+            self.sigma[i] = m.sd
+        self.lower = np.array([v.lower for v in net.variables])
+        self.upper = np.array([v.upper for v in net.variables])
+
+    # ------------------------------------------------------------------ helpers
+    def _free(self, fixed: dict[int, float]) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
+        mi = [i for i in sorted(self.net.measured) if i not in fixed]
+        ui = [i for i in range(self.net.n) if i not in self.net.measured and i not in fixed]
+        return np.array(mi, dtype=np.int64), np.array(ui, dtype=np.int64)
+
+    def _typical(self, z: FloatArray) -> FloatArray:
+        """Typical magnitude of each variable: the largest value in its family."""
+        typ = np.ones(self.net.n)
+        for indices in self.net.families().values():
+            values = np.abs(z[indices])
+            if self.net.measured:
+                values = np.concatenate(
+                    (values, [abs(self.y[i]) for i in indices if i in self.net.measured])
+                )
+            scale = float(values.max()) if values.size else 1.0
+            typ[indices] = scale if scale > 0 else 1.0
+        return typ
+
+    def _row_scale(self, jac: FloatArray, typ: FloatArray) -> FloatArray:
+        scale = np.abs(jac) @ typ + np.abs(self.net._const)
+        return np.where(scale > 0, scale, 1.0)
+
+    # ------------------------------------------------------------------ initialization
+    def initialize(self, fixed: dict[int, float]) -> FloatArray:
+        """Deterministic starting point (decision 015, section 2)."""
+        net = self.net
+        z = np.zeros(net.n)
+        for i in net.measured:
+            z[i] = self.y[i]
+        for i, value in fixed.items():
+            z[i] = value
+        unknown = [i for i in range(net.n) if i not in net.measured and i not in fixed]
+        flows = [i for i in unknown if net.variables[i].is_flow]
+        comps = [i for i in unknown if not net.variables[i].is_flow]
+        # Compositions: mean of the measured values of the same quantity at the nodes of
+        # the stream, else over the survey, else a neutral default.
+        by_stream_nodes = _neighbours(net)
+        for i in comps:
+            v = net.variables[i]
+            same = [
+                j
+                for j in net.measured
+                if net.variables[j].quantity == v.quantity
+                and net.variables[j].index == v.index
+                and net.variables[j].element == v.element
+            ]
+            near = [j for j in same if net.variables[j].stream in by_stream_nodes[v.stream]]
+            pool = near or same
+            if pool:
+                z[i] = float(np.mean([self.y[j] for j in pool]))
+            elif v.quantity == "retained_pct":
+                z[i] = 100.0 / self.net.survey.n_classes
+            elif v.quantity == "solids_pct":
+                z[i] = 50.0
+            else:
+                z[i] = 1.0
+        for _ in range(2):
+            if flows:
+                z = self._linear_step(z, flows, nonnegative=True)
+            if comps:
+                z = self._linear_step(z, comps, nonnegative=False)
+                z[comps] = np.clip(z[comps], self.lower[comps], self.upper[comps])
+        return z
+
+    def _linear_step(self, z: FloatArray, idx: list[int], *, nonnegative: bool) -> FloatArray:
+        """Least squares on the variables ``idx`` with the others frozen (exact: bilinear)."""
+        f, jac, _ = self.net.evaluate(z)
+        typ = self._typical(z)
+        scale = self._row_scale(jac, typ)
+        a = jac[:, idx] / scale[:, None]
+        rhs = (jac[:, idx] @ z[idx] - f) / scale
+        active = np.any(a != 0, axis=1)
+        if not np.any(active):
+            return z
+        a, rhs = a[active], rhs[active]
+        col = np.linalg.norm(a, axis=0)
+        col = np.where(col > 0, col, 1.0)
+        if nonnegative:
+            solution, _ = nnls(a / col, rhs, maxiter=50 * len(idx) + 100)
+        else:
+            solution = np.linalg.lstsq(a / col, rhs, rcond=None)[0]
+        out = z.copy()
+        new = solution / col
+        touched = np.linalg.norm(a, axis=0) > 0
+        out[np.array(idx)[touched]] = new[touched]
+        return out
+
+    # ------------------------------------------------------------------ linearization
+    def linearize(self, z: FloatArray, fixed: dict[int, float]) -> tuple[Linearization, FloatArray]:
+        net = self.net
+        mi, ui = self._free(fixed)
+        f, jac, _ = net.evaluate(z)
+        typ = self._typical(z)
+        scale = self._row_scale(jac, typ)
+        a = jac[:, mi] / scale[:, None]
+        b = jac[:, ui] / scale[:, None]
+        c_hat = (a @ z[mi] + b @ z[ui]) - f / scale
+        q, p = jac.shape[0], ui.size
+        col = np.linalg.norm(b, axis=0) if p else np.zeros(0)
+        col = np.where(col > 0, col, 1.0)
+        if p and q:
+            u_mat, s, vt = np.linalg.svd(b / col, full_matrices=True)
+            rank = int(np.count_nonzero(s > RANK_TOLERANCE * s[0])) if s.size and s[0] > 0 else 0
+        else:
+            u_mat, s, vt = np.eye(q), np.zeros(0), np.eye(p)
+            rank = 0
+        q1, q2 = u_mat[:, :rank], u_mat[:, rank:]
+        vr = vt[:rank].T
+        b_plus = (vr / s[:rank]) @ q1.T / col[:, None] if p else np.zeros((0, q))
+        null_s = vt[rank:].T  # p × (p − rank), scaled units
+        observable = np.linalg.norm(null_s, axis=1) <= OBSERVABILITY_TOLERANCE
+        # Null projector in u units: u = u_s / col.
+        null_proj = (null_s @ null_s.T) * (col[None, :] / col[:, None]) if p else np.zeros((0, 0))
+        g = q2.T @ a
+        d = q2.T @ c_hat
+        sigma = self.sigma[mi]
+        gw = g * sigma[None, :]
+        reference = float(np.linalg.norm(a * sigma[None, :])) if a.size else 0.0
+        if gw.size and reference > 0:
+            ug, sg, vgt = np.linalg.svd(gw, full_matrices=False)
+            nu = int(np.count_nonzero(sg > RANK_TOLERANCE * reference))
+        else:
+            ug, sg, vgt = np.zeros((g.shape[0], 0)), np.zeros(0), np.zeros((0, mi.size))
+            nu = 0
+        dependent = []
+        if g.shape[0] > nu:
+            dependent = [f"{g.shape[0] - nu} reduced constraints are dependent or empty"]
+        lin = Linearization(
+            mi=mi,
+            ui=ui,
+            a_hat=a,
+            b_plus=b_plus,
+            null_proj=null_proj,
+            observable=observable,
+            rank_b=rank,
+            v_nu=vgt[:nu].T,
+            s_nu=sg[:nu],
+            d_nu=ug[:, :nu].T @ d,
+            c_hat=c_hat,
+            dependent=dependent,
+        )
+        return lin, f / scale
+
+    def project(self, lin: Linearization, z: FloatArray) -> FloatArray:
+        """Reconciled ``x`` and ``u`` for the linearization ``lin`` (taken at ``z``)."""
+        mi, ui = lin.mi, lin.ui
+        sigma = self.sigma[mi]
+        w = self.y[mi] / sigma
+        rho = lin.v_nu.T @ w - lin.d_nu / lin.s_nu if lin.dof else np.zeros(0)
+        x_hat = sigma * (w - lin.v_nu @ rho) if lin.dof else self.y[mi].copy()
+        out = z.copy()
+        out[mi] = x_hat
+        if ui.size:
+            rhs = lin.c_hat - lin.a_hat @ x_hat
+            out[ui] = lin.b_plus @ rhs + lin.null_proj @ z[ui]
+        return out
+
+    # ------------------------------------------------------------------ solve
+    def objective(self, z: FloatArray, fixed: dict[int, float]) -> float:
+        idx = np.array(sorted(self.net.measured), dtype=np.int64)
+        if not idx.size:
+            return 0.0
+        r = (z[idx] - self.y[idx]) / self.sigma[idx]
+        return float(r @ r)
+
+    def _converge(
+        self, z: FloatArray, fixed: dict[int, float], history: list[float]
+    ) -> tuple[FloatArray, Linearization, int, float]:
+        for iteration in range(1, self.max_iterations + 1):
+            lin, scaled_f = self.linearize(z, fixed)
+            new = self.project(lin, z)
+            step = new - z
+            typ = self._typical(new)
+            moved = float(np.max(np.abs(step) / typ)) if step.size else 0.0
+            z = new
+            history.append(self.objective(z, fixed))
+            f, jac, _ = self.net.evaluate(z)
+            residual = _residual(f, jac, typ, self.net)
+            if moved <= STEP_TOLERANCE and residual <= RESIDUAL_TOLERANCE:
+                lin, _ = self.linearize(z, fixed)
+                return z, lin, iteration, residual
+        raise ConvergenceError(
+            iterations=self.max_iterations,
+            residual=residual,
+            message=(
+                "reconcile did not converge (the data may be grossly inconsistent, or a "
+                "flow is near zero); check the measurements and their sd"
+            ),
+        )
+
+    def solve(self) -> Solution:
+        fixed = dict(self.net.fixed_value)
+        z = self.initialize(fixed)
+        history: list[float] = []
+        active: list[tuple[int, float, float]] = []
+        total = 0
+        for _ in range(self.net.n + 1):
+            z, lin, iterations, residual = self._converge(z, fixed, history)
+            total += iterations
+            violation = self._worst_violation(z, lin, fixed)
+            if violation is None:
+                return Solution(
+                    z=z,
+                    lin=lin,
+                    iterations=total,
+                    history=history,
+                    max_residual=residual,
+                    fixed=fixed,
+                    active_bounds=active,
+                )
+            index, value, bound = violation
+            fixed[index] = bound
+            z[index] = bound
+            active.append(violation)
+        raise ConvergenceError(  # pragma: no cover - every pass fixes one more variable
+            iterations=total, residual=float("nan"), message="reconcile: active set did not settle"
+        )
+
+    def _worst_violation(
+        self, z: FloatArray, lin: Linearization, fixed: dict[int, float]
+    ) -> tuple[int, float, float] | None:
+        typ = self._typical(z)
+        candidates = list(lin.mi) + [u for u, ok in zip(lin.ui, lin.observable) if ok]
+        worst: tuple[float, int, float] | None = None
+        for i in candidates:
+            if z[i] < self.lower[i]:
+                excess, bound = self.lower[i] - z[i], self.lower[i]
+            elif z[i] > self.upper[i]:
+                excess, bound = z[i] - self.upper[i], self.upper[i]
+            else:
+                continue
+            size = excess / typ[i]
+            if size > 1e-9 and (worst is None or size > worst[0]):
+                worst = (size, int(i), float(bound))
+        if worst is None:
+            return None
+        return worst[1], float(z[worst[1]]), worst[2]
+
+    # ------------------------------------------------------------------ statistics
+    def factor(self, lin: Linearization) -> tuple[FloatArray, FloatArray]:
+        """``(L_x, L_u)``: ``x̂ = const + L_x e`` and ``û = const + L_u e``, ``e ~ N(0, I)``."""
+        sigma = self.sigma[lin.mi]
+        m = lin.mi.size
+        proj = lin.v_nu @ lin.v_nu.T if lin.dof else np.zeros((m, m))
+        lx = sigma[:, None] * (np.eye(m) - proj)
+        lu = -lin.b_plus @ lin.a_hat @ lx if lin.ui.size else np.zeros((0, m))
+        return lx, lu
+
+
+def _residual(f: FloatArray, jac: FloatArray, typ: FloatArray, net: Network) -> float:
+    if not f.size:
+        return 0.0
+    scale = np.abs(jac) @ typ + np.abs(net._const)
+    scale = np.where(scale > 0, scale, 1.0)
+    return float(np.max(np.abs(f) / scale))
+
+
+def _neighbours(net: Network) -> dict[str, set[str]]:
+    """For every stream, the streams that share a node with it (itself included)."""
+    out: dict[str, set[str]] = {s.id: {s.id} for s in net.survey.streams}
+    for node in net.survey.nodes:
+        members = {*node.inputs, *node.outputs}
+        for sid in members:
+            out[sid] |= members
+    return out

@@ -5,6 +5,10 @@ Milestone H4a-MVP (decision record 015):
 - :class:`Survey`: one sampling campaign, with streams, measurements (each with an
   explicit standard deviation or error model) and balance nodes; JSON
   ``schema_version`` 1.
+- :func:`reconcile`: weighted least-squares reconciliation of a survey
+  (``balance.reconcile.wls``) giving a :class:`ReconciliationResult`;
+  :func:`analyze_survey` (degrees of freedom, redundancy, observability before
+  sampling) and :func:`circulating_load`.
 - :func:`two_product_split` and :func:`two_product_recovery`: the two-product balance
   with first-order standard deviations (``balance.two_product``).
 
@@ -15,6 +19,20 @@ The v0.1 ``concentration``, ``recovery`` and ``hydrocyclone`` balances are porte
 later; until then they keep working at the top level of the package.
 """
 
+from metalurgia.balance.reconcile import analyze_survey, circulating_load, reconcile
+from metalurgia.balance.result import (
+    RECONCILE_INFO,
+    Covariance,
+    Estimate,
+    GlobalTest,
+    MeasurementAdjustment,
+    NodeBalance,
+    ReconciliationResult,
+    SolverInfo,
+    StreamBalance,
+    SurveyAnalysis,
+    Value,
+)
 from metalurgia.balance.survey import (
     NAPIER1996_SIZING,
     QUANTITIES,
@@ -37,10 +55,24 @@ from metalurgia.balance.two_product import (
 )
 
 #: Metadata of the balance models, by ``model_id`` (each has a card in docs/models).
-MODELS = {info.model_id: info for info in (TWO_PRODUCT_INFO,)}
+MODELS = {info.model_id: info for info in (RECONCILE_INFO, TWO_PRODUCT_INFO)}
 
 __all__ = [
     "MODELS",
+    "RECONCILE_INFO",
+    "Covariance",
+    "Estimate",
+    "GlobalTest",
+    "MeasurementAdjustment",
+    "NodeBalance",
+    "ReconciliationResult",
+    "SolverInfo",
+    "StreamBalance",
+    "SurveyAnalysis",
+    "Value",
+    "analyze_survey",
+    "circulating_load",
+    "reconcile",
     "TWO_PRODUCT_INFO",
     "TwoProductEstimate",
     "two_product_recovery",
