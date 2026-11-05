@@ -17,6 +17,11 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a: `metalurgia.balance.two_product_split` and `two_product_recovery` with
+  first-order standard deviations (`balance.two_product`, N1: Wills & Finch 2016
+  Ex. 3.8, 3.9, 3.19 and Table 3.2; Napier-Munn 2014 Ex. 3.10 and 3.13).
+- H4a: `metalurgia.balance.Survey`, the survey data model (streams, measurements with
+  explicit standard deviations, nodes; JSON `schema_version` 1), decision record 015.
 - H4a (pre-step, decision record 016): `split_summary` / `SplitSummary` (partition,
   solids split, water recovery to underflow and closure of a classifier's streams),
   `fit_plitt_from_streams` and `fit_whiten_from_streams` (`StreamPartitionFit`),
