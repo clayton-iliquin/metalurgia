@@ -197,9 +197,11 @@ class TestInvariants:
         data["nodes"] = data["nodes"][::-1]
         a = reconcile(survey, bounds=False)
         b = reconcile(Survey.from_dict(data), bounds=False)
+        # Weakly determined splits stop at a step of 1e-6 (relative): the two orders agree
+        # to that level, and the objective much closer.
         for key, value in a.values.items():
-            assert b.values[key] == pytest.approx(value, rel=1e-9, abs=1e-9)
-        assert b.dof == a.dof and b.objective == pytest.approx(a.objective, rel=1e-9, abs=1e-12)
+            assert b.values[key] == pytest.approx(value, rel=1e-6, abs=1e-8)
+        assert b.dof == a.dof and b.objective == pytest.approx(a.objective, rel=1e-8, abs=1e-12)
 
     @SLOW
     @given(circuit=circuits(), seed=seeds)
