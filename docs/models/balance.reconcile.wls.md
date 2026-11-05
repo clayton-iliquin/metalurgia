@@ -102,12 +102,18 @@ Pending (H4a oracles).
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
-| Reference | NAPIER2014 §3.9.3 (three meters, exact formulas and `var(Q) = ⅔σ²`); Ex. 3.6 (`var(O)` 18.89, sd 4.3); WILLS2016 Ex. 3.14 (estimability and redundancy, both cases) | exact; half a printed unit | Pass |
+| Reference, linear | NAPIER2014 §3.9.3 (three meters, exact formulas and `var(Q) = ⅔σ²`); Ex. 3.6 (`var(O)` 18.89, sd 4.3); WILLS2016 Ex. 3.14 (estimability and redundancy, both cases) | exact; half a printed unit | Pass |
+| Reference, bilinear (one node) | WILLS2016 Ex. 3.12 (adjusted assays to 3 s.f., adjustment % ±0.006, split 0.0653) and Table 3.3 (concentrate 1674.1 t, Zn 87.35 %, Cu 25.71 %); NAPIER2014 Ex. 13.1 (M 11.36 %, SST 2.87416, % of SST) and Ex. 13.2 (relative weights: M 11.63 %, SST 0.0097); Ex. 3.14 (R_u 68.1 % ± 1.89 % from % solids); Ex. 3.10 and 3.13 through the reconciliation with `ν = 0`; WILLS2016 Ex. 3.17 and 3.18 (water and solids recoveries from % solids) | half a printed unit | Pass |
+| Reference, loose (not counted) | NAPIER1996 Tables 5.4–5.6: raw cyclone survey with the sizing error model; balanced U/F 0.58 ± 0.03 (JKMBal 198/340), % solids within 1 % of the printed balance (the sd of the % solids is not printed; 1 % assumed) | loose | Pass |
 
 ## References
 
-- `WILLS2016`: §3.6.4 and Ex. 3.12 (p. 77), §3.6.8 and Ex. 3.14 (p. 82).
-- `NAPIER2014`: Ex. 3.6 (p. 92), §3.9.3 (pp. 107–109), §13.2.3 (pp. 536–540).
+- `WILLS2016`: §3.6.4 and Ex. 3.12 (p. 77), §3.6.8 and Ex. 3.14 (p. 82), Table 3.3
+  (p. 83), Ex. 3.17 and 3.18 (p. 86).
+- `NAPIER2014`: Ex. 3.6 (p. 92), Ex. 3.10 (pp. 97–98), Ex. 3.13 (p. 105), Ex. 3.14
+  (p. 106), §3.9.3 (pp. 107–109), §13.2.3, Eqs 13.14–13.17, Ex. 13.1 and 13.2
+  (pp. 536–540).
+- `NAPIER1996`: Tables 5.4–5.5 (pp. 125–126), loose check.
 - `NAPIER1996`: Table 5.6 (p. 127), the sizing error model.
 - `NARASIMHAN2000`, `CROWE1983`, `CROWE1986`: the general matrix method (pending
   verification).
