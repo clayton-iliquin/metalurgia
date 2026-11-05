@@ -468,7 +468,8 @@ class ReconciliationResult(_JsonEq):
 
         Raises:
             ValueError: If the survey has no sizes, the stream has no size classes in the
-                balance, or some of its quantities are unobservable (listed).
+                balance, some of its quantities are unobservable (listed), or an estimate
+                is negative (possible only with ``reconcile(..., bounds=False)``).
         """
         survey = self.survey
         s = survey.stream(stream_id, path="stream_id")
@@ -494,7 +495,13 @@ class ReconciliationResult(_JsonEq):
                 )
             total = float(bal.solids_tph.value or 0.0)
             retained = np.array([v.value for v in bal.retained_pct], dtype=float)
-            solids = np.maximum(total * retained / 100.0, 0.0)
+            solids = total * retained / 100.0
+            if total < 0 or np.any(solids < -1e-12 * max(total, 1.0)):
+                raise ValueError(
+                    f"stream_id {stream_id!r} has negative estimates (reconciled with "
+                    "bounds=False); a Stream cannot hold them, reconcile with bounds=True"
+                )
+            solids = np.maximum(solids, 0.0)
             assays = {
                 e: Assay(unit=survey.elements[e], values=np.full(n, float(v.value or 0.0)))
                 for e, v in bal.assays.items()

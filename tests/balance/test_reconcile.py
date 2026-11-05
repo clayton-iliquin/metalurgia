@@ -476,3 +476,153 @@ class TestReferenceLoose:
             assert r.values[f"{sid}.solids_pct"] == pytest.approx(printed, abs=1.0)
         # The raw data are inconsistent with these errors (Table 5.4 discussion).
         assert not r.global_test.passed
+
+
+def _cyclone_streams() -> dict[str, Any]:
+    """A consistent cyclone survey (feed, underflow, overflow) with sizes and % solids."""
+    from metalurgia.core import SizeSeries, Stream
+
+    series = SizeSeries(sizes_um=[300, 150, 75, 38])
+    feed = Stream(
+        size_series=series,
+        solids_tph=[10, 30, 30, 20, 10],
+        water_m3h=80,
+        solids_density_tm3=2.8,
+    )
+    split = feed.split_by_partition(partition_frac=[0.98, 0.9, 0.6, 0.35, 0.3], water_frac=0.3)
+    return {"f": feed, "u": split.first, "o": split.second}
+
+
+def _cyclone_survey(**changes: Any) -> Survey:
+    from metalurgia.balance import NAPIER1996_SIZING, ErrorModel, SurveyErrorModel, SurveyNode
+
+    survey_ = Survey.from_streams(
+        streams=_cyclone_streams(),
+        nodes=[SurveyNode(id="cyc", inputs=("f",), outputs=("u", "o"))],
+        error_model=SurveyErrorModel(
+            solids_tph=ErrorModel(rel=0.02),
+            water_m3h=ErrorModel(rel=0.02),
+            solids_pct=ErrorModel(abs=0.5),
+            retained_pct=NAPIER1996_SIZING,
+        ),
+        measure=("solids_tph", "solids_pct", "retained_pct"),
+    )
+    data = survey_.to_dict()
+    for key, value in changes.items():
+        sid, quantity = key.split(".", 1)
+        stream = next(s for s in data["streams"] if s["id"] == sid)
+        if quantity.startswith("retained_pct["):
+            stream["retained_pct"][int(quantity[13:-1])] = value
+        else:
+            stream[quantity] = value
+    return Survey.from_dict(data)
+
+
+@pytest.mark.validity
+class TestValidityIssues:
+    def test_gross_error_is_flagged_on_the_faulty_measurement(self) -> None:
+        # A 20-sigma error on the underflow % solids of a redundant survey.
+        clean = reconcile(_cyclone_survey())
+        assert clean.validity.ok and clean.dof > 0
+        u_pct = clean.measurement("u.solids_pct").measured
+        r = reconcile(_cyclone_survey(**{"u.solids_pct": u_pct + 20 * 0.5}))
+        kinds = [i.kind for i in r.validity.issues]
+        assert kinds[0] == "inconsistent"
+        flagged = [m.key for m in r.measurements if m.flagged]
+        assert "u.solids_pct" in flagged
+        worst = max(r.measurements, key=lambda m: m.test_statistic or 0.0)
+        assert worst.key == "u.solids_pct"
+        issue = next(i for i in r.validity.issues if i.variable == "u.solids_pct")
+        assert issue.kind == "gross_error" and "suspect" in issue.message
+        assert issue.value > (issue.high or 0)
+
+    def test_unobservable_water_addition(self) -> None:
+        # A water addition at a node whose water balance has no other information.
+        r = reconcile(
+            survey(
+                [
+                    {"id": "f", "solids_tph": sd(100, 2)},
+                    {"id": "w", "kind": "water"},
+                    {"id": "p", "solids_tph": sd(101, 2)},
+                ],
+                [{"id": "box", "inputs": ["f", "w"], "outputs": ["p"]}],
+            )
+        )
+        assert "w.water_m3h" in r.unobservable
+        assert r.stream("w").water_m3h is not None and r.stream("w").water_m3h.value is None
+        assert any(i.kind == "unobservable" for i in r.validity.issues)
+        assert r.stream("w").solids_tph.value == 0.0
+
+    def test_negative_estimate_is_clipped_and_the_balance_solved_again(self) -> None:
+        # b = f - a = 100 - 110 < 0 without bounds; with bounds b is held at 0, which
+        # adds one degree of freedom: f and a are then reconciled to 105.
+        s = survey(
+            [
+                {"id": "f", "solids_tph": sd(100, 1)},
+                {"id": "a", "solids_tph": sd(110, 1)},
+                {"id": "b"},
+            ],
+            [{"id": "n", "inputs": ["f"], "outputs": ["a", "b"]}],
+        )
+        free = reconcile(s, bounds=False)
+        assert free.values["b.solids_tph"] == pytest.approx(-10.0)
+        assert free.validity.ok
+        r = reconcile(s)
+        (issue,) = [i for i in r.validity.issues if i.kind == "clipped"]
+        assert issue.variable == "b.solids_tph" and issue.value == pytest.approx(-10.0)
+        assert issue.low == 0 and issue.high is None
+        assert r.values["b.solids_tph"] == 0.0
+        assert r.values["f.solids_tph"] == pytest.approx(105.0)
+        assert r.values["a.solids_tph"] == pytest.approx(105.0)
+        assert r.solver.active_bounds == (
+            {"key": "b.solids_tph", "value": -10.0, "bound": 0.0},
+        ) or (r.solver.active_bounds[0]["key"] == "b.solids_tph")
+        (b,) = [e for e in r.estimates if e.key == "b.solids_tph"]
+        assert b.fixed and b.sd == 0.0
+
+    def test_balanced_streams_and_their_errors(self) -> None:
+        r = reconcile(_cyclone_survey())
+        streams = r.balanced_streams()
+        assert set(streams) == {"f", "u", "o"}
+        assert streams["f"].isclose(_cyclone_streams()["f"], rel_tol=1e-9, abs_tol=1e-9)
+        with pytest.raises(ValueError, match="stream_id 'x' is not a stream"):
+            r.balanced_stream("x")
+        with pytest.raises(ValueError, match="node 'x' is not a node"):
+            r.node("x")
+        # A stream with no size classes in the balance.
+        s = survey(
+            [
+                {"id": "a", "solids_tph": sd(10), "retained_pct": [sd(50), sd(50)]},
+                {"id": "b", "solids_tph": sd(10)},
+            ],
+            [{"id": "n", "inputs": ["a"], "outputs": ["b"], "conserve": {"sizes": False}}],
+            sizes_um=[100],
+        )
+        res = reconcile(s)
+        assert res.balanced_stream("a").total_solids_tph == pytest.approx(10)
+        with pytest.raises(ValueError, match="has no size classes in the balance"):
+            res.balanced_stream("b")
+        assert set(res.balanced_streams()) == {"a"}
+        # Negative estimates (bounds off) cannot become a Stream.
+        neg = reconcile(
+            _cyclone_survey(
+                **{
+                    "o.retained_pct[0]": {"value": 0.0, "sd": 0.01},
+                    "f.retained_pct[0]": {"value": 8.0, "sd": 0.1},
+                    "u.retained_pct[0]": {"value": 18.0, "sd": 0.1},
+                }
+            ),
+            bounds=False,
+        )
+        with pytest.raises(ValueError, match="negative estimates"):
+            neg.balanced_stream("o")
+
+    def test_result_from_dict_checks_its_keys(self) -> None:
+        data = reconcile(_cyclone_survey()).to_dict()
+        with pytest.raises(ValueError, match="reconciliation result has unknown keys"):
+            ReconciliationResult.from_dict({**data, "extra": 1})
+        broken = json.loads(json.dumps(data))
+        broken["method"]["x"] = 1
+        with pytest.raises(ValueError, match="method has unknown keys"):
+            ReconciliationResult.from_dict(broken)
+        assert (ReconciliationResult.from_dict(data) == 1) is False
