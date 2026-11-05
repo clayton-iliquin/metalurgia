@@ -44,27 +44,52 @@ subject, at each node and stream, to the constraints of
 global assay in its declared unit. Bounds: `S, W ≥ 0`, `0 ≤ P, r ≤ 100`,
 `0 ≤ a ≤` the unit maximum.
 
-Solution (NARASIMHAN2000; CROWE1983 for the projection, CROWE1986 for the bilinear
-case; cited by source until their equation numbers are verified): at the current point
-the constraints are linearized, `A x + B u = c`. With `Q₂` an orthonormal basis of the
-left null space of `B`, the unmeasured `u` drop out: `G x = d`, `G = Q₂ᵀ A`,
-`d = Q₂ᵀ c`, and the degrees of freedom are `ν = rank G`. In units of `σ`
-(`w = y/σ`, `H = G diag(σ)`) the reconciled measurements are the projection
+Solution. At the current point the constraints are linearized, `A x + B u = c`
+(NARASIMHAN2000 Eq. 5-16, p. 124; Eq. 5-32, p. 134). With `Q₂` an orthonormal basis of
+the left null space of `B`, the unmeasured `u` drop out: `G x = d`, `G = Q₂ᵀ A`,
+`d = Q₂ᵀ c` (NARASIMHAN2000 Eqs 3-11 to 3-18, pp. 64–66; CROWE1983 Eqs 7–13, p. 883),
+and the degrees of freedom are `ν = rank G` (NARASIMHAN2000 p. 178; CROWE1983 Eq. 28;
+CROWE1986 Eq. 45). In units of `σ` (`w = y/σ`, `H = G diag(σ)`) the reconciled
+measurements are the closed form of NARASIMHAN2000 Eqs 3-4 and 3-8 (pp. 60, 63) on the
+reduced constraints:
 
 `x̂/σ = w − Hᵀ (H Hᵀ)⁻¹ (H w − d)` (2)
 
-and the unmeasured follow from the observable part of `B`. The linearization is
-repeated at the new point until it stops moving (successive linearization); in the
-linear case one step is exact.
+and the unmeasured follow from the observable part of `B` (NARASIMHAN2000 Eqs 3-19 to
+3-29, pp. 66–68). An unmeasured variable is unobservable when it has a non-zero row in
+the null-space basis of `B`, and a measurement is redundant when its column of `G` is
+not zero (NARASIMHAN2000 Eqs 3-30, 3-31 and p. 71). The linearization is repeated at the
+new point until it stops moving (successive linearization); in the linear case one step
+is exact. Rank decisions use singular value decompositions with one relative threshold
+(`rank_tolerance` = 1e-10) instead of the pivoted QR of the sources; the projection is
+the same.
 
-Statistics at the solution:
+Statistics at the solution (final linearization):
 
-- global test `γ = (H w − d)ᵀ (H Hᵀ)⁻¹ (H w − d)` against `χ²(ν)` at `1 − α`;
-- measurement test `z_i = |y_i − x̂_i| / sd(y_i − x̂_i)` against `Φ⁻¹(1 − β/2)` with the
-  Šidák correction `β = 1 − (1 − α)^(1/m_r)` over the `m_r` redundant measurements;
-- covariance of all estimates by linear propagation; derived quantities by the delta
+- global test `γ = (H w − d)ᵀ (H Hᵀ)⁻¹ (H w − d)` against `χ²(ν)` at `1 − α`
+  (NARASIMHAN2000 Eqs 7-2 to 7-4, p. 178; CROWE1983 Eqs 28–29); at convergence `γ`
+  equals the objective;
+- measurement test `z_i = |y_i − x̂_i| / sd(y_i − x̂_i)` (NARASIMHAN2000 Eqs 7-11 to
+  7-14, p. 183; CROWE1983 Eqs 34–37) against `Φ⁻¹(1 − β/2)` with the Šidák correction
+  `β = 1 − (1 − α)^(1/m_r)` (NARASIMHAN2000 Eq. 7-7, p. 181), `m_r` being the number of
+  measurement tests, i.e. of redundant measurements (p. 184). CROWE1986 Eq. 55
+  recommends `s = ν` instead, which gives a smaller critical value; the library keeps
+  the more conservative count of NARASIMHAN2000;
+- covariance of all estimates by linear propagation (NARASIMHAN2000 Eqs 3-8 to 3-10,
+  p. 63; covariance of the adjustments Eq. 7-13); derived quantities by the delta
   method. With `ν = 0` this is the textbook propagation of NAPIER2014 Eqs 3.34–3.36,
   3.42, 3.43 and WILLS2016 Eq. 3.33.
+
+Notes:
+
+- `normalized_adjustment = (y − x̂)/σ` is descriptive. It is not a test statistic; the
+  test is `test_statistic` above.
+- A measurement that is not redundant gets a zero adjustment. This holds for the
+  diagonal covariance used here (CROWE1983 p. 883); with correlated errors it would not.
+- Bounds: the projection cannot enforce them on unmeasured variables (NARASIMHAN2000
+  p. 132). The library uses an active set after convergence (`bounds=True`, default); a
+  variable held at a bound is reported as `"clipped"`. `bounds=False` returns the
+  unbounded optimum, as the published examples print it.
 
 ## Symbols and units
 
@@ -94,6 +119,16 @@ Behaviour: data that fail the global test, suspect measurements, undetermined
 quantities and estimates held at a bound are reported in `result.validity`; no warning
 is emitted (record 015).
 
+## Known limitations (H4b)
+
+- No splitter node (equal composition of all outlets; NARASIMHAN2000 p. 91, CROWE1983
+  Eq. 42). It can be approximated by leaving the outlet compositions unmeasured, but
+  their equality is then not enforced.
+- No nodal (constraint) test and no leak hypothesis (NARASIMHAN2000 Eqs 7-5, 7-6;
+  CROWE1983 Eq. 33); a leak can be modelled as an extra unmeasured outlet (CROWE1983
+  Ex. 2, tested). No serial elimination of gross errors and no GLR test.
+- Assays by size class, pulp density and dilution ratio as measurements.
+
 ## Differences from reference software
 
 Pending (H4a oracles).
@@ -104,6 +139,8 @@ Pending (H4a oracles).
 |---|---|---|---|
 | Reference, linear | NAPIER2014 §3.9.3 (three meters, exact formulas and `var(Q) = ⅔σ²`); Ex. 3.6 (`var(O)` 18.89, sd 4.3); WILLS2016 Ex. 3.14 (estimability and redundancy, both cases) | exact; half a printed unit | Pass |
 | Reference, bilinear (one node) | WILLS2016 Ex. 3.12 (adjusted assays to 3 s.f., adjustment % ±0.006, split 0.0653) and Table 3.3 (concentrate 1674.1 t, Zn 87.35 %, Cu 25.71 %); NAPIER2014 Ex. 13.1 (M 11.36 %, SST 2.87416, % of SST) and Ex. 13.2 (relative weights: M 11.63 %, SST 0.0097); Ex. 3.14 (R_u 68.1 % ± 1.89 % from % solids); Ex. 3.10 and 3.13 through the reconciliation with `ν = 0`; WILLS2016 Ex. 3.17 and 3.18 (water and solids recoveries from % solids) | half a printed unit | Pass |
+| Reference, multi-node linear | NARASIMHAN2000 Ex. 1-1 to 1-3 (Figure 1-2: reconciled flows, ν, observability and redundancy of the three cases, adjustments and their sd 0.8165), Ex. 7-1 to 7-3 (γ 16.674, χ² critical 9.488, covariance of the adjustments, measurement tests, flagged {2, 4, 6} at 1.96 and {2} with Šidák), Ex. 3-1 and 3-2 (projection: rank 3, reduced row ±[0.5, −0.5], classification); CROWE1983 Ex. 2 (units in series: γ 17.7, adjustments and tests; stream 2 deleted; leak at unit 2) | half a printed unit (inclusive); tests ±0.01 where the paper rounds | Pass |
+| Reference, multi-node bilinear | NARASIMHAN2000 Table 4-7 (Smith and Ichiyen Cu–Zn flotation circuit, 4 nodes, 8 streams, sd 6.56 % of each measured assay, unbounded): flows ±5·10⁻⁵, assays to half the printed digit, ν = 3; with bounds the unmeasured Zn of stream 8 (−13.77 %) is held at 0 and reported | as printed | Pass |
 | Reference, loose (not counted) | NAPIER1996 Tables 5.4–5.6: raw cyclone survey with the sizing error model; balanced U/F 0.58 ± 0.03 (JKMBal 198/340), % solids within 1 % of the printed balance (the sd of the % solids is not printed; 1 % assumed) | loose | Pass |
 
 ## References
@@ -115,5 +152,7 @@ Pending (H4a oracles).
   (pp. 536–540).
 - `NAPIER1996`: Tables 5.4–5.5 (pp. 125–126), loose check.
 - `NAPIER1996`: Table 5.6 (p. 127), the sizing error model.
-- `NARASIMHAN2000`, `CROWE1983`, `CROWE1986`: the general matrix method (pending
-  verification).
+- `NARASIMHAN2000`: Eqs 3-4, 3-8 to 3-31 (pp. 60–71), 5-16, 5-32, 7-2 to 7-14
+  (pp. 177–184); Ex. 1-1 to 1-3, 3-1, 3-2, 7-1 to 7-3; Table 4-7 (pp. 102–113).
+- `CROWE1983`: Eqs 7–13, 28–29, 34–37 (pp. 883–885); Ex. 2 (pp. 886–887).
+- `CROWE1986`: Eqs 8–32, 45, 55 (pp. 618–620).

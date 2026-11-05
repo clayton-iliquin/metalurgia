@@ -9,10 +9,11 @@ relation. Unmeasured quantities are estimated where the data determine them.
 The single-node form with Lagrange multipliers and unit or relative weights is in
 WILLS2016 §3.6.4 (Ex. 3.12) and NAPIER2014 §13.2.3 (Eqs 13.14–13.17, Ex. 13.1–13.2);
 the first-order propagation of errors in NAPIER2014 §3.7–3.9 and WILLS2016 Eq. 3.33.
-The general matrix method (projection of unmeasured variables, observability and
-redundancy, successive linearization of bilinear balances, global and measurement
-tests) follows NARASIMHAN2000, CROWE1983 and CROWE1986, cited by source until their
-equation numbers are verified.
+The general matrix method follows NARASIMHAN2000: closed form Eqs 3-4 and 3-8,
+projection of the unmeasured variables Eqs 3-11 to 3-29, observability and redundancy
+Eqs 3-30 and 3-31, successive linearization Eq. 5-16, global test Eqs 7-2 to 7-4,
+measurement test Eqs 7-11 to 7-14 with the Šidák correction of Eq. 7-7 over the number
+of measurement tests (p. 184); also CROWE1983 (Eqs 7-37) and CROWE1986 (Eqs 8-56).
 
 No warning is emitted: data that do not close the balance, suspect measurements,
 undetermined quantities and estimates held at a bound are reported in
@@ -63,7 +64,7 @@ def _alpha(alpha: float) -> float:
 
 
 def reconcile(
-    survey: Survey, *, alpha: float = 0.05, max_iterations: int = 50
+    survey: Survey, *, alpha: float = 0.05, max_iterations: int = 50, bounds: bool = True
 ) -> ReconciliationResult:
     """Reconcile a survey by weighted least squares with the balance constraints.
 
@@ -72,6 +73,11 @@ def reconcile(
         alpha: Significance level of the global chi-square test and of the measurement
             test (Šidák-corrected), in (0, 1).
         max_iterations: Successive linearizations allowed before giving up.
+        bounds: Keep every estimate in its physical domain (``S, W >= 0``,
+            ``0 <= P, r <= 100``, ``0 <= assay <= unit maximum``) by an active set: a
+            variable that leaves it is held at the bound and reported as ``"clipped"``.
+            ``False`` returns the unbounded weighted least-squares solution, as the
+            published examples print it (e.g. a negative unmeasured assay).
 
     Returns:
         A :class:`ReconciliationResult`, fully JSON-serializable.
@@ -81,8 +87,9 @@ def reconcile(
         ConvergenceError: If the successive linearization does not converge.
 
     References:
-        WILLS2016 §3.6.4, Ex. 3.12; NAPIER2014 §3.7–3.9, §13.2.3; NARASIMHAN2000;
-        CROWE1983; CROWE1986.
+        WILLS2016 §3.6.4, Ex. 3.12; NAPIER2014 §3.7–3.9, §13.2.3; NARASIMHAN2000
+        Eqs 3-4, 3-8, 3-11 to 3-31, 5-16, 7-2 to 7-14; CROWE1983 Eqs 7-37;
+        CROWE1986 Eqs 8-56.
 
     Examples:
         >>> from metalurgia.balance import Survey
@@ -105,8 +112,10 @@ def reconcile(
         raise ValueError(f"max_iterations must be an integer, got {max_iterations!r}")
     if max_iterations < 1:
         raise ValueError(f"max_iterations must be >= 1, got {max_iterations!r}")
+    if not isinstance(bounds, bool):
+        raise ValueError(f"bounds must be True or False, got {bounds!r}")
     net = Network(survey)
-    solver = Solver(net, max_iterations=max_iterations)
+    solver = Solver(net, max_iterations=max_iterations, bounds=bounds)
     solution = solver.solve()
     return _build_result(survey, net, solver, solution, a)
 
@@ -119,7 +128,7 @@ def analyze_survey(survey: Survey) -> SurveyAnalysis:
     bilinear balances the result is local (at the starting point).
 
     References:
-        WILLS2016 §3.6.8, Ex. 3.14; NARASIMHAN2000 (observability and redundancy).
+        WILLS2016 §3.6.8, Ex. 3.14; NARASIMHAN2000 Eqs 3-30, 3-31 (pp. 70–71).
 
     Examples:
         >>> from metalurgia.balance import Survey

@@ -17,7 +17,9 @@ de la hoja de ruta.
 Decisiones del responsable del 2026-10-31:
 
 1. Se construye ya. Las fuentes generales de reconciliación se registran como
-   pendientes de verificación; no se citan números de ecuación de memoria. Lo de un
+   pendientes de verificación; no se citan números de ecuación de memoria. Después el
+   responsable obtuvo NARASIMHAN2000, CROWE1983 y CROWE1986, que quedaron verificadas
+   (2026-11-04) con sus números de ecuación y ejemplos. Lo de un
    nodo y la propagación de errores sale de libros verificados (WILLS2016, NAPIER2014,
    NAPIER1996). Lo de varios nodos se valida con invariantes, con un segundo método de
    solución independiente y con los oráculos Moly-Cop.
@@ -57,10 +59,13 @@ Decisiones del responsable del 2026-10-31:
 - Solución por linealización sucesiva con proyección: en cada iteración las variables
   no medidas se eliminan proyectando sobre el espacio nulo izquierdo de su jacobiano,
   el problema reducido en las medidas se resuelve en forma cerrada y las no medidas se
-  recuperan de la parte observable. En el caso lineal converge en un paso. El método se
-  cita por fuente y sección (NARASIMHAN2000; CROWE1983; CROWE1986) hasta verificar sus
-  números de ecuación; la forma de un nodo con multiplicadores de Lagrange está en
-  WILLS2016 §3.6.4 y NAPIER2014 §13.2.3 (verificadas).
+  recuperan de la parte observable. En el caso lineal converge en un paso. Fuentes:
+  NARASIMHAN2000 Ecs. 3-4 y 3-8 (forma cerrada), 3-11 a 3-29 (proyección y estimación
+  de las no medidas), 3-30 y 3-31 (observabilidad y redundancia), 5-16 y 5-32
+  (linealización sucesiva); CROWE1983 Ecs. 7–22; CROWE1986 Ecs. 8–32. La forma de un
+  nodo con multiplicadores de Lagrange está en WILLS2016 §3.6.4 y NAPIER2014 §13.2.3.
+  La forma cerrada lineal es la de Kuehn y Davidson (1961), citada a través de
+  NARASIMHAN2000.
 - **Desviación del diseño**: las decisiones de rango (eliminación de no medidas,
   observabilidad, grados de libertad) usan la descomposición en valores singulares en
   lugar de QR con pivoteo. Da la misma proyección, decide el rango con un solo umbral
@@ -73,7 +78,10 @@ Decisiones del responsable del 2026-10-31:
 - Cotas: después de converger, si una variable queda fuera de su dominio (`S, W ≥ 0`,
   `0 ≤ P, r ≤ 100`, `0 ≤ ley ≤ máximo de la unidad`) se fija la peor en su cota, se
   vuelve a resolver y se informa como problema `"clipped"` (misma política que el
-  registro 012).
+  registro 012). La proyección no puede imponer cotas a las no medidas
+  (NARASIMHAN2000 p. 132). `reconcile(..., bounds=False)` devuelve el óptimo sin cotas,
+  como lo imprimen los ejemplos publicados (decisión del responsable: el circuito de
+  Smith e Ichiyen de NARASIMHAN2000 Tabla 4-7 tiene una ley no medida de −13,77 %).
 - Sin convergencia en 50 iteraciones: `ConvergenceError` con iteraciones y residuo.
 - No se emite ninguna advertencia: todo queda en `result.validity` (la convención une
   `ModelRangeWarning` al rango de un modelo, que no es lo mismo que datos
@@ -88,9 +96,12 @@ Decisiones del responsable del 2026-10-31:
   bilineal son propiedades locales). Una no medida inobservable sale con valor y sd
   `null`. `analyze_survey(survey)` hace este análisis sin reconciliar (diseño de un
   muestreo).
-- Prueba global chi-cuadrado (`α = 0.05` por defecto) y prueba por medición con
-  corrección de Šidák; una medición marcada es "sospechosa" (el error puede repartirse a
-  sus vecinas). Sin eliminación en serie en el MVP.
+- Prueba global chi-cuadrado (`α = 0.05` por defecto; NARASIMHAN2000 Ecs. 7-2 a 7-4),
+  linealizada en la solución, y prueba por medición (Ecs. 7-11 a 7-14) con corrección de
+  Šidák (Ec. 7-7) sobre `m_r`, el número de pruebas por medición (p. 184). CROWE1986
+  Ec. 55 propone `s = ν`, menos conservador; queda documentado en la ficha. Una medición
+  marcada es "sospechosa" (el error puede repartirse a sus vecinas). Sin eliminación en
+  serie en el MVP.
 - Covarianza de todas las estimaciones por propagación lineal en la solución; las
   magnitudes derivadas (repartos, recuperaciones, particiones por clase, carga
   circulante) reciben su sd por el método delta. Con `ν = 0` es exactamente la
@@ -154,10 +165,19 @@ No se agrega severidad: el cálculo siempre termina y lo imposible levanta excep
 | `balance.error_model.napier1996_sizing` | N1 | NAPIER1996 Tabla 5.6 (registro 009) |
 | `balance.compare` | N0 | Invariantes; usa funciones de H2 en N1/N2 |
 
+### 8. Límites conocidos del MVP (pasan a H4b)
+
+- Nodo divisor (*splitter*, misma composición en todas las salidas; NARASIMHAN2000
+  p. 91, CROWE1983 Ec. 42): no se puede declarar.
+- Prueba nodal (de restricciones) y detección de fugas (NARASIMHAN2000 Ecs. 7-5 y 7-6;
+  CROWE1983 Ec. 33), eliminación en serie de errores gruesos y prueba GLR.
+- El ajuste cero de una medición no redundante vale para la covarianza diagonal que usa
+  la librería (CROWE1983 p. 883).
+
 ## Consecuencias
 
 - La fila H4a de la hoja de ruta se divide en "H4a-MVP" y "H4a (resto)": jerárquico
-  (Hodouin–Everell), leyes por clase, densidad de pulpa y razón de dilución como
+  (Hodouin y Everell, 1980), leyes por clase, densidad de pulpa y razón de dilución como
   mediciones, eliminación en serie de errores gruesos, sd desde réplicas y Monte Carlo
   pasan al resto o a H4b.
 - Los módulos v0.1 `recovery`, `hydrocyclone`, `concentration` y `grinding` siguen

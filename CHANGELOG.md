@@ -17,6 +17,18 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a: `metalurgia.balance.reconcile` (`balance.reconcile.wls`): weighted least-squares
+  reconciliation of a survey (flows, % solids, % retained, global assays) by successive
+  linearization and projection of the unmeasured variables, with observability,
+  redundancy, degrees of freedom, global chi-square and Šidák measurement tests,
+  covariance of every estimate, node splits, recoveries and size partitions with sd,
+  an active set for physical bounds (`bounds=False` for the unbounded optimum) and
+  validity issues `inconsistent`, `gross_error`, `unobservable` and `clipped`;
+  `analyze_survey` and `circulating_load`. Reference tests from Wills & Finch (2016),
+  Napier-Munn (2014), Narasimhan & Jordache (2000; Examples 1-1 to 1-3, 3-1, 3-2,
+  7-1 to 7-3 and the Smith-Ichiyen flotation circuit of Table 4-7) and Crowe et al.
+  (1983, Example 2). Narasimhan & Jordache (2000), Crowe et al. (1983) and Crowe (1986)
+  verified in `docs/references.md`.
 - H4a: `metalurgia.balance.two_product_split` and `two_product_recovery` with
   first-order standard deviations (`balance.two_product`, N1: Wills & Finch 2016
   Ex. 3.8, 3.9, 3.19 and Table 3.2; Napier-Munn 2014 Ex. 3.10 and 3.13).

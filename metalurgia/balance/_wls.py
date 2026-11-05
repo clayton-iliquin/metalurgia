@@ -10,8 +10,10 @@ follow from the observable part of ``B``. In the linear case this is one step; i
 bilinear case the linearization is repeated at the new point until it no longer moves.
 
 Rank decisions use singular value decompositions with one relative threshold
-(:data:`RANK_TOLERANCE`). Methods: NARASIMHAN2000 and CROWE1983 (projection), CROWE1986
-(bilinear case), cited by source and section until their equation numbers are verified.
+(:data:`RANK_TOLERANCE`) instead of the pivoted QR of the sources; the projection is the
+same. References: NARASIMHAN2000 Eqs 3-11 to 3-29 (projection, unmeasured estimates),
+3-30 and 3-31 (observability and redundancy), 5-16 and 5-32 (successive linearization);
+CROWE1983 Eqs 7-22; CROWE1986 Eqs 8-32.
 """
 
 from __future__ import annotations
@@ -75,9 +77,12 @@ class Solution:
 class Solver:
     """Reconcile the measurements of ``net`` (measured ``y``, ``sigma``; fixed values)."""
 
-    def __init__(self, net: Network, *, max_iterations: int = MAX_ITERATIONS) -> None:
+    def __init__(
+        self, net: Network, *, max_iterations: int = MAX_ITERATIONS, bounds: bool = True
+    ) -> None:
         self.net = net
         self.max_iterations = max_iterations
+        self.bounds = bounds
         n = net.n
         self.y = np.zeros(n)
         self.sigma = np.ones(n)
@@ -287,7 +292,7 @@ class Solver:
         for _ in range(self.net.n + 1):
             z, lin, iterations, residual = self._converge(z, fixed, history)
             total += iterations
-            violation = self._worst_violation(z, lin, fixed)
+            violation = self._worst_violation(z, lin, fixed) if self.bounds else None
             if violation is None:
                 return Solution(
                     z=z,
