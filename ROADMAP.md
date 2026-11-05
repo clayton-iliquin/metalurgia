@@ -15,7 +15,7 @@
 | H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | Completado (2026-10-31) |
 | H2b | Ciclones de Nageswararao y CIMM, oráculo JKSimMet | 2b | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
-| H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | En curso |
+| H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | En revisión |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
@@ -45,6 +45,14 @@ por defecto de la capa agéntica (sin ejemplo resuelto publicado; `CycloSim_Sing
 implementa la variante CIMM y solo valida la parte común). El modelo CIMM pasa a H2b: no
 hay fuente publicada con sus constantes. Notebook de ejemplo de la API v2:
 `examples/streams_and_classification.ipynb`.
+
+H4a-MVP: en revisión (2026-11-05). Paso previo P0 (registro 016), modelo de muestreo y
+plantilla CSV/Excel (registros 015 y 017), reconciliación por mínimos cuadrados
+ponderados `balance.reconcile.wls`, balance de dos productos `balance.two_product`,
+modelo de error de granulometría de NAPIER1996 (N1) y comparación con modelos
+`balance.compare` (N0). Fuentes de reconciliación verificadas: NARASIMHAN2000,
+CROWE1983, CROWE1986. Notebook de ejemplo: `examples/mass_balance.ipynb`. Niveles de
+madurez en las fichas. Va antes que H3.
 
 ---
 

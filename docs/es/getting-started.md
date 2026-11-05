@@ -131,6 +131,51 @@ recuperacion de agua de las corrientes:
 
 ```
 
+### Balance de masa de un muestreo de planta
+
+Un muestreo (corrientes, mediciones con su desviacion estandar, nodos de balance) se
+llena en la plantilla `examples/surveys/cyclone_survey.xlsx` (una hoja por tabla;
+`pip install "metalurgia[excel]"`), en archivos CSV, o se escribe en JSON. `reconcile`
+ajusta las mediciones lo minimo que permiten sus errores para que cierren todos los
+balances, estima lo que no se midio e informa lo que no cuadra:
+
+```pycon
+>>> from metalurgia.balance import circulating_load, read_survey_csv, reconcile
+>>> muestreo = read_survey_csv("examples/surveys/cyclone_survey")  # o read_survey_xlsx(...)
+>>> resultado = reconcile(muestreo)
+>>> print(resultado.dof, resultado.global_test.passed)
+15 False
+>>> print([m.key for m in resultado.measurements if m.flagged])
+['cf.retained_pct[7]', 'cu.retained_pct[7]']
+>>> reparto = resultado.node("cyclone").solids_split_frac["cu"]
+>>> print(f"solidos a la descarga {reparto.value:.3f} +/- {reparto.sd:.3f}")
+solidos a la descarga 0.690 +/- 0.019
+>>> cc = circulating_load(resultado, recycle="cu", product="co")
+>>> print(f"carga circulante {cc.value:.2f} +/- {cc.sd:.2f}")
+carga circulante 2.22 +/- 0.19
+
+```
+
+El ciclon balanceado da una curva de particion y los parametros del equipo, y un modelo
+se compara con el balance clase por clase:
+
+```pycon
+>>> from metalurgia.balance import compare_unit, fit_node_partition
+>>> from metalurgia.units.classification import PlittClassifier
+>>> ajuste = fit_node_partition(resultado, node="cyclone", underflow="cu")
+>>> equipo = PlittClassifier(params=ajuste.to_params())
+>>> comparacion = compare_unit(resultado, node="cyclone", unit=equipo,
+...                            products={"underflow": "cu", "overflow": "co"})
+>>> print(round(ajuste.fit.d50c_um), comparacion.flagged)
+108 ()
+
+```
+
+Toda medicion necesita una desviacion estandar (dada, o de un modelo de error escrito en
+el muestreo); el unico modelo predefinido es el de granulometria de Napier-Munn et al.
+(1996, Tabla 5.6). El recorrido completo esta en el notebook
+`examples/mass_balance.ipynb`.
+
 ### Mediciones puntuales: propiedades de pulpa y unidades
 
 ```pycon

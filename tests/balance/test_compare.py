@@ -52,8 +52,10 @@ class TestInvariants:
     @settings(max_examples=40, deadline=None, suppress_health_check=[HealthCheck.too_slow])
     @given(
         feed=balance_feeds(),
-        d50=st.floats(80, 300),
-        m=st.floats(1.2, 4),
+        # Cut sizes inside the sieve range (850 to 106 um, then the pan) so that several
+        # classes carry information on the curve.
+        d50=st.floats(150, 400),
+        m=st.floats(1.2, 3.5),
         rf=st.floats(0.15, 0.5),
     )
     def test_a_balanced_simulation_is_reproduced(

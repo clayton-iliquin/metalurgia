@@ -120,6 +120,50 @@ the parameters of the unit, with the water recovery of the streams:
 
 ```
 
+### Mass balance of a plant survey
+
+A survey (streams, measurements with their standard deviations, balance nodes) is
+filled in the template `examples/surveys/cyclone_survey.xlsx` (one sheet per table;
+`pip install "metalurgia[excel]"`) or as CSV files, or written as JSON.
+`reconcile` adjusts the measurements as little as their errors allow so that every
+balance closes, estimates what was not measured, and reports what does not fit:
+
+```pycon
+>>> from metalurgia.balance import circulating_load, read_survey_csv, reconcile
+>>> survey = read_survey_csv("examples/surveys/cyclone_survey")  # or read_survey_xlsx(...)
+>>> result = reconcile(survey)
+>>> print(result.dof, result.global_test.passed)
+15 False
+>>> print([m.key for m in result.measurements if m.flagged])
+['cf.retained_pct[7]', 'cu.retained_pct[7]']
+>>> split = result.node("cyclone").solids_split_frac["cu"]
+>>> print(f"solids to underflow {split.value:.3f} +/- {split.sd:.3f}")
+solids to underflow 0.690 +/- 0.019
+>>> cl = circulating_load(result, recycle="cu", product="co")
+>>> print(f"circulating load {cl.value:.2f} +/- {cl.sd:.2f}")
+circulating load 2.22 +/- 0.19
+
+```
+
+The balanced cyclone gives a partition curve and unit parameters, and a model can be
+compared with the balance class by class:
+
+```pycon
+>>> from metalurgia.balance import compare_unit, fit_node_partition
+>>> from metalurgia.units.classification import PlittClassifier
+>>> fitted = fit_node_partition(result, node="cyclone", underflow="cu")
+>>> unit = PlittClassifier(params=fitted.to_params())
+>>> comparison = compare_unit(result, node="cyclone", unit=unit,
+...                           products={"underflow": "cu", "overflow": "co"})
+>>> print(round(fitted.fit.d50c_um), comparison.flagged)
+108 ()
+
+```
+
+Every measurement needs an sd (given, or from an error model written in the survey);
+the only preset is the sizing model of Napier-Munn et al. (1996, Table 5.6). The full
+walkthrough is the notebook `examples/mass_balance.ipynb`.
+
 ### Single measurements: pulp properties and units
 
 ```pycon

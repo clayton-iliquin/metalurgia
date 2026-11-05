@@ -22,6 +22,12 @@ La exportacion a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que e
 pip install "metalurgia[pandas]"
 ```
 
+Leer la plantilla Excel de muestreo del balance de masa (`metalurgia.balance.read_survey_xlsx`) necesita openpyxl, también opcional:
+
+```bash
+pip install "metalurgia[excel]"
+```
+
 Para desarrollo local:
 
 ```bash
@@ -176,8 +182,9 @@ La documentacion detallada se encuentra en [`docs/es/`](docs/es/).
 
 ## Ejemplos
 
-Tres notebooks de Jupyter en [`examples/`](examples/):
+Cuatro notebooks de Jupyter en [`examples/`](examples/):
 
+- [`mass_balance.ipynb`](examples/mass_balance.ipynb) — el balance de masa de un muestreo de ciclón desde la plantilla de [`examples/surveys/`](examples/surveys/) (datos sintéticos): análisis del muestreo, reconciliación por mínimos cuadrados ponderados y sus diagnósticos (chi-cuadrado, mediciones sospechosas), corrientes balanceadas y carga circulante con su desviación estándar, ajuste de Plitt del ciclón balanceado y comparación del modelo con el balance. Se ejecuta en la capa `docs` de los tests.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (N0, no validado) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
 
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: analisis granulometrico → F80/P80 → ajuste de modelos de distribucion → energia de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.

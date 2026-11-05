@@ -48,6 +48,7 @@ from metalurgia.balance.result import (
 )
 from metalurgia.balance.survey import (
     NAPIER1996_SIZING,
+    NAPIER1996_SIZING_INFO,
     QUANTITIES,
     SCHEMA_VERSION,
     Basis,
@@ -69,7 +70,15 @@ from metalurgia.balance.two_product import (
 )
 
 #: Metadata of the balance models, by ``model_id`` (each has a card in docs/models).
-MODELS = {info.model_id: info for info in (RECONCILE_INFO, TWO_PRODUCT_INFO, COMPARE_INFO)}
+MODELS = {
+    info.model_id: info
+    for info in (
+        RECONCILE_INFO,
+        TWO_PRODUCT_INFO,
+        COMPARE_INFO,
+        NAPIER1996_SIZING_INFO,
+    )
+}
 
 __all__ = [
     "COMPARE_INFO",
@@ -102,6 +111,7 @@ __all__ = [
     "two_product_recovery",
     "two_product_split",
     "NAPIER1996_SIZING",
+    "NAPIER1996_SIZING_INFO",
     "QUANTITIES",
     "SCHEMA_VERSION",
     "Basis",

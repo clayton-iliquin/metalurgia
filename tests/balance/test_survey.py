@@ -151,6 +151,16 @@ class TestInvariants:
         assert only.sizes_um is None and only.n_classes == 0 and not only.elements
 
 
+@pytest.mark.reference
+class TestReference:
+    def test_napier1996_table_5_6_sizing_errors(self) -> None:
+        # NAPIER1996 Table 5.6 (p. 127), tabulated absolute sd of % retained in a sqrt(2)
+        # size fraction: 0.1 -> 0.11, 0.5 -> 0.15, 1 -> 0.2, 5 -> 0.6, 10, 20, 50 -> 1.0.
+        table = {0.1: 0.11, 0.5: 0.15, 1.0: 0.2, 5.0: 0.6, 10.0: 1.0, 20.0: 1.0, 50.0: 1.0}
+        for retained, sd in table.items():
+            assert NAPIER1996_SIZING.sd(retained) == pytest.approx(sd, abs=5e-3)
+
+
 def _mutate(path: list[Any], value: Any) -> dict[str, Any]:
     data = copy.deepcopy(_base())
     target: Any = data

@@ -20,6 +20,12 @@ Exporting results to pandas (`to_dataframe()`, `to_series()`) needs pandas, whic
 pip install "metalurgia[pandas]"
 ```
 
+Reading the Excel survey template of the mass balance (`metalurgia.balance.read_survey_xlsx`) needs openpyxl, also optional:
+
+```bash
+pip install "metalurgia[excel]"
+```
+
 For development (editable install):
 
 ```bash
@@ -160,10 +166,11 @@ Detailed documentation is available in the [`docs/en/`](docs/en/) directory.
 
 ## Examples
 
-Three Jupyter notebooks in [`examples/`](examples/):
+Four Jupyter notebooks in [`examples/`](examples/):
 
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — the v2 API on a hydrocyclone survey from published data: streams (percent solids, P80, fits, mixing, splitting, water, assays), the measured partition and the Whiten and Plitt fits compared with the books, the classifier units with their validity report, the Plitt cyclone (N0, not validated) and JSON serialization. It runs as part of the `docs` test layer.
 
+- [`mass_balance.ipynb`](examples/mass_balance.ipynb) — the mass balance of a cyclone survey from the template in [`examples/surveys/`](examples/surveys/) (synthetic data): survey analysis, weighted least-squares reconciliation and its diagnostics (chi-square, suspect measurements), balanced streams and circulating load with their standard deviations, a Plitt fit of the balanced cyclone and the comparison of the model with the balance. It runs as part of the `docs` test layer.
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.
 - [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduces the published case studies the library is validated against: the GMG Bond-efficiency worked examples and laboratory test reports, the electrum flotation kinetics paper (PPMP 57(6), 2021), the tanks-in-series bank recovery comparison, and the classic Gaudin-Schuhmann P80 example.
 

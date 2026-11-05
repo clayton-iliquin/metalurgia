@@ -185,6 +185,46 @@ Partition convention: the fraction of each feed size class that reports to the
 
 ---
 
+## balance (v2)
+
+`metalurgia.balance` balances plant surveys (milestone H4a; decision records
+[015](../decisions/015-balance-reconciliacion.md), [016](../decisions/016-ayudas-desde-corrientes.md)
+and [017](../decisions/017-plantilla-excel.md)). Everything is keyword-only and
+round-trips through JSON.
+
+| Name | Description | Model card |
+|---|---|---|
+| `Survey`, `SurveyStream`, `SurveyNode`, `Conservation`, `Measurement`, `ErrorModel`, `SurveyErrorModel`, `Basis` | The survey: streams with measurements (`value` with `sd`, `rel_sd` or `fixed`), balance nodes and what they conserve, error models (`NAPIER1996_SIZING` is the only preset). `Survey.from_dict` (JSON `schema_version` 1), `Survey.from_streams` (noise-free survey of simulated streams) | [`balance.error_model.napier1996_sizing`](../models/balance.error_model.napier1996_sizing.md) (N1) |
+| `read_survey_csv(directory)`, `read_survey_xlsx(path)` | The template (one table per CSV file or sheet; `.xlsx` needs `metalurgia[excel]`); errors name the file, row and column or the sheet and cell | |
+| `reconcile(survey, *, alpha=0.05, max_iterations=50, bounds=True)` | Weighted least-squares reconciliation: `ReconciliationResult` with `measurements` (adjustments and tests), `estimates`, `streams`, `nodes` (splits, recoveries, size partitions, each with sd), `global_test`, `unobservable`, `validity`, `covariance`; `balanced_stream(id)`, `balanced_streams()`, `values`, `sd_of(gradient)` | [`balance.reconcile.wls`](../models/balance.reconcile.wls.md) |
+| `analyze_survey(survey)` | Degrees of freedom, redundant measurements and observable quantities, before reconciling | |
+| `circulating_load(result, *, recycle, product)` | `S_recycle / S_product` with its sd | |
+| `two_product_split(*, feed, concentrate, tail, sd_feed=0, ...)`, `two_product_recovery(...)` | Two-product balance with first-order sd (`TwoProductEstimate`) | [`balance.two_product`](../models/balance.two_product.md) (N1) |
+| `node_partition(result, *, node, product)`, `fit_node_partition(result, *, node, underflow, model="plitt")`, `compare_unit(result, *, node, unit, products, alpha=0.05)` | The partition of a balanced node (`SplitSummary` with `partition_sd`), a Plitt or Whiten fit whose `to_params()` uses the reconciled water recovery, and a class-by-class comparison of a unit with the balance (`UnitComparison`) | [`balance.compare`](../models/balance.compare.md) (N0) |
+
+Validity issue kinds of the balance: `inconsistent` (global chi-square test fails),
+`gross_error` (suspect measurement), `unobservable` (undetermined quantities, reported as
+`null`), `clipped` (an estimate held at a bound) and `model_mismatch` (`compare_unit`).
+No warning is emitted.
+
+```pycon
+>>> from metalurgia.balance import Survey, reconcile
+>>> survey = Survey.from_dict({"schema_version": 1, "name": "meters",
+...     "solids_density_tm3": 2.7,
+...     "streams": [{"id": "f1", "solids_tph": {"value": 10, "sd": 1}},
+...                 {"id": "f2", "solids_tph": {"value": 20, "sd": 1}},
+...                 {"id": "q", "solids_tph": {"value": 33, "sd": 1}}],
+...     "nodes": [{"id": "join", "inputs": ["f1", "f2"], "outputs": ["q"]}]})
+>>> result = reconcile(survey)
+>>> [round(result.values[k], 2) for k in ("f1.solids_tph", "f2.solids_tph", "q.solids_tph")]
+[11.0, 21.0, 32.0]
+>>> round(result.measurement("q.solids_tph").reconciled_sd ** 2, 4)
+0.6667
+
+```
+
+---
+
 ## conversions (units)
 
 Explicit unit conversions (keyword-only), with factors built from the exact unit
