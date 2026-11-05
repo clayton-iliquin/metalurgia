@@ -17,6 +17,9 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- H4a: example notebook `examples/mass_balance.ipynb` (template, analysis,
+  reconciliation diagnostics, balanced streams, circulating load, Plitt fit and model
+  comparison on the synthetic cyclone survey), executed by `tests/test_examples.py`.
 - H4a: `node_partition`, `fit_node_partition` and `compare_unit` (`balance.compare`,
   N0): the partition of a balanced classifier node with its sd, a Plitt or Whiten fit
   whose `to_params()` uses the reconciled water recovery, and a class-by-class

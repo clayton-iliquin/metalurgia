@@ -1,6 +1,7 @@
-"""The v2 example notebook runs top to bottom (``docs`` layer).
+"""The v2 example notebooks run top to bottom (``docs`` layer).
 
-``examples/streams_and_classification.ipynb`` is executed cell by cell in one namespace,
+``examples/streams_and_classification.ipynb`` and ``examples/mass_balance.ipynb`` are
+executed cell by cell in one namespace,
 as a kernel would, with a non-interactive matplotlib backend. Its comparisons with the
 books are printed, not asserted: the reference tests of each model assert them. The
 v0.1 notebooks are not executed here.
@@ -15,7 +16,7 @@ from typing import Any
 import pytest
 
 EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples"
-V2_NOTEBOOKS = ["streams_and_classification.ipynb"]
+V2_NOTEBOOKS = ["streams_and_classification.ipynb", "mass_balance.ipynb"]
 
 
 def _code_cells(path: Path) -> list[dict[str, Any]]:
