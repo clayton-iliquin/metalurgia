@@ -198,6 +198,63 @@ class TestValidity:
         with pytest.raises(ValueError, match=message):
             read_survey_csv(folder)
 
+    @pytest.mark.parametrize(
+        ("sd_text", "message"),
+        [
+            # A typo in the size: the sd would be silently ignored.
+            (
+                "retained_pct,105,%,0.3,0.3,0.3",
+                r"file sd.csv, row 4, column 'cf': the sd row retained_pct 105.0 has no "
+                r"matching row \(quantity and size_um\) in file measured.csv",
+            ),
+            # A typo in the quantity.
+            ("retained,104,%,0.3,0.3,0.3", "the sd row retained 104.0 has no matching row"),
+            ("solid_pct,,%,1,1,1", "the sd row solid_pct has no matching row"),
+            # An sd next to a blank measurement.
+            (
+                "solids_tph,,t/h,8.0,7.0,",
+                r"file sd.csv, row 3, column 'cu': an sd is given for 'cu' but its solids_tph "
+                "is blank",
+            ),
+        ],
+    )
+    def test_every_sd_cell_matches_a_measurement(
+        self, tmp_path: Path, sd_text: str, message: str
+    ) -> None:
+        folder = copy_csv(tmp_path)
+        path = folder / "sd.csv"
+        lines = path.read_text(encoding="utf-8").splitlines()
+        if sd_text.startswith("solids_tph"):
+            lines = [line for line in lines if not line.startswith("solids_tph")]
+        path.write_text("\n".join([*lines, sd_text]) + "\n", encoding="utf-8")
+        with pytest.raises(ValueError, match=message):
+            read_survey_csv(folder)
+        # A matching sd row is used.
+        folder = copy_csv(tmp_path / "ok")
+        path = folder / "sd.csv"
+        path.write_text(
+            path.read_text(encoding="utf-8") + "retained_pct,104,%,0.3,0.3,0.3\n", encoding="utf-8"
+        )
+        values = {m.key: m for m in read_survey_csv(folder).measured_values()}
+        assert values["cf.retained_pct[7]"].sd == 0.3
+        assert values["cf.retained_pct[7]"].sd_source == "given"
+
+    def test_non_utf8_csv_is_refused_with_a_hint(self, tmp_path: Path) -> None:
+        folder = copy_csv(tmp_path)
+        path = folder / "streams.csv"
+        text = path.read_text(encoding="utf-8").replace("cyclone feed", "alimentación")
+        path.write_bytes(text.encode("cp1252"))
+        with pytest.raises(
+            ValueError, match="file streams.csv is not UTF-8 text: save it as 'CSV UTF-8'"
+        ):
+            read_survey_csv(folder)
+
+    def test_spanish_booleans(self, tmp_path: Path) -> None:
+        folder = copy_csv(tmp_path)
+        edit(folder, "nodes", "TRUE,TRUE,TRUE", "VERDADERO,falso,VERDADERO")
+        conserve = read_survey_csv(folder).nodes[0].conserve
+        assert conserve.solids and not conserve.water and conserve.sizes
+
     def test_csv_files_and_format(self, tmp_path: Path) -> None:
         with pytest.raises(ValueError, match="is not a folder"):
             read_survey_csv(tmp_path / "missing")
@@ -226,6 +283,7 @@ class TestValidity:
     def test_survey_level_errors_name_a_table(self, tmp_path: Path) -> None:
         folder = copy_csv(tmp_path)
         edit(folder, "measured", "solids_tph,,t/h,390.2,,", "solids_tph,,t/h,,,")
+        edit(folder, "sd", "solids_tph,,t/h,8.0,,", "solids_tph,,t/h,,,")
         with pytest.raises(ValueError, match=r"file survey.csv: basis is required"):
             read_survey_csv(folder)
         edit(
@@ -250,10 +308,25 @@ class TestValidity:
         path = edit_xlsx(tmp_path, "measured", "D3", "62,1")
         with pytest.raises(ValueError, match=r"sheet 'measured', cell D3: '62,1' is not a number"):
             read_survey_xlsx(path)
-        path = edit_xlsx(tmp_path, "nodes", "F2", "no")
-        assert read_survey_xlsx(path).nodes[0].conserve.sizes is False
         import openpyxl
 
+        workbook = openpyxl.load_workbook(XLSX)
+        workbook["measured"]["D3"] = 0.621
+        workbook["measured"]["D3"].number_format = "0.0%"
+        workbook.save(tmp_path / "percent.xlsx")
+        with pytest.raises(
+            ValueError,
+            match=r"sheet 'measured', cell D3: the cell is formatted as a percentage, so Excel "
+            r"stores 62.1 % as 0.621; type the number in a cell with Number format",
+        ):
+            read_survey_xlsx(tmp_path / "percent.xlsx")
+        path = edit_xlsx(tmp_path, "measured", "D2", "=390+0.2")  # saved without a value
+        with pytest.raises(
+            ValueError, match=r"sheet 'measured', cell D2: the formula =390\+0.2 has no saved value"
+        ):
+            read_survey_xlsx(path)
+        path = edit_xlsx(tmp_path, "nodes", "F2", "no")
+        assert read_survey_xlsx(path).nodes[0].conserve.sizes is False
         workbook = openpyxl.load_workbook(XLSX)
         del workbook["nodes"]
         workbook.save(tmp_path / "no_nodes.xlsx")

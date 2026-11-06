@@ -31,6 +31,12 @@ agrega una dependencia (`openpyxl`).
   error de validación se reubica en la celda de origen: **archivo, fila y columna** en
   CSV, **hoja y celda** en Excel (por ejemplo
   `sheet 'measured', cell D3: streams[0].solids_pct must be in [0, 100], got 120`).
+- Nada de lo que el usuario escribe cambia en silencio (revisión de H4a): toda celda de
+  `sd` debe corresponder a una fila de `measured` (magnitud y tamaño) y a una medición no
+  vacía; una celda de Excel con formato de porcentaje (62,1 % se guarda como 0,621) o una
+  fórmula sin valor guardado se rechazan nombrando la celda; un CSV que no es UTF-8 se
+  rechaza con la indicación "guardar como CSV UTF-8" (sin probar otra codificación).
+  TRUE/FALSE también se aceptan como VERDADERO/FALSO (Excel en español).
 - Se entrega un ejemplo lleno con números sintéticos en
   `examples/surveys/cyclone_survey/` (CSV), `examples/surveys/cyclone_survey.xlsx` y su
   gemelo `examples/surveys/cyclone_survey.json`. Una prueba verifica que los tres dan el

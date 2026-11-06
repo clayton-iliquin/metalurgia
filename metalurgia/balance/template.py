@@ -23,6 +23,8 @@ Table           Layout
                 blank cell is not measured.
 ``sd``          Optional, same shape as ``measured``: an absolute standard deviation,
                 or ``fixed`` for an exact value. A blank cell takes the error model.
+                Every filled cell must sit on a row (quantity and size) and a stream
+                that are measured, or the reader refuses it.
 ``error_model`` Optional: ``quantity, abs, rel, cap, preset`` with rows
                 ``solids_tph``, ``water_m3h``, ``solids_pct``, ``retained_pct`` (e.g.
                 ``preset = napier1996_sizing``) and ``assay:<element>``.
@@ -31,7 +33,10 @@ Table           Layout
 Errors name the place to fix: the CSV file, row and column, or the sheet and cell.
 CSV files use ``,`` between columns and ``.`` for decimals (a Spanish-locale export
 with ``;`` and decimal commas is refused with that hint; the Excel template avoids the
-problem). Reading ``.xlsx`` needs the optional extra ``metalurgia[excel]`` (openpyxl).
+problem). A CSV file that is not UTF-8 is refused (save it as "CSV UTF-8"). Reading
+``.xlsx`` needs the optional extra ``metalurgia[excel]`` (openpyxl); cells formatted as a
+percentage and formulas without a saved value are refused, naming the cell, because they
+would change the numbers silently. TRUE/FALSE may also be written VERDADERO/FALSO.
 """
 
 from __future__ import annotations
@@ -99,7 +104,9 @@ def _number(cell: _Cell) -> float:
             number = float(text)
         except ValueError:
             hint = ""
-            if "," in text:
+            if "," in text and cell.where.startswith("sheet"):
+                hint = " (type it as a number in a Number-format cell of the sheet)"
+            elif "," in text:
                 hint = " (use '.' for decimals and ',' between CSV columns)"
             raise ValueError(f"{cell.where}: {text!r} is not a number{hint}") from None
     if not math.isfinite(number):
@@ -113,9 +120,9 @@ def _bool(cell: _Cell) -> bool:
     if isinstance(cell.value, bool):
         return cell.value
     text = cell.text().lower()
-    if text in ("true", "1", "yes", "si", "sí"):
+    if text in ("true", "1", "yes", "si", "sí", "verdadero"):
         return True
-    if text in ("false", "0", "no"):
+    if text in ("false", "0", "no", "falso"):
         return False
     raise ValueError(f"{cell.where}: expected TRUE or FALSE, got {cell.value!r}")
 
@@ -162,7 +169,13 @@ def read_survey_csv(directory: str | Path) -> Survey:
 
 
 def _read_csv(path: Path, name: str) -> _Table:
-    text = path.read_text(encoding="utf-8-sig")
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError:
+        raise ValueError(
+            f"file {name}.csv is not UTF-8 text: save it as 'CSV UTF-8' (guardar como CSV "
+            "UTF-8 en Excel)"
+        ) from None
     lines = [line for line in text.splitlines() if line.strip()]
     if not lines:
         raise ValueError(f"file {name}.csv is empty")
@@ -192,7 +205,9 @@ def read_survey_xlsx(path: str | Path) -> Survey:
     """Read a survey from an Excel workbook with one sheet per template table.
 
     Needs the optional extra ``metalurgia[excel]`` (openpyxl). Cached values are read;
-    formulas in the template are allowed if the workbook was saved by Excel.
+    formulas in the template are allowed if the workbook was saved by Excel (a formula
+    without a saved value is refused). Cells formatted as a percentage are refused: Excel
+    stores 62.1 % as 0.621, so the number would change silently.
 
     Raises:
         ImportError: If openpyxl is not installed (the message names the extra).
@@ -206,6 +221,7 @@ def read_survey_xlsx(path: str | Path) -> Survey:
     from openpyxl.utils import get_column_letter
 
     workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
+    formulas = openpyxl.load_workbook(file, read_only=True, data_only=False)
     try:
         tables = {}
         names = {ws.title.strip().lower(): ws for ws in workbook.worksheets}
@@ -215,7 +231,7 @@ def read_survey_xlsx(path: str | Path) -> Survey:
                 if name in _REQUIRED:
                     raise ValueError(f"path: the workbook has no sheet {name!r}")
                 continue
-            all_rows = [list(row) for row in ws.iter_rows(values_only=True)]
+            all_rows = _sheet_values(ws, formulas[ws.title], get_column_letter)
             numbers = [i for i, row in enumerate(all_rows) if any(v not in (None, "") for v in row)]
             if not numbers:
                 raise ValueError(f"sheet {name!r} is empty")
@@ -229,7 +245,38 @@ def read_survey_xlsx(path: str | Path) -> Survey:
             tables[name] = _Table(name=name, where=f"sheet {ws.title!r}", header=header, rows=body)
     finally:
         workbook.close()
+        formulas.close()
     return _build(tables)
+
+
+def _sheet_values(ws: Any, formula_ws: Any, letter: Any) -> list[list[Any]]:
+    """Cell values of a sheet, refusing %-formatted numbers and formulas without a value."""
+    rows: list[list[Any]] = []
+    formula_rows = formula_ws.iter_rows()
+    for r, row in enumerate(ws.iter_rows(), start=1):
+        formula_row = next(formula_rows, ())
+        values = []
+        for c, cell in enumerate(row, start=1):
+            value = cell.value
+            where = f"sheet {ws.title!r}, cell {letter(c)}{r}"
+            number_format = str(getattr(cell, "number_format", "") or "")
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                if "%" in number_format:
+                    raise ValueError(
+                        f"{where}: the cell is formatted as a percentage, so Excel stores "
+                        f"{100 * value:g} % as {value:g}; type the number in a cell with "
+                        "Number format"
+                    )
+            if value is None and c - 1 < len(formula_row):
+                raw = formula_row[c - 1].value
+                if isinstance(raw, str) and raw.startswith("="):
+                    raise ValueError(
+                        f"{where}: the formula {raw} has no saved value; open and save the "
+                        "workbook in Excel, or type the value"
+                    )
+            values.append(value)
+        rows.append(values)
+    return rows
 
 
 # ----------------------------------------------------------------- survey construction
@@ -357,6 +404,7 @@ def _build(tables: Mapping[str, _Table]) -> Survey:
         data["sizes_um"] = sizes
     stream_cols = _stream_columns(measured, position)
     sd_lookup = _sd_lookup(sd_table, position, measured) if sd_table else {}
+    _check_sd(sd_lookup, rows, stream_cols, measured)
     psd_key = "retained_pct" if psd_basis == "retained" else "passing_pct"
     for sid, col in stream_cols.items():
         i = position[sid]
@@ -510,6 +558,30 @@ def _sd_lookup(
             if not cell.blank:
                 out[((q.text(), label), sid)] = cell
     return out
+
+
+def _check_sd(
+    lookup: Mapping[tuple[tuple[str, str], str], _Cell],
+    rows: list[tuple[tuple[str, str], list[_Cell]]],
+    stream_cols: Mapping[str, int],
+    measured: _Table,
+) -> None:
+    """Every sd cell must belong to a measured row and to a measured (non-blank) value."""
+    by_key = dict(rows)
+    for (key, sid), cell in lookup.items():
+        if key not in by_key:
+            size = f" {key[1]}" if key[1] else ""
+            raise ValueError(
+                f"{cell.where}: the sd row {key[0]}{size} has no matching row (quantity and "
+                f"size_um) in {measured.where}"
+            )
+        col = stream_cols.get(sid)
+        value = _get(by_key[key], col, measured.where) if col is not None else None
+        if value is None or value.blank:
+            raise ValueError(
+                f"{cell.where}: an sd is given for {sid!r} but its {key[0]} is blank in the "
+                "measured table; remove the sd or enter the measurement"
+            )
 
 
 def _measurement(cell: _Cell, sd: _Cell | None) -> Any:
