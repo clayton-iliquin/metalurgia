@@ -49,7 +49,7 @@ from pathlib import Path
 from typing import Any
 
 from metalurgia._optional import import_openpyxl
-from metalurgia.balance.survey import SCHEMA_VERSION, Survey
+from metalurgia.balance.survey import SCHEMA_VERSION, Survey, _path_id
 
 __all__ = ["TEMPLATE_TABLES", "read_survey_csv", "read_survey_xlsx"]
 
@@ -344,6 +344,10 @@ def _build(tables: Mapping[str, _Table]) -> Survey:
         sid_cell = _get(row, cols["id"], t.where)
         if sid_cell.blank:
             continue
+        try:
+            _path_id(sid_cell.text(), "id")
+        except ValueError as error:
+            raise ValueError(f"{sid_cell.where}: stream {error}") from None
         stream: dict[str, Any] = {"id": sid_cell.text()}
         i = len(streams)
         places[f"streams[{i}]"] = sid_cell.where

@@ -167,6 +167,12 @@ class TestValidity:
             ),
             ("streams", "id,name", "ident,name", "missing column 'id'"),
             (
+                "streams",
+                "co,cyclone overflow",
+                "c.o,cyclone overflow",
+                r"file streams.csv, row 4, column 'id': stream id must be 1-64",
+            ),
+            (
                 "nodes",
                 "cyclone,cf,cu;co,TRUE",
                 "cyclone,cf,cu;co,maybe",
