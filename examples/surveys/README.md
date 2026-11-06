@@ -4,7 +4,9 @@
 feed, underflow and overflow with solids flow (feed only), % solids, % retained on 11
 sieves plus the pan, and a Cu assay. The same survey is given as CSV files
 (`cyclone_survey/`) and as JSON (`cyclone_survey.json`). One feed size class carries a
-deliberate gross error, so the diagnostics have something to show.
+deliberate gross error, so the diagnostics have something to show. Its % retained do not
+sum exactly to 100, on purpose (as with real sieve data): the closure of each size
+distribution is part of the reconciliation.
 
 To balance your own survey, copy the workbook, keep the sheet names and the first three
 columns of `measured` and `sd`, and replace the stream columns, sieves and values.

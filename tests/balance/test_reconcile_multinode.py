@@ -226,7 +226,10 @@ class TestCrowe1983:
 
 # NARASIMHAN2000 Ex. 4-5, Table 4-7 (pp. 102-113): the Smith and Ichiyen (1973) copper-
 # zinc flotation circuit of CROWE1986 Figure 2 (p. 621). Nodes: unit cells (1 -> 2, 5),
-# Cu flotation (2 -> 3, 8), Zn flotation (3 -> 4, 7), junction (5, 8 -> 6).
+# Cu flotation (2 -> 3, 8), Zn flotation (3 -> 4, 7), junction (5, 8 -> 6). The measured
+# assays below are those of CROWE1986 Table 2 (p. 621; NARASIMHAN2000 Table 4-6 prints
+# reconciled values in its "measured" Cu row, an erratum), with the sd of 6.56 % stated
+# there.
 SMITH_ICHIYEN_NODES = [
     {"id": "cells", "inputs": ["s1"], "outputs": ["s2", "s5"]},
     {"id": "cu_flot", "inputs": ["s2"], "outputs": ["s3", "s8"]},

@@ -163,10 +163,16 @@ No se agrega severidad: el cálculo siempre termina y lo imposible levanta excep
 
 | Pieza | Meta | Base |
 |---|---|---|
-| `balance.reconcile.wls` | N2 | Referencias de un nodo en WILLS2016 y NAPIER2014; oráculos `CycloBal_Single` ×3 y `BallBal_Reverse` |
+| `balance.reconcile.wls` | N2 | Referencias de un nodo en WILLS2016 y NAPIER2014 y de varios nodos en NARASIMHAN2000 y CROWE1983; oráculos `CycloBal_Single` ×3 y `BallBal_Reverse` (alcance abajo) |
 | `balance.two_product` | N2 | WILLS2016 Ej. 3.8, 3.9, 3.19, Tabla 3.2; NAPIER2014 Ej. 3.10, 3.13; CL por clase de `CycloBal_Single` |
 | `balance.error_model.napier1996_sizing` | N1 | NAPIER1996 Tabla 5.6 (registro 009) |
 | `balance.compare` | N0 | Invariantes; usa funciones de H2 en N1/N2 |
+
+Alcance de los oráculos (revisión de H4a): `CycloBal_Single` valida el ajuste lineal con
+el reparto de la planilla como entrada (no la estimación del reparto); `BallBal_Reverse`
+valida que datos consistentes no se ajustan; la estimación bilineal de repartos y flujos
+no medidos descansa en las fuentes F1/F2 (NARASIMHAN2000 Tabla 4-7, CROWE1983 Ej. 2) y en
+las invariantes, sin comparación con software F3. Con esa base se mantiene N2.
 
 ### 7b. Datos que no se pueden balancear (revisión de H4a)
 

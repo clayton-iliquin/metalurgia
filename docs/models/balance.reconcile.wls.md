@@ -71,8 +71,10 @@ the same.
 Statistics at the solution (final linearization):
 
 - global test `γ = (H w − d)ᵀ (H Hᵀ)⁻¹ (H w − d)` against `χ²(ν)` at `1 − α`
-  (NARASIMHAN2000 Eqs 7-2 to 7-4, p. 178; CROWE1983 Eqs 28–29); at convergence `γ`
-  equals the objective;
+  (NARASIMHAN2000 Eqs 7-2 to 7-4, p. 178; CROWE1983 Eqs 28–29). At convergence `γ`
+  equals the objective when no measured value is held at a bound; a measured value held
+  at a bound keeps its term in the objective but leaves the projection, so then
+  `objective > γ`;
 - measurement test `z_i = |y_i − x̂_i| / sd(y_i − x̂_i)` (NARASIMHAN2000 Eqs 7-11 to
   7-14, p. 183; CROWE1983 Eqs 34–37) against `Φ⁻¹(1 − β/2)` with the Šidák correction
   `β = 1 − (1 − α)^(1/m_r)` (NARASIMHAN2000 Eq. 7-7, p. 181), `m_r` being the number of
@@ -100,7 +102,10 @@ Notes:
   diagonal covariance used here (CROWE1983 p. 883); with correlated errors it would not.
 - Bounds: the projection cannot enforce them on unmeasured variables (NARASIMHAN2000
   p. 132). The library uses an active set after convergence (`bounds=True`, default); a
-  variable held at a bound is reported as `"clipped"`. `bounds=False` returns the
+  variable held at a bound is reported as `"clipped"`. It is a heuristic: the worst
+  violation is fixed at its bound and the balance solved again, and a bound once active
+  is never released, so the result is not guaranteed to be the bounded optimum. In 58
+  random bounded cases it matched a bounded SLSQP solution. `bounds=False` returns the
   unbounded optimum, as the published examples print it.
 
 ## Symbols and units
@@ -140,6 +145,21 @@ is emitted (record 015).
   CROWE1983 Eq. 33); a leak can be modelled as an extra unmeasured outlet (CROWE1983
   Ex. 2, tested). No serial elimination of gross errors and no GLR test.
 - Assays by size class, pulp density and dilution ratio as measurements.
+
+## Scope of the validation
+
+- The Moly-Cop `CycloBal_Single` cases validate the **linear adjustment at a given
+  split**: the workbook's own split is an input, so they check the weighted adjustment
+  of sizes and % solids, not the estimation of the split.
+- `BallBal_Reverse` validates that **consistent data are not adjusted** in a closed
+  circuit with recycle and unmeasured water additions.
+- The **bilinear estimation of splits and unmeasured flows** rests on the F1/F2
+  references (NARASIMHAN2000 Table 4-7, the Smith–Ichiyen circuit; CROWE1983 Ex. 2;
+  WILLS2016 Ex. 3.12; NAPIER2014 Ex. 13.1–13.2) and on the invariants (including an
+  independent SLSQP solution); it has no F3 (software) match.
+
+The card keeps N2 on this basis (ROADMAP 5: at least one F1/F2 worked example and three
+or more software cases, one near an edge).
 
 ## Differences from reference software
 
