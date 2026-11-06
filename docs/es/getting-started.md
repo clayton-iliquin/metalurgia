@@ -162,7 +162,7 @@ se compara con el balance clase por clase:
 ```pycon
 >>> from metalurgia.balance import compare_unit, fit_node_partition
 >>> from metalurgia.units.classification import PlittClassifier
->>> ajuste = fit_node_partition(resultado, node="cyclone", underflow="cu")
+>>> ajuste = fit_node_partition(resultado, node="cyclone", product="cu")
 >>> equipo = PlittClassifier(params=ajuste.to_params())
 >>> comparacion = compare_unit(resultado, node="cyclone", unit=equipo,
 ...                            products={"underflow": "cu", "overflow": "co"})

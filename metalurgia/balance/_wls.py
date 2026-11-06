@@ -39,6 +39,8 @@ RESIDUAL_TOLERANCE = 1e-10
 #: Weakly determined variables: objective change and step accepted together.
 OBJECTIVE_TOLERANCE = 1e-12
 WEAK_STEP_TOLERANCE = 1e-6
+#: Misclosure of the reduced constraints that no measurement can absorb.
+INCONSISTENCY_TOLERANCE = 1e-8
 MAX_ITERATIONS = 50
 
 
@@ -58,6 +60,7 @@ class Linearization:
     d_nu: FloatArray  # ν reduced right-hand side
     c_hat: FloatArray
     dependent: list[str] = field(default_factory=list)
+    inconsistent: list[int] = field(default_factory=list)  # rows of a contradiction
 
     @property
     def dof(self) -> int:
@@ -223,6 +226,17 @@ class Solver:
         dependent = []
         if g.shape[0] > nu:
             dependent = [f"{g.shape[0] - nu} reduced constraints are dependent or empty"]
+        # A combination of constraints that no measurement enters but that does not close
+        # (fixed values or the basis linked through unmeasured streams): a contradiction.
+        d_perp = d - ug[:, :nu] @ (ug[:, :nu].T @ d) if d.size else d
+        inconsistent: list[int] = []
+        if d_perp.size and np.linalg.norm(d_perp) > INCONSISTENCY_TOLERANCE * max(
+            1.0, float(np.linalg.norm(c_hat))
+        ):
+            rows = q2 @ d_perp
+            inconsistent = [
+                int(r) for r in np.flatnonzero(np.abs(rows) > 1e-6 * np.abs(rows).max())
+            ]
         lin = Linearization(
             mi=mi,
             ui=ui,
@@ -236,6 +250,7 @@ class Solver:
             d_nu=ug[:, :nu].T @ d,
             c_hat=c_hat,
             dependent=dependent,
+            inconsistent=inconsistent,
         )
         return lin, f / scale
 
@@ -266,6 +281,8 @@ class Solver:
     ) -> tuple[FloatArray, Linearization, int, float]:
         for iteration in range(1, self.max_iterations + 1):
             lin, scaled_f = self.linearize(z, fixed)
+            if iteration == 1 and lin.inconsistent:
+                self._raise_inconsistent(lin.inconsistent, fixed)
             new = self.project(lin, z)
             step = new - z
             typ = self._typical(new)
@@ -284,6 +301,8 @@ class Solver:
             if small and residual <= RESIDUAL_TOLERANCE:
                 lin, _ = self.linearize(z, fixed)
                 return z, lin, iteration, residual
+        if lin.inconsistent:
+            self._raise_inconsistent(lin.inconsistent, fixed)
         raise ConvergenceError(
             iterations=self.max_iterations,
             residual=residual,
@@ -293,8 +312,53 @@ class Solver:
             ),
         )
 
+    def _fixed_names(self, rows: list[int], fixed: dict[int, float]) -> str:
+        indices: set[int] = set()
+        for r in rows:
+            con = self.net.constraints[r]
+            indices.update(i for _, i, j in con.bilinear for i in (i, j))
+            indices.update(i for _, i in con.linear)
+        names = [
+            f"{self.net.variables[i].key} = {fixed[i]:g}"
+            + (" (held at a bound)" if i not in self.net.fixed_value else "")
+            for i in sorted(indices)
+            if i in fixed
+        ]
+        return ", ".join(names) if names else "none"
+
+    def _raise_inconsistent(self, rows: list[int], fixed: dict[int, float]) -> None:
+        names = [self.net.constraints[r].name for r in rows]
+        raise ValueError(
+            f"survey: the balances {names} cannot close with the fixed values "
+            f"({self._fixed_names(rows, fixed)}); no measured value enters them, so nothing "
+            "can be adjusted. Give one of the fixed values (or the basis) an sd instead"
+        )
+
+    def check_fixed(self, fixed: dict[int, float], *, bounds: bool = False) -> None:
+        """Refuse a constraint whose variables are all fixed and that does not close."""
+        z = np.zeros(self.net.n)
+        for i, value in fixed.items():
+            z[i] = value
+        f, _, mag = self.net.evaluate(z)
+        for r, con in enumerate(self.net.constraints):
+            indices = {i for _, i, j in con.bilinear for i in (i, j)} | {i for _, i in con.linear}
+            if not indices or not indices <= set(fixed):
+                continue
+            if abs(f[r]) > 1e-9 * max(mag[r], 1e-300):
+                hint = (
+                    "a value held at its physical bound makes the balance impossible; "
+                    "reconcile with bounds=False to see the unbounded solution"
+                    if bounds
+                    else "give one of them an sd instead of fixing it"
+                )
+                raise ValueError(
+                    f"survey: the balance {con.name} misses by {f[r]:.4g} with the fixed "
+                    f"values ({self._fixed_names([r], fixed)}); {hint}"
+                )
+
     def solve(self) -> Solution:
         fixed = dict(self.net.fixed_value)
+        self.check_fixed(fixed)
         z = self.initialize(fixed)
         history: list[float] = []
         active: list[tuple[int, float, float]] = []
@@ -317,6 +381,7 @@ class Solver:
             fixed[index] = bound
             z[index] = bound
             active.append(violation)
+            self.check_fixed(fixed, bounds=True)
         raise ConvergenceError(  # pragma: no cover - every pass fixes one more variable
             iterations=total, residual=float("nan"), message="reconcile: active set did not settle"
         )

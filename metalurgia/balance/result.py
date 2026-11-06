@@ -541,8 +541,13 @@ class ReconciliationResult(_JsonEq):
         return math.sqrt(max(var, 0.0))
 
     # ------------------------------------------------------------------ JSON
-    def to_dict(self, *, covariance: bool = True) -> dict[str, Any]:
-        """JSON-ready representation; ``covariance=False`` leaves the matrix out."""
+    def to_dict(self, *, covariance: bool = False) -> dict[str, Any]:
+        """JSON-ready representation; ``covariance=True`` adds the covariance matrix.
+
+        The matrix is left out by default: it grows with the square of the number of
+        variables (about 1.4 MB for 10 streams of 21 classes). Without it, standard
+        deviations of quantities derived after ``from_dict`` are ``None``.
+        """
         out = {
             "method": self.method.to_dict(),
             "survey": self.survey.to_dict(),

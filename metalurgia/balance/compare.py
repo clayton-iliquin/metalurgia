@@ -85,7 +85,8 @@ def node_partition(result: ReconciliationResult, *, node: str, product: str) -> 
     """Size partition of a balanced node to one of its outputs, with its sd per class.
 
     The node inputs are mixed (:func:`~metalurgia.core.mix`) into the feed; ``product``
-    plays the underflow of :func:`~metalurgia.units.classification.split_summary`
+    is the coarse product (the underflow of a cyclone), as the underflow of
+    :func:`~metalurgia.units.classification.split_summary`
     (NAPIER1996 Eq. 12.1). ``partition_sd`` is the first-order sd of each class from the
     reconciliation covariance.
 
@@ -101,17 +102,22 @@ def node_partition(result: ReconciliationResult, *, node: str, product: str) -> 
         )
     underflow = res.balanced_stream(product)
     summary = split_summary(feed=feed, underflow=underflow)
+    partition = np.array(summary.partition_frac, dtype=float)
     balance = res.nodes[node].size_partition_frac
     sd = None
     if balance is not None and product in balance:
-        sd = np.array([np.nan if v.sd is None else v.sd for v in balance[product]], dtype=float)
-        sd[~np.isfinite(summary.partition_frac)] = np.nan
+        values = balance[product]
+        # Classes with (almost) no feed solids have no partition in the balance.
+        undefined = np.array([v.value is None for v in values])
+        partition[undefined] = np.nan
+        sd = np.array([np.nan if v.sd is None else v.sd for v in values], dtype=float)
+        sd[~np.isfinite(partition)] = np.nan
     return SplitSummary(
         size_um=summary.size_um,
-        partition_frac=summary.partition_frac,
+        partition_frac=partition,
         solids_to_underflow_frac=summary.solids_to_underflow_frac,
         water_to_underflow_frac=summary.water_to_underflow_frac,
-        n_empty_classes=summary.n_empty_classes,
+        n_empty_classes=int(np.count_nonzero(~np.isfinite(partition))),
         closure_rel=None,
         partition_sd=sd,
     )
@@ -121,7 +127,7 @@ def fit_node_partition(
     result: ReconciliationResult,
     *,
     node: str,
-    underflow: str,
+    product: str,
     model: str = "plitt",
     bypass_frac: float | None = None,
     method: str = "nonlinear",
@@ -132,12 +138,13 @@ def fit_node_partition(
     The partition is :func:`node_partition` (unweighted fit, as
     :func:`~metalurgia.units.classification.fit_plitt` and ``fit_whiten``; weighted fits
     are for H4b). ``result.to_params()`` gives unit parameters with the reconciled water
-    recovery to ``underflow``.
+    recovery to ``product``.
 
     Args:
         result: The reconciliation.
         node: The classifier node.
-        underflow: The output that receives the coarse product.
+        product: The output that receives the coarse product (the underflow of a
+            cyclone), as in :func:`node_partition`.
         model: ``"plitt"`` or ``"whiten"``.
         bypass_frac: Fixed bypass, or ``None`` to fit it.
         method: ``"nonlinear"`` or ``"linearized"`` (Plitt only).
@@ -146,7 +153,7 @@ def fit_node_partition(
     Raises:
         ValueError: If ``model`` is unknown or the partition cannot be built.
     """
-    summary = node_partition(result, node=node, product=underflow)
+    summary = node_partition(result, node=node, product=product)
     if model == "plitt":
         fit = fit_plitt(
             size_um=summary.size_um,

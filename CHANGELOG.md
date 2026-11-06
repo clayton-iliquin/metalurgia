@@ -144,6 +144,12 @@ Version `0.2.0.dev0`.
 
 ### Changed
 
+- H4a review: `ReconciliationResult.to_dict()` leaves out the covariance matrix unless
+  `covariance=True`; `fit_node_partition(..., product=)` (was `underflow=`), like
+  `node_partition`; fixed measurements appear only in `measurements`; ratios with a
+  negligible denominator (empty size classes) are `null`; fixed values or a basis that
+  contradict a balance raise a `ValueError` naming it; new validity kind
+  `poorly_determined` (sd larger than the value).
 - H2: the `docs` marker of the doctests is applied by a root `conftest.py`, so
   `pytest -m docs docs/models` selects the Markdown examples (it deselected them).
 - H1: `solids_to_density`, `density_to_solids`, `GranulometricCurve`,

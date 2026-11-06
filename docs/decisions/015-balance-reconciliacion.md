@@ -118,12 +118,14 @@ Decisiones del responsable del 2026-10-31:
   `0.1 + x/10`), y solo cuando se nombra. Es una tabla de definición: cuenta para N1
   según el registro 009 (`balance.error_model.napier1996_sizing`).
 - El resultado repite el muestreo completo con el modelo de error usado y la sd de cada
-  medición.
+  medición. `to_dict()` deja fuera la matriz de covarianza (crece con el cuadrado del
+  número de variables); `to_dict(covariance=True)` la agrega.
 
 ### 5. Tipos de problema de validez (amplía 012, sección 5)
 
 `ISSUE_KINDS` pasa a ser `("range", "clipped", "inconsistent", "gross_error",
-"unobservable", "model_mismatch")`:
+"unobservable", "model_mismatch", "poorly_determined")` (el último se agregó en la
+revisión de H4a):
 
 | Tipo | Cuándo | `variable` / `value` / `high` |
 |---|---|---|
@@ -131,6 +133,7 @@ Decisiones del responsable del 2026-10-31:
 | `"gross_error"` | Una medición falla la prueba por medición (sospechosa) | clave de la medición / estadístico / valor crítico |
 | `"unobservable"` | Hay variables no medidas que los datos no determinan | `"unobservable_count"` / cantidad / — |
 | `"model_mismatch"` | Una clase de tamaño de un producto del modelo se aleja del balance más que el valor crítico (`compare_unit`) | clave del producto y clase / estadístico / valor crítico |
+| `"poorly_determined"` | Una estimación (flujo, % sólidos o ley no medidos) o un reparto o recuperación derivados tiene una desviación estándar mayor que su valor (`sd/|valor| > 1`) o no finita: los datos casi no la fijan (p. ej. corrientes de composición casi igual) | clave de la magnitud / `sd/|valor|` / 1 |
 | `"clipped"` (existente) | Una estimación salió de su dominio y se fijó en la cota | clave de la variable / valor sin cota / cota |
 
 No se agrega severidad: el cálculo siempre termina y lo imposible levanta excepción.
@@ -164,6 +167,18 @@ No se agrega severidad: el cálculo siempre termina y lo imposible levanta excep
 | `balance.two_product` | N2 | WILLS2016 Ej. 3.8, 3.9, 3.19, Tabla 3.2; NAPIER2014 Ej. 3.10, 3.13; CL por clase de `CycloBal_Single` |
 | `balance.error_model.napier1996_sizing` | N1 | NAPIER1996 Tabla 5.6 (registro 009) |
 | `balance.compare` | N0 | Invariantes; usa funciones de H2 en N1/N2 |
+
+### 7b. Datos que no se pueden balancear (revisión de H4a)
+
+- Valores fijos (o la base) que contradicen un balance sin ninguna medición que ajustar
+  levantan `ValueError` que nombra el balance y los valores fijos, en vez de un
+  `ConvergenceError` tras 50 iteraciones; si la contradicción la crea una cota activa, el
+  mensaje lo dice y sugiere `bounds=False`.
+- Un cociente (reparto, recuperación, partición por clase) cuyo denominador es menor que
+  1e-9 de su escala (sólidos, finos o clase de la alimentación del nodo) no está definido
+  y se informa como `null`.
+- Las mediciones fijas aparecen solo en `measurements`; `estimates` tiene las no medidas
+  y la base.
 
 ### 8. Límites conocidos del MVP (pasan a H4b)
 

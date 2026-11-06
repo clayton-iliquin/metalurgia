@@ -190,11 +190,12 @@ class TestValidityBasics:
 
     def test_result_round_trips_through_json(self) -> None:
         r = reconcile(_ex314(("Cu", "Zn")))
-        text = json.dumps(r.to_dict())
+        text = json.dumps(r.to_dict(covariance=True))
         again = ReconciliationResult.from_dict(json.loads(text))
         assert again == r
-        assert again.to_dict() == r.to_dict()
-        light = ReconciliationResult.from_dict(json.loads(json.dumps(r.to_dict(covariance=False))))
+        assert again.to_dict(covariance=True) == r.to_dict(covariance=True)
+        assert "covariance" not in r.to_dict()  # opt-in
+        light = ReconciliationResult.from_dict(json.loads(json.dumps(r.to_dict())))
         assert light.values == r.values
         assert circulating_load(light, recycle="b1", product="b2").sd is None
         assert circulating_load(r, recycle="b1", product="b2").sd is not None
@@ -626,3 +627,112 @@ class TestValidityIssues:
         with pytest.raises(ValueError, match="method has unknown keys"):
             ReconciliationResult.from_dict(broken)
         assert (ReconciliationResult.from_dict(data) == 1) is False
+
+
+@pytest.mark.validity
+class TestReviewFindings:
+    def test_fixed_values_that_contradict_a_balance_are_named(self) -> None:
+        fixed = {"value": 0, "fixed": True}
+        s = survey(
+            [
+                {"id": "f", "solids_tph": {**fixed, "value": 10}},
+                {"id": "a", "solids_tph": {**fixed, "value": 4}},
+                {"id": "b", "solids_tph": {**fixed, "value": 7}},
+                {"id": "c", "solids_tph": sd(1, 1)},
+            ],
+            [
+                {"id": "n", "inputs": ["f"], "outputs": ["a", "b"]},
+                {"id": "m", "inputs": ["a"], "outputs": ["c"]},
+            ],
+        )
+        with pytest.raises(
+            ValueError,
+            match=r"survey: the balance solids@n misses by -1 with the fixed values "
+            r"\(f.solids_tph = 10, a.solids_tph = 4, b.solids_tph = 7\); give one of them an sd",
+        ):
+            reconcile(s)
+
+    def test_fixed_values_linked_through_unmeasured_streams_are_named(self) -> None:
+        # f (fixed 10) -> a (unmeasured) -> c (fixed 12): no measurement can absorb it.
+        s = survey(
+            [
+                {"id": "f", "solids_tph": {"value": 10, "fixed": True}},
+                {"id": "a"},
+                {"id": "c", "solids_tph": {"value": 12, "fixed": True}},
+                {"id": "x", "solids_tph": sd(5, 1)},
+                {"id": "y", "solids_tph": sd(5, 1)},
+            ],
+            [
+                {"id": "n", "inputs": ["f"], "outputs": ["a"]},
+                {"id": "m", "inputs": ["a"], "outputs": ["c"]},
+                {"id": "k", "inputs": ["x"], "outputs": ["y"]},
+            ],
+        )
+        with pytest.raises(
+            ValueError,
+            match=r"the balances \['solids@n', 'solids@m'\] cannot close with the fixed values "
+            r"\(f.solids_tph = 10, c.solids_tph = 12\)",
+        ):
+            reconcile(s)
+
+    def test_a_bound_that_makes_the_balance_impossible_is_named(self) -> None:
+        s = survey(
+            [
+                {"id": "f", "solids_pct": sd(50)},
+                {"id": "a", "solids_tph": {"value": 12, "fixed": True}},
+                {"id": "b", "solids_pct": sd(40)},
+            ],
+            [{"id": "n", "inputs": ["f"], "outputs": ["a", "b"]}],
+            basis={"stream": "f", "solids_tph": 10},
+        )
+        with pytest.raises(ValueError, match=r"b.solids_tph = 0 \(held at a bound\).*bounds=False"):
+            reconcile(s)
+        assert reconcile(s, bounds=False).values["b.solids_tph"] == pytest.approx(-2.0)
+
+    @pytest.mark.parametrize("eps", [1e-6, 1e-3])
+    def test_poorly_determined_split_is_reported(self, eps: float) -> None:
+        # Products of nearly equal grade: the split is barely determined.
+        s = survey(
+            [
+                {"id": "f", "assays": {"Cu": sd(1.0, 0.05)}},
+                {"id": "c", "assays": {"Cu": sd(1.0 + eps, 0.05)}},
+                {"id": "t", "assays": {"Cu": sd(1.0 - eps, 0.05)}},
+            ],
+            [{"id": "n", "inputs": ["f"], "outputs": ["c", "t"]}],
+            elements={"Cu": "%"},
+            basis={"stream": "f", "solids_tph": 100},
+        )
+        r = reconcile(s)
+        issues = {i.variable: i for i in r.validity.issues if i.kind == "poorly_determined"}
+        split = issues["n.solids_split_frac.c"]
+        assert split.value > 1 and split.high == 1.0 and "poorly determined" in split.message
+        assert "c.solids_tph" in issues
+        json.dumps(r.to_dict(covariance=True), allow_nan=False)  # strict JSON
+        assert reconcile(_cyclone_survey()).validity.ok  # a well-posed survey has none
+        # WILLS2016 Ex. 3.12 with unit variances (an illustration): assays of 0.16-0.66 %
+        # Cu and 0.49 % Zn with sd 1 leave those recoveries poorly determined, and it says
+        # so; the split itself is well determined.
+        flagged = {i.variable for i in reconcile(wills_ex312()).validity.issues}
+        assert flagged == {
+            "flot.recovery_frac.Zn.t",
+            "flot.recovery_frac.Cu.c",
+            "flot.recovery_frac.Cu.t",
+        }
+
+    def test_fixed_measurements_are_not_repeated_as_estimates(self) -> None:
+        s = survey(
+            [
+                {"id": "f", "solids_tph": {"value": 10, "fixed": True}},
+                {"id": "a", "solids_tph": sd(4)},
+                {"id": "b"},
+            ],
+            [{"id": "n", "inputs": ["f"], "outputs": ["a", "b"]}],
+        )
+        r = reconcile(s)
+        assert [m.key for m in r.measurements] == ["f.solids_tph", "a.solids_tph"]
+        assert [e.key for e in r.estimates] == ["b.solids_tph"]
+        assert r.values["f.solids_tph"] == 10
+        basis = reconcile(wills_ex312())
+        assert [(e.key, e.fixed, e.sd) for e in basis.estimates if e.key == "f.solids_tph"] == [
+            ("f.solids_tph", True, 0.0)
+        ]

@@ -63,7 +63,7 @@ None compared (N0).
 ...     reconcile)
 >>> from metalurgia.units.classification import PlittClassifier
 >>> result = reconcile(read_survey_csv("examples/surveys/cyclone_survey"))
->>> fitted = fit_node_partition(result, node="cyclone", underflow="cu")
+>>> fitted = fit_node_partition(result, node="cyclone", product="cu")
 >>> round(fitted.fit.d50c_um), round(fitted.fit.sharpness, 1)
 (108, 2.3)
 >>> unit = PlittClassifier(params=fitted.to_params())

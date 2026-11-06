@@ -86,6 +86,14 @@ Statistics at the solution (final linearization):
 
 Notes:
 
+- Undetermined ratios: a split, recovery or size partition whose denominator is below
+  1e-9 of its scale (feed solids, metal or class total of the node) is `null`.
+- `"poorly_determined"`: an unmeasured flow, % solids or assay, or a derived split or
+  recovery, whose sd exceeds its value (`sd/|value| > 1`, `POORLY_DETERMINED_RATIO`) or
+  is not finite. It is a warning about the data (nearly equal compositions), not an error.
+- Fixed values or a basis that contradict a balance raise `ValueError` naming the balance
+  and the fixed values, before iterating.
+
 - `normalized_adjustment = (y − x̂)/σ` is descriptive. It is not a test statistic; the
   test is `test_statistic` above.
 - A measurement that is not redundant gets a zero adjustment. This holds for the

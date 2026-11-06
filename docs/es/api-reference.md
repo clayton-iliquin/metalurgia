@@ -222,15 +222,16 @@ y [017](../decisions/017-plantilla-excel.md)). Todo es por nombre y va y vuelve 
 |---|---|---|
 | `Survey`, `SurveyStream`, `SurveyNode`, `Conservation`, `Measurement`, `ErrorModel`, `SurveyErrorModel`, `Basis` | El muestreo: corrientes con mediciones (`value` con `sd`, `rel_sd` o `fixed`), nodos de balance y lo que conservan, modelos de error (`NAPIER1996_SIZING` es el unico predefinido). `Survey.from_dict` (JSON `schema_version` 1), `Survey.from_streams` (muestreo sin ruido de corrientes simuladas) | [`balance.error_model.napier1996_sizing`](../models/balance.error_model.napier1996_sizing.md) (N1) |
 | `read_survey_csv(directorio)`, `read_survey_xlsx(ruta)` | La plantilla (una tabla por archivo CSV o por hoja; `.xlsx` necesita `metalurgia[excel]`); los errores indican archivo, fila y columna, u hoja y celda | |
-| `reconcile(survey, *, alpha=0.05, max_iterations=50, bounds=True)` | Reconciliacion por minimos cuadrados ponderados: `ReconciliationResult` con `measurements` (ajustes y pruebas), `estimates`, `streams`, `nodes` (repartos, recuperaciones, particiones por tamano, todos con desviacion estandar), `global_test`, `unobservable`, `validity`, `covariance`; `balanced_stream(id)`, `balanced_streams()`, `values`, `sd_of(gradiente)` | [`balance.reconcile.wls`](../models/balance.reconcile.wls.md) (N2) |
+| `reconcile(survey, *, alpha=0.05, max_iterations=50, bounds=True)` | Reconciliacion por minimos cuadrados ponderados: `ReconciliationResult` con `measurements` (ajustes y pruebas), `estimates`, `streams`, `nodes` (repartos, recuperaciones, particiones por tamano, todos con desviacion estandar), `global_test`, `unobservable`, `validity`, `covariance`; `balanced_stream(id)`, `balanced_streams()`, `values`, `sd_of(gradiente)`, `to_dict(covariance=False)` (la matriz de covarianza solo si se pide) | [`balance.reconcile.wls`](../models/balance.reconcile.wls.md) (N2) |
 | `analyze_survey(survey)` | Grados de libertad, mediciones redundantes y magnitudes observables, antes de reconciliar | |
 | `circulating_load(result, *, recycle, product)` | `S_recirculacion / S_producto` con su desviacion estandar | |
 | `two_product_split(*, feed, concentrate, tail, sd_feed=0, ...)`, `two_product_recovery(...)` | Balance de dos productos con desviacion estandar de primer orden (`TwoProductEstimate`) | [`balance.two_product`](../models/balance.two_product.md) (N2) |
-| `node_partition(result, *, node, product)`, `fit_node_partition(result, *, node, underflow, model="plitt")`, `compare_unit(result, *, node, unit, products, alpha=0.05)` | La particion de un nodo balanceado (`SplitSummary` con `partition_sd`), un ajuste de Plitt o Whiten cuyo `to_params()` usa la recuperacion de agua reconciliada, y la comparacion clase por clase de un equipo con el balance (`UnitComparison`) | [`balance.compare`](../models/balance.compare.md) (N0) |
+| `node_partition(result, *, node, product)`, `fit_node_partition(result, *, node, product, model="plitt")`, `compare_unit(result, *, node, unit, products, alpha=0.05)` | La particion de un nodo balanceado (`SplitSummary` con `partition_sd`), un ajuste de Plitt o Whiten cuyo `to_params()` usa la recuperacion de agua reconciliada, y la comparacion clase por clase de un equipo con el balance (`UnitComparison`) | [`balance.compare`](../models/balance.compare.md) (N0) |
 
 Tipos de problema de validez del balance: `inconsistent` (falla la prueba chi-cuadrado
 global), `gross_error` (medicion sospechosa), `unobservable` (magnitudes no determinadas,
-informadas como `null`), `clipped` (una estimacion fijada en una cota) y
+informadas como `null`), `poorly_determined` (desviacion estandar mayor que el valor),
+`clipped` (una estimacion fijada en una cota) y
 `model_mismatch` (`compare_unit`). No se emiten advertencias.
 
 ```pycon

@@ -53,6 +53,12 @@ __all__ = ["analyze_survey", "circulating_load", "reconcile"]
 
 #: Row norm of the redundancy basis below which a measurement is not redundant.
 REDUNDANCY_TOLERANCE = 1e-8
+#: A ratio (split, recovery, size partition) whose denominator is below this fraction of
+#: its scale (the node's feed solids, metal or class total) is undefined (null).
+RATIO_TOLERANCE = 1e-9
+#: An estimate or a derived split or recovery whose sd exceeds this multiple of its value
+#: (or is not finite) is reported as ``"poorly_determined"``.
+POORLY_DETERMINED_RATIO = 1.0
 _SOURCE = "NARASIMHAN2000"
 
 
@@ -198,6 +204,12 @@ class _Q:
             grad[k] = grad.get(k, 0.0) + v * self.value
         return _Q(self.value * other.value, grad, self.known and other.known)
 
+    def ratio(self, other: _Q, scale: float) -> _Q:
+        """``self / other``, undefined when ``|other|`` is negligible against ``scale``."""
+        if abs(other.value) <= RATIO_TOLERANCE * abs(scale):
+            return _Q(math.nan, {}, False)
+        return self / other
+
     def __truediv__(self, other: _Q) -> _Q:
         if other.value == 0:
             return _Q(math.nan, {}, False)
@@ -241,7 +253,8 @@ class _Derived:
         idx = list(q.grad)
         g = np.array([q.grad[i] for i in idx])
         var = float(g @ self.cov[np.ix_(idx, idx)] @ g) if idx else 0.0
-        return Value(value=q.value, sd=math.sqrt(max(var, 0.0)))
+        sd = math.sqrt(max(var, 0.0))
+        return Value(value=q.value, sd=sd if math.isfinite(sd) else None)
 
 
 def _stream_balances(survey: Survey, net: Network, d: _Derived) -> dict[str, StreamBalance]:
@@ -284,7 +297,10 @@ def _node_balances(survey: Survey, net: Network, d: _Derived) -> dict[str, NodeB
         feed_solids = d.const(0.0)
         for sid in node.inputs:
             feed_solids = feed_solids + d.solids(sid)
-        solids_split = {o: d.value(d.solids(o) / feed_solids) for o in node.outputs if o in slurry}
+        scale = max(abs(feed_solids.value), *(abs(d.solids(o).value) for o in node.outputs))
+        solids_split = {
+            o: d.value(d.solids(o).ratio(feed_solids, scale)) for o in node.outputs if o in slurry
+        }
         water_split = {}
         if net.has_water:
             feed_water = d.const(0.0)
@@ -300,11 +316,18 @@ def _node_balances(survey: Survey, net: Network, d: _Derived) -> dict[str, NodeB
             if any(net.var(sid, "assays", None, element) is None for sid in members):
                 continue
             feed_metal = d.const(0.0)
-            for sid in node.inputs:
-                if sid in slurry:
-                    feed_metal = feed_metal + d.solids(sid) * d.var(sid, "assays", None, element)  # type: ignore[operator]
+            metal_scale = 0.0
+            for sid in members:
+                metal = d.solids(sid) * d.var(sid, "assays", None, element)  # type: ignore[operator]
+                metal_scale = max(metal_scale, abs(metal.value))
+                if sid in node.inputs:
+                    feed_metal = feed_metal + metal
             recovery[element] = {
-                o: d.value(d.solids(o) * d.var(o, "assays", None, element) / feed_metal)  # type: ignore[misc,operator]
+                o: d.value(  # type: ignore[misc]
+                    (d.solids(o) * d.var(o, "assays", None, element)).ratio(  # type: ignore[operator]
+                        feed_metal, metal_scale
+                    )
+                )
                 for o in node.outputs
                 if o in slurry
             }
@@ -320,7 +343,10 @@ def _node_balances(survey: Survey, net: Network, d: _Derived) -> dict[str, NodeB
                     for sid in node.inputs:
                         if sid in slurry:
                             feed_k = feed_k + d.solids(sid) * d.var(sid, "retained_pct", k)  # type: ignore[operator]
-                    part = d.solids(o) * d.var(o, "retained_pct", k) / feed_k  # type: ignore[operator]
+                    # A class with (almost) no feed solids has no partition.
+                    part = (d.solids(o) * d.var(o, "retained_pct", k)).ratio(  # type: ignore[operator]
+                        feed_k, 100.0 * feed_solids.value
+                    )
                     values.append(d.value(part))
                 partition[o] = tuple(values)
         out[node.id] = NodeBalance(
@@ -460,10 +486,13 @@ def _build_result(
             ),
         )
 
+    nodes = _node_balances(survey, net, derived)
+
     # ---- estimates
     estimates = []
+    measured_keys = {mv.key for mv in survey.measured_values()}
     for i, v in enumerate(net.variables):
-        if i in net.measured:
+        if i in net.measured or v.key in measured_keys:  # fixed measurements included
             continue
         observable = i not in unknown
         fixed = i in sol.fixed
@@ -495,6 +524,7 @@ def _build_result(
                 ),
             )
         )
+    issues.extend(_poorly_determined(estimates, nodes))
     active = []
     for i, value, bound in sol.active_bounds:
         v = net.variables[i]
@@ -530,7 +560,7 @@ def _build_result(
         measurements=tuple(measurements),
         estimates=tuple(estimates),
         streams=_stream_balances(survey, net, derived),
-        nodes=_node_balances(survey, net, derived),
+        nodes=nodes,
         unobservable=unobservable,
         solver=SolverInfo(
             iterations=sol.iterations,
@@ -543,6 +573,52 @@ def _build_result(
         validity=ValidityReport(issues=tuple(issues)),
         covariance=covariance,
     )
+
+
+def _poorly_determined(
+    estimates: list[Estimate], nodes: Mapping[str, NodeBalance]
+) -> list[ValidityIssue]:
+    """Issues for estimates, splits and recoveries whose sd exceeds their value."""
+    checked: list[tuple[str, Value]] = [
+        (e.key, Value(value=e.value, sd=e.sd))
+        for e in estimates
+        if e.observable and not e.fixed and ".retained_pct[" not in e.key
+    ]
+    for node_id, node in nodes.items():
+        for o, v in node.solids_split_frac.items():
+            checked.append((f"{node_id}.solids_split_frac.{o}", v))
+        for o, v in node.water_split_frac.items():
+            checked.append((f"{node_id}.water_split_frac.{o}", v))
+        for element, by in node.recovery_frac.items():
+            for o, v in by.items():
+                checked.append((f"{node_id}.recovery_frac.{element}.{o}", v))
+    issues = []
+    for key, v in checked:
+        if v.value is None:
+            continue
+        if v.sd is None:
+            ratio, detail = math.inf, "its standard deviation is not finite"
+        elif v.sd > POORLY_DETERMINED_RATIO * abs(v.value):
+            ratio = v.sd / abs(v.value) if v.value != 0 else math.inf
+            detail = f"its standard deviation ({v.sd:.3g}) exceeds its value ({v.value:.3g})"
+        else:
+            continue
+        issues.append(
+            ValidityIssue(
+                kind="poorly_determined",
+                variable=key,
+                value=ratio if math.isfinite(ratio) else 1e300,
+                low=None,
+                high=POORLY_DETERMINED_RATIO,
+                source=_SOURCE,
+                message=(
+                    f"{key} is poorly determined: {detail}; the data barely fix it (e.g. "
+                    "streams of nearly equal composition); measure it or a quantity that "
+                    "separates the streams"
+                ),
+            )
+        )
+    return issues
 
 
 def circulating_load(result: ReconciliationResult, *, recycle: str, product: str) -> Value:

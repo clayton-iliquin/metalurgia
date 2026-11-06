@@ -58,7 +58,8 @@ MATURITY_LEVELS = ("N0", "N1", "N2", "N3")
 #: ``"inconsistent"``: survey data fail the global chi-square test of a balance;
 #: ``"gross_error"``: one measurement fails the measurement test (suspect);
 #: ``"unobservable"``: unmeasured quantities the data do not determine;
-#: ``"model_mismatch"``: a model does not reproduce a balanced survey within its errors.
+#: ``"model_mismatch"``: a model does not reproduce a balanced survey within its errors;
+#: ``"poorly_determined"``: an estimate whose standard deviation exceeds its value.
 ISSUE_KINDS = (
     "range",
     "clipped",
@@ -66,6 +67,7 @@ ISSUE_KINDS = (
     "gross_error",
     "unobservable",
     "model_mismatch",
+    "poorly_determined",
 )
 
 FloatArray = NDArray[np.float64]

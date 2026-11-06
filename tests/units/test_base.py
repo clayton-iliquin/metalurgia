@@ -354,6 +354,7 @@ class TestValidity:
             "gross_error",
             "unobservable",
             "model_mismatch",
+            "poorly_determined",
         )
         for kind in ISSUE_KINDS[2:]:
             issue = ValidityIssue(
