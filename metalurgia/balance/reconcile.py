@@ -70,7 +70,7 @@ def _alpha(alpha: float) -> float:
 
 
 def reconcile(
-    survey: Survey, *, alpha: float = 0.05, max_iterations: int = 50, bounds: bool = True
+    survey: Survey, *, alpha: float = 0.05, max_iterations: int = 100, bounds: bool = True
 ) -> ReconciliationResult:
     """Reconcile a survey by weighted least squares with the balance constraints.
 
@@ -370,6 +370,7 @@ def _build_result(
     if lin.ui.size:
         factor[lin.ui] = lu
     unknown = {int(i) for i, ok in zip(lin.ui, lin.observable) if not ok}
+    unknown |= {i for i in sol.drifting if i not in net.measured}
     cov = factor @ factor.T
     derived = _Derived(net, z, cov, unknown)
 

@@ -148,8 +148,10 @@ Version `0.2.0.dev0`.
   `covariance=True`; `fit_node_partition(..., product=)` (was `underflow=`), like
   `node_partition`; fixed measurements appear only in `measurements`; ratios with a
   negligible denominator (empty size classes) are `null`; fixed values or a basis that
-  contradict a balance raise a `ValueError` naming it; new validity kind
-  `poorly_determined` (sd larger than the value).
+  contradict a balance raise a `ValueError` naming it (structural contradictions only:
+  all-fixed balances or linear constraints; a bilinear one is named in the
+  `ConvergenceError` message); new validity kind `poorly_determined` (sd larger than the
+  value; `validity.ok` then means "read the issues").
 - H2: the `docs` marker of the doctests is applied by a root `conftest.py`, so
   `pytest -m docs docs/models` selects the Markdown examples (it deselected them).
 - H1: `solids_to_density`, `density_to_solids`, `GranulometricCurve`,
@@ -182,6 +184,11 @@ Version `0.2.0.dev0`.
 
 ### Fixed
 
+- H4a review: `reconcile` converges on surveys with unobservable parts (e.g. two nodes in
+  series whose second outputs are not sampled): unobservable variables are held during
+  the iterations, the convergence test ignores them, unmeasured flows start off zero and
+  negligible Jacobian columns make a variable unobservable. Consistent recycle surveys
+  are no longer refused as contradictory.
 - H4a: `PlittHydrocyclone` no longer fails on a feed whose corrected solids recovery
   rounds one ulp above 1 (found by the hypothesis CI profile).
 - H1: the v0.1 gap in `density_to_solids` (pulp density outside [1, specific gravity]

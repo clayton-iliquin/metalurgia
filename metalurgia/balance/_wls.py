@@ -39,9 +39,15 @@ RESIDUAL_TOLERANCE = 1e-10
 #: Weakly determined variables: objective change and step accepted together.
 OBJECTIVE_TOLERANCE = 1e-12
 WEAK_STEP_TOLERANCE = 1e-6
+#: Smallest initial unmeasured solids flow, as a fraction of the largest flow.
+INITIAL_FLOW_FLOOR = 0.01
 #: Misclosure of the reduced constraints that no measurement can absorb.
 INCONSISTENCY_TOLERANCE = 1e-8
-MAX_ITERATIONS = 50
+MAX_ITERATIONS = 100
+#: Iterations with a settled objective and closed constraints after which the unmeasured
+#: variables that still move are taken as undetermined (they drift along a direction the
+#: data do not fix).
+DRIFT_ITERATIONS = 5
 
 
 @dataclass
@@ -78,6 +84,7 @@ class Solution:
     max_residual: float
     fixed: dict[int, float]
     active_bounds: list[tuple[int, float, float]]  # (index, unbounded value, bound)
+    drifting: set[int] = field(default_factory=set)  # undetermined, found by drift
 
 
 class Solver:
@@ -89,6 +96,7 @@ class Solver:
         self.net = net
         self.max_iterations = max_iterations
         self.bounds = bounds
+        self.drifting: set[int] = set()
         n = net.n
         self.y = np.zeros(n)
         self.sigma = np.ones(n)
@@ -105,8 +113,14 @@ class Solver:
         return np.array(mi, dtype=np.int64), np.array(ui, dtype=np.int64)
 
     def _typical(self, z: FloatArray) -> FloatArray:
-        """Typical magnitude of each variable: the largest value in its family."""
+        """Typical magnitude of each variable: the largest value in its family.
+
+        Flows (solids and water) share one unit: a flow family that is numerically zero
+        (e.g. water flows nobody measured) takes the scale of the largest flow family, so
+        that round-off does not become its scale.
+        """
         typ = np.ones(self.net.n)
+        flow_scales: list[tuple[list[int], float]] = []
         for indices in self.net.families().values():
             values = np.abs(z[indices])
             if self.net.measured:
@@ -115,6 +129,13 @@ class Solver:
                 )
             scale = float(values.max()) if values.size else 1.0
             typ[indices] = scale if scale > 0 else 1.0
+            if self.net.variables[indices[0]].is_flow:
+                flow_scales.append((indices, scale))
+        reference = max((s for _, s in flow_scales), default=0.0)
+        if reference > 0:
+            for indices, scale in flow_scales:
+                if scale <= RANK_TOLERANCE * reference:
+                    typ[indices] = reference
         return typ
 
     def _row_scale(self, jac: FloatArray, typ: FloatArray) -> FloatArray:
@@ -155,9 +176,16 @@ class Solver:
                 z[i] = 50.0
             else:
                 z[i] = 1.0
+        solids = [i for i in flows if net.variables[i].quantity == "solids_tph"]
         for _ in range(2):
             if flows:
                 z = self._linear_step(z, flows, nonnegative=True)
+                # Keep unmeasured solids flows off zero: at a zero flow the composition of
+                # the stream carries no information, and a degenerate start (e.g. no
+                # recycle) would make the real flows look unobservable.
+                if solids:
+                    floor = INITIAL_FLOW_FLOOR * float(np.max(np.abs(z[self.net.flows()])) or 1.0)
+                    z[solids] = np.maximum(z[solids], floor)
             if comps:
                 z = self._linear_step(z, comps, nonnegative=False)
                 z[comps] = np.clip(z[comps], self.lower[comps], self.upper[comps])
@@ -198,6 +226,16 @@ class Solver:
         c_hat = (a @ z[mi] + b @ z[ui]) - f / scale
         q, p = jac.shape[0], ui.size
         col = np.linalg.norm(b, axis=0) if p else np.zeros(0)
+        # A column that is negligible against the others (e.g. the assay of a stream whose
+        # flow is numerically zero) carries no information: it is not rescaled to unit
+        # norm, so the variable comes out unobservable instead of a ratio of round-off.
+        if p and col.max() > 0:
+            # Dimensionless: a column norm has the unit 1/(unit of its variable).
+            weight = col * typ[ui]
+            negligible = weight <= RANK_TOLERANCE * weight.max()
+            b = b.copy()
+            b[:, negligible] = 0.0
+            col = np.where(negligible, 0.0, col)
         col = np.where(col > 0, col, 1.0)
         if p and q:
             u_mat, s, vt = np.linalg.svd(b / col, full_matrices=True)
@@ -279,18 +317,24 @@ class Solver:
     def _converge(
         self, z: FloatArray, fixed: dict[int, float], history: list[float]
     ) -> tuple[FloatArray, Linearization, int, float]:
+        unobs = np.zeros(0, dtype=np.int64)
+        quiet = 0
         for iteration in range(1, self.max_iterations + 1):
             lin, scaled_f = self.linearize(z, fixed)
-            if iteration == 1 and lin.inconsistent:
-                self._raise_inconsistent(lin.inconsistent, fixed)
             new = self.project(lin, z)
+            # Unobservable variables are held where they are: their null-space part comes
+            # from a basis that changes at every linearization and would drift without
+            # bound. They do not count in the step or in the residual.
+            unobs = lin.ui[~lin.observable]
+            new[unobs] = z[unobs]
             step = new - z
             typ = self._typical(new)
             moved = float(np.max(np.abs(step) / typ)) if step.size else 0.0
             z = new
             history.append(self.objective(z, fixed))
             f, jac, _ = self.net.evaluate(z)
-            residual = _residual(f, jac, typ, self.net)
+            keep = ~np.any(jac[:, unobs] != 0, axis=1) if unobs.size else None
+            residual = _residual(f, jac, typ, self.net, keep)
             # Converged when nothing moves, or, for weakly determined variables (nearly
             # equal compositions), when the objective no longer changes and the step is
             # far below any measurement error.
@@ -301,15 +345,31 @@ class Solver:
             if small and residual <= RESIDUAL_TOLERANCE:
                 lin, _ = self.linearize(z, fixed)
                 return z, lin, iteration, residual
+            # Drift: the objective no longer changes and the constraints are closed, but
+            # some unmeasured variables keep moving. They follow a direction the data do
+            # not fix: report them as undetermined instead of iterating forever.
+            quiet = quiet + 1 if settled and residual <= RESIDUAL_TOLERANCE else 0
+            if quiet >= DRIFT_ITERATIONS:
+                moving = np.abs(step) / typ > WEAK_STEP_TOLERANCE
+                measured_moving = any(moving[i] for i in lin.mi)
+                if not measured_moving:
+                    self.drifting |= {int(i) for i in np.flatnonzero(moving)}
+                    lin, _ = self.linearize(z, fixed)
+                    return z, lin, iteration, residual
+        detail = "the data may be grossly inconsistent, or a flow is near zero"
+        if unobs.size:
+            keys = [self.net.variables[i].key for i in unobs]
+            detail = f"{len(keys)} quantities are not determined by the data: {keys}"
         if lin.inconsistent:
-            self._raise_inconsistent(lin.inconsistent, fixed)
+            names = [self.net.constraints[r].name for r in lin.inconsistent]
+            detail += (
+                f"; at the last linearization the balances {names} could not close with "
+                f"the fixed values ({self._fixed_names(lin.inconsistent, fixed)})"
+            )
         raise ConvergenceError(
             iterations=self.max_iterations,
             residual=residual,
-            message=(
-                "reconcile did not converge (the data may be grossly inconsistent, or a "
-                "flow is near zero); check the measurements and their sd"
-            ),
+            message=f"reconcile did not converge ({detail}); check the measurements and their sd",
         )
 
     def _fixed_names(self, rows: list[int], fixed: dict[int, float]) -> str:
@@ -333,6 +393,40 @@ class Solver:
             f"({self._fixed_names(rows, fixed)}); no measured value enters them, so nothing "
             "can be adjusted. Give one of the fixed values (or the basis) an sd instead"
         )
+
+    def check_linear(self, fixed: dict[int, float]) -> None:
+        """Refuse fixed values that contradict the linear constraints alone.
+
+        The linear constraints (solids and water balances without sizes, closures) are
+        exact; with every non-fixed variable free, they must be solvable. A bilinear
+        contradiction is not diagnosed here (a start off the constraint surface would
+        look like one); it shows up as a failed solve.
+        """
+        rows = [r for r, con in enumerate(self.net.constraints) if not con.bilinear]
+        if not rows:
+            return
+        free = [i for i in range(self.net.n) if i not in fixed]
+        lin = np.zeros((len(rows), len(free)))
+        rhs = np.zeros(len(rows))
+        mag = np.zeros(len(rows))
+        position = {i: k for k, i in enumerate(free)}
+        for k, r in enumerate(rows):
+            con = self.net.constraints[r]
+            rhs[k] = -con.constant
+            mag[k] = abs(con.constant)
+            for c, i in con.linear:
+                if i in fixed:
+                    rhs[k] -= c * fixed[i]
+                    mag[k] += abs(c * fixed[i])
+                else:
+                    lin[k, position[i]] += c
+        scale = np.maximum(mag, 1.0)
+        lin, rhs = lin / scale[:, None], rhs / scale
+        solution = np.linalg.lstsq(lin, rhs, rcond=None)[0] if free else np.zeros(0)
+        residual = rhs - lin @ solution if free else rhs
+        bad = np.flatnonzero(np.abs(residual) > 1e-9)
+        if bad.size:
+            self._raise_inconsistent([rows[k] for k in bad], fixed)
 
     def check_fixed(self, fixed: dict[int, float], *, bounds: bool = False) -> None:
         """Refuse a constraint whose variables are all fixed and that does not close."""
@@ -359,6 +453,7 @@ class Solver:
     def solve(self) -> Solution:
         fixed = dict(self.net.fixed_value)
         self.check_fixed(fixed)
+        self.check_linear(fixed)
         z = self.initialize(fixed)
         history: list[float] = []
         active: list[tuple[int, float, float]] = []
@@ -376,6 +471,7 @@ class Solver:
                     max_residual=residual,
                     fixed=fixed,
                     active_bounds=active,
+                    drifting=set(self.drifting),
                 )
             index, value, bound = violation
             fixed[index] = bound
@@ -417,12 +513,20 @@ class Solver:
         return lx, lu
 
 
-def _residual(f: FloatArray, jac: FloatArray, typ: FloatArray, net: Network) -> float:
-    if not f.size:
-        return 0.0
+def _residual(
+    f: FloatArray,
+    jac: FloatArray,
+    typ: FloatArray,
+    net: Network,
+    keep: NDArray[np.bool_] | None = None,
+) -> float:
+    """Largest relative misclosure, over the constraints ``keep`` (all by default)."""
     scale = np.abs(jac) @ typ + np.abs(net._const)
     scale = np.where(scale > 0, scale, 1.0)
-    return float(np.max(np.abs(f) / scale))
+    ratio = np.abs(f) / scale
+    if keep is not None:
+        ratio = ratio[keep]
+    return float(np.max(ratio)) if ratio.size else 0.0
 
 
 def _neighbours(net: Network) -> dict[str, set[str]]:
