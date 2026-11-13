@@ -63,7 +63,11 @@ new point until it stops moving (successive linearization); in the linear case o
 is exact. It stops when the step is below 1e-10 (relative to the size of each
 quantity) with the constraints closed to 1e-10, or, for weakly determined variables
 (streams of nearly equal composition), when the objective no longer changes (1e-12)
-and the step is below 1e-6; otherwise `ConvergenceError` after 50 linearizations.
+and the step is below 1e-6; otherwise `ConvergenceError` after 100 linearizations
+(`max_iterations`). When the objective has not changed for 5 iterations with the
+constraints closed while unmeasured variables keep moving, those variables follow a
+direction the data do not fix (e.g. the solids circulating in a recycle loop whose
+streams are not sampled for size): they are reported as unobservable.
 Rank decisions use singular value decompositions with one relative threshold
 (`rank_tolerance` = 1e-10) instead of the pivoted QR of the sources; the projection is
 the same.
@@ -94,7 +98,25 @@ Notes:
   recovery, whose sd exceeds its value (`sd/|value| > 1`, `POORLY_DETERMINED_RATIO`) or
   is not finite. It is a warning about the data (nearly equal compositions), not an error.
 - Fixed values or a basis that contradict a balance raise `ValueError` naming the balance
-  and the fixed values, before iterating.
+  and the fixed values, before iterating, when the contradiction is structural: a balance
+  whose variables are all fixed, or a combination of linear constraints (solids and water
+  balances without sizes, closures) that cannot close. A contradiction through bilinear
+  constraints cannot be told apart from a start off the constraint surface; it shows up
+  as a failed solve, and the `ConvergenceError` message names the balances and fixed
+  values involved at the last linearization.
+- Unobservable variables are held at their current value during the iterations (their
+  null-space part would drift without bound), and the convergence test uses only the
+  measured and observable variables and the constraints free of unobservable ones. A
+  `ConvergenceError` names the undetermined quantities when there are any.
+- Start: unmeasured solids flows begin at 1 % of the largest flow or more, so that a
+  degenerate start (for example no recycle) does not hide the information the size
+  distributions carry. A variable whose Jacobian column is negligible (relative 1e-10,
+  in units of its typical value; e.g. the assay of a stream with numerically zero flow)
+  is unobservable rather than a ratio of round-off.
+- `validity.ok` is `True` only when there are no issues of any kind (decision 012).
+  `"poorly_determined"` also fires for quantities that are statistically consistent with
+  zero (a small flow or recovery whose sd exceeds it), so `ok = False` then means "read
+  the issues", not "the reconciliation failed".
 
 - `normalized_adjustment = (y − x̂)/σ` is descriptive. It is not a test statistic; the
   test is `test_statistic` above.

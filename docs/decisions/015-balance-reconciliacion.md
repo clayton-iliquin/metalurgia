@@ -82,7 +82,8 @@ Decisiones del responsable del 2026-10-31:
   (NARASIMHAN2000 p. 132). `reconcile(..., bounds=False)` devuelve el óptimo sin cotas,
   como lo imprimen los ejemplos publicados (decisión del responsable: el circuito de
   Smith e Ichiyen de NARASIMHAN2000 Tabla 4-7 tiene una ley no medida de −13,77 %).
-- Sin convergencia en 50 iteraciones: `ConvergenceError` con iteraciones y residuo.
+- Sin convergencia en `max_iterations` (100) iteraciones: `ConvergenceError` con
+  iteraciones y residuo.
 - No se emite ninguna advertencia: todo queda en `result.validity` (la convención une
   `ModelRangeWarning` al rango de un modelo, que no es lo mismo que datos
   inconsistentes).
@@ -178,8 +179,20 @@ las invariantes, sin comparación con software F3. Con esa base se mantiene N2.
 
 - Valores fijos (o la base) que contradicen un balance sin ninguna medición que ajustar
   levantan `ValueError` que nombra el balance y los valores fijos, en vez de un
-  `ConvergenceError` tras 50 iteraciones; si la contradicción la crea una cota activa, el
-  mensaje lo dice y sugiere `bounds=False`.
+  `ConvergenceError` tras agotar las iteraciones, cuando la contradicción es estructural: un
+  balance con todas sus variables fijas, o una combinación de restricciones lineales
+  (sólidos y agua sin tamaños, cierres) que no puede cerrar. Si la contradicción la crea
+  una cota activa, el mensaje lo dice y sugiere `bounds=False`. Una contradicción a
+  través de restricciones bilineales no se distingue de un punto de partida fuera de la
+  superficie de restricciones (la segunda revisión encontró falsos positivos), así que
+  solo se informa en el mensaje del `ConvergenceError` si el cálculo no converge.
+- Las variables inobservables se mantienen en su valor durante las iteraciones y no
+  cuentan en la prueba de convergencia (antes derivaban sin límite y el cálculo no
+  convergía); los flujos de sólidos no medidos parten de al menos 1 % del mayor flujo.
+- `validity.ok` sigue significando "sin problemas de ningún tipo" (registro 012):
+  `"poorly_determined"` también aparece para magnitudes estadísticamente compatibles con
+  cero, y entonces `ok = False` quiere decir "lea los problemas", no "la reconciliación
+  falló".
 - Un cociente (reparto, recuperación, partición por clase) cuyo denominador es menor que
   1e-9 de su escala (sólidos, finos o clase de la alimentación del nodo) no está definido
   y se informa como `null`.
