@@ -318,6 +318,9 @@ class SolverInfo(_JsonEq):
 
     ``active_bounds`` lists the variables held at a bound (``key``, unbounded ``value``,
     ``bound``); ``dependent_constraints`` notes reduced constraints dropped as dependent.
+    ``max_constraint_residual`` covers only the constraints free of unobservable
+    variables: the constraints that involve an unobservable quantity are left open, and
+    those quantities are returned as None.
     """
 
     iterations: int

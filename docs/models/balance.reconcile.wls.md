@@ -108,6 +108,8 @@ Notes:
   null-space part would drift without bound), and the convergence test uses only the
   measured and observable variables and the constraints free of unobservable ones. A
   `ConvergenceError` names the undetermined quantities when there are any.
+  `solver.max_constraint_residual` covers only those constraints: the ones that involve
+  an unobservable quantity stay open, and that quantity is returned as None.
 - Start: unmeasured solids flows begin at 1 % of the largest flow or more, so that a
   degenerate start (for example no recycle) does not hide the information the size
   distributions carry. A variable whose Jacobian column is negligible (relative 1e-10,

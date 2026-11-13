@@ -356,16 +356,19 @@ class Solver:
                     self.drifting |= {int(i) for i in np.flatnonzero(moving)}
                     lin, _ = self.linearize(z, fixed)
                     return z, lin, iteration, residual
-        detail = "the data may be grossly inconsistent, or a flow is near zero"
-        if unobs.size:
-            keys = [self.net.variables[i].key for i in unobs]
-            detail = f"{len(keys)} quantities are not determined by the data: {keys}"
+        parts: list[str] = []
         if lin.inconsistent:
             names = [self.net.constraints[r].name for r in lin.inconsistent]
-            detail += (
-                f"; at the last linearization the balances {names} could not close with "
-                f"the fixed values ({self._fixed_names(lin.inconsistent, fixed)})"
+            parts.append(
+                f"the balances {names} could not close with the fixed values "
+                f"({self._fixed_names(lin.inconsistent, fixed)}) at the last linearization"
             )
+        if unobs.size:
+            keys = [self.net.variables[i].key for i in unobs]
+            parts.append(f"{len(keys)} quantities are not determined by the data: {keys}")
+        if not parts:
+            parts.append("the data may be grossly inconsistent, or a flow is near zero")
+        detail = "; ".join(parts)
         raise ConvergenceError(
             iterations=self.max_iterations,
             residual=residual,
