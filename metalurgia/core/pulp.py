@@ -6,8 +6,8 @@ volumes of solids and water per tonne of pulp:
 
     1 / ρp = w / ρs + (1 - w) / ρw                                         (1)
 
-and the volume fraction of solids is ``φ = (w / ρs) · ρp``. The solids concentration
-(mass of solids per volume of pulp) is ``ρp · w`` in t/m³, i.e. ``1000 · ρp · w`` in
+and the volume fraction of solids is ``φ = (w / ρs) * ρp``. The solids concentration
+(mass of solids per volume of pulp) is ``ρp * w`` in t/m³, i.e. ``1000 * ρp * w`` in
 g/L. Every relation here is one of these definitions rearranged; ``Stream`` uses them
 for its derived properties (decision 007, section 8).
 
@@ -171,7 +171,7 @@ def solids_pct_from_concentration_gpl(
 
     Args:
         solids_concentration_gpl: Dry solids per litre of pulp (g/L), in
-            [0, 1000 · ``solids_density_tm3``].
+            [0, 1000 × ``solids_density_tm3``].
         solids_density_tm3: Density of the dry solids (t/m³), > 0.
 
     Examples:

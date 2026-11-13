@@ -8,7 +8,7 @@ Every quantity of the balance is one entry of a vector ``z``:
 - each entry is *measured* (adjusted, with ``y`` and ``σ``), *unmeasured* (estimated)
   or *fixed* (a constant: a fixed measurement, the basis, or a bound of the active set).
 
-Every constraint is a sum of bilinear terms ``Σ c · z_i · z_j + Σ c · z_i + c₀``:
+Every constraint is a sum of bilinear terms ``Σ c * z_i * z_j + Σ c * z_i + c₀``:
 
 ========================= ==================================== ===========================
 Family                    Equation                             When
@@ -67,7 +67,7 @@ class Variable:
 
 @dataclass(frozen=True)
 class Constraint:
-    """``Σ c · z_i · z_j`` (bilinear) ``+ Σ c · z_i`` (linear) ``+ constant``."""
+    """``Σ c * z_i * z_j`` (bilinear) ``+ Σ c * z_i`` (linear) ``+ constant``."""
 
     name: str
     bilinear: tuple[tuple[float, int, int], ...]

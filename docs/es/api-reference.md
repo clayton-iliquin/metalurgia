@@ -811,7 +811,7 @@ Indice de trabajo de Bond, energia de molienda y potencia de molinos. Las formul
 bond_specific_energy(work_index: float, f80: float, p80: float) -> float
 ```
 
-Energia especifica para moler de F80 a P80 (tercera teoria de Bond): W = Wi·(10/√P80 − 10/√F80).
+Energia especifica para moler de F80 a P80 (tercera teoria de Bond): W = Wi×(10/√P80 − 10/√F80).
 
 | Parametro | Tipo | Descripcion |
 |---|---|---|
@@ -883,7 +883,7 @@ Razon de eficiencia del indice de trabajo (GMG ec. 4): WiSTD / WioACT. Una razon
 bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
 ```
 
-Indice de trabajo de molino de bolas a partir del ensayo estandar de moliendabilidad (GMG ec. 13): WiBM = 1.1023×44.5 / (P100^0.23 · gpr^0.82 · (10/√P80 − 10/√F80)). Resultado en base tonelada metrica; dividir entre 1.1023 para toneladas cortas.
+Indice de trabajo de molino de bolas a partir del ensayo estandar de moliendabilidad (GMG ec. 13): WiBM = 1.1023×44.5 / (P100^0.23 × gpr^0.82 × (10/√P80 − 10/√F80)). Resultado en base tonelada metrica; dividir entre 1.1023 para toneladas cortas.
 
 | Parametro | Tipo | Descripcion |
 |---|---|---|
@@ -906,7 +906,7 @@ Indice de trabajo de molino de bolas a partir del ensayo estandar de moliendabil
 bond_rod_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
 ```
 
-Indice de trabajo de molino de barras a partir del ensayo estandar (GMG ec. 12): WiRM = 1.1023×62 / (P100^0.23 · gpr^0.625 · (10/√P80 − 10/√F80)).
+Indice de trabajo de molino de barras a partir del ensayo estandar (GMG ec. 12): WiRM = 1.1023×62 / (P100^0.23 × gpr^0.625 × (10/√P80 − 10/√F80)).
 
 ---
 
@@ -932,7 +932,7 @@ Velocidad critica de un molino rotatorio: Nc = 42.3/√(D − d) rpm. Los molino
 ball_mill_power_per_tonne_balls(diameter: float, charge_fraction: float, fraction_critical: float) -> float
 ```
 
-Potencia de un molino de bolas de rebose humedo por tonelada de bolas (Bond, segun Wills / AMIT 135): PM/MB = 15.6·D^0.3·Cs·(1 − 0.937·J)·(1 − 0.1/2^(9−10·Cs)) kW/t. Multiplicar por la masa de la carga de bolas (t) para la potencia total en el pinon.
+Potencia de un molino de bolas de rebose humedo por tonelada de bolas (Bond, segun Wills / AMIT 135): PM/MB = 15.6×D^0.3×Cs×(1 − 0.937×J)×(1 − 0.1/2^(9−10×Cs)) kW/t. Multiplicar por la masa de la carga de bolas (t) para la potencia total en el pinon.
 
 ---
 
@@ -942,7 +942,7 @@ Potencia de un molino de bolas de rebose humedo por tonelada de bolas (Bond, seg
 rod_mill_power_per_tonne_rods(diameter: float, charge_fraction: float, fraction_critical: float) -> float
 ```
 
-Potencia de un molino de barras por tonelada de barras (Rowland & Kjos): PM/MR = 1.752·D^(1/3)·(6.3 − 5.4·J)·Cs kW/t.
+Potencia de un molino de barras por tonelada de barras (Rowland & Kjos): PM/MR = 1.752×D^(1/3)×(6.3 − 5.4×J)×Cs kW/t.
 
 ---
 
@@ -956,7 +956,7 @@ Modelos de cinetica de flotacion batch y recuperacion de bancos de celdas en ser
 fit_garcia_zuniga(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
 ```
 
-Ajusta el modelo clasico de primer orden de Garcia-Zuniga (1935) a datos de flotacion batch: R(t) = Rmax·(1 − e^(−kt)). Rmax esta restringido al limite fisico de 100%.
+Ajusta el modelo clasico de primer orden de Garcia-Zuniga (1935) a datos de flotacion batch: R(t) = Rmax×(1 − e^(−kt)). Rmax esta restringido al limite fisico de 100%.
 
 | Parametro | Tipo | Descripcion |
 |---|---|---|
@@ -981,7 +981,7 @@ Rmax=86.2%, k=0.73 1/min, R2=0.9972
 fit_klimpel(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
 ```
 
-Ajusta el modelo de Klimpel (1984) — primer orden con distribucion rectangular de constantes de velocidad: R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Suele ajustar mejor los datos batch que el modelo de constante unica.
+Ajusta el modelo de Klimpel (1984) — primer orden con distribucion rectangular de constantes de velocidad: R(t) = Rmax×[1 − (1 − e^(−kt))/(kt)]. Suele ajustar mejor los datos batch que el modelo de constante unica.
 
 ---
 
@@ -991,7 +991,7 @@ Ajusta el modelo de Klimpel (1984) — primer orden con distribucion rectangular
 bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
 ```
 
-Recuperacion de un banco de N celdas de flotacion perfectamente mezcladas en serie (modelo tanks-in-series): R = 1 − (1 + k·τ/N)^(−N), donde τ es el tiempo de residencia **total** del banco. Para una celda se reduce a R = kτ/(1+kτ); al crecer N se aproxima al limite de flujo piston 1 − e^(−kτ).
+Recuperacion de un banco de N celdas de flotacion perfectamente mezcladas en serie (modelo tanks-in-series): R = 1 − (1 + k×τ/N)^(−N), donde τ es el tiempo de residencia **total** del banco. Para una celda se reduce a R = kτ/(1+kτ); al crecer N se aproxima al limite de flujo piston 1 − e^(−kτ).
 
 ```pycon
 >>> from metalurgia import bank_recovery
@@ -1353,9 +1353,9 @@ Resultado del ajuste de un modelo Rosin-Rammler.
 | Metodo | Retorno | Descripcion |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Convierte el resultado en un DataFrame de pandas |
-| `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k·(ln(100/(100−F)))^(1/n) |
-| `d80()` | `float` | Tamano al 80% pasante del modelo: k·(ln 5)^(1/n) |
-| `d50()` | `float` | Tamano mediano del modelo: k·(ln 2)^(1/n) |
+| `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k×(ln(100/(100−F)))^(1/n) |
+| `d80()` | `float` | Tamano al 80% pasante del modelo: k×(ln 5)^(1/n) |
+| `d50()` | `float` | Tamano mediano del modelo: k×(ln 2)^(1/n) |
 
 ---
 
@@ -1383,9 +1383,9 @@ Resultado del ajuste de un modelo Gaudin-Schumann.
 | Metodo | Retorno | Descripcion |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Convierte el resultado en un DataFrame de pandas |
-| `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k·(F/100)^(1/m) |
-| `d80()` | `float` | Tamano al 80% pasante del modelo: k·0.8^(1/m) |
-| `d50()` | `float` | Tamano mediano del modelo: k·0.5^(1/m) |
+| `d_size(percent_passing)` | `float` | Tamano del modelo al % pasante dado: x = k×(F/100)^(1/m) |
+| `d80()` | `float` | Tamano al 80% pasante del modelo: k×0.8^(1/m) |
+| `d50()` | `float` | Tamano mediano del modelo: k×0.5^(1/m) |
 
 ---
 

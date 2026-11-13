@@ -122,8 +122,8 @@ La **flotacion por espumas** es el principal proceso de concentracion para miner
 
 La recuperacion no es instantanea — crece con el tiempo, rapido al inicio y luego se estabiliza. Los ensayos batch de laboratorio miden la recuperacion acumulada a tiempos crecientes de flotacion, y a esos datos se ajustan **modelos cineticos**:
 
-- **Garcia-Zuniga (1935), primer orden clasico:** R(t) = Rmax·(1 − e^(−kt)). El modelo mas antiguo y simple, propuesto en Chile.
-- **Klimpel (1984), distribucion rectangular:** R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Asume que las particulas tienen un rango de flotabilidades en lugar de una sola constante; suele ajustar mejor los datos reales.
+- **Garcia-Zuniga (1935), primer orden clasico:** R(t) = Rmax×(1 − e^(−kt)). El modelo mas antiguo y simple, propuesto en Chile.
+- **Klimpel (1984), distribucion rectangular:** R(t) = Rmax×[1 − (1 − e^(−kt))/(kt)]. Asume que las particulas tienen un rango de flotabilidades en lugar de una sola constante; suele ajustar mejor los datos reales.
 
 Los dos parametros ajustados son los que el metalurgista compara entre esquemas de reactivos, granulometrias y tipos de mineral: **Rmax** (recuperacion maxima, %) dice *cuanto* se puede recuperar, y **k** (constante de velocidad, 1/min) dice *que tan rapido*.
 

@@ -197,7 +197,7 @@ Moly-Cop Tools 3.0 (`MC3`), values only:
   inverse variances). The library reproduces it with both flows fixed at that split,
   sd = 1/√weight for the % retained and sd = P²/√weight for the % solids, which is the
   same weighting to first order. The % retained agree to 1e-12; the % solids to
-  5·10⁻⁶ (base case), 4.9·10⁻⁴ (case 002, large adjustments) and 10⁻¹⁰ (case 003),
+  5×10⁻⁶ (base case), 4.9×10⁻⁴ (case 002, large adjustments) and 10⁻¹⁰ (case 003),
   inside the documented relative tolerance 1e-3. The workbook does not enforce bounds;
   its cases were chosen so that no adjusted value is negative (an edited copy that gave
   −0.08 % retained was replaced).
@@ -219,7 +219,7 @@ Moly-Cop Tools 3.0 (`MC3`), values only:
 | Reference, linear | NAPIER2014 §3.9.3 (three meters, exact formulas and `var(Q) = ⅔σ²`); Ex. 3.6 (`var(O)` 18.89, sd 4.3); WILLS2016 Ex. 3.14 (estimability and redundancy, both cases) | exact; half a printed unit | Pass |
 | Reference, bilinear (one node) | WILLS2016 Ex. 3.12 (adjusted assays to 3 s.f., adjustment % ±0.006, split 0.0653) and Table 3.3 (concentrate 1674.1 t, Zn 87.35 %, Cu 25.71 %); NAPIER2014 Ex. 13.1 (M 11.36 %, SST 2.87416, % of SST) and Ex. 13.2 (relative weights: M 11.63 %, SST 0.0097); Ex. 3.14 (R_u 68.1 % ± 1.89 % from % solids); Ex. 3.10 and 3.13 through the reconciliation with `ν = 0`; WILLS2016 Ex. 3.17 and 3.18 (water and solids recoveries from % solids) | half a printed unit | Pass |
 | Reference, multi-node linear | NARASIMHAN2000 Ex. 1-1 to 1-3 (Figure 1-2: reconciled flows, ν, observability and redundancy of the three cases, adjustments and their sd 0.8165), Ex. 7-1 to 7-3 (γ 16.674, χ² critical 9.488, covariance of the adjustments, measurement tests, flagged {2, 4, 6} at 1.96 and {2} with Šidák), Ex. 3-1 and 3-2 (projection: rank 3, reduced row ±[0.5, −0.5], classification); CROWE1983 Ex. 2 (units in series: γ 17.7, adjustments and tests; stream 2 deleted; leak at unit 2) | half a printed unit (inclusive); tests ±0.01 where the paper rounds | Pass |
-| Reference, multi-node bilinear | NARASIMHAN2000 Table 4-7 (Smith and Ichiyen Cu–Zn flotation circuit, 4 nodes, 8 streams, sd 6.56 % of each measured assay, unbounded): flows ±5·10⁻⁵, assays to half the printed digit, ν = 3; with bounds the unmeasured Zn of stream 8 (−13.77 %) is held at 0 and reported | as printed | Pass |
+| Reference, multi-node bilinear | NARASIMHAN2000 Table 4-7 (Smith and Ichiyen Cu–Zn flotation circuit, 4 nodes, 8 streams, sd 6.56 % of each measured assay, unbounded): flows ±5×10⁻⁵, assays to half the printed digit, ν = 3; with bounds the unmeasured Zn of stream 8 (−13.77 %) is held at 0 and reported | as printed | Pass |
 | Oracle | `MC3-CycloBal-001` (base case), `-002` (unequal stream weights, % solids weight 2, new % solids), `-003` (edge: circulating load 4.0 from the % solids alone, overflow weight 4, 1200 t/h): adjusted % passing of the three streams, adjusted % solids, flows and circulating load at the workbook's split; `MC3-BallBal-Reverse-001` (reverse ball-mill circuit with sump and mill water additions, consistent data): zero adjustments, circulating load 3.8495, cyclone flows and size distributions | `psd_abs_pct` 1e-6, `flows_rel` 1e-6, `rel` 1e-3 (% solids) | Pass |
 | Reference, loose (not counted) | NAPIER1996 Tables 5.4–5.6: raw cyclone survey with the sizing error model; balanced U/F 0.58 ± 0.03 (JKMBal 198/340), % solids within 1 % of the printed balance (the sd of the % solids is not printed; 1 % assumed) | loose | Pass |
 

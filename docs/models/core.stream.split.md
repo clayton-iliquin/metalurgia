@@ -21,8 +21,8 @@ water_frac=)`, both returning `StreamSplit(first=, second=)`.
 
 For each size class `i`, with `cᵢ` the fraction sent to `first`:
 
-`m_first,i = cᵢ · mᵢ`, `m_second,i = mᵢ − m_first,i`; water: `W_first = w · W`,
-`W_second = (1 − w) · W`.
+`m_first,i = cᵢ * mᵢ`, `m_second,i = mᵢ − m_first,i`; water: `W_first = w * W`,
+`W_second = (1 − w) * W`.
 
 `split_by_fraction(fraction=f)` is the special case `cᵢ = w = f`. Assays by class are
 unchanged in both products (a size split does not change the composition of a size

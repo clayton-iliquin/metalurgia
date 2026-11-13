@@ -22,12 +22,12 @@ case of the log-log P80 interpolation. Implementation:
 Cumulative percent passing (GAUDIN1926; SCHUHMANN1940; NAPIER1996, Appendix 3, Eq. A3.3,
 p. 385):
 
-`F(x) = 100 · min(1, (x / k)ᵐ)` (1)
+`F(x) = 100 * min(1, (x / k)ᵐ)` (1)
 
 `k` is the size modulus (the size at which 100 % passes) and `m` the slope on log-log
-axes. Inverse: `x_P = k · (P/100)^(1/m)` (2), e.g. `x₈₀ = k · 0.8^(1/m)`.
+axes. Inverse: `x_P = k * (P/100)^(1/m)` (2), e.g. `x₈₀ = k * 0.8^(1/m)`.
 
-**Fit.** `ln F = m · ln x + ln 100 − m · ln k` (3) is fitted by ordinary least squares on
+**Fit.** `ln F = m * ln x + ln 100 − m * ln k` (3) is fitted by ordinary least squares on
 the points given (0 < F ≤ 100); `R²` is that of the linearised regression.
 
 **Fitting methods** (decision 008), chosen with `method=`:

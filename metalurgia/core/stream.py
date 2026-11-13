@@ -182,7 +182,7 @@ class Stream:
                 and ``dilution_ratio``.
             solids_pct: Percent solids by weight, in (0, 100].
             dilution_ratio: Mass of water per unit mass of dry solids, >= 0
-                (WILLS2006, Eq. 3.11): ``water_m3h = dilution_ratio · solids_tph``.
+                (WILLS2006, Eq. 3.11): ``water_m3h = dilution_ratio * solids_tph``.
             assays: Optional assays by element.
 
         Examples:
@@ -239,7 +239,7 @@ class Stream:
                 and ``dilution_ratio``.
             solids_pct: Percent solids by weight, in (0, 100].
             dilution_ratio: Mass of water per unit mass of dry solids, >= 0
-                (WILLS2006, Eq. 3.11): ``water_m3h = dilution_ratio · solids_tph``.
+                (WILLS2006, Eq. 3.11): ``water_m3h = dilution_ratio * solids_tph``.
             assays: Optional assays by element.
 
         Examples:
@@ -429,7 +429,7 @@ class Stream:
         return frozen(self.solids_tph * assay.values * ASSAY_UNITS[assay.unit])
 
     def metal_tph(self, element: str) -> float:
-        """Element mass flow (t/h): Σ solids · assay · unit factor (% → 10⁻², g/t → 10⁻⁶)."""
+        """Element mass flow (t/h): Σ solids × assay × unit factor (% → 10⁻², g/t → 10⁻⁶)."""
         return float(self.metal_tph_by_class(element).sum())
 
     def assay(self, element: str) -> float:
@@ -656,7 +656,7 @@ def _water_from(
     """Water flow from ``water_m3h``, ``solids_pct`` or ``dilution_ratio`` (exactly one).
 
     The dilution ratio is the mass of water per unit mass of dry solids (WILLS2006,
-    Eqs 3.6–3.11), so ``water_m3h = dilution_ratio · solids_tph`` (water at 1 t/m³).
+    Eqs 3.6–3.11), so ``water_m3h = dilution_ratio * solids_tph`` (water at 1 t/m³).
     """
     given = [v is not None for v in (water_m3h, solids_pct, dilution_ratio)]
     if sum(given) != 1:

@@ -62,7 +62,7 @@ class Linearization:
     observable: NDArray[np.bool_]  # per unmeasured variable
     rank_b: int
     v_nu: FloatArray  # m × ν: orthonormal basis of the row space of H (normalized units)
-    s_nu: FloatArray  # ν singular values of G·diag(σ)
+    s_nu: FloatArray  # ν singular values of G*diag(σ)
     d_nu: FloatArray  # ν reduced right-hand side
     c_hat: FloatArray
     dependent: list[str] = field(default_factory=list)

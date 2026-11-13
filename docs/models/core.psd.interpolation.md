@@ -26,9 +26,9 @@ first point with `Fⱼ ≥ P`. If `Fⱼ = P`, the answer is `xⱼ`. Otherwise in
 `(xⱼ₋₁, Fⱼ₋₁)` and `(xⱼ, Fⱼ)`:
 
 - **log-log (default):**
-  `ln x = ln xⱼ₋₁ + (ln P − ln Fⱼ₋₁) / (ln Fⱼ − ln Fⱼ₋₁) · (ln xⱼ − ln xⱼ₋₁)` (1)
-- **semi-log:** `ln x = ln xⱼ₋₁ + (P − Fⱼ₋₁) / (Fⱼ − Fⱼ₋₁) · (ln xⱼ − ln xⱼ₋₁)` (2)
-- **linear:** `x = xⱼ₋₁ + (P − Fⱼ₋₁) / (Fⱼ − Fⱼ₋₁) · (xⱼ − xⱼ₋₁)` (3)
+  `ln x = ln xⱼ₋₁ + (ln P − ln Fⱼ₋₁) / (ln Fⱼ − ln Fⱼ₋₁) * (ln xⱼ − ln xⱼ₋₁)` (1)
+- **semi-log:** `ln x = ln xⱼ₋₁ + (P − Fⱼ₋₁) / (Fⱼ − Fⱼ₋₁) * (ln xⱼ − ln xⱼ₋₁)` (2)
+- **linear:** `x = xⱼ₋₁ + (P − Fⱼ₋₁) / (Fⱼ − Fⱼ₋₁) * (xⱼ − xⱼ₋₁)` (3)
 
 With log-log interpolation, points at 0 % passing are dropped (their logarithm is
 undefined). There is no extrapolation: if no point reaches `P`, or the finest usable

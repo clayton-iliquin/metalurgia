@@ -263,7 +263,7 @@ class TestReference:
                 solids_tph=1.0, solids_density_tm3=2.7, solids_pct=pct
             ).dilution_ratio
             assert ratios[name] == pytest.approx(printed, abs=0.005)
-        # Water balance F·Rf = U·Ru + (F − U)·Ro  =>  U/F = (Ro − Rf) / (Ro − Ru).
+        # Water balance F*Rf = U*Ru + (F − U)*Ro  =>  U/F = (Ro − Rf) / (Ro − Ru).
         split = (ratios["overflow"] - ratios["feed"]) / (ratios["overflow"] - ratios["underflow"])
         assert split == pytest.approx(0.649, abs=0.004)
 

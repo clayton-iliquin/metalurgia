@@ -1,6 +1,6 @@
 # Hoja de ruta — metalurgia v2
 
-> Estado: **borrador para revisión** · 2026-10-27
+> Estado: **borrador para revisión**, 2026-10-27
 >
 > Este documento es la guía de desarrollo de la librería. Toda iteración parte de aquí y
 > termina actualizándolo (tabla de estado, decisiones). Si algo de lo que se implementa

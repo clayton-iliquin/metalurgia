@@ -26,7 +26,7 @@ reconciled partition by `d50c`, `m` and the bypass. Implementation:
 Corrected partition to underflow (Reid/Plitt; NAPIER1996 Eq. 12.5, p. 280;
 KING2001 Eq. 4.149, p. 119; WILLS2016 Eq. 9.18a, p. 205; NAPIER2014 Eq. 6.18, p. 285):
 
-`c(d) = 1 − exp(−ln 2 · (d / d50c)^m)` (1)
+`c(d) = 1 − exp(−ln 2 * (d / d50c)^m)` (1)
 
 Linearised form (NAPIER1996 Eq. 12.6, p. 281; NAPIER2014 Eq. 6.19):
 `ln[ln(1/(1 − c)) / ln 2] = m ln d − m ln d50c`.
@@ -44,7 +44,7 @@ Measured partition from a reconciled balance (NAPIER1996 Eq. 12.1, p. 276):
 `P_i = U_i / F_i`, the underflow solids of class `i` over the feed solids of class `i`.
 
 Representative size of each class: as in `classification.partition.whiten` (geometric
-mean of the bounding sieves, `s₀·2^(1/4)` for the top class, `sₙ₋₁/2` for the pan).
+mean of the bounding sieves, `s₀*2^(1/4)` for the top class, `sₙ₋₁/2` for the pan).
 
 ## Symbols and units
 
@@ -71,14 +71,14 @@ parameter values. `Bf + Bc ≤ 1` and all fractions in [0, 1], else `ValueError`
 
 ## Differences from reference software
 
-Moly-Cop `CycloSim_Single` (MC3) evaluates Eq. (2) with `Bf = λ·Bpw` and a coarse
+Moly-Cop `CycloSim_Single` (MC3) evaluates Eq. (2) with `Bf = λ*Bpw` and a coarse
 bypass `Bpc`; given its `d50c`, `m`, `Bf`, `Bc` and water bypass, the library gives the
 same products. One difference: the workbook writes Eq. (1) with the rounded constant
 0.693 (as printed in KING2001 Eq. 4.149 and WILLS2016 Eq. 9.18a) instead of `ln 2`
 (NAPIER1996 Eq. 12.5). Its nominal `d50c` is then the size where the corrected
 partition is `1 − 2^(−0.693/ln 2)` = 0.49995, not 0.5. The library keeps `ln 2`, so that
 `c(d50c) = 1/2` holds by definition; the workbook curve is the library curve with
-`d50c · (ln 2 / 0.693)^(1/m)` (a relative change of about 1e-4/m), which is what the
+`d50c * (ln 2 / 0.693)^(1/m)` (a relative change of about 1e-4/m), which is what the
 oracle test passes. The class sizes follow the convention above.
 
 ## Fitting

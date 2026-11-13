@@ -94,7 +94,7 @@ def class_sizes_um(size_series: SizeSeries) -> FloatArray:
     """Representative size (µm) of each of the ``n_classes`` size classes.
 
     Geometric mean of the two sieves that bound each class; for the top class (retained
-    on the coarsest sieve ``s0``) the geometric mean of ``s0`` and ``√2·s0``; for the pan
+    on the coarsest sieve ``s0``) the geometric mean of ``s0`` and ``√2*s0``; for the pan
     (below the finest sieve) half the finest sieve. The convention of Moly-Cop
     ``CycloSim_Single`` (model card ``classification.partition.plitt``).
 
@@ -225,7 +225,7 @@ def d50c_for_solids_density(
 ) -> float:
     """Corrected cut size for solids of another density (NAPIER1996 Eq. 12.35, p. 314).
 
-    ``d50c_new = d50c · ((ρs − ρl) / (ρs_new − ρl))^exponent``; 0.5 for Stokes settling,
+    ``d50c_new = d50c * ((ρs − ρl) / (ρs_new − ρl))^exponent``; 0.5 for Stokes settling,
     1.0 for the turbulent limit (KING2001 Ex. 4.5).
 
     Examples:
@@ -256,7 +256,7 @@ def _bypasses(fines: float, coarse: float) -> tuple[float, float]:
 def actual_partition(
     *, corrected: ArrayLike, fines_bypass_frac: float, coarse_bypass_frac: float = 0.0
 ) -> FloatArray:
-    """Actual partition to underflow: ``Bf + (1 − Bf − Bc) · c``, clipped to [0, 1].
+    """Actual partition to underflow: ``Bf + (1 − Bf − Bc) * c``, clipped to [0, 1].
 
     ``Bf`` short-circuits to the underflow, ``Bc`` to the overflow (WILLS2016 Eq. 11.9;
     with ``Bc = 0`` Kelsall's form, NAPIER1996 Eq. 12.3). The clip only acts on a

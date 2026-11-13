@@ -62,7 +62,7 @@ suyas.
 ### 3. `dilution_ratio=` en los constructores de `Stream` (modifica 007, sección 2)
 
 `Stream.from_retained` y `Stream.from_passing` aceptan **exactamente uno** de
-`water_m3h`, `solids_pct` o `dilution_ratio` (≥ 0; `W = D · S` con agua a 1 t/m³,
+`water_m3h`, `solids_pct` o `dilution_ratio` (≥ 0; `W = D * S` con agua a 1 t/m³,
 WILLS2006 Ecs. 3.6–3.11, la misma fuente que `core.pulp.dilution_ratio`). El mensaje
 de error nombra las tres opciones. La razón de dilución como medición del balance queda
 para H4b.

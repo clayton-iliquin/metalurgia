@@ -706,7 +706,7 @@ Bond work index, grinding energy, and mill power calculations. Formulas follow t
 bond_specific_energy(work_index: float, f80: float, p80: float) -> float
 ```
 
-Specific energy to grind from F80 to P80 (Bond's third theory): W = Wi·(10/√P80 − 10/√F80).
+Specific energy to grind from F80 to P80 (Bond's third theory): W = Wi×(10/√P80 − 10/√F80).
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -778,7 +778,7 @@ Bond work index efficiency ratio (GMG eq. 4): WiSTD / WioACT. A ratio of 1.0 mea
 bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
 ```
 
-Bond ball mill work index from the standard grindability test (GMG eq. 13): WiBM = 1.1023×44.5 / (P100^0.23 · gpr^0.82 · (10/√P80 − 10/√F80)). Result on metric tonne basis; divide by 1.1023 for short tons.
+Bond ball mill work index from the standard grindability test (GMG eq. 13): WiBM = 1.1023×44.5 / (P100^0.23 × gpr^0.82 × (10/√P80 − 10/√F80)). Result on metric tonne basis; divide by 1.1023 for short tons.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -801,7 +801,7 @@ Bond ball mill work index from the standard grindability test (GMG eq. 13): WiBM
 bond_rod_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
 ```
 
-Bond rod mill work index from the standard grindability test (GMG eq. 12): WiRM = 1.1023×62 / (P100^0.23 · gpr^0.625 · (10/√P80 − 10/√F80)).
+Bond rod mill work index from the standard grindability test (GMG eq. 12): WiRM = 1.1023×62 / (P100^0.23 × gpr^0.625 × (10/√P80 − 10/√F80)).
 
 ---
 
@@ -827,7 +827,7 @@ Critical rotational speed of a tumbling mill: Nc = 42.3/√(D − d) rpm. Mills 
 ball_mill_power_per_tonne_balls(diameter: float, charge_fraction: float, fraction_critical: float) -> float
 ```
 
-Power draw of a wet overflow ball mill per tonne of grinding balls (Bond, as presented in Wills / AMIT 135): PM/MB = 15.6·D^0.3·Cs·(1 − 0.937·J)·(1 − 0.1/2^(9−10·Cs)) kW/t. Multiply by the ball charge mass (t) for total pinion power.
+Power draw of a wet overflow ball mill per tonne of grinding balls (Bond, as presented in Wills / AMIT 135): PM/MB = 15.6×D^0.3×Cs×(1 − 0.937×J)×(1 − 0.1/2^(9−10×Cs)) kW/t. Multiply by the ball charge mass (t) for total pinion power.
 
 ---
 
@@ -837,7 +837,7 @@ Power draw of a wet overflow ball mill per tonne of grinding balls (Bond, as pre
 rod_mill_power_per_tonne_rods(diameter: float, charge_fraction: float, fraction_critical: float) -> float
 ```
 
-Power draw of a rod mill per tonne of rods (Rowland & Kjos): PM/MR = 1.752·D^(1/3)·(6.3 − 5.4·J)·Cs kW/t.
+Power draw of a rod mill per tonne of rods (Rowland & Kjos): PM/MR = 1.752×D^(1/3)×(6.3 − 5.4×J)×Cs kW/t.
 
 ---
 
@@ -851,7 +851,7 @@ Batch flotation kinetics models and flotation bank (cells-in-series) recovery. T
 fit_garcia_zuniga(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
 ```
 
-Fit the Garcia-Zuniga (1935) classical first-order model to batch flotation data: R(t) = Rmax·(1 − e^(−kt)). Rmax is constrained to the physical limit of 100%.
+Fit the Garcia-Zuniga (1935) classical first-order model to batch flotation data: R(t) = Rmax×(1 − e^(−kt)). Rmax is constrained to the physical limit of 100%.
 
 | Parameter | Type | Description |
 |---|---|---|
@@ -876,7 +876,7 @@ Rmax=86.2%, k=0.73 1/min, R2=0.9972
 fit_klimpel(times: list[float], recoveries: list[float]) -> FlotationKineticsResult
 ```
 
-Fit the Klimpel (1984) model — first-order with a rectangular distribution of rate constants: R(t) = Rmax·[1 − (1 − e^(−kt))/(kt)]. Often fits batch data better than the single-rate-constant model.
+Fit the Klimpel (1984) model — first-order with a rectangular distribution of rate constants: R(t) = Rmax×[1 − (1 − e^(−kt))/(kt)]. Often fits batch data better than the single-rate-constant model.
 
 ---
 
@@ -886,7 +886,7 @@ Fit the Klimpel (1984) model — first-order with a rectangular distribution of 
 bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
 ```
 
-Recovery of a bank of N perfectly mixed flotation cells in series (tanks-in-series model): R = 1 − (1 + k·τ/N)^(−N), where τ is the **total** bank residence time. For one cell this reduces to R = kτ/(1+kτ); as N grows it approaches the plug-flow limit 1 − e^(−kτ).
+Recovery of a bank of N perfectly mixed flotation cells in series (tanks-in-series model): R = 1 − (1 + k×τ/N)^(−N), where τ is the **total** bank residence time. For one cell this reduces to R = kτ/(1+kτ); as N grows it approaches the plug-flow limit 1 − e^(−kτ).
 
 ```pycon
 >>> from metalurgia import bank_recovery
@@ -1109,9 +1109,9 @@ Result of a Rosin-Rammler model fit.
 | Method | Returns | Description |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |
-| `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k·(ln(100/(100−F)))^(1/n) |
-| `d80()` | `float` | Model 80% passing size: k·(ln 5)^(1/n) |
-| `d50()` | `float` | Model median size: k·(ln 2)^(1/n) |
+| `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k×(ln(100/(100−F)))^(1/n) |
+| `d80()` | `float` | Model 80% passing size: k×(ln 5)^(1/n) |
+| `d50()` | `float` | Model median size: k×(ln 2)^(1/n) |
 
 ---
 
@@ -1132,9 +1132,9 @@ Result of a Gaudin-Schumann model fit.
 | Method | Returns | Description |
 |---|---|---|
 | `to_dataframe()` | `pandas.DataFrame` | Fit results as a DataFrame |
-| `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k·(F/100)^(1/m) |
-| `d80()` | `float` | Model 80% passing size: k·0.8^(1/m) |
-| `d50()` | `float` | Model median size: k·0.5^(1/m) |
+| `d_size(percent_passing)` | `float` | Model size at a given % passing: x = k×(F/100)^(1/m) |
+| `d80()` | `float` | Model 80% passing size: k×0.8^(1/m) |
+| `d50()` | `float` | Model median size: k×0.5^(1/m) |
 
 ---
 

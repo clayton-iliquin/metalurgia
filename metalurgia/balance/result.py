@@ -89,7 +89,7 @@ def _values_from_dict(data: Any) -> tuple[Value, ...] | None:
 class MeasurementAdjustment(_JsonEq):
     """One measured value before and after reconciliation.
 
-    ``adjustment = measured − reconciled`` and ``adjustment_pct = 100·adjustment/measured``
+    ``adjustment = measured − reconciled`` and ``adjustment_pct = 100*adjustment/measured``
     (WILLS2016's "adjustment distribution"); ``normalized_adjustment = adjustment/sd``;
     ``test_statistic = |adjustment| / sd(adjustment)`` for redundant measurements (else
     ``None``); ``objective_share`` is this term over the objective (NAPIER2014's "% of
@@ -465,7 +465,7 @@ class ReconciliationResult(_JsonEq):
     def balanced_stream(self, stream_id: str) -> Stream:
         """The reconciled stream as a :class:`~metalurgia.core.Stream`.
 
-        Solids per class are ``S · r_k / 100``; global assays are set uniform over the
+        Solids per class are ``S * r_k / 100``; global assays are set uniform over the
         classes (assays by size are not balanced in this version), so ``assay(e)``
         returns the reconciled global assay.
 

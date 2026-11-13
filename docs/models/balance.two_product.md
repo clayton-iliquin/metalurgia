@@ -92,8 +92,8 @@ solids with Eq. (1) on the reciprocal of the % solids.
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
-| Invariants | The split closes the balance of the component; `R = (C/F)·c/f`; derivatives equal central finite differences; split and sd do not depend on the unit (hypothesis) | 1e-9; derivatives 1e-4 | Pass |
-| Reference | WILLS2016 Ex. 3.8 (split 0.067, ratio 15.0, enrichment 13.25, recovery 0.884); Table 3.2, Zn and Fe rows; Ex. 3.9 variance coefficients (Zn 10.25733, 0.00026, 574.7472; Cu 481789.5, 41.88541, 581801.1); Ex. 3.19 (a) and (b); NAPIER2014 Ex. 3.10 (Cu: terms 1.51, 7.9·10⁻⁶, 2.22, sd 1.93 %; Au: 1.12, 6.1·10⁻⁵, 1.66, sd 1.67 %); Ex. 3.13 (yield 76.7 % ± 4.3 % from Sn, 77.8 % ± 0.2 % from the water-solids ratios) | half a unit of the last printed digit | Pass |
+| Invariants | The split closes the balance of the component; `R = (C/F)*c/f`; derivatives equal central finite differences; split and sd do not depend on the unit (hypothesis) | 1e-9; derivatives 1e-4 | Pass |
+| Reference | WILLS2016 Ex. 3.8 (split 0.067, ratio 15.0, enrichment 13.25, recovery 0.884); Table 3.2, Zn and Fe rows; Ex. 3.9 variance coefficients (Zn 10.25733, 0.00026, 574.7472; Cu 481789.5, 41.88541, 581801.1); Ex. 3.19 (a) and (b); NAPIER2014 Ex. 3.10 (Cu: terms 1.51, 7.9×10⁻⁶, 2.22, sd 1.93 %; Au: 1.12, 6.1×10⁻⁵, 1.66, sd 1.67 %); Ex. 3.13 (yield 76.7 % ± 4.3 % from Sn, 77.8 % ± 0.2 % from the water-solids ratios) | half a unit of the last printed digit | Pass |
 | Oracle | `MC3-CycloBal-001` to `-003` (`CycloBal_Single`, base case and two edited copies, one at the edge: circulating load 4.0): the seven per-class circulating loads from the cumulative % passing, their mean, and the load from the reciprocal of the % solids | `flows_rel` 1e-6 | Pass |
 | Validity | `c = t`, `f <= 0` for the recovery, negative sd, non-finite values | — | Pass |
 
@@ -101,8 +101,8 @@ Book errata found while transcribing (the tests use the equation, not the mispri
 
 - WILLS2016 Table 3.2, Cu row: 4.5 / 95.5 % is printed in both printings, but
   `(0.16 − 0.14)/(0.66 − 0.14)` = 3.85 %.
-- WILLS2016 Ex. 3.19: in (a) the middle variance term is 7.225·10⁻⁷, printed 7.225·10⁻¹⁰
-  (negligible either way); in (b) the prefactor is 3.11675·10⁴, printed 3.11675. Both
+- WILLS2016 Ex. 3.19: in (a) the middle variance term is 7.225×10⁻⁷, printed 7.225×10⁻¹⁰
+  (negligible either way); in (b) the prefactor is 3.11675×10⁴, printed 3.11675. Both
   final variances (0.00011 and 0.01044) are right. The confidence interval is printed as
   2σ, not 1.96σ.
 

@@ -477,7 +477,7 @@ class TestOracle:
     The workbook writes the corrected curve with the rounded constant 0.693 (as printed
     in KING2001 Eq. 4.149 and WILLS2016 Eq. 9.18a) instead of ln 2 (NAPIER1996
     Eq. 12.5), so its nominal d50c is not exactly the 50 % point. Its curve is the
-    library's with ``d50c · (ln 2 / 0.693)^(1/m)``; the test passes that equivalent cut
+    library's with ``d50c * (ln 2 / 0.693)^(1/m)``; the test passes that equivalent cut
     size (model card, "Differences from reference software").
     """
 

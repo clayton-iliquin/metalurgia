@@ -54,7 +54,7 @@ Kelsall correction of a measured partition (NAPIER1996 Eq. 12.3):
 
 Representative size of a size class (needed to evaluate the curve on a `Stream`):
 the geometric mean of the two sieves that bound it; for the top class (above the
-coarsest sieve `s₀`) the geometric mean of `s₀` and `√2·s₀`; for the pan (below the
+coarsest sieve `s₀`) the geometric mean of `s₀` and `√2*s₀`; for the pan (below the
 finest sieve `sₙ₋₁`) `sₙ₋₁/2`. The same convention as Moly-Cop `CycloSim_Single` (MC3),
 recorded in the result as `curves["size_um"]`.
 

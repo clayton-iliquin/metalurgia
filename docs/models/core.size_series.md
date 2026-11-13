@@ -22,7 +22,7 @@ the coarsest sieve, the pan last). Implementation: `metalurgia.core.SizeSeries` 
 - Geometric series: `sᵢ = s₀ / rⁱ`, `i = 0 … n−1` (`SizeSeries.geometric`); the default
   series has `r = √2` (`SizeSeries.sqrt2`).
 - Tyler series (WILLS2016, chapter 4, pending verification): anchored at 200 mesh =
-  0.0029 in = 73.66 µm, `s = 73.66 µm · 2^(k/4)`, where `k` counts fourth-root-of-2 steps
+  0.0029 in = 73.66 µm, `s = 73.66 µm * 2^(k/4)`, where `k` counts fourth-root-of-2 steps
   from 200 mesh. Even `k` is the basic √2 series (… 65, 100, 150, 200 …); odd `k` the
   intermediate sieves (… 80, 115, 170 …). Supported designations: 2.5 to 400 mesh.
 

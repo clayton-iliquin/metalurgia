@@ -22,19 +22,19 @@ Plitt (1976) as modified by Flintoff, Plitt and Turak (1987), in the form of NAP
 Eqs 12.36–12.39 (p. 315), in Plitt's units (lengths in cm, flow in L/min per cyclone,
 pressure in kPa, densities in g/cm³, `Cv` in %):
 
-`d50c = F1 · 39.7 Dc^0.46 Di^0.6 Do^1.21 η^0.5 exp(0.063 Cv) / (Du^0.71 h^0.38 Q^0.45 ((ρs − 1)/1.6)^k)` (12.36)
+`d50c = F1 * 39.7 Dc^0.46 Di^0.6 Do^1.21 η^0.5 exp(0.063 Cv) / (Du^0.71 h^0.38 Q^0.45 ((ρs − 1)/1.6)^k)` (12.36)
 
-`P = F3 · 1.88 Q^1.8 exp(0.0055 Cv) / (Dc^0.37 Di^0.94 h^0.28 (Du² + Do²)^0.87)` (12.38)
+`P = F3 * 1.88 Q^1.8 exp(0.0055 Cv) / (Dc^0.37 Di^0.94 h^0.28 (Du² + Do²)^0.87)` (12.38)
 
-`S = F4 · 18.62 ρp^0.24 (Du/Do)^3.31 h^0.54 (Du² + Do²)^0.36 exp(0.0054 Cv) / (Dc^1.11 P^0.24)` (12.39)
+`S = F4 * 18.62 ρp^0.24 (Du/Do)^3.31 h^0.54 (Du² + Do²)^0.36 exp(0.0054 Cv) / (Dc^1.11 P^0.24)` (12.39)
 
-`m = F2 · 1.94 exp(−1.58 S/(1 + S)) (Dc² h / Q)^0.15` (12.37; see note)
+`m = F2 * 1.94 exp(−1.58 S/(1 + S)) (Dc² h / Q)^0.15` (12.37; see note)
 
 Note on Eq. 12.37: the printed equation in NAPIER1996 places `(Dc h/Q)^0.15` inside the
 exponential bracket. KING2001 Eq. 4.169 (p. 123) and Plitt's form use the power outside
 it and `Dc² h`; the library follows KING2001. KING2001 writes the constant as 2.96 for
 the flow in cm³/s; with the flow in L/min (1 L/min = 16.67 cm³/s) it is
-`2.96 · 16.67^−0.15 = 1.94`, the constant of NAPIER1996 and Plitt used here.
+`2.96 * 16.67^−0.15 = 1.94`, the constant of NAPIER1996 and Plitt used here.
 ZHAO2023 Eq. 2 (p. 3) prints the same form (power outside the exponential, `Dc² h`).
 
 Note on Eq. 12.39: ZHAO2023 Eq. 4 (p. 3) prints the flow split with `exp(0.0055 Cv)`;

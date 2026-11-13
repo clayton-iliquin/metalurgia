@@ -43,7 +43,7 @@ class TwoProductEstimate:
         value: The estimate (a fraction).
         sd: Its standard deviation, ``√Σ variance_terms``.
         derivatives: ``(∂/∂f, ∂/∂c, ∂/∂t)``, in 1/(unit of the component).
-        variance_terms: ``((∂/∂f · sd_f)², (∂/∂c · sd_c)², (∂/∂t · sd_t)²)``.
+        variance_terms: ``((∂/∂f * sd_f)², (∂/∂c * sd_c)², (∂/∂t * sd_t)²)``.
     """
 
     value: float

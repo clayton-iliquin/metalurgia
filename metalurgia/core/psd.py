@@ -154,7 +154,7 @@ def passing_size_um(
 def rosin_rammler_passing_pct(
     *, size_um: float | Sequence[float] | NDArray[np.float64], k_um: float, n: float
 ) -> Any:
-    """Rosin-Rammler cumulative percent passing: ``100 · (1 − exp(−(x / k)ⁿ))``.
+    """Rosin-Rammler cumulative percent passing: ``100 * (1 − exp(−(x / k)ⁿ))``.
 
     ``k_um`` is the size at which 63.2 % (``1 − 1/e``) passes; ``n`` is the spread.
 
@@ -180,7 +180,7 @@ def rosin_rammler_passing_pct(
 def gaudin_schuhmann_passing_pct(
     *, size_um: float | Sequence[float] | NDArray[np.float64], k_um: float, m: float
 ) -> Any:
-    """Gates-Gaudin-Schuhmann cumulative percent passing: ``100 · min(1, (x / k)ᵐ)``.
+    """Gates-Gaudin-Schuhmann cumulative percent passing: ``100 * min(1, (x / k)ᵐ)``.
 
     ``k_um`` is the size modulus (the size at which 100 % passes); ``m`` is the slope
     of the distribution on log-log axes.
@@ -241,7 +241,7 @@ class RosinRammlerFit:
         return float(rosin_rammler_passing_pct(size_um=size_um, k_um=self.k_um, n=self.n))
 
     def passing_size_um(self, *, percent_passing: float) -> float:
-        """Model size (µm) at ``percent_passing``: ``k · (−ln(1 − F/100))^(1/n)``."""
+        """Model size (µm) at ``percent_passing``: ``k * (−ln(1 − F/100))^(1/n)``."""
         target = _open_percent(percent_passing)
         return self.k_um * (-math.log(1.0 - target / 100.0)) ** (1.0 / self.n)
 
@@ -300,7 +300,7 @@ class GaudinSchuhmannFit:
         return float(gaudin_schuhmann_passing_pct(size_um=size_um, k_um=self.k_um, m=self.m))
 
     def passing_size_um(self, *, percent_passing: float) -> float:
-        """Model size (µm) at ``percent_passing``: ``k · (F/100)^(1/m)``."""
+        """Model size (µm) at ``percent_passing``: ``k * (F/100)^(1/m)``."""
         target = _open_percent(percent_passing)
         return self.k_um * (target / 100.0) ** (1.0 / self.m)
 
@@ -431,7 +431,7 @@ def _open_percent(percent_passing: float) -> float:
 
 
 def _linear_fit(x: NDArray[np.float64], y: NDArray[np.float64]) -> tuple[float, float, float]:
-    """Ordinary least squares ``y = slope · x + intercept``; returns slope, intercept, R²."""
+    """Ordinary least squares ``y = slope * x + intercept``; returns slope, intercept, R²."""
     slope, intercept = np.polyfit(x, y, 1)
     residual = y - (slope * x + intercept)
     total = y - y.mean()
@@ -448,7 +448,7 @@ def fit_rosin_rammler(
 ) -> RosinRammlerFit:
     """Least-squares Rosin-Rammler fit (decision 008).
 
-    - ``method="linearized"`` (default): ``ln(−ln(1 − F/100)) = n · ln(x) − n · ln(k)`` is
+    - ``method="linearized"`` (default): ``ln(−ln(1 − F/100)) = n * ln(x) − n * ln(k)`` is
       fitted by ordinary least squares, as Moly-Cop Tools does (oracle cases).
     - ``method="nonlinear"``: unweighted least squares on % passing itself, started from
       the linearised fit; this is how the parameters of NAPIER1996 Table A3.2 were
@@ -516,7 +516,7 @@ def fit_gaudin_schuhmann(
 ) -> GaudinSchuhmannFit:
     """Least-squares Gates-Gaudin-Schuhmann fit (decision 008).
 
-    - ``method="linearized"`` (default): ``ln(F) = m · ln(x) + ln(100) − m · ln(k)`` is
+    - ``method="linearized"`` (default): ``ln(F) = m * ln(x) + ln(100) − m * ln(k)`` is
       fitted by ordinary least squares on log-log axes, as Moly-Cop Tools does.
     - ``method="nonlinear"``: unweighted least squares of the power law
       ``F = 100 (x/k)ᵐ`` (not capped at 100 %) on % passing, started from the linearised

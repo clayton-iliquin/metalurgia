@@ -25,9 +25,9 @@ pp. 52–53):
 
 `1 / ρp = w / ρs + (1 − w) / ρw` (1)
 
-`φ = (w / ρs) · ρp` (2) (volume fraction of solids)
+`φ = (w / ρs) * ρp` (2) (volume fraction of solids)
 
-`C = 1000 · ρp · w` (3) (g of solids per litre of pulp)
+`C = 1000 * ρp * w` (3) (g of solids per litre of pulp)
 
 `R = (1 − w) / w` (4) (dilution ratio: water mass per unit mass of solids; WILLS2006,
 Eq. 3.11, p. 53)
@@ -60,7 +60,7 @@ dissolved salts is out of scope.
 |---|---|---|---|
 | `solids_pct`, `solids_vol_pct` | 0 | 100 | Definition |
 | `pulp_density_tm3` | 1 (water) | `solids_density_tm3` | Equation (1) with 0 ≤ w ≤ 1 |
-| `solids_concentration_gpl` | 0 | 1000 · `solids_density_tm3` | Equation (3) |
+| `solids_concentration_gpl` | 0 | 1000 × `solids_density_tm3` | Equation (3) |
 | `solids_density_tm3` for inverting (1) | > 1 | — | Solids lighter than water do not determine `w` |
 
 Values outside these ranges are physically impossible and raise `ValueError` naming the

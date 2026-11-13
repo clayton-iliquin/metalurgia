@@ -21,7 +21,7 @@ Implementation: `Stream.add_water(water_m3h=)`, `Stream.with_water(water_m3h=)` 
 With dry solids `M` (t/h) and water density 1 t/m³, the water for a target percent
 solids `P` by weight is
 
-`W = M · (100 / P − 1)`,
+`W = M * (100 / P − 1)`,
 
 and the dilution water is `W − W_feed` (negative: water removed). Solids, their size
 distribution, density and assays are unchanged.

@@ -308,7 +308,7 @@ class TestReference:
         assert feed.solids_pct == pytest.approx(200 / 3)
         assert feed.pulp_m3h == pytest.approx(100 / 2.7 + 50)
         assert feed.passing_pct.tolist() == pytest.approx([100.0, 70.0, 30.0])
-        # Global Cu: (30·0.8 + 40·1.0 + 30·1.4) / 100 = 1.06 %; metal: 1.06 t/h.
+        # Global Cu: (30*0.8 + 40*1.0 + 30*1.4) / 100 = 1.06 %; metal: 1.06 t/h.
         assert feed.assay("Cu") == pytest.approx(1.06)
         assert feed.metal_tph("Cu") == pytest.approx(1.06)
         assert feed.solids_concentration_gpl == pytest.approx(1000 * 100 / (100 / 2.7 + 50))

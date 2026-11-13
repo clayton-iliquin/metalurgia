@@ -21,15 +21,15 @@ care). Implementation: `metalurgia.core.psd.rosin_rammler_passing_pct`,
 Cumulative percent passing (ROSIN1933; NAPIER1996, Appendix 3, Eq. A3.5, p. 385, written
 there for % retained, with `a` = k and `b` = n):
 
-`F(x) = 100 · (1 − exp(−(x / k)ⁿ))` (1)
+`F(x) = 100 * (1 − exp(−(x / k)ⁿ))` (1)
 
 At `x = k`, `F = 100 (1 − 1/e) = 63.21 %`. Inverse (passing size at `P` %):
 
-`x_P = k · (−ln(1 − P/100))^(1/n)` (2), e.g. `x₈₀ = k (ln 5)^(1/n)`.
+`x_P = k * (−ln(1 − P/100))^(1/n)` (2), e.g. `x₈₀ = k (ln 5)^(1/n)`.
 
 **Fit.** Equation (1) is linearised as
 
-`ln(−ln(1 − F/100)) = n · ln x − n · ln k` (3)
+`ln(−ln(1 − F/100)) = n * ln x − n * ln k` (3)
 
 and fitted by ordinary least squares on the points given; `R²` is that of the linearised
 regression. Every point must satisfy 0 < F < 100 (equation (3) is undefined at 0 % and

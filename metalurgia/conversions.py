@@ -4,7 +4,7 @@ The library works in one unit per quantity (µm for particle size, m for equipme
 kPa, t/h, m³/h, kW, kWh/t). Inputs measured in other units are converted with the
 functions below, always explicitly. Each factor is built from the exact definitions of
 the units (inch = 0.0254 m, avoirdupois pound = 0.45359237 kg, standard gravity =
-9.80665 m/s², US gallon = 231 in³, horsepower = 550 ft·lbf/s), so it agrees with the
+9.80665 m/s², US gallon = 231 in³, horsepower = 550 ft-lbf/s), so it agrees with the
 factors tabulated in NIST SP 811, appendix B.8, to every digit printed there.
 
 Tyler mesh designations use the definition of the Tyler series
@@ -68,7 +68,7 @@ PSI_KPA = _POUND_FORCE_N / _INCH_M**2 / 1000.0
 USGPM_M3H = 231.0 * _INCH_M**3 * 60.0
 #: 1 short ton (2000 lb) in metric tonnes = 0.907 184 74 t.
 SHORT_TON_T = 2000.0 * _POUND_KG / 1000.0
-#: 1 mechanical horsepower (550 ft·lbf/s) in kW = 0.745 699 9… kW.
+#: 1 mechanical horsepower (550 ft-lbf/s) in kW = 0.745 699 9… kW.
 HP_KW = 550.0 * _FOOT_M * _POUND_FORCE_N / 1000.0
 
 
@@ -230,7 +230,7 @@ def tph_to_short_tph(*, solids_tph: float) -> float:
 
 # ------------------------------------------------------------- power and energy
 def hp_to_kw(*, hp: float) -> float:
-    """Mechanical horsepower (550 ft·lbf/s) to kW.
+    """Mechanical horsepower (550 ft-lbf/s) to kW.
 
     Examples:
         >>> round(hp_to_kw(hp=1000), 2)

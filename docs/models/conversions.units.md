@@ -20,7 +20,7 @@ kWh/t, and back. Implementation: `metalurgia.conversions`.
 
 Each factor is built from the exact unit definitions listed in NIST811 (appendix B):
 inch = 0.0254 m, foot = 0.3048 m, avoirdupois pound = 0.45359237 kg, standard gravity =
-9.80665 m/s², US gallon = 231 in³, horsepower = 550 ft·lbf/s, bar = 100 kPa. Derived:
+9.80665 m/s², US gallon = 231 in³, horsepower = 550 ft-lbf/s, bar = 100 kPa. Derived:
 1 psi = 6.894 757 kPa, 1 US gpm = 0.227 124 7 m³/h, 1 short ton = 0.907 184 74 t,
 1 hp = 0.745 699 9 kW. Tyler mesh uses the Tyler series (card `core.size_series`).
 

@@ -136,7 +136,7 @@ class Measurement:
 # --------------------------------------------------------------------------- error model
 @dataclass(frozen=True, kw_only=True)
 class ErrorModel:
-    """Standard deviation of a measured value ``x``: ``min(cap, abs + rel·|x|)``.
+    """Standard deviation of a measured value ``x``: ``min(cap, abs + rel*|x|)``.
 
     Args:
         abs: Absolute part (>= 0), in the unit of the quantity.
@@ -198,7 +198,7 @@ class ErrorModel:
 
 #: NAPIER1996 Table 5.6 (p. 127), the "Whiten" sizing errors: sd 1 % (absolute) above 9 %
 #: retained in a √2 size fraction, otherwise ``0.1 + x/10``; the same as
-#: ``min(1, 0.1 + 0.1·x)``. For % retained only, and only when named.
+#: ``min(1, 0.1 + 0.1*x)``. For % retained only, and only when named.
 NAPIER1996_SIZING = ErrorModel(abs=0.1, rel=0.1, cap=1.0, preset="napier1996_sizing")
 PRESETS: Mapping[str, ErrorModel] = MappingProxyType({"napier1996_sizing": NAPIER1996_SIZING})
 
@@ -857,7 +857,7 @@ class Survey:
     ) -> Survey:
         """A noise-free survey measured on simulated streams (no random numbers).
 
-        Each stream gives its total solids, water, % solids, ``100·retained_frac`` and
+        Each stream gives its total solids, water, % solids, ``100*retained_frac`` and
         global assays (``stream.assay(e)``), for the quantities listed in ``measure``. A
         stream without solids becomes a ``"water"`` stream. Measurement keys listed in
         ``fixed`` (e.g. ``"feed.solids_tph"``) are exact. Every other measurement takes

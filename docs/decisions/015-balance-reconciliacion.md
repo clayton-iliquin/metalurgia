@@ -111,7 +111,7 @@ Decisiones del responsable del 2026-10-31:
 ### 4. Errores siempre explícitos
 
 - No hay sd por defecto para flujos, % sólidos ni leyes: cada medición trae su sd o el
-  usuario escribe una entrada del modelo de error (`sd = min(cap, abs + rel·|x|)`,
+  usuario escribe una entrada del modelo de error (`sd = min(cap, abs + rel*|x|)`,
   evaluado en el valor medido). Una medición sin sd y sin entrada es `ValueError` que
   dice qué clave del modelo de error la resolvería.
 - Único preajuste: `{"preset": "napier1996_sizing"}` para el % retenido (NAPIER1996
