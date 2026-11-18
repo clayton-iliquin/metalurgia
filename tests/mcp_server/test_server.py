@@ -47,6 +47,10 @@ def _check(out: dict[str, Any]) -> None:
         "include_covariance",
     }
     assert "poorly_determined" in out["tools"]["reconcile_survey"].description
+    for tool in out["tools"].values():
+        hints = tool.annotations
+        assert hints.read_only_hint and hints.idempotent_hint
+        assert hints.open_world_hint is False
     fmt, analysis, result, bad, empty = out["results"]
     assert not fmt.is_error and fmt.structured_content["json"]["schema_version"] == 1
     assert not analysis.is_error and analysis.structured_content["dof"] == 15

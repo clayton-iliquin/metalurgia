@@ -111,6 +111,54 @@ class TestErrors:
         with pytest.raises(ValueError, match=r"sheet 'measured', cell D3"):
             tools.analyze_survey(path=str(tmp_path / "bad.xlsx"))
 
+    def test_corrupt_workbook_is_a_value_error(self, tmp_path: Path) -> None:
+        pytest.importorskip("openpyxl")
+        fake = tmp_path / "survey.xlsx"
+        fake.write_text("SECRET-CONTENT,not a zip", encoding="utf-8")
+        with pytest.raises(ValueError, match=r"survey\.xlsx.*\(BadZipFile\)") as info:
+            tools.reconcile_survey(path=str(fake))
+        assert "SECRET-CONTENT" not in str(info.value)
+
+    @pytest.mark.parametrize(
+        ("kind", "target"),
+        [("xlsx", "read_survey_xlsx"), ("csv", "read_survey_csv"), ("json", None)],
+    )
+    def test_unreadable_file_is_a_value_error(
+        self, kind: str, target: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        path = {"xlsx": tmp_path / "s.xlsx", "csv": tmp_path, "json": tmp_path / "s.json"}[kind]
+        if kind != "csv":
+            path.write_text("SECRET-CONTENT", encoding="utf-8")
+
+        def locked(*args: object, **kwargs: object) -> None:
+            raise PermissionError(13, "Permission denied", str(path))
+
+        if target is None:
+            monkeypatch.setattr(Path, "read_text", locked)
+        else:
+            monkeypatch.setattr(tools, target, locked)
+        with pytest.raises(ValueError, match=r"\(PermissionError: Permission denied\)") as info:
+            tools.analyze_survey(path=str(path))
+        assert repr(str(path)) in str(info.value) and "SECRET-CONTENT" not in str(info.value)
+
+    def test_invalid_workbook_and_encoding(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        exceptions = pytest.importorskip("openpyxl.utils.exceptions")
+
+        def invalid(*args: object, **kwargs: object) -> None:
+            raise exceptions.InvalidFileException("unsupported format")
+
+        monkeypatch.setattr(tools, "read_survey_xlsx", invalid)
+        book = tmp_path / "s.xlsx"
+        book.write_bytes(b"x")
+        with pytest.raises(ValueError, match=r"\(InvalidFileException\); it must be a valid"):
+            tools.reconcile_survey(path=str(book))
+        latin = tmp_path / "s.json"
+        latin.write_bytes(b'{"name": "\xe9"}')
+        with pytest.raises(ValueError, match=r"\(UnicodeDecodeError\); it must be a UTF-8"):
+            tools.reconcile_survey(path=str(latin))
+
     def test_bad_inline_json_names_the_field(self) -> None:
         survey = json.loads(json.dumps(METERS))
         del survey["streams"][0]["solids_tph"]["sd"]

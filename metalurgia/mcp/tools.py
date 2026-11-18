@@ -9,9 +9,10 @@ template), which the server turns into a tool error.
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping
+import zipfile
+from collections.abc import Callable, Mapping
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from metalurgia.balance import (
     QUANTITIES,
@@ -23,6 +24,8 @@ from metalurgia.balance import (
 )
 from metalurgia.balance import analyze_survey as _analyze
 from metalurgia.balance import reconcile as _reconcile
+
+_T = TypeVar("_T")
 
 __all__ = [
     "ANALYZE_DESCRIPTION",
@@ -95,7 +98,10 @@ def load_survey(survey: Mapping[str, Any] | None = None, path: str | None = None
 
     Raises:
         ValueError: If both or neither are given, the path does not exist or has an
-            unknown kind, or the survey is invalid (the library's message).
+            unknown kind, the file cannot be opened or decoded (a corrupt or non-zip
+            workbook, a locked file, no permission: the message names the path and the
+            exception type, never the file content), or the survey is invalid (the
+            library's message).
     """
     if (survey is None) == (path is None):
         raise ValueError("give exactly one of survey (inline JSON) or path (file)")
@@ -109,14 +115,15 @@ def load_survey(survey: Mapping[str, Any] | None = None, path: str | None = None
     if not p.exists():
         raise ValueError(f"path {path!r} does not exist (resolved to {p.resolve()})")
     if p.is_dir():
-        return read_survey_csv(p)
+        return _read(path, "a directory of template CSV files", lambda: read_survey_csv(p))
     suffix = p.suffix.lower()
     if suffix == ".xlsx":
-        return read_survey_xlsx(p)
+        return _read(path, "a valid .xlsx workbook", lambda: read_survey_xlsx(p))
     if suffix == ".json":
+        text = _read(path, "a UTF-8 JSON file", lambda: p.read_text(encoding="utf-8"))
         try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
             raise ValueError(f"path {path!r} is not valid UTF-8 JSON: {exc}") from exc
         if not isinstance(data, Mapping):
             raise ValueError(f"path {path!r} must hold a JSON object")
@@ -124,6 +131,32 @@ def load_survey(survey: Mapping[str, Any] | None = None, path: str | None = None
     raise ValueError(
         f"path {path!r} must be a .xlsx workbook, a directory of CSV files or a .json file"
     )
+
+
+def _file_errors() -> tuple[type[Exception], ...]:
+    """Exceptions of reading a file that are not the library's ``ValueError``."""
+    errors: tuple[type[Exception], ...] = (OSError, zipfile.BadZipFile, UnicodeDecodeError)
+    try:
+        from openpyxl.utils.exceptions import InvalidFileException
+    except ImportError:  # pragma: no cover - openpyxl comes with the extra
+        return errors
+    return (*errors, InvalidFileException)
+
+
+def _read(path: str, expected: str, read: Callable[[], _T]) -> _T:
+    """Run ``read``; turn a file that cannot be opened or decoded into a ``ValueError``.
+
+    The message names the path, the exception type and (for ``OSError``) the system
+    reason, never the content of the file.
+    """
+    try:
+        return read()
+    except _file_errors() as exc:
+        reason = f": {exc.strerror}" if isinstance(exc, OSError) and exc.strerror else ""
+        raise ValueError(
+            f"path {path!r} could not be read ({type(exc).__name__}{reason}); it must be "
+            f"{expected}, readable and not locked by another program"
+        ) from exc
 
 
 def reconcile_survey(

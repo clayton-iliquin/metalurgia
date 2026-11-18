@@ -26,6 +26,9 @@ Version `0.2.0.dev0`.
   survey is inline JSON or a path to the `.xlsx` template, a CSV directory or a `.json`
   file; invalid input comes back as a tool error with the library's message. The rest
   of the library never imports the SDK.
+  The three tools are annotated read-only, idempotent and closed-world; a file that
+  cannot be opened (corrupt or non-zip workbook, locked file, no permission, wrong
+  encoding) is a tool error naming the path and the exception type.
 - H4a: Moly-Cop oracle cases `MC3-CycloBal-001` to `-003` (two from edited copies, one at
   the edge) and `MC3-BallBal-Reverse-001`; `balance.reconcile.wls` and
   `balance.two_product` reach N2.

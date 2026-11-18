@@ -54,6 +54,10 @@ def build_server() -> Any:
         raise ImportError(_HINT) from exc
     MCPServer = server_module.MCPServer
     ToolError = importlib.import_module("mcp.server.mcpserver.exceptions").ToolError
+    ToolAnnotations = importlib.import_module("mcp.types").ToolAnnotations
+    # The three tools only read their input (a file or inline JSON) and return the same
+    # result for the same input; they reach nothing outside the call.
+    read_only = ToolAnnotations(read_only_hint=True, idempotent_hint=True, open_world_hint=False)
     from metalurgia import __version__
 
     server = MCPServer(name="metalurgia", version=__version__, instructions=_INSTRUCTIONS)
@@ -61,7 +65,9 @@ def build_server() -> Any:
     reconcile = _guard(tools.reconcile_survey, ToolError)
     analyze = _guard(tools.analyze_survey, ToolError)
 
-    @server.tool(name="reconcile_survey", description=tools.RECONCILE_DESCRIPTION)
+    @server.tool(
+        name="reconcile_survey", description=tools.RECONCILE_DESCRIPTION, annotations=read_only
+    )
     def reconcile_survey(
         survey: dict[str, Any] | None = None,
         path: str | None = None,
@@ -78,14 +84,16 @@ def build_server() -> Any:
         )
         return result
 
-    @server.tool(name="analyze_survey", description=tools.ANALYZE_DESCRIPTION)
+    @server.tool(
+        name="analyze_survey", description=tools.ANALYZE_DESCRIPTION, annotations=read_only
+    )
     def analyze_survey(
         survey: dict[str, Any] | None = None, path: str | None = None
     ) -> dict[str, Any]:
         result: dict[str, Any] = analyze(survey=survey, path=path)
         return result
 
-    @server.tool(name="survey_format", description=tools.FORMAT_DESCRIPTION)
+    @server.tool(name="survey_format", description=tools.FORMAT_DESCRIPTION, annotations=read_only)
     def survey_format() -> dict[str, Any]:
         return tools.survey_format()
 
