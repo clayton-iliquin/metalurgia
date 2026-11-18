@@ -263,7 +263,7 @@ class UnitComparison:
 
     Attributes:
         node: The survey node.
-        model_id, maturity: The unit's model and its maturity (ROADMAP 5).
+        model_id, maturity: The unit's model and its verification level (ROADMAP 5).
         products: :class:`ProductComparison` by unit product name.
         rms_retained_pct, max_abs_retained_pct: Root-mean-square and largest
             ``|model − balanced|`` of the % retained over every product and class.

@@ -93,7 +93,7 @@ regresses Eq. 12.6 (NAPIER2014 Ex. 6.14 shows both). Standard errors as in
 ## Stream-level helpers
 
 Decision record [016](../decisions/016-ayudas-desde-corrientes.md). Wrappers and
-definitions on top of this model; they do not change its maturity.
+definitions on top of this model; they do not change its verification level.
 
 - `split_summary(feed=, underflow=, overflow=None)` returns a `SplitSummary`: class
   sizes, the partition `U_i/F_i` (NAPIER1996 Eq. 12.1; `nan`/`null` for empty classes),

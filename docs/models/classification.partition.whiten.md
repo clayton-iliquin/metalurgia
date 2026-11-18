@@ -105,7 +105,7 @@ intervals, weights and model comparison are H4b.
 ## Stream-level helpers
 
 Decision record [016](../decisions/016-ayudas-desde-corrientes.md). Wrappers and
-definitions on top of this model; they do not change its maturity.
+definitions on top of this model; they do not change its verification level.
 
 - `split_summary(feed=, underflow=, overflow=None)`: see the card
   [`classification.partition.plitt`](classification.partition.plitt.md).
