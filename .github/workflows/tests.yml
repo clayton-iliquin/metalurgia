@@ -29,7 +29,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev,pandas]"
+          pip install -e ".[dev,pandas,mcp]"
 
       - name: Lint with ruff
         run: ruff check metalurgia tests tools conftest.py

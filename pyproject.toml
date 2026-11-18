@@ -49,6 +49,12 @@ pandas = [
 excel = [
     "openpyxl>=3.1",
 ]
+# MCP server for AI agents (`metalurgia-mcp`, metalurgia.mcp); see docs/decisions/018.
+# openpyxl so that the server reads the Excel survey template.
+mcp = [
+    "mcp>=2.3,<3",
+    "openpyxl>=3.1",
+]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
@@ -62,6 +68,9 @@ dev = [
     # examples/streams_and_classification.ipynb); never imported by the package.
     "matplotlib>=3.7",
 ]
+
+[project.scripts]
+metalurgia-mcp = "metalurgia.mcp.server:main"
 
 [tool.setuptools.dynamic]
 version = { attr = "metalurgia.__version__" }
