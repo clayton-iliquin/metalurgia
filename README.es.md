@@ -7,16 +7,24 @@ Libreria de calculos para ingenieria metalurgica y procesamiento de minerales en
 ## Que esperar
 
 Cada modelo v2 es **fiel a su fuente publicada y verificado**: sus ecuaciones se citan
-por numero y pagina, y su ficha dice como se comprobo, con un nivel de madurez: N0
+por numero y pagina, y su ficha dice como se comprobo, con un nivel de verificacion: N0
 (implementado, pruebas de invariantes), N1 (reproduce un ejemplo resuelto publicado) o N2
-(ademas coincide con software de referencia en al menos tres casos). Ningun modelo esta
-validado todavia con datos de planta (N3): la libreria no afirma una validacion
-industrial. El catalogo lista cada modelo con su nivel, fuentes, ficha y funciones:
+(ademas coincide con software de referencia en al menos tres casos). La verificacion dice
+que el codigo reproduce su fuente, no que tan cerca esta el modelo de una planta real.
+Eso es otro campo, la exactitud esperada: los errores frente a datos medidos que informan
+las fuentes del modelo, copiados con sus condiciones y pagina, o vacia si ninguna fuente
+los informa (la libreria nunca la estima). Ningun modelo esta validado todavia con datos
+de planta: la libreria no afirma una validacion industrial. El catalogo lista cada
+modelo con ambos, sus fuentes, ficha y funciones:
 
 ```pycon
 >>> from metalurgia import catalog
 >>> catalog.get("balance.reconcile.wls").maturity
 'N2'
+>>> catalog.get("balance.reconcile.wls").expected_accuracy
+()
+>>> [s.value for s in catalog.get("classification.hydrocyclone.plitt").expected_accuracy]
+['under 15 %', 'mainly within ±30 %']
 
 ```
 
@@ -177,7 +185,7 @@ Recuperacion del banco = 99.1 %
 
 | Modulo | Descripcion | Funciones principales |
 |---|---|---|
-| `catalog` | El catalogo de modelos (v2): cada modelo con su madurez, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
+| `catalog` | El catalogo de modelos (v2): cada modelo con su nivel de verificacion, exactitud esperada, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
 | `core` | Corrientes de proceso (v2): serie de mallas, `Stream`, mezcla y division, propiedades de pulpa, interpolacion de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
 | `conversions` | Conversiones explicitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp) y las funciones de pulpa de v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Recuperacion metalurgica | `metal_recovery` |

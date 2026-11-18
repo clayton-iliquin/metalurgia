@@ -9,16 +9,24 @@ Metallurgical engineering and mineral processing calculations library for Python
 ## What to expect
 
 Each v2 model is **faithful to its published source and verified**: its equations are
-cited by equation and page, and its model card states how it was checked, as a maturity
-level: N0 (implemented, invariant tests), N1 (reproduces a published worked example) or
-N2 (also matches reference software in at least three cases). No model is validated
-against plant data yet (N3), so the library makes no claim of industrial validation.
-The catalog lists every model with its level, sources, card and functions:
+cited by equation and page, and its model card states how it was checked, as a
+verification level: N0 (implemented, invariant tests), N1 (reproduces a published
+worked example) or N2 (also matches reference software in at least three cases).
+Verification says that the code reproduces its source, not how close the model is to a
+real plant. That is a separate field, the expected accuracy: the errors against
+measured data reported by the model's sources, copied with their conditions and page,
+or empty when no source reports one (the library never estimates it). No model is
+validated against plant data yet, so the library makes no claim of industrial
+validation. The catalog lists every model with both, its sources, card and functions:
 
 ```pycon
 >>> from metalurgia import catalog
 >>> catalog.get("balance.reconcile.wls").maturity
 'N2'
+>>> catalog.get("balance.reconcile.wls").expected_accuracy
+()
+>>> [s.value for s in catalog.get("classification.hydrocyclone.plitt").expected_accuracy]
+['under 15 %', 'mainly within ±30 %']
 
 ```
 
@@ -171,7 +179,7 @@ Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `Gr
 
 | Module | Description | Key Functions |
 |--------|-------------|---------------|
-| `catalog` | The model catalog (v2): every model with its maturity, sources, card and functions | `models`, `get`, `to_dict` |
+| `catalog` | The model catalog (v2): every model with its verification level, expected accuracy, sources, card and functions | `models`, `get`, `to_dict` |
 | `core` | Process streams (v2): size series, `Stream`, mixing and splitting, pulp properties, P80 interpolation, Rosin-Rammler and Gaudin-Schuhmann fits | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp) and the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Metallurgical recovery calculations | `metal_recovery` |

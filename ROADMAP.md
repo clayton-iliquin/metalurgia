@@ -17,7 +17,7 @@
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | Completado (2026-11-17) |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
-| CAT | Catálogo de modelos (registro 019) | CAT-1, CAT-2, CAT-3 | En curso: CAT-1 construido |
+| CAT | Catálogo de modelos (registros 019 y 020) | CAT-1, CAT-2, CAT-3 | En curso: CAT-1 y CAT-2 construidos |
 | MCP-2 | Skill y herramientas de catálogo, comparación y ajuste (adelanto de H6) | MCP-2 | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
@@ -85,13 +85,21 @@ Orden aprobado por el responsable (2026-11-18), tras una revisión externa del p
    tamaño (los molinos).
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
-hay modelos validados con datos de planta (N3).
+hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
+`plant`, registro 020).
 
 CAT-1 (2026-11-18): `metalurgia.catalog` reúne un `ModelInfo` por modelo (equipos,
 `balance.MODELS` y `catalog.CORE_MODELS`), con las funciones públicas que cubre y su
 ficha; 16 entradas. Toda función o clase pública de los módulos v2 pertenece a una sola
 entrada, a `INFRASTRUCTURE` o a `LEGACY_UNCATALOGUED` (28 funciones de la v0.1); una
 prueba lo verifica junto con la concordancia de cada entrada con su ficha.
+
+CAT-2 (2026-11-18, registro 020): la madurez se separa en dos ejes. El nivel de
+verificación (campo `maturity`) queda en N0 a N2, con el mismo significado; N3 sale de
+ese eje. La exactitud esperada (`ModelInfo.expected_accuracy`, en el JSON del catálogo,
+`schema_version` 2, y en las fichas) lista los errores frente a datos medidos que
+informan las fuentes registradas, o queda vacía. Solo `classification.hydrocyclone.plitt`
+tiene declaraciones (ZHAO2023, p. 8); las otras 15 entradas están vacías.
 
 ---
 
@@ -186,7 +194,7 @@ Tyler) se ofrecen como funciones explícitas en `metalurgia.conversions`.
   `product`…), magnitudes del equipo (potencia, presión, d50c…) y el **informe de validez**.
 - Los parámetros del equipo son un objeto inmutable separado del equipo (`params`), para poder
   cambiar uno y volver a simular sin efectos secundarios.
-- Cada modelo expone metadatos: `model_id`, fuente, nivel de madurez y rangos de validez.
+- Cada modelo expone metadatos: `model_id`, fuente, nivel de verificación, exactitud esperada y rangos de validez.
 - Dinámica (H7): `unit.derivatives(state, inputs)`; se agrega sin modificar `run`.
 
 ### 3.4 Errores y advertencias
@@ -251,19 +259,30 @@ rutas locales.
 
 ---
 
-## 5. Niveles de madurez de un modelo
+## 5. Verificación y exactitud esperada de un modelo
 
-Cada modelo declara su nivel en la ficha y en sus metadatos. El agente lo usa para decidir
-cuánto confiar y qué advertir.
+Cada modelo declara en la ficha y en sus metadatos dos cosas separadas
+([registro 020](docs/decisions/020-verificacion-y-exactitud.md)): su **nivel de
+verificación** (¿el código reproduce la fuente?) y su **exactitud esperada** (¿qué tan
+lejos está de datos medidos, según las fuentes?). El agente usa ambas para decidir cuánto
+confiar y qué advertir.
+
+**Nivel de verificación** (campo `maturity`):
 
 | Nivel | Nombre | Requisito |
 |---|---|---|
 | N0 | Implementado | Pruebas de invariantes y de validez en verde |
 | N1 | Referencia | Reproduce al menos un ejemplo resuelto de una fuente F1/F2 |
 | N2 | Oráculo | Coincide con al menos un software F3 en ≥ 3 casos, incluido uno cerca de los bordes del rango |
-| N3 | Planta | Validado con al menos un conjunto de datos de planta |
 
-Los niveles son acumulativos: un modelo está en N2 solo si también cumple N1 (y N0).
+**Exactitud esperada** (campo `expected_accuracy`): lista de errores del modelo frente a
+datos medidos, cada uno con métrica, valor, condiciones o conjunto de datos, y fuente con
+página, tabla o figura. Tipo `literature`: un error publicado por una fuente registrada,
+copiado tal cual. Tipo `plant`: un error medido contra un conjunto de datos de planta (lo
+que antes era N3; ningún modelo lo tiene todavía). Si ninguna fuente informa un error, la
+lista queda vacía: la librería no estima exactitudes.
+
+Los niveles de verificación son acumulativos: un modelo está en N2 solo si también cumple N1 (y N0).
 Para un modelo de definición (conversiones, series de mallas), reproducir una tabla
 publicada verificada cuenta como el ejemplo resuelto de N1
 ([registro 009](docs/decisions/009-tablas-como-referencia.md)).
@@ -383,12 +402,12 @@ la ficha o se corrige el modelo.
 4. **Implementación** siguiendo la ficha.
 5. **Tests de invariantes y de validez.**
 6. **Todo en verde.** Cualquier diferencia con el oráculo se explica en la ficha.
-7. **Documentación**: ficha final con nivel de madurez, referencia de API, un ejemplo ejecutable.
+7. **Documentación**: ficha final con nivel de verificación y exactitud esperada, referencia de API, un ejemplo ejecutable.
 8. **Revisión** y merge.
 
 ### 7.2 Definición de terminado — modelo
 
-- [ ] Ficha completa con fuente, ecuaciones, unidades, rango y nivel de madurez
+- [ ] Ficha completa con fuente, ecuaciones, unidades, rango, nivel de verificación y exactitud esperada
 - [ ] Fuente registrada en `docs/references.md`
 - [ ] Tests de invariantes, referencia y validez; oráculo si hay software disponible
 - [ ] Nivel ≥ N1
@@ -481,10 +500,10 @@ publicada con sus constantes.
 | Entregables | Pruebas |
 |---|---|
 | CAT-1: `metalurgia.catalog` (`models`, `get`, `to_dict`), un `ModelInfo` por modelo con `api` y `card`; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (registro 019) | Cobertura: cada función o clase pública en una sola entrada; ficha por entrada con la misma madurez; rutas listadas existentes |
-| CAT-2: madurez separada en nivel de verificación y exactitud esperada (con fuente, o vacía) | Concordancia de catálogo y fichas |
+| CAT-2: madurez separada en nivel de verificación y exactitud esperada (con fuente, o vacía; registro 020) | Concordancia de catálogo y fichas, fila por fila de la exactitud |
 | CAT-3: referencia de API generada desde los docstrings (inglés); guías bilingües | Referencia generada sin diferencias con el código |
 
-**Salida:** un agente obtiene del catálogo, sin leer código, qué modelos hay, su nivel y qué funciones cubren. Va antes de MCP-2 y H3.
+**Salida:** un agente obtiene del catálogo, sin leer código, qué modelos hay, su nivel de verificación, su exactitud esperada y qué funciones cubren. Va antes de MCP-2 y H3.
 
 ### MCP-2 — Skill y herramientas de catálogo, comparación y ajuste
 
@@ -585,7 +604,7 @@ de densidad puestas en clases de tamaño de relleno.
 | Molino de mezcla perfecta dinámico | Napier-Munn et al. (1996) | **Consistencia: el estado estacionario dinámico coincide con el solver de H3** |
 | SAG dinámico | Valery & Morrell (1995); Salazar et al. (2009) | Respuestas a escalón publicadas |
 | Circuito para control | Le Roux et al. (2013) | Reproducción de resultados del paper |
-| Lazos PID, integrador (`solve_ivp`) | — | Datos de historiador (N3) |
+| Lazos PID, integrador (`solve_ivp`) | — | Datos de historiador (exactitud de tipo `plant`) |
 
 ### Fuera de la librería
 
@@ -634,6 +653,7 @@ detalles de la API antigua se descartan.
 | D16 | Ayudas desde corrientes (paso previo de H4a) | `split_summary`, `fit_*_from_streams` y `to_params`; `dilution_ratio=` en los constructores de `Stream`; `Unit.run(feed, *, warn=True)`. Modifica 007 y 012 | H4a | Aceptada (responsable) — [016](docs/decisions/016-ayudas-desde-corrientes.md) |
 | D17 | Plantilla de muestreo | CSV y JSON en el paquete base; lector `.xlsx` de solo lectura en el extra `metalurgia[excel]`; errores con hoja y celda (o archivo, fila y columna); ejemplo sintético en `examples/surveys/` | H4a | Aceptada (responsable) — [017](docs/decisions/017-plantilla-excel.md) |
 | D18 | Catálogo de modelos | Un solo catálogo público `metalurgia.catalog` de `ModelInfo` (con `api` y `card`) alimentado por los registros existentes; cada función o clase pública v2 en una sola entrada; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (solo se achica) | CAT | Aceptada (responsable) — [019](docs/decisions/019-catalogo-de-modelos.md) |
+| D19 | Verificación y exactitud esperada | Nivel de verificación N0 a N2 (campo `maturity`); `ModelInfo.expected_accuracy` con errores publicados por fuentes registradas (o vacía), y la validación con planta como tipo `plant` de esa lista | CAT | Aceptada (responsable) — [020](docs/decisions/020-verificacion-y-exactitud.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

@@ -20,6 +20,17 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- CAT-2: verification and expected accuracy are separate (decision record 020). The
+  verification level (field `maturity`) keeps N0 to N2 with the same meaning; N3 leaves
+  it. `ModelInfo.expected_accuracy` lists `AccuracyStatement`s (kind `literature` or
+  `plant`, metric, value as reported, conditions, source key and page/table/figure),
+  only from registered sources and never estimated; empty when no source reports an
+  error. It is in the catalog JSON (`schema_version` 2) and in every model card
+  (front matter `expected_accuracy` and an "Expected accuracy" section; the
+  "Validation" section is now "Verification"), and the catalog test compares them row
+  by row. Only `classification.hydrocyclone.plitt` has statements, from ZHAO2023 (p. 8,
+  Fig. 7): errors under 15 % for pressure drop, d50c and sharpness and mainly within
+  ±30 % for the flow split, on laboratory data with calibrated factors.
 - CAT-1: public model catalog `metalurgia.catalog` (decision record 019): `models()`,
   `get(model_id)` and `to_dict()` (JSON, `schema_version` 1). One `ModelInfo` per model,
   gathered from the unit registry, `balance.MODELS` and `catalog.CORE_MODELS`; 16
