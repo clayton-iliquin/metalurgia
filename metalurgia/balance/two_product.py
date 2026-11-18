@@ -32,6 +32,14 @@ TWO_PRODUCT_INFO = ModelInfo(
     maturity="N2",
     sources=("WILLS2016", "NAPIER2014"),
     products=(),
+    api=tuple(
+        "metalurgia.balance." + name
+        for name in (
+            "two_product_split",
+            "two_product_recovery",
+            "TwoProductEstimate",
+        )
+    ),
 )
 
 

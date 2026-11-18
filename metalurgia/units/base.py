@@ -100,6 +100,25 @@ class ValidityRange:
         """JSON-ready representation."""
         return dataclasses.asdict(self)
 
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ValidityRange:
+        """Inverse of :meth:`to_dict`."""
+        check_keys(
+            data,
+            required={"variable", "low", "high", "unit", "source"},
+            optional=set(),
+            name="validity range",
+        )
+        bounds = {
+            k: None if data[k] is None else finite_float(data[k], name=k) for k in ("low", "high")
+        }
+        return cls(
+            variable=str(data["variable"]),
+            unit=str(data["unit"]),
+            source=str(data["source"]),
+            **bounds,
+        )
+
 
 @dataclass(frozen=True, kw_only=True)
 class ValidityIssue:
@@ -234,7 +253,10 @@ def check_ranges(
 # ------------------------------------------------------------------------------ metadata
 @dataclass(frozen=True, kw_only=True)
 class ModelInfo:
-    """Metadata of an equipment model (ROADMAP 3.3; decision 012, section 7).
+    """Metadata of a model: one entry of the model catalog (decision records 012 and 019).
+
+    Units carry it as their class attribute ``info``; models that are functions declare
+    it next to their code. :mod:`metalurgia.catalog` gathers every entry.
 
     Args:
         model_id: Identifier, the same as the model card ``docs/models/<model_id>.md``.
@@ -242,8 +264,12 @@ class ModelInfo:
         family: Model family (``"classification"``…).
         maturity: ``"N0"`` to ``"N3"`` (ROADMAP 5), as in the model card.
         sources: Reference keys (``docs/references.md``).
-        products: Names of the product streams, in order.
+        products: Names of the product streams, in order (empty for a function).
         ranges: Declared validity ranges.
+        api: Public import paths of the functions and classes the entry covers (for
+            example ``"metalurgia.balance.reconcile"``); a method may be named as
+            ``"metalurgia.core.Stream.add_water"``. Each public callable belongs to one
+            entry only (decision record 019).
     """
 
     model_id: str
@@ -253,6 +279,7 @@ class ModelInfo:
     sources: tuple[str, ...]
     products: tuple[str, ...]
     ranges: tuple[ValidityRange, ...] = ()
+    api: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.maturity not in MATURITY_LEVELS:
@@ -260,9 +287,22 @@ class ModelInfo:
         object.__setattr__(self, "sources", tuple(self.sources))
         object.__setattr__(self, "products", tuple(self.products))
         object.__setattr__(self, "ranges", tuple(self.ranges))
+        object.__setattr__(self, "api", tuple(self.api))
+        for i, path in enumerate(self.api):
+            if not isinstance(path, str) or not path.startswith("metalurgia."):
+                raise ValueError(
+                    f"api[{i}] must be an import path starting with 'metalurgia.', got {path!r}"
+                )
+        if len(set(self.api)) != len(self.api):
+            raise ValueError(f"api of {self.model_id!r} lists a path twice")
+
+    @property
+    def card(self) -> str:
+        """Path of the model card, relative to the repository root."""
+        return f"docs/models/{self.model_id}.md"
 
     def to_dict(self) -> dict[str, Any]:
-        """JSON-ready representation (base of the H6 model registry)."""
+        """JSON-ready representation (one entry of :func:`metalurgia.catalog.to_dict`)."""
         return {
             "model_id": self.model_id,
             "name": self.name,
@@ -271,7 +311,33 @@ class ModelInfo:
             "sources": list(self.sources),
             "products": list(self.products),
             "ranges": [r.to_dict() for r in self.ranges],
+            "api": list(self.api),
+            "card": self.card,
         }
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> ModelInfo:
+        """Inverse of :meth:`to_dict`; ``api`` and ``card`` are optional (``card`` is
+        derived from ``model_id`` and must agree with it)."""
+        check_keys(
+            data,
+            required={"model_id", "name", "family", "maturity", "sources", "products"},
+            optional={"ranges", "api", "card"},
+            name="model info",
+        )
+        info = cls(
+            model_id=str(data["model_id"]),
+            name=str(data["name"]),
+            family=str(data["family"]),
+            maturity=str(data["maturity"]),
+            sources=tuple(data["sources"]),
+            products=tuple(data["products"]),
+            ranges=tuple(ValidityRange.from_dict(r) for r in data.get("ranges", ())),
+            api=tuple(data.get("api", ())),
+        )
+        if "card" in data and data["card"] != info.card:
+            raise ValueError(f"card must be {info.card!r}, got {data['card']!r}")
+        return info
 
 
 # ---------------------------------------------------------------------------- parameters

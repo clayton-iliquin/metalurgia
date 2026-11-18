@@ -1,0 +1,302 @@
+"""The model catalog: one :class:`~metalurgia.units.ModelInfo` per model (record 019).
+
+Every model of the library has one entry, with its identifier, name, family, maturity
+(N0 to N3, ROADMAP 5), sources, model card (``docs/models/<model_id>.md``) and the
+public functions and classes it covers (``api``). The entries come from where the
+models are defined, so there is one source of truth:
+
+- equipment units: the ``info`` of each library :class:`~metalurgia.units.Unit`
+  (:func:`metalurgia.units.registered_units`);
+- balance models: :data:`metalurgia.balance.MODELS`;
+- the stream core and the unit conversions: :data:`CORE_MODELS`, below (the core
+  cannot import :class:`~metalurgia.units.ModelInfo`, which is built on it).
+
+Each public function or class of the v2 modules (``core``, ``units``, ``balance``,
+``conversions``) belongs to exactly one entry, except the shared interfaces listed in
+:data:`INFRASTRUCTURE` and the v0.1 functions not yet promoted, listed in
+:data:`LEGACY_UNCATALOGUED`; a test enforces it.
+
+Examples:
+    >>> from metalurgia import catalog
+    >>> info = catalog.get("balance.two_product")
+    >>> info.maturity, info.card
+    ('N2', 'docs/models/balance.two_product.md')
+    >>> "metalurgia.balance.two_product_split" in info.api
+    True
+"""
+
+from __future__ import annotations
+
+import functools
+from typing import Any
+
+import metalurgia.units.classification  # noqa: F401  (registers the library units)
+from metalurgia.balance import MODELS as BALANCE_MODELS
+from metalurgia.units import ModelInfo, registered_units
+
+__all__ = [
+    "CORE_MODELS",
+    "INFRASTRUCTURE",
+    "LEGACY_UNCATALOGUED",
+    "SCHEMA_VERSION",
+    "get",
+    "models",
+    "to_dict",
+]
+
+#: Version of the JSON layout of :func:`to_dict`.
+SCHEMA_VERSION = 1
+
+_CORE = "metalurgia.core."
+_STREAM = "metalurgia.core.Stream."
+_CONV = "metalurgia.conversions."
+
+#: Entries of the stream core and the unit conversions (their cards: ``core.*`` and
+#: ``conversions.units`` in ``docs/models``).
+CORE_MODELS: tuple[ModelInfo, ...] = (
+    ModelInfo(
+        model_id="core.size_series",
+        name="Sieve size series (custom, geometric, sqrt(2), Tyler)",
+        family="core",
+        maturity="N2",
+        sources=("WILLS2016", "NAPIER1996", "MC3"),
+        products=(),
+        api=(_CORE + "SizeSeries", _CORE + "tyler_opening_um"),
+    ),
+    ModelInfo(
+        model_id="core.pulp",
+        name="Pulp (slurry) properties",
+        family="core",
+        maturity="N2",
+        sources=("WILLS2006", "WILLS2016", "NAPIER1996", "NAPIER2014", "MC3"),
+        products=(),
+        api=tuple(
+            _CORE + name
+            for name in (
+                "pulp_density_tm3",
+                "solids_pct_from_pulp_density",
+                "solids_vol_pct",
+                "solids_pct_from_vol_pct",
+                "solids_concentration_gpl",
+                "solids_pct_from_concentration_gpl",
+                "dilution_ratio",
+            )
+        ),
+    ),
+    ModelInfo(
+        model_id="core.psd.interpolation",
+        name="Passing-size interpolation between sieves (P80, P50, Pxx)",
+        family="core",
+        maturity="N2",
+        sources=("NAPIER1996", "WILLS2006", "MC3"),
+        products=(),
+        api=(_CORE + "passing_size_um", _STREAM + "passing_size_um"),
+    ),
+    ModelInfo(
+        model_id="core.psd.rosin_rammler",
+        name="Rosin-Rammler size distribution and fit",
+        family="core",
+        maturity="N2",
+        sources=("ROSIN1933", "NAPIER1996", "NAPIER2014", "MC3"),
+        products=(),
+        api=(
+            _CORE + "rosin_rammler_passing_pct",
+            _CORE + "fit_rosin_rammler",
+            _CORE + "RosinRammlerFit",
+            _STREAM + "fit_rosin_rammler",
+        ),
+    ),
+    ModelInfo(
+        model_id="core.psd.gaudin_schuhmann",
+        name="Gates-Gaudin-Schuhmann size distribution and fit",
+        family="core",
+        maturity="N2",
+        sources=("GAUDIN1926", "SCHUHMANN1940", "NAPIER1996", "MC3"),
+        products=(),
+        api=(
+            _CORE + "gaudin_schuhmann_passing_pct",
+            _CORE + "fit_gaudin_schuhmann",
+            _CORE + "GaudinSchuhmannFit",
+            _STREAM + "fit_gaudin_schuhmann",
+        ),
+    ),
+    ModelInfo(
+        model_id="core.stream.mix",
+        name="Mixing of process streams",
+        family="core",
+        maturity="N2",
+        sources=("WILLS2006", "MC3"),
+        products=(),
+        api=(_CORE + "mix",),
+    ),
+    ModelInfo(
+        model_id="core.stream.split",
+        name="Splitting of a stream by fraction or partition curve",
+        family="core",
+        maturity="N2",
+        sources=("WILLS2016", "MC3"),
+        products=("first", "second"),
+        api=(
+            _CORE + "StreamSplit",
+            _STREAM + "split_by_fraction",
+            _STREAM + "split_by_partition",
+        ),
+    ),
+    ModelInfo(
+        model_id="core.stream.water",
+        name="Water addition and removal (dilution to a target percent solids)",
+        family="core",
+        maturity="N2",
+        sources=("WILLS2006", "MC3"),
+        products=(),
+        api=(_STREAM + "add_water", _STREAM + "with_water", _STREAM + "with_solids_pct"),
+    ),
+    ModelInfo(
+        model_id="conversions.units",
+        name="Explicit unit conversions",
+        family="conversions",
+        maturity="N2",
+        sources=("NIST811", "MC3"),
+        products=(),
+        api=tuple(
+            _CONV + name
+            for name in (
+                "inches_to_um",
+                "um_to_inches",
+                "inches_to_m",
+                "m_to_inches",
+                "feet_to_m",
+                "m_to_feet",
+                "mm_to_um",
+                "um_to_mm",
+                "tyler_mesh_to_um",
+                "um_to_tyler_mesh",
+                "psi_to_kpa",
+                "kpa_to_psi",
+                "bar_to_kpa",
+                "kpa_to_bar",
+                "usgpm_to_m3h",
+                "m3h_to_usgpm",
+                "short_tph_to_tph",
+                "tph_to_short_tph",
+                "hp_to_kw",
+                "kw_to_hp",
+                "kwh_per_short_ton_to_kwht",
+                "kwht_to_kwh_per_short_ton",
+            )
+        ),
+    ),
+)
+
+#: Public classes and functions that are not models: the stream container, the unit
+#: interface, the model metadata and the errors. They are not catalogued.
+INFRASTRUCTURE: tuple[str, ...] = (
+    "metalurgia.ConvergenceError",
+    "metalurgia.ModelRangeWarning",
+    "metalurgia.core.Assay",
+    "metalurgia.core.Stream",
+    "metalurgia.units.ModelInfo",
+    "metalurgia.units.Unit",
+    "metalurgia.units.UnitParams",
+    "metalurgia.units.UnitResult",
+    "metalurgia.units.ValidityIssue",
+    "metalurgia.units.ValidityRange",
+    "metalurgia.units.ValidityReport",
+    "metalurgia.units.check_ranges",
+    "metalurgia.units.registered_units",
+    "metalurgia.units.unit_from_dict",
+)
+
+#: The v0.1 public functions and classes not yet promoted to a catalog entry (record
+#: 019). They keep working, but have no model card, maturity or provenance audit yet.
+#: The list only shrinks: each family promoted to the catalog leaves it.
+LEGACY_UNCATALOGUED: tuple[str, ...] = (
+    # Two-, three- and four-product balances and metal recovery.
+    "metalurgia.balance_1_concentrate",
+    "metalurgia.balance_2_concentrates",
+    "metalurgia.balance_3_concentrates",
+    "metalurgia.metal_recovery",
+    # Hydrocyclone balance and circulating load.
+    "metalurgia.circulating_load",
+    "metalurgia.hydrocyclone_balance",
+    # Grinding circuit balances.
+    "metalurgia.direct_circuit_balance",
+    "metalurgia.reverse_circuit_balance",
+    "metalurgia.sag_circuit_balance",
+    # Bond energy and mill power.
+    "metalurgia.ball_mill_power_per_tonne_balls",
+    "metalurgia.bond_ball_mill_work_index",
+    "metalurgia.bond_mill_power",
+    "metalurgia.bond_rod_mill_work_index",
+    "metalurgia.bond_specific_energy",
+    "metalurgia.mill_critical_speed",
+    "metalurgia.operating_work_index",
+    "metalurgia.rod_mill_power_per_tonne_rods",
+    "metalurgia.specific_energy_from_power",
+    "metalurgia.wi_efficiency_ratio",
+    # Flotation kinetics.
+    "metalurgia.bank_recovery",
+    "metalurgia.fit_garcia_zuniga",
+    "metalurgia.fit_klimpel",
+    # Size distributions (replaced by metalurgia.core.psd).
+    "metalurgia.GranulometricCurve",
+    "metalurgia.fit_gaudin_schumann",
+    "metalurgia.fit_rosin_rammler",
+    # Slurry and mill charge (the first two wrap metalurgia.core.pulp).
+    "metalurgia.density_to_solids",
+    "metalurgia.mill_charge_level",
+    "metalurgia.solids_to_density",
+)
+
+
+@functools.cache
+def _entries() -> dict[str, ModelInfo]:
+    found: list[ModelInfo] = list(CORE_MODELS)
+    found += [
+        cls.info for cls in registered_units().values() if cls.__module__.startswith("metalurgia.")
+    ]
+    found += list(BALANCE_MODELS.values())
+    entries: dict[str, ModelInfo] = {}
+    for info in found:
+        if info.model_id in entries:  # pragma: no cover - guarded by the catalog tests
+            raise ValueError(f"model_id {info.model_id!r} is declared twice")
+        entries[info.model_id] = info
+    return dict(sorted(entries.items()))
+
+
+def models(*, family: str | None = None) -> tuple[ModelInfo, ...]:
+    """Every catalog entry, sorted by ``model_id``; only one family if ``family`` is given.
+
+    Raises:
+        ValueError: If ``family`` is not a family of the catalog (the message lists them).
+    """
+    entries = tuple(_entries().values())
+    if family is None:
+        return entries
+    known = sorted({info.family for info in entries})
+    if family not in known:
+        raise ValueError(f"family must be one of {known}, got {family!r}")
+    return tuple(info for info in entries if info.family == family)
+
+
+def get(model_id: str) -> ModelInfo:
+    """The catalog entry of ``model_id``.
+
+    Raises:
+        ValueError: If no entry has that identifier (the message lists the known ones).
+    """
+    try:
+        return _entries()[model_id]
+    except (KeyError, TypeError):
+        raise ValueError(
+            f"model_id {model_id!r} is not in the catalog; known: {sorted(_entries())}"
+        ) from None
+
+
+def to_dict() -> dict[str, Any]:
+    """The whole catalog as JSON: the entries and the uncatalogued v0.1 functions."""
+    return {
+        "schema_version": SCHEMA_VERSION,
+        "models": [info.to_dict() for info in models()],
+        "legacy_uncatalogued": list(LEGACY_UNCATALOGUED),
+    }

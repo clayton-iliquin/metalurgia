@@ -1093,6 +1093,17 @@ class WhitenClassifier(Unit):
         maturity="N1",
         sources=("NAPIER1996", "NAPIER2014", "JKSM6", "WILLS2016"),
         products=("overflow", "underflow"),
+        api=tuple(
+            "metalurgia.units.classification." + name
+            for name in (
+                "WhitenClassifier",
+                "WhitenParams",
+                "whiten_corrected_partition",
+                "whiten_beta_star",
+                "fit_whiten",
+                "fit_whiten_from_streams",
+            )
+        ),
     )
     params_type = WhitenParams
 
@@ -1192,6 +1203,26 @@ class PlittClassifier(Unit):
         maturity="N2",
         sources=("NAPIER1996", "NAPIER2014", "KING2001", "WILLS2016", "WILLS2006"),
         products=("overflow", "underflow"),
+        api=tuple(
+            "metalurgia.units.classification." + name
+            for name in (
+                "PlittClassifier",
+                "PlittCurveParams",
+                "rosin_rammler_corrected_partition",
+                "logistic_corrected_partition",
+                "d50c_for_solids_density",
+                "actual_partition",
+                "corrected_partition",
+                "class_sizes_um",
+                "partition_from_streams",
+                "split_summary",
+                "SplitSummary",
+                "fit_plitt",
+                "fit_plitt_from_streams",
+                "PartitionFit",
+                "StreamPartitionFit",
+            )
+        ),
     )
     params_type = PlittCurveParams
 

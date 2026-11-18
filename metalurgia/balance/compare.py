@@ -59,6 +59,17 @@ COMPARE_INFO = ModelInfo(
     maturity="N0",
     sources=("NARASIMHAN2000", "NAPIER1996"),
     products=(),
+    api=tuple(
+        "metalurgia.balance." + name
+        for name in (
+            "node_partition",
+            "fit_node_partition",
+            "compare_unit",
+            "Compared",
+            "ProductComparison",
+            "UnitComparison",
+        )
+    ),
 )
 
 

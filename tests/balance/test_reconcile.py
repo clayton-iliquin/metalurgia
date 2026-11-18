@@ -624,7 +624,7 @@ class TestValidityIssues:
             ReconciliationResult.from_dict({**data, "extra": 1})
         broken = json.loads(json.dumps(data))
         broken["method"]["x"] = 1
-        with pytest.raises(ValueError, match="method has unknown keys"):
+        with pytest.raises(ValueError, match="model info has unknown keys"):
             ReconciliationResult.from_dict(broken)
         assert (ReconciliationResult.from_dict(data) == 1) is False
 

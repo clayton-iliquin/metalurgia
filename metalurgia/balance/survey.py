@@ -210,6 +210,14 @@ NAPIER1996_SIZING_INFO = ModelInfo(
     maturity="N1",
     sources=("NAPIER1996",),
     products=(),
+    api=tuple(
+        "metalurgia.balance." + name
+        for name in (
+            "NAPIER1996_SIZING",
+            "ErrorModel",
+            "SurveyErrorModel",
+        )
+    ),
 )
 
 

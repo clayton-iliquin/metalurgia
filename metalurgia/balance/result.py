@@ -385,6 +385,33 @@ RECONCILE_INFO = ModelInfo(
     maturity="N2",
     sources=("WILLS2016", "NAPIER2014", "NAPIER1996", "NARASIMHAN2000", "CROWE1983", "CROWE1986"),
     products=(),
+    api=tuple(
+        "metalurgia.balance." + name
+        for name in (
+            "reconcile",
+            "analyze_survey",
+            "circulating_load",
+            "ReconciliationResult",
+            "SurveyAnalysis",
+            "Value",
+            "Estimate",
+            "MeasurementAdjustment",
+            "GlobalTest",
+            "StreamBalance",
+            "NodeBalance",
+            "SolverInfo",
+            "Covariance",
+            "Survey",
+            "SurveyStream",
+            "SurveyNode",
+            "Conservation",
+            "Basis",
+            "Measurement",
+            "MeasuredValue",
+            "read_survey_csv",
+            "read_survey_xlsx",
+        )
+    ),
 )
 
 
@@ -578,21 +605,7 @@ class ReconciliationResult(_JsonEq):
         keys |= {"global_test", "measurements", "estimates", "streams", "nodes"}
         keys |= {"unobservable", "solver", "validity"}
         check_keys(data, required=keys, optional={"covariance"}, name="reconciliation result")
-        m = data["method"]
-        check_keys(
-            m,
-            required={"model_id", "name", "family", "maturity", "sources", "products", "ranges"},
-            optional=set(),
-            name="method",
-        )
-        method = ModelInfo(
-            model_id=m["model_id"],
-            name=m["name"],
-            family=m["family"],
-            maturity=m["maturity"],
-            sources=tuple(m["sources"]),
-            products=tuple(m["products"]),
-        )
+        method = ModelInfo.from_dict(data["method"])
         cov = data.get("covariance") or {"keys": [], "matrix": []}
         return cls(
             method=method,

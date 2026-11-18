@@ -167,6 +167,14 @@ class PlittHydrocyclone(Unit):
         maturity="N0",
         sources=("PLITT1976", "FLINTOFF1987", "NAPIER1996", "KING2001", "WILLS2016", "ZHAO2023"),
         products=("overflow", "underflow"),
+        api=tuple(
+            "metalurgia.units.classification." + name
+            for name in (
+                "PlittHydrocyclone",
+                "PlittHydrocycloneParams",
+                "water_recovery_from_flow_split",
+            )
+        ),
         ranges=tuple(
             ValidityRange(variable=name, low=low, high=high, unit=unit, source="ZHAO2023")
             for name, low, high, unit in (
