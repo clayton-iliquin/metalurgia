@@ -60,7 +60,11 @@ _SECTION = re.compile(
     r"^(Args|Arguments|Parameters|Attributes|Returns|Yields|Raises|Warns|Examples?|"
     r"Notes?|References|See Also|Usage)::?\s*$"
 )
-_ITEM = re.compile(r"^(\*{0,2}[A-Za-z_][\w.]*)(?:\s*\([^)]*\))?:\s*(.*)$")
+_NAME = r"\*{0,2}[A-Za-z_][\w.]*"
+#: ``name: text``, ``name (type): text`` or ``a, b, c: text`` (one row for several names).
+_ITEM = re.compile(rf"^({_NAME}(?:\s*,\s*{_NAME})*)(?:\s*\([^)]*\))?:\s*(.*)$")
+#: The sections rendered as ``name: description`` items.
+_ITEM_SECTIONS = ("Args", "Attributes", "Raises", "Warns")
 _ROLE = re.compile(r":[a-z]+:`~?([^`]+)`")
 _LITERAL = re.compile(r"``([^`]+)``")
 
@@ -88,7 +92,12 @@ def _paragraphs(lines: list[str]) -> str:
 
 
 def _parse_doc(obj: Any) -> dict[str, Any]:
-    """Split a Google-style docstring into summary, items and text sections."""
+    """Split a Google-style docstring into summary, items and text sections.
+
+    A section holds its indented lines only: the first unindented non-blank line ends
+    it, and the text from there to the next header is kept as ``After <section>`` and
+    rendered as a paragraph after that section.
+    """
     doc = inspect.getdoc(obj) or ""
     sections: dict[str, list[str]] = {"summary": []}
     current = "summary"
@@ -105,34 +114,88 @@ def _parse_doc(obj: Any) -> dict[str, Any]:
             }.get(name, name)
             sections.setdefault(current, [])
             continue
+        if (
+            current != "summary"
+            and not current.startswith("After ")
+            and line.strip()
+            and not line.startswith((" ", "\t"))
+        ):
+            current = f"After {current}"
         sections.setdefault(current, []).append(line)
     parsed: dict[str, Any] = {"summary": _paragraphs(sections["summary"])}
-    for key in ("Args", "Attributes", "Raises", "Warns"):
+    for key in _ITEM_SECTIONS:
         if key in sections:
-            parsed[key] = _items(sections[key])
+            parsed[key] = _items(sections[key], where=_where(obj, key))
     for key in ("Returns", "Notes", "References", "See Also", "Usage"):
         if key in sections:
             parsed[key] = _paragraphs(_dedent(sections[key]))
+    for key, lines in sections.items():
+        if key.startswith("After "):
+            parsed[key] = _paragraphs(lines)
     return parsed
+
+
+def _where(obj: Any, section: str) -> str:
+    name = getattr(obj, "__qualname__", None) or getattr(obj, "__name__", repr(obj))
+    return f"{getattr(obj, '__module__', '')}.{name}: {section}"
 
 
 def _dedent(lines: list[str]) -> list[str]:
     return textwrap.dedent("\n".join(lines)).splitlines()
 
 
-def _items(lines: list[str]) -> list[tuple[str, str]]:
-    """``name: description`` items of an Args/Attributes/Raises section."""
+def _items(lines: list[str], *, where: str = "section") -> list[tuple[str, str]]:
+    """``name: description`` items of an Args/Attributes/Raises section.
+
+    A line at the indentation of the first item starts an item and must match
+    ``name: text`` (``a, b: text`` documents several names in one row); a deeper line
+    continues the item above; a shallower line ends the section (``_parse_doc`` keeps
+    that text apart). Raises ``ValueError`` when a line at the item indentation is not
+    an item, so a section with text never renders as an empty or misattributed table.
+    """
     items: list[tuple[str, str]] = []
-    for line in _dedent(lines):
+    indent: int | None = None
+    for line in lines:
         if not line.strip():
             continue
-        match = _ITEM.match(line) if not line.startswith((" ", "\t")) else None
-        if match:
+        depth = len(line) - len(line.lstrip())
+        if indent is None:
+            indent = depth
+        if depth < indent:
+            break
+        if depth == indent:
+            match = _ITEM.match(line.strip())
+            if not match:
+                raise ValueError(f"{where}: {line.strip()!r} is not a `name: text` item")
             items.append((match.group(1), match.group(2).strip()))
-        elif items:
+        else:
             name, text = items[-1]
             items[-1] = (name, f"{text} {line.strip()}".strip())
     return items
+
+
+def _names(item: str) -> list[str]:
+    """The names of an item, ``"a, b"`` -> ``["a", "b"]``."""
+    return [name.strip() for name in item.split(",")]
+
+
+def _code_names(item: str) -> str:
+    """``"a, b"`` -> ``"`a`, `b`"``."""
+    return ", ".join(f"`{name}`" for name in _names(item))
+
+
+def _check_args(obj: Any, parsed: dict[str, Any]) -> None:
+    """Fail when a parameter of the signature is missing from the Args table."""
+    if "Args" not in parsed:
+        return
+    try:
+        params = inspect.signature(obj).parameters
+    except (TypeError, ValueError):  # pragma: no cover
+        return
+    documented = {name.lstrip("*") for item, _ in parsed["Args"] for name in _names(item)}
+    missing = [p for p in params if p not in ("self", "cls") and p not in documented]
+    if missing:
+        raise ValueError(f"{_where(obj, 'Args')}: missing {', '.join(missing)}")
 
 
 def _first_sentence(obj: Any) -> str:
@@ -279,23 +342,32 @@ def _members(cls: type) -> tuple[list[tuple[str, Any]], list[tuple[str, Any]]]:
 
 
 def _render_doc(parsed: dict[str, Any], lines: list[str], *, args_title: str) -> None:
+    def after(key: str) -> None:
+        if parsed.get(f"After {key}"):
+            lines.extend([parsed[f"After {key}"], ""])
+
     if parsed["summary"]:
         lines += [parsed["summary"], ""]
     for key, title in (("Args", args_title), ("Attributes", "Attribute")):
         if parsed.get(key):
             lines += [f"| {title} | Description |", "|---|---|"]
-            lines += [f"| `{name}` | {_cell(text)} |" for name, text in parsed[key]]
+            lines += [f"| {_code_names(name)} | {_cell(text)} |" for name, text in parsed[key]]
             lines.append("")
+        after(key)
     if parsed.get("Returns"):
         lines += [f"**Returns:** {parsed['Returns']}", ""]
+    after("Returns")
     for key, title in (("Raises", "Raises"), ("Warns", "Warns")):
         if parsed.get(key):
             lines.append(f"**{title}:**")
-            lines += [f"- `{name}`: {_md(text)}" for name, text in parsed[key]]
+            lines += [f"- {_code_names(name)}: {_md(text)}" for name, text in parsed[key]]
             lines.append("")
+        after(key)
     for key in ("Notes", "References", "See Also", "Usage"):
         if parsed.get(key):
             lines += [f"**{key}:**", "", parsed[key], ""]
+        after(key)
+    after("Examples")
 
 
 def _entry(name: str, obj: Any, cat: _Catalog, lines: list[str]) -> None:
@@ -305,7 +377,9 @@ def _entry(name: str, obj: Any, cat: _Catalog, lines: list[str]) -> None:
     if note:
         lines += [note, ""]
     lines += ["```python", _signature(name, obj), "```", ""]
-    _render_doc(_parse_doc(obj), lines, args_title="Argument")
+    parsed = _parse_doc(obj)
+    _check_args(obj, parsed)
+    _render_doc(parsed, lines, args_title="Argument")
     if not inspect.isclass(obj):
         return
     methods, properties = _members(obj)

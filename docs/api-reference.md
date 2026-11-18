@@ -1867,10 +1867,12 @@ Result of `metalurgia.balance.reconcile` (decision 015, section 6).
 | Attribute | Description |
 |---|---|
 | `method` | Metadata of the method (id, maturity, sources). |
-| `survey` | The survey reconciled, with the error model used (self-contained). converged, iterations, objective, dof: Solver outcome; `objective` is `Σ ((reconciled − measured)/sd)²` over the adjusted measurements. |
+| `survey` | The survey reconciled, with the error model used (self-contained). |
+| `converged`, `iterations`, `objective`, `dof` | Solver outcome; `objective` is `Σ ((reconciled − measured)/sd)²` over the adjusted measurements. |
 | `global_test` | Chi-square test (`GlobalTest`). |
 | `measurements` | One `MeasurementAdjustment` per measured value. |
-| `estimates` | One `Estimate` per unmeasured (or basis) quantity. streams, nodes: Reconciled streams and node splits, with sd. |
+| `estimates` | One `Estimate` per unmeasured (or basis) quantity. |
+| `streams`, `nodes` | Reconciled streams and node splits, with sd. |
 | `unobservable` | Keys of the quantities the data do not determine. |
 | `solver` | `SolverInfo`. |
 | `validity` | Issues of kinds `"inconsistent"`, `"gross_error"`, `"unobservable"` and `"clipped"` (decision 015, section 5). |
@@ -1975,6 +1977,19 @@ SurveyAnalysis(
 
 What a survey can determine, before reconciling (`analyze_survey`).
 
+| Attribute | Description |
+|---|---|
+| `dof` | Degrees of freedom (redundancy) of the balance. |
+| `constraints` | Number of constraints by family (`solids`, `water`, `size`, `closure`, `solids_pct` and one per element). |
+| `redundant` | Measured keys that the balance can adjust. |
+| `non_redundant` | Measured keys the balance cannot check (zero adjustment). |
+| `observable` | Unmeasured keys the data determine. |
+| `unobservable` | Unmeasured keys the data do not determine. |
+| `rank_tolerance` | Threshold of the rank decisions. |
+
+Observability and redundancy are evaluated at the deterministic starting point; for
+bilinear balances they are local properties.
+
 **Methods:**
 
 - `to_dict() -> dict[str, Any]`
@@ -2057,6 +2072,22 @@ UnitComparison(
 
 A unit run on the balanced feed of a node, compared with the balanced products.
 
+| Attribute | Description |
+|---|---|
+| `node` | The survey node. |
+| `model_id`, `maturity` | The unit's model and its maturity (ROADMAP 5). |
+| `products` | `ProductComparison` by unit product name. |
+| `rms_retained_pct`, `max_abs_retained_pct` | Root-mean-square and largest `\|model − balanced\|` of the % retained over every product and class. |
+| `sum_z2` | `Σ z²` over the compared classes (with an sd). |
+| `n_compared` | Number of classes with a `z`. |
+| `critical` | Critical `\|z\|` (Šidák over `n_compared` at `alpha`). |
+| `flagged` | Keys `"<product>.retained_pct[k]"` with `\|z\| > critical`. |
+| `unit_result` | The unit's own result (run with `warn=False`). |
+| `validity` | `"model_mismatch"` issues for the flagged classes. |
+
+`z` uses only the sd of the balance; the uncertainty of the model parameters is
+not included.
+
 **Properties:**
 
 - `unit_validity`: The unit's own validity report (ranges of the model).
@@ -2128,6 +2159,16 @@ ErrorModel(
 ```
 
 Standard deviation of a measured value `x`: `min(cap, abs + rel*|x|)`.
+
+| Argument | Description |
+|---|---|
+| `abs` | Absolute part (>= 0), in the unit of the quantity. |
+| `rel` | Relative part (>= 0). |
+| `cap` | Upper limit of the sd (> 0), or `None`. |
+| `preset` | Name of the published model this one reproduces, or `None`. |
+
+`abs + rel` must be > 0. The sd is evaluated on the measured value and frozen
+during the solve, so the result is deterministic.
 
 **Methods:**
 
@@ -2315,7 +2356,8 @@ A sampled (or unsampled) stream of a survey.
 | `id` | Identifier, 1-64 letters, digits, `_` or `-`. |
 | `name` | Optional description. |
 | `kind` | `"slurry"` (default) or `"water"` (a water addition: no solids). |
-| `solids_density_tm3` | Override of the survey solids density, or `None`. solids_tph, water_m3h, solids_pct: Measurements or `None`. |
+| `solids_density_tm3` | Override of the survey solids density, or `None`. |
+| `solids_tph`, `water_m3h`, `solids_pct` | Measurements or `None`. |
 | `retained_pct` | One measurement (or `None`) per size class, % retained, pan last; `None` if no size distribution was measured. |
 | `assays` | Global assay per element, in the survey unit of the element. |
 
@@ -2549,6 +2591,11 @@ two_product_recovery(
 
 Recovery of the component to the concentrate, `R = c (f − t) / (f (c − t))`.
 
+| Argument | Description |
+|---|---|
+| `feed`, `concentrate`, `tail` | Assays of the component (any common unit), `f > 0`. |
+| `sd_feed`, `sd_concentrate`, `sd_tail` | Their standard deviations (>= 0, default 0). |
+
 **Raises:**
 - `ValueError`: If a value is not finite, an sd is negative, `f <= 0` or `c = t`.
 
@@ -2580,6 +2627,11 @@ Mass split to the concentrate, `C/F = (f − t)/(c − t)`, and its sd.
 The component may be an assay, a size fraction, a % passing or a dilution ratio, in
 any unit common to the three values. The split is not clipped: a value outside
 [0, 1] means the component does not discriminate (WILLS2016 Table 3.2, Fe row).
+
+| Argument | Description |
+|---|---|
+| `feed`, `concentrate`, `tail` | The component in the three streams. |
+| `sd_feed`, `sd_concentrate`, `sd_tail` | Their standard deviations (>= 0, default 0). |
 
 **Raises:**
 - `ValueError`: If a value is not finite, an sd is negative, or `c = t`.

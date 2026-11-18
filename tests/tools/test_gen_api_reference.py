@@ -69,3 +69,63 @@ def test_check_mode_reports_a_stale_file(
     assert tool.COMMAND in capsys.readouterr().out
     assert tool.main([]) == 0
     assert tool.main(["--check"]) == 0
+
+
+def _documented(a: float, b: float, *, c: float = 0.0) -> float:
+    """Sum.
+
+    Args:
+        a, b: The two terms; the description of
+            ``b`` wraps.
+        c: An offset.
+
+    Text after the section, kept as a paragraph.
+    """
+    return a + b + c
+
+
+def _undocumented_param(a: float, b: float) -> float:
+    """Sum.
+
+    Args:
+        a: The first term.
+    """
+    return a + b
+
+
+def _not_an_item(a: float) -> float:
+    """Identity.
+
+    Args:
+        The first argument.
+    """
+    return a
+
+
+@pytest.mark.docs
+def test_items_split_multi_names_and_end_at_unindented_text() -> None:
+    parsed = tool._parse_doc(_documented)
+    assert parsed["Args"] == [
+        ("a, b", "The two terms; the description of ``b`` wraps."),
+        ("c", "An offset."),
+    ]
+    assert parsed["After Args"] == "Text after the section, kept as a paragraph."
+    tool._check_args(_documented, parsed)
+    lines: list[str] = []
+    tool._render_doc(parsed, lines, args_title="Argument")
+    assert "| `a`, `b` | The two terms; the description of `b` wraps. |" in lines
+    assert lines.index("Text after the section, kept as a paragraph.") > lines.index(
+        "| `c` | An offset. |"
+    )
+
+
+@pytest.mark.docs
+def test_a_parameter_missing_from_args_fails() -> None:
+    with pytest.raises(ValueError, match="_undocumented_param: Args: missing b"):
+        tool._check_args(_undocumented_param, tool._parse_doc(_undocumented_param))
+
+
+@pytest.mark.docs
+def test_a_section_without_items_fails() -> None:
+    with pytest.raises(ValueError, match="_not_an_item: Args: 'The first argument.'"):
+        tool._parse_doc(_not_an_item)
