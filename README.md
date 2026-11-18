@@ -6,6 +6,26 @@
 
 Metallurgical engineering and mineral processing calculations library for Python.
 
+## What to expect
+
+Each v2 model is **faithful to its published source and verified**: its equations are
+cited by equation and page, and its model card states how it was checked, as a maturity
+level: N0 (implemented, invariant tests), N1 (reproduces a published worked example) or
+N2 (also matches reference software in at least three cases). No model is validated
+against plant data yet (N3), so the library makes no claim of industrial validation.
+The catalog lists every model with its level, sources, card and functions:
+
+```pycon
+>>> from metalurgia import catalog
+>>> catalog.get("balance.reconcile.wls").maturity
+'N2'
+
+```
+
+The v0.1 functions (listed in `catalog.LEGACY_UNCATALOGUED`) keep working but are not
+catalogued yet: they are promoted family by family, each with its source audit
+([`ROADMAP.md`](ROADMAP.md), decision record 019).
+
 ## Installation
 
 Install from PyPI:
@@ -151,6 +171,7 @@ Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `Gr
 
 | Module | Description | Key Functions |
 |--------|-------------|---------------|
+| `catalog` | The model catalog (v2): every model with its maturity, sources, card and functions | `models`, `get`, `to_dict` |
 | `core` | Process streams (v2): size series, `Stream`, mixing and splitting, pulp properties, P80 interpolation, Rosin-Rammler and Gaudin-Schuhmann fits | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp) and the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Metallurgical recovery calculations | `metal_recovery` |
@@ -172,7 +193,7 @@ Four Jupyter notebooks in [`examples/`](examples/):
 
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — the mass balance of a cyclone survey from the template in [`examples/surveys/`](examples/surveys/) (synthetic data): survey analysis, weighted least-squares reconciliation and its diagnostics (chi-square, suspect measurements), balanced streams and circulating load with their standard deviations, a Plitt fit of the balanced cyclone and the comparison of the model with the balance. It runs as part of the `docs` test layer.
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.
-- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduces the published case studies the library is validated against: the GMG Bond-efficiency worked examples and laboratory test reports, the electrum flotation kinetics paper (PPMP 57(6), 2021), the tanks-in-series bank recovery comparison, and the classic Gaudin-Schuhmann P80 example.
+- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduces published case studies with the v0.1 functions: the GMG Bond-efficiency worked examples and laboratory test reports, the electrum flotation kinetics paper (PPMP 57(6), 2021), the tanks-in-series bank recovery comparison, and the classic Gaudin-Schuhmann P80 example.
 
 ## Contributing
 

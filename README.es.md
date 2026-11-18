@@ -4,6 +4,26 @@
 
 Libreria de calculos para ingenieria metalurgica y procesamiento de minerales en Python.
 
+## Que esperar
+
+Cada modelo v2 es **fiel a su fuente publicada y verificado**: sus ecuaciones se citan
+por numero y pagina, y su ficha dice como se comprobo, con un nivel de madurez: N0
+(implementado, pruebas de invariantes), N1 (reproduce un ejemplo resuelto publicado) o N2
+(ademas coincide con software de referencia en al menos tres casos). Ningun modelo esta
+validado todavia con datos de planta (N3): la libreria no afirma una validacion
+industrial. El catalogo lista cada modelo con su nivel, fuentes, ficha y funciones:
+
+```pycon
+>>> from metalurgia import catalog
+>>> catalog.get("balance.reconcile.wls").maturity
+'N2'
+
+```
+
+Las funciones de la v0.1 (en `catalog.LEGACY_UNCATALOGUED`) siguen funcionando, pero aun
+no estan catalogadas: se promueven por familia, cada una con su auditoria de fuentes
+([`ROADMAP.md`](ROADMAP.md), registro de decision 019).
+
 ## Descripcion
 
 **metalurgia** es una libreria de Python que proporciona funciones para realizar calculos comunes en ingenieria metalurgica y procesamiento de minerales, incluyendo conversiones de pulpa, recuperacion metalurgica, balance de hidrociclones, balances de concentracion y circuitos de molienda.
@@ -157,6 +177,7 @@ Recuperacion del banco = 99.1 %
 
 | Modulo | Descripcion | Funciones principales |
 |---|---|---|
+| `catalog` | El catalogo de modelos (v2): cada modelo con su madurez, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
 | `core` | Corrientes de proceso (v2): serie de mallas, `Stream`, mezcla y division, propiedades de pulpa, interpolacion de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
 | `conversions` | Conversiones explicitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp) y las funciones de pulpa de v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `recovery` | Recuperacion metalurgica | `metal_recovery` |
@@ -188,7 +209,7 @@ Cuatro notebooks de Jupyter en [`examples/`](examples/):
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (N0, no validado) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
 
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: analisis granulometrico → F80/P80 → ajuste de modelos de distribucion → energia de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
-- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce los casos de estudio publicados contra los que se valido la libreria: los ejemplos resueltos y reportes de laboratorio de la guia GMG de eficiencia de Bond, el articulo de cinetica de flotacion de electrum (PPMP 57(6), 2021), la comparacion de bancos de celdas en serie, y el ejemplo clasico de P80 de Gaudin-Schuhmann.
+- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce casos de estudio publicados con las funciones de la v0.1: los ejemplos resueltos y reportes de laboratorio de la guia GMG de eficiencia de Bond, el articulo de cinetica de flotacion de electrum (PPMP 57(6), 2021), la comparacion de bancos de celdas en serie, y el ejemplo clasico de P80 de Gaudin-Schuhmann.
 
 ## Contribuciones
 

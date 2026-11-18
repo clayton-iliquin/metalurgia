@@ -20,6 +20,15 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- CAT-1: public model catalog `metalurgia.catalog` (decision record 019): `models()`,
+  `get(model_id)` and `to_dict()` (JSON, `schema_version` 1). One `ModelInfo` per model,
+  gathered from the unit registry, `balance.MODELS` and `catalog.CORE_MODELS`; 16
+  entries. `ModelInfo` gains `api` (the public functions and classes it covers), `card`
+  and `from_dict`; `ValidityRange` gains `from_dict`. A coverage test checks that every
+  public function or class of the v2 modules belongs to exactly one entry (or to
+  `INFRASTRUCTURE`, or to the shrinking v0.1 list `LEGACY_UNCATALOGUED`, 28 names) and
+  that every entry agrees with its model card. The READMEs state what to expect:
+  models faithful to their published source and verified, none validated on plant data.
 - MCP-1: optional MCP server `metalurgia.mcp` (extra `metalurgia[mcp]`, the official
   `mcp` SDK 2.x; console script `metalurgia-mcp`, stdio; decision record 018) with three
   tools, JSON in and out: `reconcile_survey`, `analyze_survey` and `survey_format`. A

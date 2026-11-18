@@ -17,6 +17,9 @@
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | Completado (2026-11-17) |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
+| CAT | Catálogo de modelos (registro 019) | CAT-1, CAT-2, CAT-3 | En curso: CAT-1 construido |
+| MCP-2 | Skill y herramientas de catálogo, comparación y ajuste (adelanto de H6) | MCP-2 | Pendiente |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -60,7 +63,35 @@ madurez en las fichas. Va antes que H3.
 MCP-1 (adelanto de H6, 2026-11-17): servidor MCP `metalurgia.mcp` con tres herramientas
 de balance (`reconcile_survey`, `analyze_survey`, `survey_format`), registro 018. La
 skill, la comparación con modelos, el ajuste y el balance de dos productos quedan para
-MCP-2.
+MCP-2. Las herramientas fueron anotadas de solo lectura, idempotentes y de mundo cerrado,
+y un archivo que no se puede abrir devuelve un error que nombra la ruta y el tipo de
+excepción (seguimiento de la revisión de MCP-1, 2026-11-18).
+
+Orden aprobado por el responsable (2026-11-18), tras una revisión externa del proyecto:
+
+1. Cerrar la revisión de MCP-1 (hecho).
+2. Hito corto de catálogo antes de MCP-2 y H3, en iteraciones pequeñas: **CAT-1**
+   catálogo único y prueba de cobertura (registro 019); **CAT-2** separar la madurez en
+   nivel de verificación y exactitud esperada (con fuente; si no hay, vacía); **CAT-3**
+   referencia de API generada desde los docstrings (en inglés), con las guías bilingües.
+3. **MCP-2**: skill para Claude Code y herramienta `list_models` que lee el catálogo;
+   herramientas de comparación con modelos y de ajuste; balance de dos productos.
+4. **Promoción de la v0.1 por familia**, una iteración por familia, con auditoría de
+   procedencia (regla 4.2; la v0.1 es anterior a ella): primero los balances de 2 a 4
+   productos y la carga circulante (P1), luego Bond (P2), luego la cinética (P3). Cada
+   familia promovida sale de `LEGACY_UNCATALOGUED`.
+5. **H3** molinos y circuitos: un núcleo de topología común (el muestreo de H4a se adapta
+   a él) y una enmienda del registro 012 para equipos que no conservan cada clase de
+   tamaño (los molinos).
+
+La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
+hay modelos validados con datos de planta (N3).
+
+CAT-1 (2026-11-18): `metalurgia.catalog` reúne un `ModelInfo` por modelo (equipos,
+`balance.MODELS` y `catalog.CORE_MODELS`), con las funciones públicas que cubre y su
+ficha; 16 entradas. Toda función o clase pública de los módulos v2 pertenece a una sola
+entrada, a `INFRASTRUCTURE` o a `LEGACY_UNCATALOGUED` (28 funciones de la v0.1); una
+prueba lo verifica junto con la concordancia de cada entrada con su ficha.
 
 ---
 
@@ -445,7 +476,27 @@ publicada con sus constantes.
 
 **Salida:** ciclón de Nageswararao y curva de Whiten en N2; CIMM en N2 si se desbloquea.
 
+### CAT — Catálogo de modelos (iteraciones CAT-1 a CAT-3)
+
+| Entregables | Pruebas |
+|---|---|
+| CAT-1: `metalurgia.catalog` (`models`, `get`, `to_dict`), un `ModelInfo` por modelo con `api` y `card`; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (registro 019) | Cobertura: cada función o clase pública en una sola entrada; ficha por entrada con la misma madurez; rutas listadas existentes |
+| CAT-2: madurez separada en nivel de verificación y exactitud esperada (con fuente, o vacía) | Concordancia de catálogo y fichas |
+| CAT-3: referencia de API generada desde los docstrings (inglés); guías bilingües | Referencia generada sin diferencias con el código |
+
+**Salida:** un agente obtiene del catálogo, sin leer código, qué modelos hay, su nivel y qué funciones cubren. Va antes de MCP-2 y H3.
+
+### MCP-2 — Skill y herramientas de catálogo, comparación y ajuste
+
+Skill para Claude Code; herramienta `list_models` que lee el catálogo; comparación de un equipo con un muestreo, ajuste de curvas de partición y balance de dos productos como herramientas (registro 018, consecuencias).
+
+### P — Promoción de la v0.1 por familia
+
+Una iteración por familia, cada una con ficha, fuentes verificadas (auditoría de procedencia, regla 4.2) y pruebas de referencia: P1 balances de 2 a 4 productos y carga circulante; P2 Bond y potencia; P3 cinética de flotación. Cada familia promovida sale de `LEGACY_UNCATALOGUED` (registro 019).
+
 ### H3 — Molienda y circuitos (iteraciones 3a y 3b)
+
+Antes de 3a: un núcleo de topología común (equipos, corrientes y conexiones) que usan el `Flowsheet` y el muestreo de H4a, y una enmienda del registro 012 para equipos que no conservan cada clase de tamaño (los molinos rompen partículas: se conserva la masa total, no la de cada clase).
 
 **3a — Molinos y potencia**
 
@@ -520,7 +571,7 @@ de densidad puestas en clases de tamaño de relleno.
 
 | Entregables | Pruebas |
 |---|---|
-| Registro de modelos consultable (id, fuente, nivel, rangos) | Contrato: cada modelo registrado tiene ficha y tests |
+| Registro de modelos consultable (id, fuente, nivel, rangos); base: el catálogo de CAT-1 | Contrato: cada modelo registrado tiene ficha y tests |
 | Fichas legibles por máquina (metadatos YAML en cada ficha) | Validación de esquema |
 | Esquema JSON de escenarios (circuito + parámetros + alimentación) | Ida y vuelta; escenarios inválidos rechazados con mensaje útil |
 | API de alto nivel: `simulate`, `modify_unit`, `compare_scenarios`, `reconcile`, `fit` | Escenarios: "subir presión del ciclón → baja el d50c" |
@@ -582,6 +633,7 @@ detalles de la API antigua se descartan.
 | D15 | Balance de muestreos (H4a-MVP) | Mínimos cuadrados ponderados por linealización sucesiva y proyección; errores siempre explícitos; tipos de problema `inconsistent`, `gross_error`, `unobservable`, `model_mismatch` | H4a | Aceptada (responsable) — [015](docs/decisions/015-balance-reconciliacion.md) |
 | D16 | Ayudas desde corrientes (paso previo de H4a) | `split_summary`, `fit_*_from_streams` y `to_params`; `dilution_ratio=` en los constructores de `Stream`; `Unit.run(feed, *, warn=True)`. Modifica 007 y 012 | H4a | Aceptada (responsable) — [016](docs/decisions/016-ayudas-desde-corrientes.md) |
 | D17 | Plantilla de muestreo | CSV y JSON en el paquete base; lector `.xlsx` de solo lectura en el extra `metalurgia[excel]`; errores con hoja y celda (o archivo, fila y columna); ejemplo sintético en `examples/surveys/` | H4a | Aceptada (responsable) — [017](docs/decisions/017-plantilla-excel.md) |
+| D18 | Catálogo de modelos | Un solo catálogo público `metalurgia.catalog` de `ModelInfo` (con `api` y `card`) alimentado por los registros existentes; cada función o clase pública v2 en una sola entrada; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (solo se achica) | CAT | Aceptada (responsable) — [019](docs/decisions/019-catalogo-de-modelos.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.
