@@ -171,7 +171,7 @@ is emitted (record 015).
   Ex. 2, tested). No serial elimination of gross errors and no GLR test.
 - Assays by size class, pulp density and dilution ratio as measurements.
 
-## Scope of the validation
+## Scope of the verification
 
 - The Moly-Cop `CycloBal_Single` cases validate the **linear adjustment at a given
   split**: the workbook's own split is an input, so they check the weighted adjustment

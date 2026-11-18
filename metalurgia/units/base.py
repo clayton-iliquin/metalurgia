@@ -361,6 +361,12 @@ class ModelInfo:
             for i, value in enumerate(getattr(self, key)):
                 if not isinstance(value, str) or not value:
                     raise ValueError(f"{key}[{i}] must be a non-empty string, got {value!r}")
+        for i, statement in enumerate(self.expected_accuracy):
+            if statement.kind == "literature" and statement.source not in self.sources:
+                raise ValueError(
+                    f"expected_accuracy[{i}].source {statement.source!r} must be one of "
+                    f"the sources {list(self.sources)} (decision record 020)"
+                )
         for i, path in enumerate(self.api):
             if not isinstance(path, str) or not path.startswith("metalurgia."):
                 raise ValueError(

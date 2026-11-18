@@ -63,7 +63,8 @@ Each iteration follows ROADMAP section 7:
 4. Implement the model following the card.
 5. Add `invariants` and `validity` tests.
 6. Get everything green. Explain any difference with the oracle in the card.
-7. Finish the documentation: maturity level, API reference, a runnable example.
+7. Finish the documentation: verification level (N0/N1/N2) and expected accuracy in the
+   card, docstrings (the API reference is generated from them), a runnable example.
 8. Open the review.
 
 An iteration is done (ROADMAP 7.3) when:

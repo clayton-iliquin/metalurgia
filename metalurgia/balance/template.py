@@ -214,6 +214,12 @@ def read_survey_xlsx(path: str | Path) -> Survey:
         ValueError: If a sheet is missing or malformed, or the survey is invalid; the
             message names the sheet and cell.
     """
+    return _build(_xlsx_tables(path))
+
+
+def _xlsx_tables(path: str | Path) -> dict[str, _Table]:
+    """Load the template tables of a workbook (the file reading part of
+    :func:`read_survey_xlsx`, without building the survey)."""
     file = Path(path)
     if not file.is_file():
         raise ValueError(f"path {str(file)!r} is not a file")
@@ -223,7 +229,7 @@ def read_survey_xlsx(path: str | Path) -> Survey:
     workbook = openpyxl.load_workbook(file, read_only=True, data_only=True)
     formulas = openpyxl.load_workbook(file, read_only=True, data_only=False)
     try:
-        tables = {}
+        tables: dict[str, _Table] = {}
         names = {ws.title.strip().lower(): ws for ws in workbook.worksheets}
         for name in TEMPLATE_TABLES:
             ws = names.get(name)
@@ -246,7 +252,7 @@ def read_survey_xlsx(path: str | Path) -> Survey:
     finally:
         workbook.close()
         formulas.close()
-    return _build(tables)
+    return tables
 
 
 def _sheet_values(ws: Any, formula_ws: Any, letter: Any) -> list[list[Any]]:

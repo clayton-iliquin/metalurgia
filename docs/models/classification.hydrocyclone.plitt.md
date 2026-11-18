@@ -168,8 +168,8 @@ model have no oracle.
 Verification level **N0**. The model is implemented and its invariants and validity
 checks pass, but it reproduces no published worked example (N1) and no reference software with the
 same correlations (N2): the Moly-Cop workbook implements the CIMM variant. The owner
-accepted H2 with this model at N0 (decision record 014): it is declared **not
-validated** and, being N0, stays outside the set of models the agent layer exposes by
+accepted H2 with this model at N0 (decision record 014). It has no plant validation
+(see Expected accuracy below) and, being N0, stays outside the set of models the agent layer exposes by
 default (ROADMAP 5). Routes to a higher level: a worked example from PLITT1976 or
 FLINTOFF1987 (not available to the project), and ModSim, which implements Plitt's
 model (KING2001, KING2012), as an oracle.

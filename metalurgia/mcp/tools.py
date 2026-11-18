@@ -21,10 +21,10 @@ from metalurgia.balance import (
     TEMPLATE_TABLES,
     Survey,
     read_survey_csv,
-    read_survey_xlsx,
 )
 from metalurgia.balance import analyze_survey as _analyze
 from metalurgia.balance import reconcile as _reconcile
+from metalurgia.balance.template import _build, _xlsx_tables
 
 _T = TypeVar("_T")
 
@@ -120,13 +120,15 @@ def load_survey(survey: Mapping[str, Any] | None = None, path: str | None = None
     suffix = p.suffix.lower()
     if suffix == ".xlsx":
         # A zip that is not a workbook: openpyxl raises KeyError (a missing part) or
-        # ParseError (a part that is not XML).
-        return _read(
+        # ParseError (a part that is not XML). Only the workbook loading is wrapped, so a
+        # KeyError from building the survey is not reported as an unreadable file.
+        tables = _read(
             path,
             "a valid .xlsx workbook",
-            lambda: read_survey_xlsx(p),
+            lambda: _xlsx_tables(p),
             extra=(KeyError, ParseError),
         )
+        return _build(tables)
     if suffix == ".json":
         text = _read(path, "a UTF-8 JSON file", lambda: p.read_text(encoding="utf-8"))
         try:

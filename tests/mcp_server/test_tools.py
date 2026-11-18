@@ -141,7 +141,7 @@ class TestErrors:
 
     @pytest.mark.parametrize(
         ("kind", "target"),
-        [("xlsx", "read_survey_xlsx"), ("csv", "read_survey_csv"), ("json", None)],
+        [("xlsx", "_xlsx_tables"), ("csv", "read_survey_csv"), ("json", None)],
     )
     def test_unreadable_file_is_a_value_error(
         self, kind: str, target: str | None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -169,7 +169,7 @@ class TestErrors:
         def invalid(*args: object, **kwargs: object) -> None:
             raise exceptions.InvalidFileException("unsupported format")
 
-        monkeypatch.setattr(tools, "read_survey_xlsx", invalid)
+        monkeypatch.setattr(tools, "_xlsx_tables", invalid)
         book = tmp_path / "s.xlsx"
         book.write_bytes(b"x")
         with pytest.raises(ValueError, match=r"\(InvalidFileException\); it must be a valid"):
@@ -178,6 +178,20 @@ class TestErrors:
         latin.write_bytes(b'{"name": "\xe9"}')
         with pytest.raises(ValueError, match=r"\(UnicodeDecodeError\); it must be a UTF-8"):
             tools.reconcile_survey(path=str(latin))
+
+    def test_key_error_while_building_is_not_a_file_error(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Only the workbook loading maps KeyError to "could not be read".
+        def build(tables: object) -> None:
+            raise KeyError("bug in the builder")
+
+        monkeypatch.setattr(tools, "_xlsx_tables", lambda path: {})
+        monkeypatch.setattr(tools, "_build", build)
+        book = tmp_path / "s.xlsx"
+        book.write_bytes(b"x")
+        with pytest.raises(KeyError, match="bug in the builder"):
+            tools.reconcile_survey(path=str(book))
 
     def test_bad_inline_json_names_the_field(self) -> None:
         survey = json.loads(json.dumps(METERS))

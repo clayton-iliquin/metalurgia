@@ -8,6 +8,7 @@ identifier, family, maturity and sources agree with the catalog.
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import inspect
 import json
@@ -340,3 +341,20 @@ class TestModelInfo:
             ModelInfo(**{**base, "expected_accuracy": (statement,)})  # type: ignore[arg-type]
         with pytest.raises(ValueError, match="expected_accuracy must be a list"):
             ModelInfo.from_dict({**base, "expected_accuracy": statement})
+
+    def test_literature_accuracy_source_must_be_a_model_source(self) -> None:
+        statement = AccuracyStatement(
+            kind="literature",
+            metric="relative error of d50c",
+            value="under 15 %",
+            conditions="laboratory data",
+            source="ZHAO2023",
+            locator="p. 8",
+        )
+        base = {"model_id": "x", "name": "x", "family": "x", "maturity": "N0", "products": ()}
+        with pytest.raises(ValueError, match=r"expected_accuracy\[0\]\.source 'ZHAO2023'"):
+            ModelInfo(**base, sources=("PLITT1976",), expected_accuracy=(statement,))
+        # A plant statement names its dataset, which is not a literature source.
+        plant = dataclasses.replace(statement, kind="plant", source="plant survey 2026")
+        info = ModelInfo(**base, sources=("PLITT1976",), expected_accuracy=(plant,))
+        assert info.expected_accuracy == (plant,)
