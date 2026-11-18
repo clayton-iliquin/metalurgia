@@ -21,6 +21,8 @@ if TYPE_CHECKING:
 class GranulometricCurve:
     """Particle size distribution represented as cumulative percent passing.
 
+    The points are sorted by size, ascending, whatever their input order.
+
     Args:
         sizes: Particle sizes in microns (mesh openings).
         cum_passing: Cumulative percent passing for each size.

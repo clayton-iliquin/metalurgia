@@ -19,6 +19,13 @@ Milestone H4a-MVP (decision record 015):
 ``MODELS`` holds the metadata (:class:`~metalurgia.units.ModelInfo`) of the balance
 models; each one has a model card in ``docs/models/``.
 
+Everything is keyword-only and round-trips through JSON. The balance emits no warning:
+what does not fit is reported in ``validity``, with the issue kinds ``"inconsistent"``
+(the global chi-square test fails), ``"gross_error"`` (a suspect measurement),
+``"unobservable"`` (quantities the data do not determine, reported as ``None``),
+``"poorly_determined"`` (an sd larger than the value), ``"clipped"`` (an estimate held
+at a bound) and ``"model_mismatch"`` (:func:`compare_unit`).
+
 The v0.1 ``concentration``, ``recovery`` and ``hydrocyclone`` balances are ported here
 later; until then they keep working at the top level of the package.
 """

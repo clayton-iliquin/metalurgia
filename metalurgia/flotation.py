@@ -129,7 +129,7 @@ def fit_garcia_zuniga(times, recoveries) -> FlotationKineticsResult:
 
     Returns:
         FlotationKineticsResult with Rmax (%), k (1/min), fitted values
-        and R^2.
+        and R^2. Rmax is clamped to the physical limit of 100 %.
 
     Raises:
         ValueError: If fewer than 3 points, non-positive or non-increasing
@@ -151,7 +151,7 @@ def fit_klimpel(times, recoveries) -> FlotationKineticsResult:
 
     Returns:
         FlotationKineticsResult with Rmax (%), k (1/min), fitted values
-        and R^2.
+        and R^2. Rmax is clamped to the physical limit of 100 %.
 
     Raises:
         ValueError: If fewer than 3 points, non-positive or non-increasing

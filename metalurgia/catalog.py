@@ -233,7 +233,7 @@ STREAM_CONTAINER_METHODS: tuple[str, ...] = tuple(
 )
 
 #: The v0.1 public functions and classes not yet promoted to a catalog entry (record
-#: 019). They keep working, but have no model card, maturity or provenance audit yet.
+#: 019). They keep working, but have no model card, verification level or provenance audit yet.
 #: The list only shrinks: each family promoted to the catalog leaves it.
 LEGACY_UNCATALOGUED: tuple[str, ...] = (
     # Two-, three- and four-product balances and metal recovery.
