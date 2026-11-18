@@ -207,7 +207,10 @@ Los resultados se devuelven como dataclasses que incluyen el metodo `.to_datafra
 
 ## Documentacion
 
-La documentacion detallada se encuentra en [`docs/es/`](docs/es/).
+Las guias estan en [`docs/es/`](docs/es/) (y [en ingles](docs/en/)). La
+[referencia de API](docs/api-reference.md), generada desde los docstrings (en
+ingles), lista cada funcion y clase publica con su entrada del catalogo de modelos;
+las fichas de modelo estan en [`docs/models/`](docs/models/).
 
 ## Ejemplos
 

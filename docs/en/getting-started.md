@@ -208,6 +208,27 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx` and tell me
 which measurements are suspect".
 
+### Sieve series and size distribution fits
+
+Besides a custom list of apertures and the √2 series, a series can follow the Tyler
+sieves. A Rosin-Rammler (or Gates-Gaudin-Schuhmann) distribution is fitted on the sieves
+with 0 < % passing < 100, either on the linearised form, as Moly-Cop Tools does (the
+default), or by non-linear least squares on % passing, as the parameters printed in
+Napier-Munn et al. (1996, Table A3.2); see decision record 008.
+
+```pycon
+>>> tyler = SizeSeries.tyler(coarsest_mesh=10, finest_mesh=200)
+>>> print([round(size, 1) for size in tyler.sizes_um], tyler.n_classes)
+[1666.7, 1178.6, 833.4, 589.3, 416.7, 294.6, 208.3, 147.3, 104.2, 73.7] 11
+>>> for method in ("linearized", "nonlinear"):
+...     fit = feed.fit_rosin_rammler(method=method)
+...     print(f"{method}: k {fit.k_um:.0f} um, n {fit.n:.3f}, R2 {fit.r_squared:.4f}")
+...
+linearized: k 578 um, n 1.196, R2 0.9960
+nonlinear: k 584 um, n 1.145, R2 0.9990
+
+```
+
 ### Single measurements: pulp properties and units
 
 ```pycon
@@ -353,6 +374,74 @@ Circulating load: 1.40
 
 ```
 
+### Bond energy and mill power
+
+Sizes in µm, energy in kWh per metric tonne, power in kW, throughput in t/h, mill
+dimensions in m. The equations follow the GMG guideline *Determining the Bond
+Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) and Rowland and Kjos.
+
+```pycon
+>>> from metalurgia import (bond_ball_mill_work_index, bond_specific_energy,
+...     mill_critical_speed, operating_work_index)
+>>> # Energy from F80 to P80 (Bond's third theory)
+>>> print(f"{bond_specific_energy(work_index=16.1, f80=1000, p80=212):.2f} kWh/t")
+5.97 kWh/t
+>>> # Operating work index of a circuit from its power, throughput, F80 and P80
+>>> print(f"{operating_work_index(3150, 450, f80=2500, p80=212):.1f} kWh/t")
+14.4 kWh/t
+>>> # Ball mill work index from the standard grindability test (metric tonnes)
+>>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")
+11.0 kWh/t
+>>> # Critical speed of a 0.5 m mill with 40 mm balls
+>>> print(f"{mill_critical_speed(diameter=0.5, media_diameter=0.04):.1f} rpm")
+62.4 rpm
+
+```
+
+### Flotation kinetics
+
+Times in minutes, recoveries in %, rate constants in 1/min. Both fits clamp Rmax to
+100 %. `bank_recovery` treats a bank of perfectly mixed cells in series; the residence
+time is that of the whole bank.
+
+```pycon
+>>> from metalurgia import bank_recovery, fit_garcia_zuniga, fit_klimpel
+>>> times, recoveries = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
+>>> for fit in (fit_garcia_zuniga(times, recoveries), fit_klimpel(times, recoveries)):
+...     print(f"{fit.model}: Rmax={fit.r_max:.1f}%, k={fit.k:.2f} 1/min, R2={fit.r_squared:.4f}")
+...
+Garcia-Zuniga (first-order): Rmax=86.2%, k=0.73 1/min, R2=0.9972
+Klimpel: Rmax=93.7%, k=1.53 1/min, R2=0.9985
+>>> print(round(bank_recovery(k=1.0, residence_time=4.0), 2),
+...       round(bank_recovery(k=1.0, residence_time=4.0, n_cells=4), 2))
+80.0 93.75
+
+```
+
+### Granulometric curve
+
+`GranulometricCurve` takes 3 to 25 sizes (µm) with their cumulative % passing, in any
+order. Sizes are interpolated between the two bracketing points, log-log by default
+(`method="semilog"` or `"linear"` also work); outside the measured range it raises
+`ValueError`. New code can use `Stream` and `metalurgia.core.psd` instead.
+
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_gaudin_schumann, fit_rosin_rammler
+>>> curve = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> print(f"P80 = {curve.d80():.0f} um, D50 = {curve.d50():.0f} um, D25 = {curve.d_size(25):.0f} um")
+P80 = 2235 um, D50 = 711 um, D25 = 249 um
+>>> rr = fit_rosin_rammler(curve)
+>>> print(f"Rosin-Rammler: k={rr.k:.1f}, n={rr.n:.3f}, R2={rr.r_squared:.4f}")
+Rosin-Rammler: k=1297.2, n=0.896, R2=0.9854
+>>> gs = fit_gaudin_schumann(curve)
+>>> print(f"Gaudin-Schumann: k={gs.k:.1f}, m={gs.m:.3f}, R2={gs.r_squared:.4f}")
+Gaudin-Schumann: k=4028.2, m=0.638, R2=0.9128
+
+```
+
 ## Working with Results
 
 Most high-level functions return structured result objects that share common patterns.
@@ -405,3 +494,10 @@ Individual `StreamBalance` objects can also be converted to a `pandas.Series`:
 (7,)
 
 ```
+
+## Next step
+
+Every public function and class, with its signature, arguments and model catalog
+entry (verification level and expected accuracy), is in the
+[API reference](../api-reference.md), generated from the docstrings. The model cards in
+[`docs/models/`](../models/) give the equations and the sources.

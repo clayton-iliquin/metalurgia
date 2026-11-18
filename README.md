@@ -191,7 +191,10 @@ Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `Gr
 
 ## Documentation
 
-Detailed documentation is available in the [`docs/en/`](docs/en/) directory.
+The guides are in [`docs/en/`](docs/en/) (also [in Spanish](docs/es/)). The
+[API reference](docs/api-reference.md), generated from the docstrings, lists every
+public function and class with its model catalog entry; the model cards are in
+[`docs/models/`](docs/models/).
 
 ## Examples
 

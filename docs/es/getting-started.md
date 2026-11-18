@@ -222,6 +222,27 @@ Para Claude Desktop, se agrega en `claude_desktop_config.json`:
 Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx` y dime
 que mediciones son sospechosas".
 
+### Series de mallas y ajuste de distribuciones
+
+Ademas de una lista propia de aberturas y de la serie √2, una serie puede seguir las
+mallas Tyler. La distribucion de Rosin-Rammler (o de Gates-Gaudin-Schuhmann) se ajusta
+sobre las mallas con 0 < % pasante < 100, sobre la forma linealizada, como Moly-Cop
+Tools (por defecto), o por minimos cuadrados no lineales sobre el % pasante, como los
+parametros impresos en Napier-Munn et al. (1996, Tabla A3.2); ver la decision 008.
+
+```pycon
+>>> tyler = SizeSeries.tyler(coarsest_mesh=10, finest_mesh=200)
+>>> print([round(malla, 1) for malla in tyler.sizes_um], tyler.n_classes)
+[1666.7, 1178.6, 833.4, 589.3, 416.7, 294.6, 208.3, 147.3, 104.2, 73.7] 11
+>>> for metodo in ("linearized", "nonlinear"):
+...     ajuste = alimentacion.fit_rosin_rammler(method=metodo)
+...     print(f"{metodo}: k {ajuste.k_um:.0f} um, n {ajuste.n:.3f}, R2 {ajuste.r_squared:.4f}")
+...
+linearized: k 578 um, n 1.196, R2 0.9960
+nonlinear: k 584 um, n 1.145, R2 0.9990
+
+```
+
 ### Mediciones puntuales: propiedades de pulpa y unidades
 
 ```pycon
@@ -386,6 +407,74 @@ Cyclone Overflow: 190.0 tph mineral, 443.3 m3/h agua
 
 ```
 
+### Energia de Bond y potencia de molinos
+
+Tamanos en um, energia en kWh por tonelada metrica, potencia en kW, tonelaje en t/h y
+dimensiones del molino en m. Las ecuaciones siguen la guia GMG *Determining the Bond
+Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
+
+```pycon
+>>> from metalurgia import (bond_ball_mill_work_index, bond_specific_energy,
+...     mill_critical_speed, operating_work_index)
+>>> # Energia de F80 a P80 (tercera teoria de Bond)
+>>> print(f"{bond_specific_energy(work_index=16.1, f80=1000, p80=212):.2f} kWh/t")
+5.97 kWh/t
+>>> # Indice de trabajo operacional de un circuito: potencia, tonelaje, F80 y P80
+>>> print(f"{operating_work_index(3150, 450, f80=2500, p80=212):.1f} kWh/t")
+14.4 kWh/t
+>>> # Indice de trabajo de molino de bolas del ensayo estandar (toneladas metricas)
+>>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")
+11.0 kWh/t
+>>> # Velocidad critica de un molino de 0.5 m con bolas de 40 mm
+>>> print(f"{mill_critical_speed(diameter=0.5, media_diameter=0.04):.1f} rpm")
+62.4 rpm
+
+```
+
+### Cinetica de flotacion
+
+Tiempos en minutos, recuperaciones en %, constantes cineticas en 1/min. Ambos ajustes
+limitan Rmax a 100 %. `bank_recovery` trata un banco de celdas perfectamente mezcladas
+en serie; el tiempo de residencia es el del banco completo.
+
+```pycon
+>>> from metalurgia import bank_recovery, fit_garcia_zuniga, fit_klimpel
+>>> tiempos, recuperaciones = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
+>>> for ajuste in (fit_garcia_zuniga(tiempos, recuperaciones), fit_klimpel(tiempos, recuperaciones)):
+...     print(f"{ajuste.model}: Rmax={ajuste.r_max:.1f}%, k={ajuste.k:.2f} 1/min, R2={ajuste.r_squared:.4f}")
+...
+Garcia-Zuniga (first-order): Rmax=86.2%, k=0.73 1/min, R2=0.9972
+Klimpel: Rmax=93.7%, k=1.53 1/min, R2=0.9985
+>>> print(round(bank_recovery(k=1.0, residence_time=4.0), 2),
+...       round(bank_recovery(k=1.0, residence_time=4.0, n_cells=4), 2))
+80.0 93.75
+
+```
+
+### Curva granulometrica
+
+`GranulometricCurve` recibe de 3 a 25 tamanos (um) con su % pasante acumulado, en
+cualquier orden. Los tamanos se interpolan entre los dos puntos que encierran el valor,
+en log-log por defecto (tambien `method="semilog"` o `"linear"`); fuera del rango medido
+lanza `ValueError`. El codigo nuevo puede usar `Stream` y `metalurgia.core.psd`.
+
+```pycon
+>>> from metalurgia import GranulometricCurve, fit_gaudin_schumann, fit_rosin_rammler
+>>> curva = GranulometricCurve(
+...     [9500, 4750, 2000, 850, 425, 212, 106, 75, 53, 38],
+...     [99, 95, 78, 55, 38, 22, 12, 7.5, 4.5, 3],
+... )
+>>> print(f"P80 = {curva.d80():.0f} um, D50 = {curva.d50():.0f} um, D25 = {curva.d_size(25):.0f} um")
+P80 = 2235 um, D50 = 711 um, D25 = 249 um
+>>> rr = fit_rosin_rammler(curva)
+>>> print(f"Rosin-Rammler: k={rr.k:.1f}, n={rr.n:.3f}, R2={rr.r_squared:.4f}")
+Rosin-Rammler: k=1297.2, n=0.896, R2=0.9854
+>>> gs = fit_gaudin_schumann(curva)
+>>> print(f"Gaudin-Schumann: k={gs.k:.1f}, m={gs.m:.3f}, R2={gs.r_squared:.4f}")
+Gaudin-Schumann: k=4028.2, m=0.638, R2=0.9128
+
+```
+
 ---
 
 ## Trabajando con resultados
@@ -446,4 +535,8 @@ Cada `StreamBalance` puede convertirse en una `pandas.Series` con el metodo `.to
 
 ## Siguiente paso
 
-Para conocer todos los parametros y opciones disponibles, consulte la [Referencia de API](api-reference.md).
+Para conocer todos los parametros y opciones disponibles, consulte la
+[referencia de API](../api-reference.md), generada desde los docstrings (en ingles): la
+firma, los argumentos y la entrada del catalogo de modelos (nivel de verificacion y
+exactitud esperada) de cada funcion y clase publica. Las fichas de modelo en
+[`docs/models/`](../models/) dan las ecuaciones y las fuentes.

@@ -159,7 +159,9 @@ Se siguen en orden los pasos de ROADMAP 7.1. La definición de terminado está e
 5. **Tests de invariantes y de validez.**
 6. **Todo en verde.** Cualquier diferencia con el oráculo se explica en la ficha.
 7. **Documentación**: ficha final con nivel de verificación y exactitud esperada
-   (ROADMAP 5), referencia de API y un ejemplo ejecutable (doctest).
+   (ROADMAP 5), docstrings completos (la referencia de API `docs/api-reference.md` se
+   genera desde ellos con `python tools/gen_api_reference.py`) y un ejemplo ejecutable
+   (doctest).
 8. **Revisión** y merge.
 
 Una iteración está terminada (ROADMAP 7.3) cuando:
