@@ -20,6 +20,12 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- CAT-3: the API reference is generated from the docstrings and the model catalog
+  (decision record 021). `tools/gen_api_reference.py` (standard library only) writes
+  one English page, `docs/api-reference.md`: every public function and class with
+  its signature, arguments and returns, and for catalogued names the model id,
+  verification level and number of expected-accuracy statements. A `docs` test fails
+  when the committed page differs from the generated one and names the command.
 - CAT-2: verification and expected accuracy are separate (decision record 020). The
   verification level (field `maturity`) keeps N0 to N2 with the same meaning; N3 leaves
   it. `ModelInfo.expected_accuracy` lists `AccuracyStatement`s (kind `literature` or
@@ -179,6 +185,14 @@ Version `0.2.0.dev0`.
 
 ### Changed
 
+- CAT-2 review: the remaining docs and notebooks use the verification-level wording
+  ("verification level N0", "no plant validation", "Verification"); `ModelInfo`
+  rejects a `literature` accuracy statement whose source is not in `sources`; the MCP
+  tools report an unreadable `.xlsx` only for errors raised while loading the
+  workbook, not while building the survey.
+- CAT-3: the guides gain the worked examples that only the hand-written API pages had
+  (Tyler series and Rosin-Rammler fits, Bond energy, flotation kinetics, the
+  granulometric curve), in English and Spanish.
 - H4a review: `ReconciliationResult.to_dict()` leaves out the covariance matrix unless
   `covariance=True`; `fit_node_partition(..., product=)` (was `underflow=`), like
   `node_partition`; fixed measurements appear only in `measurements`; ratios with a
@@ -213,6 +227,8 @@ Version `0.2.0.dev0`.
 
 ### Removed
 
+- CAT-3: the hand-written `docs/en/api-reference.md` and `docs/es/api-reference.md`,
+  replaced by the generated `docs/api-reference.md` (decision record 021).
 - `GranulometryPlot`, the `granulometry.plotting` module, the `plot` extra and the
   matplotlib dependency. The library no longer plots; the example notebook now draws its
   chart with matplotlib directly.

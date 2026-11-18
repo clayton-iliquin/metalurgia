@@ -17,7 +17,7 @@
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | Completado (2026-11-17) |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
-| CAT | Catálogo de modelos (registros 019 y 020) | CAT-1, CAT-2, CAT-3 | En curso: CAT-1 y CAT-2 construidos |
+| CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Construido: CAT-1 a CAT-3 (CAT-3 en revisión) |
 | MCP-2 | Skill y herramientas de catálogo, comparación y ajuste (adelanto de H6) | MCP-2 | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
@@ -100,6 +100,13 @@ ese eje. La exactitud esperada (`ModelInfo.expected_accuracy`, en el JSON del ca
 `schema_version` 2, y en las fichas) lista los errores frente a datos medidos que
 informan las fuentes registradas, o queda vacía. Solo `classification.hydrocyclone.plitt`
 tiene declaraciones (ZHAO2023, p. 8); las otras 15 entradas están vacías.
+
+CAT-3 (2026-11-18, registro 021): la referencia de API es una sola página en inglés,
+`docs/api-reference.md`, generada desde los docstrings y el catálogo por
+`tools/gen_api_reference.py` (biblioteca estándar); cada nombre catalogado muestra su
+modelo, nivel de verificación y número de declaraciones de exactitud. Una prueba de la
+capa `docs` falla si el archivo no coincide con lo generado. Las páginas escritas a
+mano en `docs/en/` y `docs/es/` se borraron; las guías siguen bilingües.
 
 ---
 
@@ -501,7 +508,7 @@ publicada con sus constantes.
 |---|---|
 | CAT-1: `metalurgia.catalog` (`models`, `get`, `to_dict`), un `ModelInfo` por modelo con `api` y `card`; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (registro 019) | Cobertura: cada función o clase pública en una sola entrada; ficha por entrada con la misma madurez; rutas listadas existentes |
 | CAT-2: madurez separada en nivel de verificación y exactitud esperada (con fuente, o vacía; registro 020) | Concordancia de catálogo y fichas, fila por fila de la exactitud |
-| CAT-3: referencia de API generada desde los docstrings (inglés); guías bilingües | Referencia generada sin diferencias con el código |
+| CAT-3: referencia de API generada desde los docstrings (inglés), `docs/api-reference.md` con `tools/gen_api_reference.py`; guías bilingües (registro 021) | Referencia generada sin diferencias con el código (capa `docs`) |
 
 **Salida:** un agente obtiene del catálogo, sin leer código, qué modelos hay, su nivel de verificación, su exactitud esperada y qué funciones cubren. Va antes de MCP-2 y H3.
 
@@ -654,6 +661,7 @@ detalles de la API antigua se descartan.
 | D17 | Plantilla de muestreo | CSV y JSON en el paquete base; lector `.xlsx` de solo lectura en el extra `metalurgia[excel]`; errores con hoja y celda (o archivo, fila y columna); ejemplo sintético en `examples/surveys/` | H4a | Aceptada (responsable) — [017](docs/decisions/017-plantilla-excel.md) |
 | D18 | Catálogo de modelos | Un solo catálogo público `metalurgia.catalog` de `ModelInfo` (con `api` y `card`) alimentado por los registros existentes; cada función o clase pública v2 en una sola entrada; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (solo se achica) | CAT | Aceptada (responsable) — [019](docs/decisions/019-catalogo-de-modelos.md) |
 | D19 | Verificación y exactitud esperada | Nivel de verificación N0 a N2 (campo `maturity`); `ModelInfo.expected_accuracy` con errores publicados por fuentes registradas (o vacía), y la validación con planta como tipo `plant` de esa lista | CAT | Aceptada (responsable) — [020](docs/decisions/020-verificacion-y-exactitud.md) |
+| D20 | Referencia de API | Una sola página en inglés generada desde los docstrings y el catálogo (`tools/gen_api_reference.py`, biblioteca estándar), con prueba de que está al día; guías bilingües | CAT | Aceptada (responsable) — [021](docs/decisions/021-referencia-api-generada.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.
