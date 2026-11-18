@@ -13,8 +13,9 @@ rewrite, all completed. H1 was completed on 2026-10-28 and H2 on 2026-10-31, eac
 an approved review and the owner's review (ROADMAP 7.3). H2 has the scope of decision
 record 013 and the exit criterion of record 014; the Nageswararao and CIMM cyclones and
 the JKSimMet oracle moved to the new milestone H2b.
-Milestone H4a-MVP (mass balance of plant surveys, decision records 015-017) is in
-review: it goes ahead of H3 with its own minimal survey topology.
+Milestone H4a-MVP (mass balance of plant surveys, decision records 015-017) was
+completed on 2026-11-17 after an approved review and the owner's review (ROADMAP 7.3);
+it goes ahead of H3 with its own minimal survey topology.
 Version `0.2.0.dev0`.
 
 ### Added

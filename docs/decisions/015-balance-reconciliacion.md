@@ -1,6 +1,7 @@
 # 015 — Balance de masa: muestreo, reconciliación y comparación con modelos (H4a-MVP)
 
-- Estado: aceptada (decisiones del responsable, 2026-10-31)
+- Estado: aceptada (decisiones del responsable, 2026-10-31); H4a-MVP completado el
+  2026-11-17
 - Fecha: 2026-10-31
 - Decisión de ROADMAP: D15 (nueva, H4a); amplía el registro
   [012](012-interfaz-equipos.md) (sección 5, tipos de problema de validez)

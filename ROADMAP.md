@@ -15,7 +15,7 @@
 | H2 | Clasificación (curvas de partición, ciclón de Plitt) | 2 | Completado (2026-10-31) |
 | H2b | Ciclones de Nageswararao y CIMM, oráculo JKSimMet | 2b | Pendiente |
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
-| H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | En revisión |
+| H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | Completado (2026-11-17) |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
@@ -46,7 +46,8 @@ implementa la variante CIMM y solo valida la parte común). El modelo CIMM pasa 
 hay fuente publicada con sus constantes. Notebook de ejemplo de la API v2:
 `examples/streams_and_classification.ipynb`.
 
-H4a-MVP: en revisión (2026-11-05). Paso previo P0 (registro 016), modelo de muestreo y
+H4a-MVP: completado el 2026-11-17. Cumple la definición de terminado de ROADMAP 7.3:
+revisión aprobada y revisión del responsable, que la dio por completada. Paso previo P0 (registro 016), modelo de muestreo y
 plantilla CSV/Excel (registros 015 y 017), reconciliación por mínimos cuadrados
 ponderados `balance.reconcile.wls`, balance de dos productos `balance.two_product`,
 modelo de error de granulometría de NAPIER1996 (N1) y comparación con modelos
