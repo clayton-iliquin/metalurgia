@@ -12,7 +12,7 @@ from typing import Any
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, assume, given, settings
+from hypothesis import HealthCheck, assume, example, given, settings
 from hypothesis import strategies as st
 from scipy.optimize import minimize
 
@@ -20,12 +20,20 @@ from metalurgia.balance import (
     ReconciliationResult,
     Survey,
     SurveyAnalysis,
+    SurveyNode,
     analyze_survey,
     reconcile,
 )
 from metalurgia.balance._network import Network
-from metalurgia.core import mix
-from tests.strategies import BALANCE_ERRORS, Circuit, circuits, noisy, single_nodes
+from metalurgia.core import Assay, Stream, mix
+from tests.strategies import (
+    BALANCE_ERRORS,
+    BALANCE_SERIES,
+    Circuit,
+    circuits,
+    noisy,
+    single_nodes,
+)
 
 SLOW = settings(max_examples=60, deadline=None, suppress_health_check=[HealthCheck.too_slow])
 seeds = st.integers(0, 2**32 - 1)
@@ -85,6 +93,34 @@ def _set(s: dict[str, Any], key: str, value: Any) -> None:
         s["assays"][key[7:]] = value
     else:
         s[key] = value
+
+
+def _slsqp_regression_circuit() -> Circuit:
+    """A shrunk hypothesis example where SLSQP stopped about 5e-6 from the WLS optimum.
+
+    One node, feed -> four products, Cu flat at 1 %; with seed 0 the objective is
+    nearly flat along one direction, so variables agree only loosely while the
+    objectives agree to about 1e-13. Kept explicit so it survives a cleared database.
+    """
+
+    def stream(solids: list[float], water: float) -> Stream:
+        return Stream(
+            size_series=BALANCE_SERIES,
+            solids_tph=solids,
+            water_m3h=water,
+            solids_density_tm3=2.7,
+            assays={"Cu": Assay(unit="%", values=[1.0] * 8)},
+        )
+
+    a, b, c = 0.625, 0.3125, 0.15625
+    streams = {
+        "feed": stream([1.25] * 8, 10.0),
+        "p0": stream([a] * 6 + [0.9375, a], 5.0),
+        "p1": stream([b] * 6 + [c, b], 2.5),
+        "p2": stream([c] * 6 + [0.078125, 0.234375], 1.25),
+        "p3": stream([c] * 6 + [0.078125, 0.078125], 1.25),
+    }
+    return streams, [SurveyNode(id="node", inputs=("feed",), outputs=("p0", "p1", "p2", "p3"))]
 
 
 def residual(result: ReconciliationResult) -> float:
@@ -254,6 +290,7 @@ class TestInvariants:
 
     @settings(max_examples=25, deadline=None, suppress_health_check=[HealthCheck.too_slow])
     @given(circuit=single_nodes(), seed=seeds)
+    @example(circuit=_slsqp_regression_circuit(), seed=0)
     def test_slsqp_on_the_same_objective_agrees(self, circuit: Circuit, seed: int) -> None:
         # An independent solver (scipy SLSQP) on the same objective and constraints:
         # sizes and Cu measured, product flows unknown (bilinear, redundant).
@@ -321,13 +358,20 @@ class TestInvariants:
                 "fun": lambda x: net.evaluate(full(x))[0],
                 "jac": lambda x: net.evaluate(full(x))[1][:, free],
             },
-            options={"ftol": 1e-13, "maxiter": 300},
+            options={"ftol": 1e-14, "maxiter": 300},
         )
         # SLSQP may stop on its iteration limit at the optimum; judge it by the answer.
         f, _, mag = net.evaluate(full(solution.x))
         assert np.max(np.abs(f) / np.maximum(mag, 1e-300)) < 1e-8
-        assert full(solution.x) == pytest.approx(z_ref, rel=1e-6, abs=1e-6)
-        assert solution.fun == pytest.approx(result.objective, rel=1e-6, abs=1e-9)
+        # The decisive check is the objective: a feasible point from an independent
+        # solver must not beat the WLS optimum, and both must reach the same minimum.
+        assert solution.fun >= result.objective * (1 - 1e-10) - 1e-12
+        assert solution.fun == pytest.approx(result.objective, rel=1e-9, abs=1e-12)
+        # Variables only loosely: where the objective is nearly flat along one direction
+        # (see _slsqp_regression_circuit), SLSQP stops ~5e-6 away at an objective within
+        # ~1e-13 of the optimum; ftol 1e-14, maxiter 1000 and warm restarts were tried and
+        # do not close that gap (maxiter stays at 300 to keep the test fast).
+        assert full(solution.x) == pytest.approx(z_ref, rel=1e-4, abs=1e-4)
 
 
 def _basis(streams: dict[str, Any]) -> Any:
