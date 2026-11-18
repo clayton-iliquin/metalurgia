@@ -4,6 +4,7 @@ name: Passing-size interpolation between sieves (P80, P50, Pxx)
 family: core
 maturity: N2
 sources: [NAPIER1996, WILLS2006, MC3]
+expected_accuracy: []
 oracles: [MC3-SizeDist, MC3-SizeFit, MC3-Mixer, MC3-Splitter, MC3-Diluter, MC3-GGSRR]
 ---
 
@@ -105,7 +106,7 @@ the smallest size is returned.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -114,11 +115,17 @@ the smallest size is returned.
 | Oracle | `MC3-SizeDist-20-001`, `-20-002` (edge: D80 between the two coarsest loaded sieves), `-25-001`; `MC3-SizeFit-001`; D80 in `MC3-Mixer-001…003`, `MC3-Splitter-001…003`, `MC3-Diluter-001…003`; fitted D80/D50 in `MC3-GGSRR-*` | rel 1e-6 | Pass |
 | Validity | Unbracketed target, target outside (0, 100), unknown method, non-monotonic curve, malformed curves | — | Pass |
 
-Maturity **N2**: published examples reproduced (N1: NAPIER1996 Table 4.1 within its
+Verification level **N2**: published examples reproduced (N1: NAPIER1996 Table 4.1 within its
 printed precision, WILLS2006 Table 4.3) and more than
 three Moly-Cop cases, one near the edge (N2). NAPIER1996 Table 5.5 also prints P80s, but
 they come from spline interpolation (and extrapolation for the underflow) in JKMBal, so
 they are not used.
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

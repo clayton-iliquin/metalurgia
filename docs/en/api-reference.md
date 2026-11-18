@@ -136,7 +136,7 @@ report, decision record 016).
 | `Unit` | Base class: `params`, `with_params(**changes)` (a new unit), `run(feed)`, `to_dict()`, class attribute `info` (`ModelInfo`) |
 | `UnitResult` | `model_id`, `params`, `products` (streams by name), `quantities` (scalars with unit suffix), `partition` (fraction of each feed size class to each product), `curves` (other per-class outputs), `validity`; `product(name)`, `to_dict()`, `from_dict()` |
 | `ValidityReport`, `ValidityIssue` | `ok`, `issues`; each issue has `variable`, `value`, `low`, `high`, `source`, `message` |
-| `ModelInfo`, `ValidityRange` | Model metadata: `model_id`, `name`, `family`, `maturity`, `sources`, `products`, `ranges` |
+| `ModelInfo`, `ValidityRange`, `AccuracyStatement` | Model metadata: `model_id`, `name`, `family`, `maturity` (verification level N0 to N2), `sources`, `products`, `ranges`, `api`, `expected_accuracy` (errors against measured data reported by the sources, or empty) |
 | `unit_from_dict(data)`, `registered_units()` | Rebuild a unit from `Unit.to_dict()`; the registered units by `model_id` |
 
 ### Classification (`metalurgia.units.classification`)

@@ -4,6 +4,7 @@ name: Mixing of process streams
 family: core
 maturity: N2
 sources: [WILLS2006, MC3]
+expected_accuracy: []
 oracles: [MC3-Mixer]
 ---
 
@@ -70,7 +71,7 @@ the library returns that sieve size (see `core.psd.interpolation`).
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -79,8 +80,14 @@ the library returns that sieve size (see `core.psd.interpolation`).
 | Oracle | `MC3-Mixer-001`, `-002`, `-003` (edge: dry solids at 100 % solids into a slurry at 15 %): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Empty list, non-streams, different size series, incompatible assays | — | Pass |
 
-Maturity **N2**: a published example reproduced (N1: WILLS2006 Example 3.4) and three
+Verification level **N2**: a published example reproduced (N1: WILLS2006 Example 3.4) and three
 Moly-Cop cases, one near the edge (N2).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

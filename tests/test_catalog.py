@@ -22,7 +22,7 @@ import pytest
 import metalurgia
 from metalurgia import catalog
 from metalurgia.core import Stream
-from metalurgia.units import ModelInfo, registered_units
+from metalurgia.units import AccuracyStatement, ModelInfo, registered_units
 
 MODELS_DIR = Path(__file__).resolve().parents[1] / "docs" / "models"
 #: Packages whose public functions and classes are covered by the catalog. The MCP server
@@ -124,12 +124,36 @@ def _owners() -> dict[int, list[str]]:
     return owners
 
 
-def _front_matter(model_id: str) -> dict[str, str]:
+def _card_text(model_id: str) -> str:
     card = MODELS_DIR / f"{model_id}.md"
     assert card.is_file(), f"missing model card {card.name}"
-    text = card.read_text(encoding="utf-8")
-    match = re.match(r"---\n(.*?)\n---\n", text.replace("\r\n", "\n"), re.S)
-    assert match is not None, f"{card.name} has no front matter"
+    return card.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def _flow_list(value: str) -> list[str]:
+    return [s.strip() for s in value.strip("[]").split(",") if s.strip()]
+
+
+def _accuracy_rows(model_id: str) -> list[tuple[str, ...]]:
+    """Rows of the table in the card section "Expected accuracy" (record 020)."""
+    text = _card_text(model_id)
+    match = re.search(r"\n## Expected accuracy\n(.*?)(?=\n## )", text, re.S)
+    assert match is not None, f"{model_id}: card has no 'Expected accuracy' section"
+    rows = [
+        tuple(cell.strip() for cell in line.strip().strip("|").split("|"))
+        for line in match.group(1).splitlines()
+        if line.startswith("|")
+    ]
+    if not rows:
+        assert "None reported" in match.group(1), f"{model_id}: say 'None reported'"
+        return []
+    assert rows[0] == ("Kind", "Metric", "Value", "Conditions", "Source"), rows[0]
+    return rows[2:]
+
+
+def _front_matter(model_id: str) -> dict[str, str]:
+    match = re.match(r"---\n(.*?)\n---\n", _card_text(model_id), re.S)
+    assert match is not None, f"{model_id}: card has no front matter"
     fields = dict(line.split(":", 1) for line in match.group(1).splitlines())
     return {k.strip(): v.strip() for k, v in fields.items()}
 
@@ -204,8 +228,15 @@ def test_entry_matches_its_model_card(model_id: str) -> None:
     assert card["model_id"] == model_id
     assert card["maturity"] == info.maturity
     assert card["family"] == info.family
-    sources = [s.strip() for s in card["sources"].strip("[]").split(",") if s.strip()]
-    assert sorted(sources) == sorted(info.sources)
+    assert sorted(_flow_list(card["sources"])) == sorted(info.sources)
+    accuracy = info.expected_accuracy
+    assert _flow_list(card["expected_accuracy"]) == sorted({s.source for s in accuracy})
+    assert _accuracy_rows(model_id) == [
+        (s.kind, s.metric, s.value, s.conditions, f"{s.source} ({s.locator})") for s in accuracy
+    ]
+    for statement in accuracy:
+        if statement.kind == "literature":
+            assert statement.source in info.sources, statement.source
     assert info.api, f"{model_id} covers no public function or class"
     assert (MODELS_DIR.parents[1] / info.card).is_file()
 
@@ -245,6 +276,8 @@ class TestApi:
         cyclone = next(e for e in data["models"] if e["model_id"].endswith("hydrocyclone.plitt"))
         assert cyclone["card"] == "docs/models/classification.hydrocyclone.plitt.md"
         assert cyclone["ranges"] and cyclone["products"] == ["overflow", "underflow"]
+        assert [s["source"] for s in cyclone["expected_accuracy"]] == ["ZHAO2023", "ZHAO2023"]
+        assert all(e["expected_accuracy"] == [] for e in data["models"] if e is not cyclone)
 
 
 @pytest.mark.validity
@@ -273,3 +306,37 @@ class TestModelInfo:
         with pytest.raises(ValueError, match="sources must be a list, got str"):
             ModelInfo.from_dict({**base, "sources": "WILLS2016"})
         assert ModelInfo.from_dict(base).api == ()
+        with pytest.raises(ValueError, match="maturity must be one of"):
+            ModelInfo.from_dict({**base, "maturity": "N3"})  # plant data: expected_accuracy
+
+    def test_expected_accuracy(self) -> None:
+        statement = {
+            "kind": "literature",
+            "metric": "relative error of d50c",
+            "value": "under 15 %",
+            "conditions": "laboratory data",
+            "source": "ZHAO2023",
+            "locator": "p. 8",
+        }
+        base = {
+            "model_id": "x",
+            "name": "x",
+            "family": "x",
+            "maturity": "N0",
+            "sources": ["ZHAO2023"],
+            "products": [],
+        }
+        info = ModelInfo.from_dict({**base, "expected_accuracy": [statement]})
+        assert info.expected_accuracy == (AccuracyStatement(**statement),)
+        assert ModelInfo.from_dict(info.to_dict()) == info
+        assert ModelInfo.from_dict(base).expected_accuracy == ()
+        with pytest.raises(ValueError, match="kind must be one of"):
+            AccuracyStatement(**{**statement, "kind": "estimate"})
+        with pytest.raises(ValueError, match="value must be a non-empty string"):
+            AccuracyStatement(**{**statement, "value": " "})
+        with pytest.raises(ValueError, match="accuracy statement has unknown keys"):
+            AccuracyStatement.from_dict({**statement, "rmse": 1.0})
+        with pytest.raises(ValueError, match=r"expected_accuracy\[0\] must be an Accuracy"):
+            ModelInfo(**{**base, "expected_accuracy": (statement,)})  # type: ignore[arg-type]
+        with pytest.raises(ValueError, match="expected_accuracy must be a list"):
+            ModelInfo.from_dict({**base, "expected_accuracy": statement})

@@ -4,6 +4,7 @@ name: Rosin-Rammler size distribution and fit
 family: core
 maturity: N2
 sources: [ROSIN1933, NAPIER1996, NAPIER2014, MC3]
+expected_accuracy: []
 oracles: [MC3-GGSRR-RR]
 ---
 
@@ -110,7 +111,7 @@ b = 0.893, and the linearised fit a = 50.38 µm, b = 0.896. No weighting, point 
 fitting space tried reproduces 50.5, so it may be a misprint. A test with a 1 % tolerance
 would not check anything the two other examples do not, so it is not used.
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -119,11 +120,17 @@ would not check anything the two other examples do not, so it is not used.
 | Oracle | `MC3-GGSRR-25-RR-001`, `MC3-GGSRR-25-RR-002` (edge: fitted curve does not reach 80 %), `MC3-GGSRR-20-RR-001` (edge: 78 % of the sample in the pan): slope, intercept, fitted curve, fitted P80/P50 | rel 1e-6 | Pass |
 | Validity | Fewer than two points, points at 0 % or 100 %, decreasing curve, invalid parameters | — | Pass |
 
-Maturity **N2**: the published parameters of NAPIER1996 Table A3.2 are reproduced (N1)
+Verification level **N2**: the published parameters of NAPIER1996 Table A3.2 are reproduced (N1)
 and three Moly-Cop cases, two near the edges, agree (N2). Each layer validates a
 different fitting method: the reference examples the `"nonlinear"` method, the oracle
 cases the default `"linearized"` one (decision 008); the distribution itself is common
 to both.
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

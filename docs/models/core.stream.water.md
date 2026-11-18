@@ -4,6 +4,7 @@ name: Water addition and removal (dilution to a target percent solids)
 family: core
 maturity: N2
 sources: [WILLS2006, MC3]
+expected_accuracy: []
 oracles: [MC3-Diluter]
 ---
 
@@ -63,7 +64,7 @@ including negative dilution water (`MC3-Diluter-002`) and complete dewatering
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -72,8 +73,14 @@ including negative dilution water (`MC3-Diluter-002`) and complete dewatering
 | Oracle | `MC3-Diluter-001` (65 → 35 %), `-002` (65 → 70 %, water removed), `-003` (edge: 350 t/h to 100 % solids) | rel 1e-6 | Pass |
 | Validity | Negative water beyond what the stream carries, `solids_pct` of 0, stream without solids | — | Pass |
 
-Maturity **N2**: published examples reproduced (N1: WILLS2006 Examples 3.3 and 3.7) and
+Verification level **N2**: published examples reproduced (N1: WILLS2006 Examples 3.3 and 3.7) and
 three Moly-Cop cases, one near the edge (N2).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

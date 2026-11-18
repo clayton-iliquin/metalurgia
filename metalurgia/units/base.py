@@ -33,8 +33,10 @@ from metalurgia.core.stream import Stream
 from metalurgia.errors import ModelRangeWarning
 
 __all__ = [
+    "ACCURACY_KINDS",
     "ISSUE_KINDS",
     "MATURITY_LEVELS",
+    "AccuracyStatement",
     "ModelInfo",
     "Unit",
     "UnitParams",
@@ -47,8 +49,17 @@ __all__ = [
     "unit_from_dict",
 ]
 
-#: Maturity levels of ROADMAP section 5.
-MATURITY_LEVELS = ("N0", "N1", "N2", "N3")
+#: Verification levels of ROADMAP section 5 (field ``maturity``; decision record 020):
+#: ``"N0"`` implemented (invariant and validity tests), ``"N1"`` reproduces a published
+#: worked example, ``"N2"`` also matches reference software. They say how faithfully the
+#: code reproduces its source, not how close the model is to a real plant: that is
+#: :attr:`ModelInfo.expected_accuracy`.
+MATURITY_LEVELS = ("N0", "N1", "N2")
+
+#: Kinds of :class:`AccuracyStatement` (decision record 020): ``"literature"``, an error
+#: of the model against measured data reported in a published source; ``"plant"``, an
+#: error measured against a plant dataset.
+ACCURACY_KINDS = ("literature", "plant")
 
 #: Kinds of validity issue (decision 012, section 5; decision 015, section 5):
 #: ``"range"``: an input or computed quantity is outside the range where the model was
@@ -252,6 +263,55 @@ def check_ranges(
 
 # ------------------------------------------------------------------------------ metadata
 @dataclass(frozen=True, kw_only=True)
+class AccuracyStatement:
+    """One reported error of a model against measured data (decision record 020).
+
+    The statement is copied from its source, never estimated by the library: ``value``
+    keeps the wording of the source (a bound such as ``"< 15 %"`` or a range), and
+    ``conditions`` says on what data and with what calibration it holds.
+
+    Args:
+        kind: ``"literature"`` (a published comparison) or ``"plant"`` (a plant
+            dataset); see :data:`ACCURACY_KINDS`.
+        metric: What was compared and how (for example the relative error of the
+            predicted cut size against the measured one).
+        value: The reported value, as reported (``"< 15 %"``).
+        conditions: The dataset, equipment, feed and calibration it applies to.
+        source: Key in ``docs/references.md`` (or the identifier of the plant dataset).
+        locator: Where in the source: page, table or figure (``"p. 8, Fig. 7"``).
+
+    Raises:
+        ValueError: If ``kind`` is unknown or a text field is empty.
+    """
+
+    kind: str
+    metric: str
+    value: str
+    conditions: str
+    source: str
+    locator: str
+
+    def __post_init__(self) -> None:
+        if self.kind not in ACCURACY_KINDS:
+            raise ValueError(f"kind must be one of {ACCURACY_KINDS}, got {self.kind!r}")
+        for name in ("metric", "value", "conditions", "source", "locator"):
+            text = getattr(self, name)
+            if not isinstance(text, str) or not text.strip():
+                raise ValueError(f"{name} must be a non-empty string, got {text!r}")
+
+    def to_dict(self) -> dict[str, Any]:
+        """JSON-ready representation."""
+        return dataclasses.asdict(self)
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> AccuracyStatement:
+        """Inverse of :meth:`to_dict`."""
+        keys = {"kind", "metric", "value", "conditions", "source", "locator"}
+        check_keys(data, required=keys, optional=set(), name="accuracy statement")
+        return cls(**{key: data[key] for key in keys})
+
+
+@dataclass(frozen=True, kw_only=True)
 class ModelInfo:
     """Metadata of a model: one entry of the model catalog (decision records 012 and 019).
 
@@ -262,7 +322,8 @@ class ModelInfo:
         model_id: Identifier, the same as the model card ``docs/models/<model_id>.md``.
         name: Human-readable name.
         family: Model family (``"classification"``…).
-        maturity: ``"N0"`` to ``"N3"`` (ROADMAP 5), as in the model card.
+        maturity: Verification level, ``"N0"`` to ``"N2"`` (ROADMAP 5, decision record
+            020), as in the model card: how faithfully the code reproduces its source.
         sources: Reference keys (``docs/references.md``).
         products: Names of the product streams, in order (empty for a function).
         ranges: Declared validity ranges.
@@ -270,6 +331,9 @@ class ModelInfo:
             example ``"metalurgia.balance.reconcile"``); a method may be named as
             ``"metalurgia.core.Stream.add_water"``. Each public callable belongs to one
             entry only (decision record 019).
+        expected_accuracy: Errors of the model against measured data reported by its
+            sources (:class:`AccuracyStatement`), as in the model card; empty when no
+            source reports one (decision record 020). Never estimated.
     """
 
     model_id: str
@@ -280,6 +344,7 @@ class ModelInfo:
     products: tuple[str, ...]
     ranges: tuple[ValidityRange, ...] = ()
     api: tuple[str, ...] = ()
+    expected_accuracy: tuple[AccuracyStatement, ...] = ()
 
     def __post_init__(self) -> None:
         if self.maturity not in MATURITY_LEVELS:
@@ -288,6 +353,10 @@ class ModelInfo:
         object.__setattr__(self, "products", tuple(self.products))
         object.__setattr__(self, "ranges", tuple(self.ranges))
         object.__setattr__(self, "api", tuple(self.api))
+        object.__setattr__(self, "expected_accuracy", tuple(self.expected_accuracy))
+        for i, statement in enumerate(self.expected_accuracy):
+            if not isinstance(statement, AccuracyStatement):
+                raise ValueError(f"expected_accuracy[{i}] must be an AccuracyStatement")
         for key in ("sources", "products"):
             for i, value in enumerate(getattr(self, key)):
                 if not isinstance(value, str) or not value:
@@ -316,20 +385,21 @@ class ModelInfo:
             "products": list(self.products),
             "ranges": [r.to_dict() for r in self.ranges],
             "api": list(self.api),
+            "expected_accuracy": [s.to_dict() for s in self.expected_accuracy],
             "card": self.card,
         }
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> ModelInfo:
-        """Inverse of :meth:`to_dict`; ``api`` and ``card`` are optional (``card`` is
-        derived from ``model_id`` and must agree with it)."""
+        """Inverse of :meth:`to_dict`; ``api``, ``expected_accuracy`` and ``card`` are
+        optional (``card`` is derived from ``model_id`` and must agree with it)."""
         check_keys(
             data,
             required={"model_id", "name", "family", "maturity", "sources", "products"},
-            optional={"ranges", "api", "card"},
+            optional={"ranges", "api", "expected_accuracy", "card"},
             name="model info",
         )
-        for key in ("sources", "products", "ranges", "api"):
+        for key in ("sources", "products", "ranges", "api", "expected_accuracy"):
             if key in data and not isinstance(data[key], (list, tuple)):
                 raise ValueError(f"{key} must be a list, got {type(data[key]).__name__}")
         info = cls(
@@ -341,6 +411,9 @@ class ModelInfo:
             products=tuple(data["products"]),
             ranges=tuple(ValidityRange.from_dict(r) for r in data.get("ranges", ())),
             api=tuple(data.get("api", ())),
+            expected_accuracy=tuple(
+                AccuracyStatement.from_dict(s) for s in data.get("expected_accuracy", ())
+            ),
         )
         if "card" in data and data["card"] != info.card:
             raise ValueError(f"card must be {info.card!r}, got {data['card']!r}")

@@ -1,8 +1,10 @@
 """The model catalog: one :class:`~metalurgia.units.ModelInfo` per model (record 019).
 
-Every model of the library has one entry, with its identifier, name, family, maturity
-(N0 to N3, ROADMAP 5), sources, model card (``docs/models/<model_id>.md``) and the
-public functions and classes it covers (``api``). The entries come from where the
+Every model of the library has one entry, with its identifier, name, family,
+verification level (``maturity``, N0 to N2, ROADMAP 5), sources, expected accuracy
+(errors against measured data reported by those sources, or none; record 020), model
+card (``docs/models/<model_id>.md``) and the public functions and classes it covers
+(``api``). The entries come from where the
 models are defined, so there is one source of truth:
 
 - equipment units: the ``info`` of each library :class:`~metalurgia.units.Unit`
@@ -46,8 +48,9 @@ __all__ = [
     "to_dict",
 ]
 
-#: Version of the JSON layout of :func:`to_dict`.
-SCHEMA_VERSION = 1
+#: Version of the JSON layout of :func:`to_dict` (2: ``expected_accuracy`` in every
+#: entry and ``maturity`` limited to N0-N2, record 020).
+SCHEMA_VERSION = 2
 
 _CORE = "metalurgia.core."
 _STREAM = "metalurgia.core.Stream."
@@ -197,6 +200,7 @@ INFRASTRUCTURE: tuple[str, ...] = (
     "metalurgia.ModelRangeWarning",
     "metalurgia.core.Assay",
     "metalurgia.core.Stream",
+    "metalurgia.units.AccuracyStatement",
     "metalurgia.units.ModelInfo",
     "metalurgia.units.Unit",
     "metalurgia.units.UnitParams",

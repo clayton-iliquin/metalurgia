@@ -4,6 +4,7 @@ name: Splitting of a stream by fraction or partition curve
 family: core
 maturity: N2
 sources: [WILLS2016, MC3]
+expected_accuracy: []
 oracles: [MC3-Splitter]
 ---
 
@@ -77,7 +78,7 @@ concept belongs to dense-medium separation (ROADMAP H5) and is not built in H1.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -86,7 +87,7 @@ concept belongs to dense-medium separation (ROADMAP H5) and is not built in H1.
 | Oracle | `MC3-Splitter-001` (40 %), `-002` (5 %), `-003` (edge: 100 % to output 1, output 2 empty): flows, pulp properties, % passing, D80 | rel 1e-6, PSD abs 1e-9 | Pass |
 | Validity | Fractions outside [0, 1], wrong partition length | — | Pass |
 
-Maturity **N2**: published examples reproduced (N1: WILLS2016 Table 11.5, the
+Verification level **N2**: published examples reproduced (N1: WILLS2016 Table 11.5, the
 independent reference, and Table 11.1; Example 8.1 is a consistency check) and three
 Moly-Cop cases, one near the edge (N2). Decision record 011.
 
@@ -104,6 +105,12 @@ partition `cᵢ = U uᵢ / (F fᵢ)` from its balanced feed and underflow and ap
 an overflow that is just `(F fᵢ − U uᵢ) / O`, so the test would only check that the
 book's balanced data close by size. WILLS2016 Example 9.2 is rejected for the same
 reason (its partition is computed from the same products).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

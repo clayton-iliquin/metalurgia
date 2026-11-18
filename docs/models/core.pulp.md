@@ -4,6 +4,7 @@ name: Pulp (slurry) properties
 family: core
 maturity: N2
 sources: [WILLS2006, WILLS2016, NAPIER1996, NAPIER2014, MC3]
+expected_accuracy: []
 oracles: [MC3-Slurries]
 ---
 
@@ -92,7 +93,7 @@ ValueError: pulp_density_tm3 must be in [1, 2.8] (between water and the dry soli
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -101,9 +102,15 @@ ValueError: pulp_density_tm3 must be in [1, 2.8] (between water and the dry soli
 | Oracle | `MC3-Slurries-Intensive-001`, `-002` (edge: 4.6 t/m³ solids, pulp at 1.02 t/m³), `-003` (edge: 1.5 t/m³ solids, pulp at 1.49 t/m³, 99 % solids, 1400 g/L), `MC3-Slurries-Extensive-001` | rel 1e-6 | Pass |
 | Validity | Impossible densities and percentages, non-numbers | — | Pass |
 
-Maturity **N2**: published worked examples reproduced (N1: WILLS2006, WILLS2016,
+Verification level **N2**: published worked examples reproduced (N1: WILLS2006, WILLS2016,
 NAPIER1996, NAPIER2014) and
 four Moly-Cop cases, two near the edges of the range (N2).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

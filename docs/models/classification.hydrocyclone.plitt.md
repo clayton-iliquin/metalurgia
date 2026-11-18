@@ -4,6 +4,7 @@ name: Plitt hydrocyclone model (Flintoff et al. 1987 form)
 family: classification
 maturity: N0
 sources: [PLITT1976, FLINTOFF1987, NAPIER1996, KING2001, WILLS2016, ZHAO2023]
+expected_accuracy: [ZHAO2023]
 oracles: [MC3-CycloSim]
 ---
 
@@ -155,7 +156,7 @@ model have no oracle.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -164,14 +165,34 @@ model have no oracle.
 | Oracle | `MC3-CycloSim-Bypass-001` (base geometry), `-002` (4 cyclones, 62 % solids), `-003` (edge: water bypass 0.083, underflow at 95 % solids): water bypass from the flow split and products. The correlations themselves have no oracle (see above) | rel 1e-6 | Pass (partial) |
 | Validity | Geometry, feed solids and pressure outside the ranges of Plitt's database (ZHAO2023 Table 1) are reported (kind `"range"`), and a flow split that cannot carry the solids is clipped and reported (kind `"clipped"`), with `ModelRangeWarning`; impossible geometry and feeds name the argument | — | Pass |
 
-Maturity **N0**. The model is implemented and its invariants and validity checks pass,
-but it reproduces no published worked example (N1) and no reference software with the
+Verification level **N0**. The model is implemented and its invariants and validity
+checks pass, but it reproduces no published worked example (N1) and no reference software with the
 same correlations (N2): the Moly-Cop workbook implements the CIMM variant. The owner
 accepted H2 with this model at N0 (decision record 014): it is declared **not
 validated** and, being N0, stays outside the set of models the agent layer exposes by
 default (ROADMAP 5). Routes to a higher level: a worked example from PLITT1976 or
 FLINTOFF1987 (not available to the project), and ModSim, which implements Plitt's
 model (KING2001, KING2012), as an oracle.
+
+## Expected accuracy
+
+Errors of the model against measured data reported in the literature, copied from the
+source and not estimated (decision record 020; the same statements are in
+`ModelInfo.expected_accuracy`):
+
+| Kind | Metric | Value | Conditions | Source |
+|---|---|---|---|---|
+| literature | Relative error of the predicted pressure drop, corrected cut size d50c and sharpness m against the measured ones | under 15 % | ZHAO2023 laboratory hydrocyclone tests with quartz feed sample F1; Flintoff calibration factors fitted on one base run (No. 1). With other feed size distributions and the same factors the errors are larger (not quantified) | ZHAO2023 (p. 8, Section 4 and Fig. 7) |
+| literature | Relative error of the predicted flow split S against the measured one | mainly within ±30 % | ZHAO2023 laboratory hydrocyclone tests with quartz feed sample F1; Flintoff calibration factors fitted on one base run (No. 1). With other feed size distributions and the same factors the errors are larger (not quantified) | ZHAO2023 (p. 8, Section 4 and Fig. 7) |
+
+ZHAO2023 evaluates its Eqs 1–4, the form implemented here (see the notes on Eqs 12.37
+and 12.39), and states these errors in the text on its Fig. 7; the individual runs are in its
+online supplementary material, not printed. With the factors of the F1 base run, the
+other feed size distributions (F0, F2 to F4) give overestimated pressure drop and cut
+size and underestimated flow split and sharpness; recalibrating the factors for each
+feed brings the predictions back near the measurements (p. 9). Without calibration,
+the errors of Plitt's original flow-split equation are "quite large" (p. 9), not
+quantified. No plant validation is recorded.
 
 ## References
 

@@ -4,6 +4,7 @@ name: Comparison of an equipment model with a reconciled survey
 family: balance
 maturity: N0
 sources: [NARASIMHAN2000, NAPIER1996]
+expected_accuracy: []
 oracles: []
 ---
 
@@ -74,7 +75,7 @@ None compared (N0).
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -83,6 +84,12 @@ None compared (N0).
 
 N0: it builds on functions at N1/N2 (`balance.reconcile.wls`, the partition curves); no
 published worked example of the comparison itself.
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

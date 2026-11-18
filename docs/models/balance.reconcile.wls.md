@@ -4,6 +4,7 @@ name: Weighted least-squares survey reconciliation (flows, % solids, sizes, assa
 family: balance
 maturity: N2
 sources: [WILLS2016, NAPIER2014, NAPIER1996, NARASIMHAN2000, CROWE1983, CROWE1986]
+expected_accuracy: []
 oracles: [MC3-CycloBal, MC3-BallBal-Reverse]
 ---
 
@@ -210,7 +211,7 @@ Moly-Cop Tools 3.0 (`MC3`), values only:
 - `CrushBal_Closed` is not used (its per-class estimates and adjustments reference the
   wrong rows, so its outputs are not a reliable oracle).
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -222,6 +223,12 @@ Moly-Cop Tools 3.0 (`MC3`), values only:
 | Reference, multi-node bilinear | NARASIMHAN2000 Table 4-7 (Smith and Ichiyen Cu–Zn flotation circuit, 4 nodes, 8 streams, sd 6.56 % of each measured assay, unbounded): flows ±5×10⁻⁵, assays to half the printed digit, ν = 3; with bounds the unmeasured Zn of stream 8 (−13.77 %) is held at 0 and reported | as printed | Pass |
 | Oracle | `MC3-CycloBal-001` (base case), `-002` (unequal stream weights, % solids weight 2, new % solids), `-003` (edge: circulating load 4.0 from the % solids alone, overflow weight 4, 1200 t/h): adjusted % passing of the three streams, adjusted % solids, flows and circulating load at the workbook's split; `MC3-BallBal-Reverse-001` (reverse ball-mill circuit with sump and mill water additions, consistent data): zero adjustments, circulating load 3.8495, cyclone flows and size distributions | `psd_abs_pct` 1e-6, `flows_rel` 1e-6, `rel` 1e-3 (% solids) | Pass |
 | Reference, loose (not counted) | NAPIER1996 Tables 5.4–5.6: raw cyclone survey with the sizing error model; balanced U/F 0.58 ± 0.03 (JKMBal 198/340), % solids within 1 % of the printed balance (the sd of the % solids is not printed; 1 % assumed) | loose | Pass |
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

@@ -4,6 +4,7 @@ name: Sieve size series (custom, geometric, sqrt(2), Tyler)
 family: core
 maturity: N2
 sources: [WILLS2016, NAPIER1996, MC3]
+expected_accuracy: []
 oracles: [MC3-StdSieve]
 ---
 
@@ -78,7 +79,7 @@ inch-designated sieves above 2.5 mesh are not implemented.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -87,9 +88,15 @@ inch-designated sieves above 2.5 mesh are not implemented.
 | Oracle | `MC3-StdSieve-001`, `-002`, `-003`: 32 Tyler openings (2.5–400 mesh) and 19 fourth-root-of-2 openings below a reference of 1 mm, 5.6 mm and 20 µm (edge: the series reaches 0.74 µm) | rel 1e-6 | Pass |
 | Validity | Empty, repeated, ascending, non-positive, infinite or text sizes; bad constructor arguments; immutability | — | Pass |
 
-Maturity **N2**: the Tyler equivalents of a verified published table (NAPIER1996, Table
+Verification level **N2**: the Tyler equivalents of a verified published table (NAPIER1996, Table
 A3.1) are reproduced, which counts as the N1 reference for a definitional model
 (decision 009), and three Moly-Cop cases, one near the edge, agree (N2).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

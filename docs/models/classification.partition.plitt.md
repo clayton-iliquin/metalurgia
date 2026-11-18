@@ -4,6 +4,7 @@ name: Plitt (Reid / Rosin-Rammler) partition curve with bypass
 family: classification
 maturity: N2
 sources: [NAPIER1996, NAPIER2014, KING2001, WILLS2016, WILLS2006]
+expected_accuracy: []
 oracles: [MC3-CycloSim]
 ---
 
@@ -146,7 +147,7 @@ definitions on top of this model; they do not change its maturity.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -174,8 +175,14 @@ its own 6.689; the test asserts the exact 0.5082 (printed 0.5079) and the printe
 The logistic curve of that example is `logistic_corrected_partition`; the example tests
 the bypass and the density correction shared with this model.
 
-Maturity **N2**: published worked examples reproduced (N1: NAPIER2014 Ex. 6.14,
+Verification level **N2**: published worked examples reproduced (N1: NAPIER2014 Ex. 6.14,
 KING2001 Ex. 4.5, WILLS2006 Table 9.1) and three Moly-Cop cases, one near the edge (N2).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

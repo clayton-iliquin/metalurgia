@@ -4,6 +4,7 @@ name: Sizing error model of NAPIER1996 Table 5.6
 family: balance
 maturity: N1
 sources: [NAPIER1996]
+expected_accuracy: []
 oracles: []
 ---
 
@@ -54,12 +55,18 @@ sd is evaluated on the measured value and frozen during the reconciliation.
 None compared. JKMBal uses this model (NAPIER1996 §5.6.2); the sd of the % solids and of
 flows used there are not printed.
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Reference | NAPIER1996 Table 5.6: 0.1 → 0.11, 0.5 → 0.15, 1 → 0.2, 5 → 0.6, 10, 20, 50 → 1.0 (record 009: a definitional table counts for N1) | half a printed unit | Pass |
 | Invariants | The rule above and below 9 % (hypothesis) | 1e-12 | Pass |
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

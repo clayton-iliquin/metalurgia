@@ -4,6 +4,7 @@ name: Two-product balance, split, recovery and their variances
 family: balance
 maturity: N2
 sources: [WILLS2016, NAPIER2014]
+expected_accuracy: []
 oracles: [MC3-CycloBal]
 ---
 
@@ -88,7 +89,7 @@ solids with Eq. (1) on the reciprocal of the % solids.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -105,6 +106,12 @@ Book errata found while transcribing (the tests use the equation, not the mispri
   (negligible either way); in (b) the prefactor is 3.11675×10⁴, printed 3.11675. Both
   final variances (0.00011 and 0.01044) are right. The confidence interval is printed as
   2σ, not 1.96σ.
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

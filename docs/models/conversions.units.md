@@ -4,6 +4,7 @@ name: Explicit unit conversions
 family: conversions
 maturity: N2
 sources: [NIST811, MC3]
+expected_accuracy: []
 oracles: [MC3-ConvFactors]
 ---
 
@@ -76,7 +77,7 @@ factors match NIST811 to every printed digit.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -85,9 +86,15 @@ factors match NIST811 to every printed digit.
 | Oracle | `MC3-ConvFactors-Exact-001` … `-003`, `MC3-ConvFactors-Rounded-001` … `-003`: the factors applied to 1 (base), to plant values (`-002`) and to range edges (`-003`: zero, −14.5 psi gauge, 0.001 in, 10⁵ kPa, t/h and kW) | rel 1e-6; rel 2.5e-4 (above) | Pass |
 | Validity | Negative magnitudes, non-numbers, unknown mesh, size that is not a Tyler sieve, positional call | — | Pass |
 
-Maturity **N2**: the factors reproduce a verified published table (NIST811, appendix
+Verification level **N2**: the factors reproduce a verified published table (NIST811, appendix
 B.8), which counts as the N1 reference for a definitional model (decision 009), and six
 Moly-Cop cases, two at the range edges, agree (N2).
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

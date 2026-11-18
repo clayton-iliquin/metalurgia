@@ -23,6 +23,7 @@ import numpy as np
 from metalurgia.core._validation import in_closed_range, positive
 from metalurgia.core.stream import Stream
 from metalurgia.units.base import (
+    AccuracyStatement,
     ModelInfo,
     Unit,
     UnitParams,
@@ -173,6 +174,32 @@ class PlittHydrocyclone(Unit):
                 "PlittHydrocyclone",
                 "PlittHydrocycloneParams",
                 "water_recovery_from_flow_split",
+            )
+        ),
+        expected_accuracy=tuple(
+            AccuracyStatement(
+                kind="literature",
+                metric=metric,
+                value=value,
+                conditions=(
+                    "ZHAO2023 laboratory hydrocyclone tests with quartz feed sample F1; "
+                    "Flintoff calibration factors fitted on one base run (No. 1). With "
+                    "other feed size distributions and the same factors the errors are "
+                    "larger (not quantified)"
+                ),
+                source="ZHAO2023",
+                locator="p. 8, Section 4 and Fig. 7",
+            )
+            for metric, value in (
+                (
+                    "Relative error of the predicted pressure drop, corrected cut size "
+                    "d50c and sharpness m against the measured ones",
+                    "under 15 %",
+                ),
+                (
+                    "Relative error of the predicted flow split S against the measured one",
+                    "mainly within ±30 %",
+                ),
             )
         ),
         ranges=tuple(

@@ -162,7 +162,7 @@ informe; registro de decision 016).
 | `Unit` | Clase base: `params`, `with_params(**cambios)` (otro equipo), `run(feed)`, `to_dict()`, atributo de clase `info` (`ModelInfo`) |
 | `UnitResult` | `model_id`, `params`, `products` (corrientes por nombre), `quantities` (escalares con sufijo de unidad), `partition` (fraccion de cada clase de tamano de la alimentacion que va a cada producto), `curves` (otras salidas por clase), `validity`; `product(nombre)`, `to_dict()`, `from_dict()` |
 | `ValidityReport`, `ValidityIssue` | `ok`, `issues`; cada problema tiene `variable`, `value`, `low`, `high`, `source`, `message` |
-| `ModelInfo`, `ValidityRange` | Metadatos del modelo: `model_id`, `name`, `family`, `maturity`, `sources`, `products`, `ranges` |
+| `ModelInfo`, `ValidityRange`, `AccuracyStatement` | Metadatos del modelo: `model_id`, `name`, `family`, `maturity` (nivel de verificacion N0 a N2), `sources`, `products`, `ranges`, `api`, `expected_accuracy` (errores frente a datos medidos que informan las fuentes, o vacia) |
 | `unit_from_dict(data)`, `registered_units()` | Reconstruye un equipo desde `Unit.to_dict()`; los equipos registrados por `model_id` |
 
 ### Clasificacion (`metalurgia.units.classification`)

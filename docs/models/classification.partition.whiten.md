@@ -4,6 +4,7 @@ name: Whiten efficiency (partition) curve with bypass (JK 210/211)
 family: classification
 maturity: N1
 sources: [NAPIER1996, NAPIER2014, JKSM6, WILLS2016]
+expected_accuracy: []
 oracles: []
 ---
 
@@ -135,7 +136,7 @@ definitions on top of this model; they do not change its maturity.
 
 ```
 
-## Validation
+## Verification
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
@@ -157,9 +158,15 @@ requires each fitted parameter within 0.1 standard error of the printed one and 
 standard errors within 5 % of the Minitab ones. WILLS2016 Ex. 9.2 corrects unrounded partitions; correcting the
 printed (rounded) ones allows 0.125 points.
 
-Maturity **N1**: published worked examples reproduced (NAPIER2014 Ex. 6.9–6.10;
+Verification level **N1**: published worked examples reproduced (NAPIER2014 Ex. 6.9–6.10;
 WILLS2016 Ex. 9.2 for the bypass correction). N2 needs JKSimMet cases (models 210/211),
 deferred to H2b.
+
+## Expected accuracy
+
+None reported: no registered source gives the error of this model against measured
+data, so none is stated (decision record 020). The verification level above says how
+faithfully the code reproduces its sources, not how close the model is to a real plant.
 
 ## References
 

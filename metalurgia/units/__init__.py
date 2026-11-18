@@ -8,8 +8,10 @@ from milestone H2; mills in H3, the remaining families in H5 and dynamic models 
 """
 
 from metalurgia.units.base import (
+    ACCURACY_KINDS,
     ISSUE_KINDS,
     MATURITY_LEVELS,
+    AccuracyStatement,
     ModelInfo,
     Unit,
     UnitParams,
@@ -23,8 +25,10 @@ from metalurgia.units.base import (
 )
 
 __all__ = [
+    "ACCURACY_KINDS",
     "ISSUE_KINDS",
     "MATURITY_LEVELS",
+    "AccuracyStatement",
     "ModelInfo",
     "Unit",
     "UnitParams",
