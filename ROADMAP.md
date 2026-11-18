@@ -57,6 +57,11 @@ Fuentes de reconciliación verificadas: NARASIMHAN2000,
 CROWE1983, CROWE1986. Notebook de ejemplo: `examples/mass_balance.ipynb`. Niveles de
 madurez en las fichas. Va antes que H3.
 
+MCP-1 (adelanto de H6, 2026-11-17): servidor MCP `metalurgia.mcp` con tres herramientas
+de balance (`reconcile_survey`, `analyze_survey`, `survey_format`), registro 018. La
+skill, la comparación con modelos, el ajuste y el balance de dos productos quedan para
+MCP-2.
+
 ---
 
 ## 1. Visión y alcance
@@ -565,7 +570,7 @@ detalles de la API antigua se descartan.
 | D3 | Especies minerales en `Stream` | Leyes por elemento desde H1; especies minerales con densidad propia en 5f | H1 | Aceptada — [003](docs/decisions/003-especies-minerales.md) |
 | D4 | Datos de oráculo de software propietario en un repo público | Mantener en `tests/data`, excluir del paquete distribuido, revisar antes de publicar | H0 | Aceptada — [004](docs/decisions/004-datos-oraculo-propietarios.md) |
 | D5 | Unidades base | µm para tamaño de partícula, m para equipos (tabla 3.1) | H0 | Aceptada — [005](docs/decisions/005-unidades-base.md) |
-| D6 | Servidor MCP: paquete separado o extra | Paquete separado (`metalurgia-mcp`) para no cargar dependencias en la librería | H6 | Abierta |
+| D6 | Servidor MCP: paquete separado o extra | Subpaquete opcional `metalurgia.mcp` con el extra `metalurgia[mcp]` (SDK oficial `mcp`, stdio, script `metalurgia-mcp`); el núcleo nunca importa `mcp`; primera entrega MCP-1 con tres herramientas de balance | H6 | Aceptada (responsable) — [018](docs/decisions/018-servidor-mcp.md) |
 | D7 | Diseño de `SizeSeries` y `Stream` (datos, inmutabilidad, operaciones, serialización, igualdad) | Ver registro | H1 | Aceptada — [007](docs/decisions/007-diseno-stream.md) |
 | D8 | Método de ajuste de Rosin-Rammler y Gaudin-Schuhmann | Linealizado por defecto (Moly-Cop); no lineal opcional (NAPIER1996, Tabla A3.2) | H1 | Aceptada — [008](docs/decisions/008-metodo-ajuste-psd.md) |
 | D9 | Tablas publicadas como referencia de modelos de definición | Cuentan para N1 (NIST SP 811, Napier-Munn Tabla A3.1) | H1 | Aceptada — [009](docs/decisions/009-tablas-como-referencia.md) |

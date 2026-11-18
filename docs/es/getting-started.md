@@ -176,6 +176,52 @@ el muestreo); el unico modelo predefinido es el de granulometria de Napier-Munn 
 (1996, Tabla 5.6). El recorrido completo esta en el notebook
 `examples/mass_balance.ipynb`.
 
+### Usar desde un agente (MCP)
+
+Un agente de IA (Claude Code, Claude Desktop o cualquier cliente MCP) puede balancear
+muestreos con el servidor MCP de la libreria, un extra opcional (registro de decision
+018):
+
+```bash
+pip install "metalurgia[mcp]"
+```
+
+Funciona por stdio con el comando `metalurgia-mcp` (o `python -m metalurgia.mcp`) y tiene
+tres herramientas, con JSON de entrada y de salida:
+
+- `survey_format`: el esquema JSON del muestreo y la estructura de la plantilla Excel/CSV.
+- `analyze_survey`: grados de libertad, observabilidad y redundancia de un muestreo, para
+  revisar un plan de muestreo antes de muestrear.
+- `reconcile_survey`: el muestreo reconciliado (`ReconciliationResult.to_dict()`, sin la
+  covarianza salvo que `include_covariance` sea verdadero).
+
+El muestreo se da como JSON en la llamada o como ruta a una plantilla `.xlsx`, un
+directorio de CSV o un archivo `.json` (mejor una ruta absoluta). Un muestreo invalido
+vuelve como error de la herramienta con el mensaje de la libreria, que nombra el campo, o
+la hoja y la celda.
+
+Para registrarlo en Claude Code se usa la ruta completa del comando en el entorno donde
+esta instalado el extra (`Scripts` en Windows, `bin` en Linux y macOS):
+
+```bash
+claude mcp add metalurgia -- <ruta-al-venv>/Scripts/metalurgia-mcp
+```
+
+Para Claude Desktop, se agrega en `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "metalurgia": {
+      "command": "<ruta-al-venv>/Scripts/metalurgia-mcp"
+    }
+  }
+}
+```
+
+Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx` y dime
+que mediciones son sospechosas".
+
 ### Mediciones puntuales: propiedades de pulpa y unidades
 
 ```pycon

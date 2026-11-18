@@ -20,6 +20,12 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- MCP-1: optional MCP server `metalurgia.mcp` (extra `metalurgia[mcp]`, the official
+  `mcp` SDK 2.x; console script `metalurgia-mcp`, stdio; decision record 018) with three
+  tools, JSON in and out: `reconcile_survey`, `analyze_survey` and `survey_format`. A
+  survey is inline JSON or a path to the `.xlsx` template, a CSV directory or a `.json`
+  file; invalid input comes back as a tool error with the library's message. The rest
+  of the library never imports the SDK.
 - H4a: Moly-Cop oracle cases `MC3-CycloBal-001` to `-003` (two from edited copies, one at
   the edge) and `MC3-BallBal-Reverse-001`; `balance.reconcile.wls` and
   `balance.two_product` reach N2.

@@ -164,6 +164,50 @@ Every measurement needs an sd (given, or from an error model written in the surv
 the only preset is the sizing model of Napier-Munn et al. (1996, Table 5.6). The full
 walkthrough is the notebook `examples/mass_balance.ipynb`.
 
+### Use from an agent (MCP)
+
+An AI agent (Claude Code, Claude Desktop or any MCP client) can balance surveys through
+the MCP server of the library, an optional extra (decision record 018):
+
+```bash
+pip install "metalurgia[mcp]"
+```
+
+It runs over stdio with the command `metalurgia-mcp` (or `python -m metalurgia.mcp`) and
+has three tools, JSON in and JSON out:
+
+- `survey_format`: the survey JSON schema and the layout of the Excel/CSV template.
+- `analyze_survey`: degrees of freedom, observability and redundancy of a survey, to
+  check a sampling plan before sampling.
+- `reconcile_survey`: the reconciled survey (`ReconciliationResult.to_dict()`, without
+  the covariance unless `include_covariance` is true).
+
+A survey is given inline as JSON or as a path to a `.xlsx` template, a directory of CSV
+files or a `.json` file (an absolute path is safest). An invalid survey comes back as a
+tool error with the library's message, which names the field, or the sheet and cell.
+
+Register it in Claude Code with the full path of the command in the environment where
+the extra is installed (`Scripts` on Windows, `bin` on Linux and macOS):
+
+```bash
+claude mcp add metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp
+```
+
+For Claude Desktop, add it to `claude_desktop_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "metalurgia": {
+      "command": "<path-to-venv>/Scripts/metalurgia-mcp"
+    }
+  }
+}
+```
+
+Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx` and tell me
+which measurements are suspect".
+
 ### Single measurements: pulp properties and units
 
 ```pycon
