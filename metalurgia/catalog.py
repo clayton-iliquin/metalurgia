@@ -14,7 +14,8 @@ models are defined, so there is one source of truth:
 Each public function or class of the v2 modules (``core``, ``units``, ``balance``,
 ``conversions``) belongs to exactly one entry, except the shared interfaces listed in
 :data:`INFRASTRUCTURE` and the v0.1 functions not yet promoted, listed in
-:data:`LEGACY_UNCATALOGUED`; a test enforces it.
+:data:`LEGACY_UNCATALOGUED`; a test enforces it. Likewise, each public method of
+:class:`~metalurgia.core.Stream` is in one entry or in :data:`STREAM_CONTAINER_METHODS`.
 
 Examples:
     >>> from metalurgia import catalog
@@ -39,6 +40,7 @@ __all__ = [
     "INFRASTRUCTURE",
     "LEGACY_UNCATALOGUED",
     "SCHEMA_VERSION",
+    "STREAM_CONTAINER_METHODS",
     "get",
     "models",
     "to_dict",
@@ -205,6 +207,25 @@ INFRASTRUCTURE: tuple[str, ...] = (
     "metalurgia.units.check_ranges",
     "metalurgia.units.registered_units",
     "metalurgia.units.unit_from_dict",
+)
+
+#: Public methods of :class:`~metalurgia.core.Stream` that belong to the stream container
+#: itself (construction, assays, metal flows, scaling, comparison and JSON), not to a
+#: model. Every other public method is in the ``api`` of a catalog entry; a test enforces
+#: it.
+STREAM_CONTAINER_METHODS: tuple[str, ...] = tuple(
+    _STREAM + name
+    for name in (
+        "assay",
+        "from_dict",
+        "from_passing",
+        "from_retained",
+        "isclose",
+        "metal_tph",
+        "metal_tph_by_class",
+        "scaled",
+        "to_dict",
+    )
 )
 
 #: The v0.1 public functions and classes not yet promoted to a catalog entry (record

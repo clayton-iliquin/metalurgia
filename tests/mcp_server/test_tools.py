@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -117,6 +118,25 @@ class TestErrors:
         fake.write_text("SECRET-CONTENT,not a zip", encoding="utf-8")
         with pytest.raises(ValueError, match=r"survey\.xlsx.*\(BadZipFile\)") as info:
             tools.reconcile_survey(path=str(fake))
+        assert "SECRET-CONTENT" not in str(info.value)
+
+    @pytest.mark.parametrize(
+        ("parts", "error"),
+        [
+            ({"notes.txt": "SECRET-CONTENT"}, "KeyError"),
+            ({"[Content_Types].xml": "SECRET-CONTENT <<"}, "ParseError"),
+        ],
+    )
+    def test_zip_that_is_not_a_workbook_is_a_value_error(
+        self, parts: dict[str, str], error: str, tmp_path: Path
+    ) -> None:
+        pytest.importorskip("openpyxl")
+        fake = tmp_path / "survey.xlsx"
+        with zipfile.ZipFile(fake, "w") as archive:
+            for name, text in parts.items():
+                archive.writestr(name, text)
+        with pytest.raises(ValueError, match=rf"survey\.xlsx.*\({error}\)") as info:
+            tools.analyze_survey(path=str(fake))
         assert "SECRET-CONTENT" not in str(info.value)
 
     @pytest.mark.parametrize(

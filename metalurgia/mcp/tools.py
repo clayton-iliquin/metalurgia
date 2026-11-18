@@ -13,6 +13,7 @@ import zipfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, TypeVar
+from xml.etree.ElementTree import ParseError
 
 from metalurgia.balance import (
     QUANTITIES,
@@ -118,7 +119,14 @@ def load_survey(survey: Mapping[str, Any] | None = None, path: str | None = None
         return _read(path, "a directory of template CSV files", lambda: read_survey_csv(p))
     suffix = p.suffix.lower()
     if suffix == ".xlsx":
-        return _read(path, "a valid .xlsx workbook", lambda: read_survey_xlsx(p))
+        # A zip that is not a workbook: openpyxl raises KeyError (a missing part) or
+        # ParseError (a part that is not XML).
+        return _read(
+            path,
+            "a valid .xlsx workbook",
+            lambda: read_survey_xlsx(p),
+            extra=(KeyError, ParseError),
+        )
     if suffix == ".json":
         text = _read(path, "a UTF-8 JSON file", lambda: p.read_text(encoding="utf-8"))
         try:
@@ -143,15 +151,22 @@ def _file_errors() -> tuple[type[Exception], ...]:
     return (*errors, InvalidFileException)
 
 
-def _read(path: str, expected: str, read: Callable[[], _T]) -> _T:
+def _read(
+    path: str,
+    expected: str,
+    read: Callable[[], _T],
+    *,
+    extra: tuple[type[Exception], ...] = (),
+) -> _T:
     """Run ``read``; turn a file that cannot be opened or decoded into a ``ValueError``.
 
-    The message names the path, the exception type and (for ``OSError``) the system
-    reason, never the content of the file.
+    ``extra`` adds exception types of the reader that mean a malformed file. The message
+    names the path, the exception type and (for ``OSError``) the system reason, never the
+    content of the file.
     """
     try:
         return read()
-    except _file_errors() as exc:
+    except (*_file_errors(), *extra) as exc:
         reason = f": {exc.strerror}" if isinstance(exc, OSError) and exc.strerror else ""
         raise ValueError(
             f"path {path!r} could not be read ({type(exc).__name__}{reason}); it must be "

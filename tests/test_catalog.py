@@ -14,12 +14,14 @@ import json
 import pkgutil
 import re
 from pathlib import Path
+from types import FunctionType
 from typing import Any
 
 import pytest
 
 import metalurgia
 from metalurgia import catalog
+from metalurgia.core import Stream
 from metalurgia.units import ModelInfo, registered_units
 
 MODELS_DIR = Path(__file__).resolve().parents[1] / "docs" / "models"
@@ -27,6 +29,41 @@ MODELS_DIR = Path(__file__).resolve().parents[1] / "docs" / "models"
 #: is an interface over catalogued models and is not covered.
 V2_PACKAGES = ("metalurgia.core", "metalurgia.units", "metalurgia.balance")
 V2_MODULES = ("metalurgia.conversions",)
+#: ``LEGACY_UNCATALOGUED`` when the catalog was created (record 019). The list may only
+#: shrink: a name promoted to an entry leaves it, and no name is ever added.
+LEGACY_FROZEN = frozenset(
+    "metalurgia." + name
+    for name in (
+        "balance_1_concentrate",
+        "balance_2_concentrates",
+        "balance_3_concentrates",
+        "metal_recovery",
+        "circulating_load",
+        "hydrocyclone_balance",
+        "direct_circuit_balance",
+        "reverse_circuit_balance",
+        "sag_circuit_balance",
+        "ball_mill_power_per_tonne_balls",
+        "bond_ball_mill_work_index",
+        "bond_mill_power",
+        "bond_rod_mill_work_index",
+        "bond_specific_energy",
+        "mill_critical_speed",
+        "operating_work_index",
+        "rod_mill_power_per_tonne_rods",
+        "specific_energy_from_power",
+        "wi_efficiency_ratio",
+        "bank_recovery",
+        "fit_garcia_zuniga",
+        "fit_klimpel",
+        "GranulometricCurve",
+        "fit_gaudin_schumann",
+        "fit_rosin_rammler",
+        "density_to_solids",
+        "mill_charge_level",
+        "solids_to_density",
+    )
+)
 
 
 def _resolve(path: str) -> Any:
@@ -45,15 +82,15 @@ def _resolve(path: str) -> Any:
 
 def _public_callables(module: Any) -> dict[int, str]:
     out = {}
-    for name in getattr(module, "__all__", ()):
+    for name in module.__all__:
         obj = getattr(module, name)
         if inspect.isfunction(obj) or inspect.isclass(obj):
             out[id(obj)] = f"{module.__name__}.{name}"
     return out
 
 
-def _v2_callables() -> dict[int, str]:
-    found: dict[int, str] = {}
+def _v2_modules() -> list[Any]:
+    """The v2 modules and packages, without the private (underscore) ones."""
     modules = [importlib.import_module(name) for name in V2_MODULES]
     for package_name in V2_PACKAGES:
         package = importlib.import_module(package_name)
@@ -61,7 +98,12 @@ def _v2_callables() -> dict[int, str]:
         for info in pkgutil.walk_packages(package.__path__, package_name + "."):
             if not any(part.startswith("_") for part in info.name.split(".")):
                 modules.append(importlib.import_module(info.name))
-    for module in modules:
+    return modules
+
+
+def _v2_callables() -> dict[int, str]:
+    found: dict[int, str] = {}
+    for module in _v2_modules():
         for key, path in _public_callables(module).items():
             found.setdefault(key, path)
     # The top-level API: the v0.1 functions and the errors.
@@ -97,6 +139,7 @@ class TestCoverage:
     def test_every_listed_path_exists(self) -> None:
         listed = [p for info in catalog.models() for p in info.api]
         listed += [*catalog.INFRASTRUCTURE, *catalog.LEGACY_UNCATALOGUED]
+        listed += catalog.STREAM_CONTAINER_METHODS
         missing = []
         for path in listed:
             try:
@@ -113,10 +156,38 @@ class TestCoverage:
         shared = {public.get(key, key): who for key, who in owners.items() if len(who) > 1}
         assert not shared, f"listed in more than one place: {shared}"
 
+    def test_every_public_module_declares_all(self) -> None:
+        # Without ``__all__`` a module's functions would escape the coverage check.
+        missing = [m.__name__ for m in _v2_modules() if "__all__" not in vars(m)]
+        assert not missing, f"public modules without __all__: {missing}"
+
     def test_legacy_list_holds_only_v01_names(self) -> None:
         top_level = set(metalurgia.__all__)
         for path in catalog.LEGACY_UNCATALOGUED:
             assert path.count(".") == 1 and path.split(".")[1] in top_level, path
+
+    def test_legacy_list_only_shrinks(self) -> None:
+        legacy = catalog.LEGACY_UNCATALOGUED
+        assert len(set(legacy)) == len(legacy)
+        added = sorted(set(legacy) - LEGACY_FROZEN)
+        assert not added, f"LEGACY_UNCATALOGUED may only shrink; new names: {added}"
+
+    def test_every_stream_method_is_placed(self) -> None:
+        stream = catalog.STREAM_CONTAINER_METHODS
+        assert len(set(stream)) == len(stream)
+        methods = {
+            f"metalurgia.core.Stream.{name}"
+            for name, member in vars(Stream).items()
+            if not name.startswith("_")
+            and isinstance(member, (FunctionType, classmethod, staticmethod))
+        }
+        in_entries = {p for info in catalog.models() for p in info.api if p in methods}
+        unplaced = sorted(methods - in_entries - set(stream))
+        assert not unplaced, f"Stream methods in no entry nor STREAM_CONTAINER_METHODS: {unplaced}"
+        both = sorted(in_entries & set(stream))
+        assert not both, f"Stream methods both in an entry and in the container list: {both}"
+        stale = sorted(set(stream) - methods)
+        assert not stale, f"STREAM_CONTAINER_METHODS names no Stream method: {stale}"
 
     def test_library_units_are_catalogued(self) -> None:
         for model_id, cls in registered_units().items():
@@ -195,4 +266,10 @@ class TestModelInfo:
             ModelInfo.from_dict({**base, "card": "docs/models/y.md"})
         with pytest.raises(ValueError, match="model info has unknown keys"):
             ModelInfo.from_dict({**base, "extra": 1})
+        with pytest.raises(ValueError, match=r"sources\[1\] must be a non-empty string"):
+            ModelInfo.from_dict({**base, "sources": ["WILLS2016", 3]})
+        with pytest.raises(ValueError, match=r"products\[0\] must be a non-empty string"):
+            ModelInfo.from_dict({**base, "products": [""]})
+        with pytest.raises(ValueError, match="sources must be a list, got str"):
+            ModelInfo.from_dict({**base, "sources": "WILLS2016"})
         assert ModelInfo.from_dict(base).api == ()

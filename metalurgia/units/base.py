@@ -288,6 +288,10 @@ class ModelInfo:
         object.__setattr__(self, "products", tuple(self.products))
         object.__setattr__(self, "ranges", tuple(self.ranges))
         object.__setattr__(self, "api", tuple(self.api))
+        for key in ("sources", "products"):
+            for i, value in enumerate(getattr(self, key)):
+                if not isinstance(value, str) or not value:
+                    raise ValueError(f"{key}[{i}] must be a non-empty string, got {value!r}")
         for i, path in enumerate(self.api):
             if not isinstance(path, str) or not path.startswith("metalurgia."):
                 raise ValueError(
@@ -325,6 +329,9 @@ class ModelInfo:
             optional={"ranges", "api", "card"},
             name="model info",
         )
+        for key in ("sources", "products", "ranges", "api"):
+            if key in data and not isinstance(data[key], (list, tuple)):
+                raise ValueError(f"{key} must be a list, got {type(data[key]).__name__}")
         info = cls(
             model_id=str(data["model_id"]),
             name=str(data["name"]),

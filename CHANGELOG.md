@@ -29,6 +29,11 @@ Version `0.2.0.dev0`.
   `INFRASTRUCTURE`, or to the shrinking v0.1 list `LEGACY_UNCATALOGUED`, 28 names) and
   that every entry agrees with its model card. The READMEs state what to expect:
   models faithful to their published source and verified, none validated on plant data.
+  The coverage test also requires `__all__` in every public v2 module, keeps
+  `LEGACY_UNCATALOGUED` within its original 28 names, and places every public `Stream`
+  method in an entry or in `catalog.STREAM_CONTAINER_METHODS`. `ModelInfo` checks that
+  `sources` and `products` are lists of strings. A `.xlsx` path that is a zip but not a
+  workbook is a tool error naming the path and the exception type.
 - MCP-1: optional MCP server `metalurgia.mcp` (extra `metalurgia[mcp]`, the official
   `mcp` SDK 2.x; console script `metalurgia-mcp`, stdio; decision record 018) with three
   tools, JSON in and out: `reconcile_survey`, `analyze_survey` and `survey_format`. A
