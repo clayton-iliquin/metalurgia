@@ -30,8 +30,9 @@ guía para el agente: cuándo usar las herramientas y qué no debe hacer.
      del catálogo usadas (la curva, `balance.compare` y `balance.reconcile.wls`, porque
      la herramienta reconcilia antes de ajustar), la prueba global, las claves no
      observables y la validez de la reconciliación, y `warnings`: un aviso breve cuando
-     `product` parece la salida fina (la partición baja al crecer el tamaño, o d50c queda
-     bajo la clase más fina).
+     `product` parece la salida fina (la partición media de la mitad gruesa de las clases
+     queda bajo la de la mitad fina) y una nota cuando d50c queda bajo los tamaños
+     medidos, porque entonces es extrapolado.
 2. En las salidas MCP el campo `maturity` se llama `verification_level`, el nombre que
    ven los usuarios (registro 020); en la librería y en el JSON del catálogo no cambia.
 3. Las descripciones dicen cuándo usar cada herramienta y cómo leer el nivel de

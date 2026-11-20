@@ -150,7 +150,7 @@ class TestFineProductWarning:
         assert "the partition falls as size grows" in warning
         assert "'co' looks like the fine output" in warning
 
-    def test_cut_size_below_finest_class(self) -> None:
+    def test_cut_size_below_finest_class_is_only_a_note(self) -> None:
         summary = SplitSummary(
             size_um=[200.0, 100.0, 50.0],
             partition_frac=[1.0, 0.9, 0.8],
@@ -158,9 +158,31 @@ class TestFineProductWarning:
             water_to_underflow_frac=0.3,
             n_empty_classes=0,
         )
-        (warning,) = tools._fine_product_warnings(summary, 20.0, "cu")
-        assert warning.startswith("d50c is below the finest class")
-        assert tools._fine_product_warnings(summary, 60.0, "cu") == []
+        (note,) = tools._partition_warnings(summary, 20.0, "cu")
+        assert note == "d50c is below the measured sizes, so it is extrapolated"
+        assert "looks like the fine output" not in note
+        assert tools._partition_warnings(summary, 60.0, "cu") == []
+
+    def test_noisy_top_class_does_not_warn(self) -> None:
+        summary = SplitSummary(
+            size_um=[400.0, 200.0, 100.0, 50.0, 25.0],
+            partition_frac=[0.40, 0.98, 0.9, 0.7, 0.5],
+            solids_to_underflow_frac=0.5,
+            water_to_underflow_frac=0.3,
+            n_empty_classes=0,
+        )
+        assert tools._partition_warnings(summary, 60.0, "cu") == []
+
+    def test_falling_partition_warns(self) -> None:
+        summary = SplitSummary(
+            size_um=[400.0, 200.0, 100.0, 50.0, 25.0],
+            partition_frac=[0.02, 0.1, 0.3, 0.6, 0.7],
+            solids_to_underflow_frac=0.5,
+            water_to_underflow_frac=0.3,
+            n_empty_classes=0,
+        )
+        (warning,) = tools._partition_warnings(summary, 60.0, "co")
+        assert warning.startswith("the partition falls as size grows: 'co' looks like")
 
     def test_too_few_classes(self) -> None:
         summary = SplitSummary(
@@ -170,7 +192,7 @@ class TestFineProductWarning:
             water_to_underflow_frac=0.3,
             n_empty_classes=1,
         )
-        assert tools._fine_product_warnings(summary, 20.0, "cu") == []
+        assert tools._partition_warnings(summary, 20.0, "cu") == []
 
 
 @pytest.mark.validity

@@ -87,7 +87,8 @@ which model to use, or how far a result can be trusted.
    with the full path of the command in that environment (`Scripts` on Windows, `bin`
    on Linux and macOS):
    `claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp`.
-   If it was registered before, also at the default local scope (one project only),
+   If it was registered before (with an earlier version or at the default local scope,
+   one project only),
    remove it first with `claude mcp remove metalurgia` (add `--scope local` or
    `--scope user` to pick one) and add it again, so the new tools are listed.
 3. Copy this folder (`skills/metalurgia`, with this `SKILL.md`) to the user's skills

@@ -152,7 +152,8 @@ FIT_PARTITION_DESCRIPTION = (
     "the curve, `balance.compare` and `balance.reconcile.wls`, each with `model_id`, "
     "`verification_level` and `expected_accuracy`), `reconciliation` (`global_test`, "
     "`unobservable` and `validity` of the balance) and `warnings` (hints such as a "
-    "`product` that looks like the fine output; empty when none). Read "
+    "`product` that looks like the fine output or a d50c below the measured sizes; "
+    "empty when none). Read "
     "`reconciliation.validity` before trusting the fit: suspect gross errors in the "
     "sizing carry over to the partition, and `summary.partition_sd` shows how well the "
     "survey determines each partition value. An unknown node, a product that is not an "
@@ -424,23 +425,31 @@ def get_model(model_id: str) -> dict[str, Any]:
     return _model(catalog.get(model_id))
 
 
-def _fine_product_warnings(summary: SplitSummary, d50c_um: float, product: str) -> list[str]:
-    """A hint when ``product`` looks like the fine output of the classifier."""
+def _partition_warnings(summary: SplitSummary, d50c_um: float, product: str) -> list[str]:
+    """Hints on the fit: a ``product`` that looks like the fine output, an extrapolated d50c.
+
+    The fine-output hint compares the mean partition of the coarser half of the classes
+    with a finite partition against the finer half (the middle class of an odd count is
+    left out), so one noisy, nearly empty top class does not raise it.
+    """
     size = np.asarray(summary.size_um, dtype=float)
     partition = np.asarray(summary.partition_frac, dtype=float)
     keep = np.isfinite(partition)
     if keep.sum() < 2:
         return []
-    size, partition = size[keep], partition[keep]
-    falls = partition[np.argmax(size)] < partition[np.argmin(size)]
-    below = math.isfinite(d50c_um) and d50c_um < float(size.min())
-    if not (falls or below):
-        return []
-    reason = "the partition falls as size grows" if falls else "d50c is below the finest class"
-    return [
-        f"{reason}: {product!r} looks like the fine output (overflow); the partition "
-        "curve describes the output that takes the coarse solids (underflow)"
-    ]
+    order = np.argsort(size[keep])
+    size, partition = size[keep][order], partition[keep][order]
+    half = len(partition) // 2
+    out = []
+    if float(partition[-half:].mean()) < float(partition[:half].mean()):
+        out.append(
+            f"the partition falls as size grows: {product!r} looks like the fine output "
+            "(overflow); the partition curve describes the output that takes the coarse "
+            "solids (underflow)"
+        )
+    if math.isfinite(d50c_um) and d50c_um < float(size[0]):
+        out.append("d50c is below the measured sizes, so it is extrapolated")
+    return out
 
 
 def fit_cyclone_partition(
@@ -481,6 +490,6 @@ def fit_cyclone_partition(
         "unobservable": data["unobservable"],
         "validity": data["validity"],
     }
-    out["warnings"] = _fine_product_warnings(fitted.summary, fitted.fit.d50c_um, product)
+    out["warnings"] = _partition_warnings(fitted.summary, fitted.fit.d50c_um, product)
     converted: dict[str, Any] = _json(out)
     return converted
