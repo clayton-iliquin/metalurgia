@@ -3160,6 +3160,10 @@ out-of-range evaluations into hard failures.
 
 The tools of the MCP server as plain functions: JSON in, JSON out (decision 018).
 
+MCP-1: `survey_format`, `analyze_survey`, `reconcile_survey`. MCP-2
+(decision 022): `list_models` and `get_model` (the model catalog, decision
+019) and `fit_cyclone_partition` (a partition curve fitted to a reconciled survey).
+
 They do not import the `mcp` SDK, so they run (and are tested) without the optional
 extra; `metalurgia.mcp.server` registers them on the server. Invalid input raises
 `ValueError` with the library's message (the field path, or the sheet and cell of the
@@ -3177,6 +3181,44 @@ analyze_survey(
 ```
 
 Degrees of freedom, observability and redundancy of a survey, as JSON.
+
+### `fit_cyclone_partition`
+
+*function* `metalurgia.mcp.tools.fit_cyclone_partition`
+
+```python
+fit_cyclone_partition(
+    survey: Mapping[str, Any] | None = None,
+    path: str | None = None,
+    *,
+    node: str,
+    product: str,
+    model: str = 'plitt',
+    bypass_frac: float | None = None,
+) -> dict[str, Any]
+```
+
+Reconcile a survey, then `metalurgia.balance.fit_node_partition`, as JSON.
+
+### `get_model`
+
+*function* `metalurgia.mcp.tools.get_model`
+
+```python
+get_model(model_id: str) -> dict[str, Any]
+```
+
+The full catalog entry of `model_id` (`metalurgia.catalog.get`), as JSON.
+
+### `list_models`
+
+*function* `metalurgia.mcp.tools.list_models`
+
+```python
+list_models(family: str | None = None) -> dict[str, Any]
+```
+
+The catalog entries (`metalurgia.catalog.models`), summarised, as JSON.
 
 ### `load_survey`
 
@@ -3227,7 +3269,10 @@ How to write a survey: JSON schema summary and the template layout.
 | Name | Value | Description |
 |---|---|---|
 | `ANALYZE_DESCRIPTION` | str |  |
+| `FIT_PARTITION_DESCRIPTION` | str |  |
 | `FORMAT_DESCRIPTION` | str |  |
+| `GET_MODEL_DESCRIPTION` | str |  |
+| `LIST_MODELS_DESCRIPTION` | str |  |
 | `RECONCILE_DESCRIPTION` | str |  |
 
 ## v0.1 functions

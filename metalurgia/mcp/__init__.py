@@ -1,4 +1,4 @@
-"""MCP server for AI agents: the survey tools of the library (decision 018).
+"""MCP server for AI agents: survey, catalog and fit tools (decisions 018 and 022).
 
 Optional subpackage: the server needs the extra ``metalurgia[mcp]`` (the official
 ``mcp`` Python SDK) and is started with the console script ``metalurgia-mcp``. The tool

@@ -1,5 +1,9 @@
 """The tools of the MCP server as plain functions: JSON in, JSON out (decision 018).
 
+MCP-1: :func:`survey_format`, :func:`analyze_survey`, :func:`reconcile_survey`. MCP-2
+(decision 022): :func:`list_models` and :func:`get_model` (the model catalog, decision
+019) and :func:`fit_cyclone_partition` (a partition curve fitted to a reconciled survey).
+
 They do not import the ``mcp`` SDK, so they run (and are tested) without the optional
 extra; :mod:`metalurgia.mcp.server` registers them on the server. Invalid input raises
 ``ValueError`` with the library's message (the field path, or the sheet and cell of the
@@ -9,12 +13,14 @@ template), which the server turns into a tool error.
 from __future__ import annotations
 
 import json
+import math
 import zipfile
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, TypeVar
 from xml.etree.ElementTree import ParseError
 
+from metalurgia import catalog
 from metalurgia.balance import (
     QUANTITIES,
     SCHEMA_VERSION,
@@ -23,16 +29,24 @@ from metalurgia.balance import (
     read_survey_csv,
 )
 from metalurgia.balance import analyze_survey as _analyze
+from metalurgia.balance import fit_node_partition as _fit_node_partition
 from metalurgia.balance import reconcile as _reconcile
 from metalurgia.balance.template import _build, _xlsx_tables
+from metalurgia.units import ModelInfo
 
 _T = TypeVar("_T")
 
 __all__ = [
     "ANALYZE_DESCRIPTION",
+    "FIT_PARTITION_DESCRIPTION",
     "FORMAT_DESCRIPTION",
+    "GET_MODEL_DESCRIPTION",
+    "LIST_MODELS_DESCRIPTION",
     "RECONCILE_DESCRIPTION",
     "analyze_survey",
+    "fit_cyclone_partition",
+    "get_model",
+    "list_models",
     "load_survey",
     "reconcile_survey",
     "survey_format",
@@ -80,6 +94,64 @@ ANALYZE_DESCRIPTION = (
     "that are `observable` or `unobservable` (the plan does not determine them). The "
     "measured values themselves do not matter for this check, only which quantities are "
     "measured, but they must be valid numbers with an sd. " + _INPUT
+)
+
+_LEVELS = (
+    "Read two things separately. `verification_level` (N0, N1, N2) says how faithfully "
+    "the code reproduces its published source: N0 implemented with invariant and "
+    "validity tests; N1 also reproduces a worked example of a paper or book; N2 also "
+    "matches a reference software in at least 3 cases. It says nothing about how well "
+    "the model predicts a plant. `expected_accuracy` lists the errors against measured "
+    "data that a registered source reports (metric, value as reported, conditions, "
+    "source and page); an empty list means that no source reports an error, not that "
+    "the error is zero. No model of the library is validated on plant data."
+)
+
+LIST_MODELS_DESCRIPTION = (
+    "List the models of the metalurgia library (the model catalog). Use it to find "
+    "which model computes something before calling another tool, or when the user asks "
+    "what the library can do or how far a model can be trusted. `family` (optional) "
+    "keeps one family (balance, classification, conversions, core); an unknown family "
+    "returns a tool error listing the families. Each entry has `model_id`, `name`, "
+    "`family`, `verification_level`, `n_expected_accuracy` (number of reported error "
+    "statements), `sources` (keys of the library's reference list) and `card` (path of "
+    "the model card in the repository); `families` lists every family. Call get_model "
+    "for the full entry. " + _LEVELS
+)
+
+GET_MODEL_DESCRIPTION = (
+    "Return the full catalog entry of one model by `model_id` (from list_models): "
+    "`name`, `family`, `verification_level`, `sources`, `products` (the product streams "
+    "of a unit), `ranges` (declared validity ranges: variable, low, high, unit, source), "
+    "`expected_accuracy` (each statement with kind, metric, value as reported, "
+    "conditions, source and locator), `api` (the public functions and classes it "
+    "covers) and `card`. Use it to quote a model's limits and accuracy to the user. An "
+    "unknown id returns a tool error listing the valid ids. " + _LEVELS
+)
+
+FIT_PARTITION_DESCRIPTION = (
+    "Fit a partition (classification) curve to a cyclone, or another classifier node "
+    "with two outputs, of a plant survey. The survey is reconciled first (as "
+    "reconcile_survey with its defaults); then the size partition of `node` to `product` "
+    "(the output that takes the coarse solids: the underflow of a cyclone) is fitted "
+    "with `model` 'plitt' (default) or 'whiten'. `bypass_frac` fixes the fines bypass "
+    "to `product` (0 to below 1); omit it to fit it. Use it after reconcile_survey when "
+    "the user wants the cut size, sharpness or bypass of a classifier, or parameters to "
+    "simulate it. The survey needs sizing on the feed and the products. "
+    + _INPUT
+    + " The result has `fit` (`d50c_um` corrected cut size in micrometres, `sharpness` "
+    "(Plitt m or Whiten alpha), `bypass_frac`, `std_errors` with their sd, `at_bound` "
+    "(a bypass held at 0 means the curve does not describe the fines), `n_points`, "
+    "`residual_std`), `params` (unit parameters with the fitted curve and the "
+    "reconciled water recovery to `product`; null with `params_note` when the feed "
+    "carries no water), `summary` (the node split: class sizes, partition per class "
+    "with its sd, solids and water to `product`), `models` (the catalog entries used: "
+    "the curve and `balance.compare`, each with `model_id`, `verification_level` and "
+    "`expected_accuracy`) and `reconciliation` (`global_test`, `unobservable` and "
+    "`validity` of the balance). Read `reconciliation.validity` before trusting the "
+    "fit: suspect gross errors and poorly determined values in the sizing carry over to "
+    "the partition. An unknown node, a product that is not an output of the node, or "
+    "streams without sizing return a tool error. " + _LEVELS
 )
 
 FORMAT_DESCRIPTION = (
@@ -301,3 +373,88 @@ def survey_format() -> dict[str, Any]:
             ),
         },
     }
+
+
+# --------------------------------------------------------------- MCP-2: catalog and fit
+def _json(value: Any) -> Any:
+    """Plain JSON: non-finite floats become ``None`` and tuples become lists."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, Mapping):
+        return {str(k): _json(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json(v) for v in value]
+    return value
+
+
+def _model(info: ModelInfo) -> dict[str, Any]:
+    """A catalog entry as JSON, with ``maturity`` named ``verification_level`` (record 020)."""
+    data = info.to_dict()
+    level = data.pop("maturity")
+    return {"model_id": data.pop("model_id"), "verification_level": level, **data}
+
+
+def list_models(family: str | None = None) -> dict[str, Any]:
+    """The catalog entries (:func:`metalurgia.catalog.models`), summarised, as JSON."""
+    entries = catalog.models(family=family)
+    return {
+        "families": sorted({info.family for info in catalog.models()}),
+        "models": [
+            {
+                "model_id": info.model_id,
+                "name": info.name,
+                "family": info.family,
+                "verification_level": info.maturity,
+                "n_expected_accuracy": len(info.expected_accuracy),
+                "sources": list(info.sources),
+                "card": info.card,
+            }
+            for info in entries
+        ],
+    }
+
+
+def get_model(model_id: str) -> dict[str, Any]:
+    """The full catalog entry of ``model_id`` (:func:`metalurgia.catalog.get`), as JSON."""
+    return _model(catalog.get(model_id))
+
+
+def fit_cyclone_partition(
+    survey: Mapping[str, Any] | None = None,
+    path: str | None = None,
+    *,
+    node: str,
+    product: str,
+    model: str = "plitt",
+    bypass_frac: float | None = None,
+) -> dict[str, Any]:
+    """Reconcile a survey, then :func:`metalurgia.balance.fit_node_partition`, as JSON."""
+    if model not in ("plitt", "whiten"):
+        raise ValueError(f"model must be 'plitt' or 'whiten', got {model!r}")
+    result = _reconcile(load_survey(survey, path))
+    fitted = _fit_node_partition(
+        result, node=node, product=product, model=model, bypass_frac=bypass_frac
+    )
+    out: dict[str, Any] = {"node": node, "product": product, "fit": fitted.fit.to_dict()}
+    if math.isnan(fitted.summary.water_to_underflow_frac):
+        out["params"] = None
+        out["params_note"] = (
+            "the feed carries no water, so the survey does not fix the water recovery "
+            "that the unit parameters need"
+        )
+    else:
+        params = fitted.to_params()
+        out["params"] = {"class": type(params).__name__, **params.to_dict()}
+    out["summary"] = fitted.summary.to_dict()
+    out["models"] = [
+        _model(catalog.get(f"classification.partition.{model}")),
+        _model(catalog.get("balance.compare")),
+    ]
+    data = result.to_dict()
+    out["reconciliation"] = {
+        "global_test": data["global_test"],
+        "unobservable": data["unobservable"],
+        "validity": data["validity"],
+    }
+    converted: dict[str, Any] = _json(out)
+    return converted
