@@ -47,6 +47,12 @@ _Avoid_: yield, mass pull, water recovery, solids recovery
 The fraction of one element (a metal) of the feed that reports to a product.
 _Avoid_: distribution
 
+**Circulating load** (Spanish: carga circulante):
+The solids flow returned to the mill by the classifier of a closed grinding circuit (the
+underflow) divided by the solids flow of the circuit product (the overflow, equal to the
+new feed at steady state): U/O, a ratio (1.6 is 160 %).
+_Avoid_: circulating load ratio, recirculation, U/F (that is the split to the underflow)
+
 **Mass balance**:
 The whole calculation that makes the flows and compositions of a circuit conserve mass at
 every node.
