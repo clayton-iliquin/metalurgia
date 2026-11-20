@@ -25,7 +25,13 @@ Version `0.2.0.dev0`.
   one English page, `docs/api-reference.md`: every public function and class with
   its signature, arguments and returns, and for catalogued names the model id,
   verification level and number of expected-accuracy statements. A `docs` test fails
-  when the committed page differs from the generated one and names the command.
+  when the committed page differs from the generated one and names the command. The
+  generator also fails when an `Args`, `Attributes` or `Raises` section has a line
+  that is not a `name: text` item, or when a parameter of the signature is missing
+  from the `Args` table; `a, b: text` documents several names in one row, and text
+  after a section is rendered as a paragraph. The output does not depend on the
+  Python version or on what was imported before (annotations are kept as written;
+  every v0.1 submodule is imported first).
 - CAT-2: verification and expected accuracy are separate (decision record 020). The
   verification level (field `maturity`) keeps N0 to N2 with the same meaning; N3 leaves
   it. `ModelInfo.expected_accuracy` lists `AccuracyStatement`s (kind `literature` or
@@ -192,7 +198,12 @@ Version `0.2.0.dev0`.
   workbook, not while building the survey.
 - CAT-3: the guides gain the worked examples that only the hand-written API pages had
   (Tyler series and Rosin-Rammler fits, Bond energy, flotation kinetics, the
-  granulometric curve), in English and Spanish.
+  granulometric curve), in English and Spanish. Docstrings gained what only those
+  pages said (issue kinds of the balance, the 100 % limit of `Rmax`, the sorting of
+  `GranulometricCurve`). The pages' remark that the Klimpel model often fits batch
+  data better was not kept: it had no source.
+- CAT-3 review: `UnitComparison` and the stream-level helper notes of the Plitt and
+  Whiten partition cards say "verification level" instead of "maturity".
 - H4a review: `ReconciliationResult.to_dict()` leaves out the covariance matrix unless
   `covariance=True`; `fit_node_partition(..., product=)` (was `underflow=`), like
   `node_partition`; fixed measurements appear only in `measurements`; ratios with a

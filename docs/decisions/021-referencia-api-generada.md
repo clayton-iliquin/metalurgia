@@ -32,15 +32,23 @@ exactitud esperada.
 3. **Solo en inglés.** La referencia sale de los docstrings, que están en inglés
    (registro 002). Las guías de usuario (`docs/en/`, `docs/es/`) siguen siendo
    bilingües y enlazan a la referencia.
-4. **Determinista y probada.** La salida no depende de la máquina ni del orden de
-   importación. Una prueba de la capa `docs` falla si el archivo guardado difiere del
-   generado y dice qué comando lo regenera (`python tools/gen_api_reference.py`;
-   `--check` solo compara).
-5. **Nada se pierde al borrar las páginas escritas a mano.** Lo que solo estaba en ellas
-   pasa a los docstrings (tipos de problema del balance, límite de 100 % de `Rmax`,
-   orden de los puntos de `GranulometricCurve`) o a las dos guías (serie Tyler y ajustes
-   de Rosin-Rammler, energía de Bond, cinética de flotación y curva granulométrica, como
-   ejemplos que corren como doctests).
+4. **Determinista y probada.** La salida no depende de la máquina, de la versión de
+   Python ni del orden de importación: las anotaciones se copian tal como están escritas
+   (el generador falla ante una anotación que no sea texto o una clase simple) y los
+   submódulos de la v0.1 se importan todos antes de recorrerlos. Una prueba de la capa
+   `docs` falla si el archivo guardado difiere del generado y dice qué comando lo
+   regenera (`python tools/gen_api_reference.py`; `--check` solo compara). El generador
+   también falla si una sección `Args`, `Attributes` o `Raises` tiene una línea que no es
+   un elemento `nombre: texto`, o si un parámetro de la firma falta en la tabla `Args`;
+   `a, b: texto` documenta varios nombres en una fila y el texto que sigue a una sección
+   se muestra como párrafo aparte.
+5. **Qué pasa con el contenido de las páginas escritas a mano.** Lo que solo estaba en
+   ellas pasa a los docstrings (tipos de problema del balance, límite de 100 % de
+   `Rmax`, orden de los puntos de `GranulometricCurve`) o a las dos guías (serie Tyler y
+   ajustes de Rosin-Rammler, energía de Bond, cinética de flotación y curva
+   granulométrica, como ejemplos que corren como doctests). La versión en español de la
+   referencia no se conserva (punto 3), y la observación de que el modelo de Klimpel
+   suele ajustar mejor los datos de laboratorio se elimina porque no tenía fuente.
 
 ## Consecuencias
 
