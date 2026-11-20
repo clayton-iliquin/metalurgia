@@ -679,6 +679,7 @@ detalles de la API antigua se descartan.
 | D19 | Verificación y exactitud esperada | Nivel de verificación N0 a N2 (campo `maturity`); `ModelInfo.expected_accuracy` con errores publicados por fuentes registradas (o vacía), y la validación con planta como tipo `plant` de esa lista | CAT | Aceptada (responsable) — [020](docs/decisions/020-verificacion-y-exactitud.md) |
 | D20 | Referencia de API | Una sola página en inglés generada desde los docstrings y el catálogo (`tools/gen_api_reference.py`, biblioteca estándar), con prueba de que está al día; guías bilingües | CAT | Aceptada (responsable) — [021](docs/decisions/021-referencia-api-generada.md) |
 | D21 | MCP-2 | Herramientas `list_models`, `get_model` y `fit_cyclone_partition` (salidas con `verification_level`); skill para Claude Code en `skills/metalurgia/`, fuera del paquete; comparación y dos productos en MCP-3 | MCP-2 | Aceptada (responsable) — [022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md) |
+| D22 | Contrato y v0.1 | La API Python y el catálogo son el contrato estable; el MCP y la skill, un adaptador delgado (MCP-3 después de P1 a P3); las funciones v0.1 siguen hasta su reemplazo, luego con `DeprecationWarning`, fuera de la skill y del MCP | P | Aceptada (responsable) — [023](docs/decisions/023-contrato-api-y-v01.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.
