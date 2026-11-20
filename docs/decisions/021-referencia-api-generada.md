@@ -39,7 +39,9 @@ exactitud esperada.
    `docs` falla si el archivo guardado difiere del generado y dice qué comando lo
    regenera (`python tools/gen_api_reference.py`; `--check` solo compara). El generador
    también falla si una sección `Args`, `Attributes` o `Raises` tiene una línea que no es
-   un elemento `nombre: texto`, o si un parámetro de la firma falta en la tabla `Args`;
+   un elemento `nombre: texto`, una línea con menos sangría que su primer elemento o
+   ningún elemento (elementos escritos en la columna 0), o si un parámetro de la firma
+   falta en la tabla `Args`;
    `a, b: texto` documenta varios nombres en una fila y el texto que sigue a una sección
    se muestra como párrafo aparte.
 5. **Qué pasa con el contenido de las páginas escritas a mano.** Lo que solo estaba en

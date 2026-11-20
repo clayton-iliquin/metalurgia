@@ -150,9 +150,11 @@ def _items(lines: list[str], *, where: str = "section") -> list[tuple[str, str]]
 
     A line at the indentation of the first item starts an item and must match
     ``name: text`` (``a, b: text`` documents several names in one row); a deeper line
-    continues the item above; a shallower line ends the section (``_parse_doc`` keeps
-    that text apart). Raises ``ValueError`` when a line at the item indentation is not
-    an item, so a section with text never renders as an empty or misattributed table.
+    continues the item above. ``_parse_doc`` already moved unindented text out of the
+    section. Raises ``ValueError`` when a line at the item indentation is not an item,
+    when a line is less indented than the first item, and when the section has no item
+    (for example, items written at column 0), so a section never renders as an empty,
+    truncated or misattributed table.
     """
     items: list[tuple[str, str]] = []
     indent: int | None = None
@@ -163,7 +165,7 @@ def _items(lines: list[str], *, where: str = "section") -> list[tuple[str, str]]
         if indent is None:
             indent = depth
         if depth < indent:
-            break
+            raise ValueError(f"{where}: {line.strip()!r} is less indented than the first item")
         if depth == indent:
             match = _ITEM.match(line.strip())
             if not match:
@@ -172,6 +174,8 @@ def _items(lines: list[str], *, where: str = "section") -> list[tuple[str, str]]
         else:
             name, text = items[-1]
             items[-1] = (name, f"{text} {line.strip()}".strip())
+    if not items:
+        raise ValueError(f"{where}: no indented `name: text` item")
     return items
 
 

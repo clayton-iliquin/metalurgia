@@ -131,6 +131,35 @@ def test_a_section_without_items_fails() -> None:
         tool._parse_doc(_not_an_item)
 
 
+class _ShallowerItem:
+    """Two attributes.
+
+    Attributes:
+          x: The deeper first item.
+        y: A shallower second item.
+    """
+
+
+class _UnindentedItems:
+    """One attribute.
+
+    Attributes:
+    x: An item at column 0.
+    """
+
+
+@pytest.mark.docs
+def test_an_item_shallower_than_the_first_fails() -> None:
+    with pytest.raises(ValueError, match="'y: A shallower second item.' is less indented"):
+        tool._parse_doc(_ShallowerItem)
+
+
+@pytest.mark.docs
+def test_a_section_with_only_unindented_items_fails() -> None:
+    with pytest.raises(ValueError, match="_UnindentedItems: Attributes: no indented"):
+        tool._parse_doc(_UnindentedItems)
+
+
 @pytest.mark.docs
 def test_annotation_accepts_only_strings_and_plain_classes() -> None:
     assert tool._annotation("float | None") == "float | None"

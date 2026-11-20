@@ -27,8 +27,9 @@ Version `0.2.0.dev0`.
   verification level and number of expected-accuracy statements. A `docs` test fails
   when the committed page differs from the generated one and names the command. The
   generator also fails when an `Args`, `Attributes` or `Raises` section has a line
-  that is not a `name: text` item, or when a parameter of the signature is missing
-  from the `Args` table; `a, b: text` documents several names in one row, and text
+  that is not a `name: text` item, a line less indented than its first item, or no
+  item at all (items written at column 0), or when a parameter of the signature is
+  missing from the `Args` table; `a, b: text` documents several names in one row, and text
   after a section is rendered as a paragraph. The output does not depend on the
   Python version or on what was imported before (annotations are kept as written;
   every v0.1 submodule is imported first).
