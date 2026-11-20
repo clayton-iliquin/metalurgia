@@ -20,6 +20,8 @@ from pathlib import Path
 from typing import Any, TypeVar
 from xml.etree.ElementTree import ParseError
 
+import numpy as np
+
 from metalurgia import catalog
 from metalurgia.balance import (
     QUANTITIES,
@@ -33,6 +35,7 @@ from metalurgia.balance import fit_node_partition as _fit_node_partition
 from metalurgia.balance import reconcile as _reconcile
 from metalurgia.balance.template import _build, _xlsx_tables
 from metalurgia.units import ModelInfo
+from metalurgia.units.classification import SplitSummary
 
 _T = TypeVar("_T")
 
@@ -146,12 +149,14 @@ FIT_PARTITION_DESCRIPTION = (
     "reconciled water recovery to `product`; null with `params_note` when the feed "
     "carries no water), `summary` (the node split: class sizes, partition per class "
     "with its sd, solids and water to `product`), `models` (the catalog entries used: "
-    "the curve and `balance.compare`, each with `model_id`, `verification_level` and "
-    "`expected_accuracy`) and `reconciliation` (`global_test`, `unobservable` and "
-    "`validity` of the balance). Read `reconciliation.validity` before trusting the "
-    "fit: suspect gross errors and poorly determined values in the sizing carry over to "
-    "the partition. An unknown node, a product that is not an output of the node, or "
-    "streams without sizing return a tool error. " + _LEVELS
+    "the curve, `balance.compare` and `balance.reconcile.wls`, each with `model_id`, "
+    "`verification_level` and `expected_accuracy`), `reconciliation` (`global_test`, "
+    "`unobservable` and `validity` of the balance) and `warnings` (hints such as a "
+    "`product` that looks like the fine output; empty when none). Read "
+    "`reconciliation.validity` before trusting the fit: suspect gross errors in the "
+    "sizing carry over to the partition, and `summary.partition_sd` shows how well the "
+    "survey determines each partition value. An unknown node, a product that is not an "
+    "output of the node, or streams without sizing return a tool error. " + _LEVELS
 )
 
 FORMAT_DESCRIPTION = (
@@ -419,6 +424,25 @@ def get_model(model_id: str) -> dict[str, Any]:
     return _model(catalog.get(model_id))
 
 
+def _fine_product_warnings(summary: SplitSummary, d50c_um: float, product: str) -> list[str]:
+    """A hint when ``product`` looks like the fine output of the classifier."""
+    size = np.asarray(summary.size_um, dtype=float)
+    partition = np.asarray(summary.partition_frac, dtype=float)
+    keep = np.isfinite(partition)
+    if keep.sum() < 2:
+        return []
+    size, partition = size[keep], partition[keep]
+    falls = partition[np.argmax(size)] < partition[np.argmin(size)]
+    below = math.isfinite(d50c_um) and d50c_um < float(size.min())
+    if not (falls or below):
+        return []
+    reason = "the partition falls as size grows" if falls else "d50c is below the finest class"
+    return [
+        f"{reason}: {product!r} looks like the fine output (overflow); the partition "
+        "curve describes the output that takes the coarse solids (underflow)"
+    ]
+
+
 def fit_cyclone_partition(
     survey: Mapping[str, Any] | None = None,
     path: str | None = None,
@@ -449,6 +473,7 @@ def fit_cyclone_partition(
     out["models"] = [
         _model(catalog.get(f"classification.partition.{model}")),
         _model(catalog.get("balance.compare")),
+        _model(catalog.get("balance.reconcile.wls")),
     ]
     data = result.to_dict()
     out["reconciliation"] = {
@@ -456,5 +481,6 @@ def fit_cyclone_partition(
         "unobservable": data["unobservable"],
         "validity": data["validity"],
     }
+    out["warnings"] = _fine_product_warnings(fitted.summary, fitted.fit.d50c_um, product)
     converted: dict[str, Any] = _json(out)
     return converted

@@ -11,6 +11,7 @@ import pytest
 from metalurgia import catalog
 from metalurgia.balance import fit_node_partition, read_survey_csv, reconcile
 from metalurgia.mcp import tools
+from metalurgia.units.classification import SplitSummary
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "surveys"
 CSV_DIR = EXAMPLES / "cyclone_survey"
@@ -95,12 +96,15 @@ class TestFitCyclonePartition:
         assert out["summary"]["water_to_underflow_frac"] == pytest.approx(
             expected.summary.water_to_underflow_frac
         )
-        curve, method = out["models"]
+        curve, method, wls = out["models"]
         assert curve["model_id"] == f"classification.partition.{model}"
         assert curve["verification_level"] == catalog.get(curve["model_id"]).maturity
         assert curve["expected_accuracy"] == []
         assert method["model_id"] == "balance.compare"
         assert method["verification_level"] == "N0"
+        assert wls["model_id"] == "balance.reconcile.wls"
+        assert wls["verification_level"] == catalog.get("balance.reconcile.wls").maturity
+        assert out["warnings"] == []
         rec = out["reconciliation"]
         assert rec["global_test"]["passed"] is False
         assert rec["validity"]["ok"] is False
@@ -135,6 +139,38 @@ class TestFitCyclonePartition:
         assert "water recovery" in out["params_note"]
         assert out["summary"]["water_to_underflow_frac"] is None
         assert out["fit"]["d50c_um"] > 0
+
+
+@pytest.mark.validity
+class TestFineProductWarning:
+    @pytest.mark.parametrize("model", ["plitt", "whiten"])
+    def test_overflow_as_product(self, model: str) -> None:
+        out = tools.fit_cyclone_partition(path=str(JSON), node="cyclone", product="co", model=model)
+        (warning,) = out["warnings"]
+        assert "the partition falls as size grows" in warning
+        assert "'co' looks like the fine output" in warning
+
+    def test_cut_size_below_finest_class(self) -> None:
+        summary = SplitSummary(
+            size_um=[200.0, 100.0, 50.0],
+            partition_frac=[1.0, 0.9, 0.8],
+            solids_to_underflow_frac=0.5,
+            water_to_underflow_frac=0.3,
+            n_empty_classes=0,
+        )
+        (warning,) = tools._fine_product_warnings(summary, 20.0, "cu")
+        assert warning.startswith("d50c is below the finest class")
+        assert tools._fine_product_warnings(summary, 60.0, "cu") == []
+
+    def test_too_few_classes(self) -> None:
+        summary = SplitSummary(
+            size_um=[200.0, 100.0],
+            partition_frac=[float("nan"), 0.8],
+            solids_to_underflow_frac=0.5,
+            water_to_underflow_frac=0.3,
+            n_empty_classes=1,
+        )
+        assert tools._fine_product_warnings(summary, 20.0, "cu") == []
 
 
 @pytest.mark.validity
@@ -184,3 +220,6 @@ def test_descriptions_explain_level_and_accuracy() -> None:
         assert "Use it" in text
     assert "standard deviation" in tools.FIT_PARTITION_DESCRIPTION
     assert "underflow" in tools.FIT_PARTITION_DESCRIPTION
+    assert "balance.reconcile.wls" in tools.FIT_PARTITION_DESCRIPTION
+    assert "summary.partition_sd" in tools.FIT_PARTITION_DESCRIPTION
+    assert "poorly determined" not in tools.FIT_PARTITION_DESCRIPTION

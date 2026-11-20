@@ -105,7 +105,9 @@ def _check_mcp2(listed: Any, entry: Any, unknown: Any, fit: Any, bad_product: An
     assert [m["model_id"] for m in body["models"]] == [
         "classification.partition.plitt",
         "balance.compare",
+        "balance.reconcile.wls",
     ]
+    assert body["warnings"] == []
     assert body["reconciliation"]["validity"]["ok"] is False
     assert bad_product.is_error and "is not an output of node" in bad_product.content[0].text
 
