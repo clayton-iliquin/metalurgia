@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import inspect
+import pkgutil
 import re
 import sys
 import textwrap
@@ -206,11 +207,22 @@ def _first_sentence(obj: Any) -> str:
 
 # ------------------------------------------------------------------------- signatures
 def _annotation(value: Any) -> str:
+    """The annotation as written. Modules use ``from __future__ import annotations``, so
+    annotations are strings; ``None`` and a plain class are accepted, and anything else
+    (``Optional``, ``Union``, generics) raises, because its text depends on the Python
+    version."""
     if value is inspect.Parameter.empty:
         return ""
     if isinstance(value, str):
         return value
-    return inspect.formatannotation(value)
+    if value is None:  # the ``-> None`` that dataclasses give ``__init__``
+        return "None"
+    if isinstance(value, type) and not getattr(value, "__args__", None):
+        return inspect.formatannotation(value)
+    raise ValueError(
+        f"annotation {value!r} is neither a string nor a plain class; "
+        "add `from __future__ import annotations` to its module"
+    )
 
 
 def _default(value: Any) -> str:
@@ -482,7 +494,8 @@ def _source_order(objects: list[tuple[str, Any]]) -> list[tuple[str, Any]]:
 
 def _legacy_items(module_name: str, top: ModuleType) -> list[tuple[str, Any]]:
     """Top-level names defined in ``module_name`` (or its submodules), plus the public
-    classes defined there, in source order."""
+    classes defined there, in source order. Every submodule is imported first, so the
+    result does not depend on what was imported before."""
     found: list[tuple[str, Any]] = []
     for name in top.__all__:
         obj = getattr(top, name)
@@ -490,6 +503,10 @@ def _legacy_items(module_name: str, top: ModuleType) -> list[tuple[str, Any]]:
         if mod == module_name or mod.startswith(module_name + "."):
             found.append((name, obj))
     seen = {id(obj) for _, obj in found}
+    package = importlib.import_module(module_name)
+    if hasattr(package, "__path__"):
+        for sub in pkgutil.walk_packages(package.__path__, prefix=module_name + "."):
+            importlib.import_module(sub.name)
     for mod_name in sorted(sys.modules):
         if mod_name != module_name and not mod_name.startswith(module_name + "."):
             continue

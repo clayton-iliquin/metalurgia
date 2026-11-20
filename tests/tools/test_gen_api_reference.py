@@ -129,3 +129,12 @@ def test_a_parameter_missing_from_args_fails() -> None:
 def test_a_section_without_items_fails() -> None:
     with pytest.raises(ValueError, match="_not_an_item: Args: 'The first argument.'"):
         tool._parse_doc(_not_an_item)
+
+
+@pytest.mark.docs
+def test_annotation_accepts_only_strings_and_plain_classes() -> None:
+    assert tool._annotation("float | None") == "float | None"
+    assert tool._annotation(float) == "float"
+    assert tool._annotation(None) == "None"
+    with pytest.raises(ValueError, match="neither a string nor a plain class"):
+        tool._annotation(list[float])
