@@ -13,8 +13,9 @@ Milestone H4a-MVP (decision record 015):
   equipment models with the balance (``balance.compare``).
 - :func:`read_survey_csv` and :func:`read_survey_xlsx`: the survey template (CSV
   files, or an Excel workbook with the optional extra ``metalurgia[excel]``).
-- :func:`two_product_split` and :func:`two_product_recovery`: the two-product balance
-  with first-order standard deviations (``balance.two_product``).
+- :func:`two_product_split`, :func:`two_product_recovery` and
+  :func:`two_product_circulating_load`: the two-product balance with first-order
+  standard deviations (``balance.two_product``).
 
 ``MODELS`` holds the metadata (:class:`~metalurgia.units.ModelInfo`) of the balance
 models; each one has a model card in ``docs/models/``.
@@ -72,6 +73,7 @@ from metalurgia.balance.template import TEMPLATE_TABLES, read_survey_csv, read_s
 from metalurgia.balance.two_product import (
     TWO_PRODUCT_INFO,
     TwoProductEstimate,
+    two_product_circulating_load,
     two_product_recovery,
     two_product_split,
 )
@@ -115,6 +117,7 @@ __all__ = [
     "TWO_PRODUCT_INFO",
     "TwoProductEstimate",
     "UnitComparison",
+    "two_product_circulating_load",
     "two_product_recovery",
     "two_product_split",
     "NAPIER1996_SIZING",

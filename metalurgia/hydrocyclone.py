@@ -1,10 +1,16 @@
 """Hydrocyclone mass balance."""
 
+import warnings
+
 from metalurgia._types import HydrocycloneResult, StreamBalance
 
 
 def circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float) -> float:
     """Calculate the circulating load using the solids dilution method.
+
+    Deprecated: use :func:`metalurgia.balance.two_product_circulating_load` with
+    ``quantity="percent_solids"``, which gives the same value with its sd and a cited
+    source (decision record 024). This function emits a ``DeprecationWarning``.
 
     Args:
         sol_overflow: Percent solids in overflow (w/w).
@@ -14,6 +20,18 @@ def circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float)
     Returns:
         Circulating load (dimensionless ratio).
     """
+    warnings.warn(
+        "metalurgia.circulating_load is deprecated; use "
+        "metalurgia.balance.two_product_circulating_load(feed=..., underflow=..., "
+        "overflow=..., quantity='percent_solids'), which also gives the sd",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    return _solids_circulating_load(sol_overflow, sol_underflow, sol_feed)
+
+
+def _solids_circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float) -> float:
+    """The v0.1 circulating load from percent solids, used by the circuit balances."""
     streams = [
         ("sol_overflow", sol_overflow),
         ("sol_underflow", sol_underflow),
@@ -81,7 +99,7 @@ def hydrocyclone_balance(
         raise ValueError(f"feed_tph must be > 0, got {feed_tph}")
     if specific_gravity <= 0:
         raise ValueError(f"specific_gravity must be > 0, got {specific_gravity}")
-    cc = circulating_load(sol_overflow, sol_underflow, sol_feed)
+    cc = _solids_circulating_load(sol_overflow, sol_underflow, sol_feed)
 
     # Split feed ore between overflow and underflow using CC:
     #   feed = OF + UF, and UF = OF * CC  →  OF = feed / (1 + CC)

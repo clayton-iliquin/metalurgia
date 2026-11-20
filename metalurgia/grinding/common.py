@@ -1,7 +1,7 @@
 """Shared functions for grinding circuits."""
 
 from metalurgia._types import StreamBalance
-from metalurgia.hydrocyclone import circulating_load  # noqa: F401
+from metalurgia.hydrocyclone import _solids_circulating_load  # noqa: F401
 
 # Tolerance for water balances: tiny negative values from floating-point
 # subtraction are treated as zero; anything below is a real inconsistency.
@@ -18,7 +18,7 @@ def validate_circuit_inputs(
     """Validate the inputs shared by all grinding circuit balances.
 
     The percent solids of the cyclone streams (overflow, underflow, feed)
-    are validated separately by :func:`circulating_load`.
+    are validated separately by ``_solids_circulating_load``.
 
     Args:
         fresh_feed: Wet fresh feed (ton/hr).

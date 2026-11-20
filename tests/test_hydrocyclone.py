@@ -5,6 +5,8 @@ import pytest
 from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
 
 
+# The v0.1 function is deprecated (record 024); these legacy tests still cover it.
+@pytest.mark.filterwarnings("ignore:metalurgia.circulating_load is deprecated:DeprecationWarning")
 class TestCirculatingLoad:
     def test_typical_values(self):
         # OF=40%, UF=76%, Feed=55%

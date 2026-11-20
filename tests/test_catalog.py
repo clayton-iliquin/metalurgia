@@ -122,6 +122,8 @@ def _owners() -> dict[int, list[str]]:
         owners.setdefault(id(_resolve(path)), []).append("INFRASTRUCTURE")
     for path in catalog.LEGACY_UNCATALOGUED:
         owners.setdefault(id(_resolve(path)), []).append("LEGACY_UNCATALOGUED")
+    for path in catalog.DEPRECATED:
+        owners.setdefault(id(_resolve(path)), []).append("DEPRECATED")
     return owners
 
 
@@ -164,6 +166,7 @@ class TestCoverage:
     def test_every_listed_path_exists(self) -> None:
         listed = [p for info in catalog.models() for p in info.api]
         listed += [*catalog.INFRASTRUCTURE, *catalog.LEGACY_UNCATALOGUED]
+        listed += [*catalog.DEPRECATED, *catalog.DEPRECATED.values()]
         listed += catalog.STREAM_CONTAINER_METHODS
         missing = []
         for path in listed:
@@ -196,6 +199,23 @@ class TestCoverage:
         assert len(set(legacy)) == len(legacy)
         added = sorted(set(legacy) - LEGACY_FROZEN)
         assert not added, f"LEGACY_UNCATALOGUED may only shrink; new names: {added}"
+
+    def test_deprecated_names_left_the_legacy_list_for_a_catalogued_replacement(self) -> None:
+        # Record 023: a v0.1 function is deprecated only when a catalog entry replaces it.
+        in_entries = {p for info in catalog.models() for p in info.api}
+        for path, replacement in catalog.DEPRECATED.items():
+            assert path in LEGACY_FROZEN and path not in catalog.LEGACY_UNCATALOGUED, path
+            assert replacement in in_entries, replacement
+
+    @pytest.mark.parametrize("path", sorted(catalog.DEPRECATED))
+    def test_deprecated_names_warn_with_their_replacement(self, path: str) -> None:
+        function = _resolve(path)
+        args = {
+            "metalurgia.circulating_load": (40, 76, 55),
+            "metalurgia.metal_recovery": (1.0, 0.1, 25.0),
+        }[path]
+        with pytest.warns(DeprecationWarning, match=re.escape(catalog.DEPRECATED[path])):
+            function(*args)
 
     def test_every_stream_method_is_placed(self) -> None:
         stream = catalog.STREAM_CONTAINER_METHODS
@@ -272,6 +292,7 @@ class TestApi:
         data = json.loads(json.dumps(catalog.to_dict()))
         assert data["schema_version"] == catalog.SCHEMA_VERSION
         assert data["legacy_uncatalogued"] == list(catalog.LEGACY_UNCATALOGUED)
+        assert data["deprecated"] == catalog.DEPRECATED
         rebuilt = [ModelInfo.from_dict(entry) for entry in data["models"]]
         assert tuple(rebuilt) == catalog.models()
         cyclone = next(e for e in data["models"] if e["model_id"].endswith("hydrocyclone.plitt"))

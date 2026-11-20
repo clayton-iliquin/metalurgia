@@ -295,6 +295,8 @@ class _Catalog:
             self.tag[id(_resolve(path))] = "shared interface (not a model)"
         for path in catalog.LEGACY_UNCATALOGUED:
             self.tag[id(_resolve(path))] = "v0.1, not yet in the catalog"
+        for path, replacement in catalog.DEPRECATED.items():
+            self.tag[id(_resolve(path))] = f"v0.1, deprecated; use `{replacement}`"
         for path in catalog.STREAM_CONTAINER_METHODS:
             self.tag[id(_resolve(path))] = "stream container"
 

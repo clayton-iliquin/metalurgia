@@ -30,7 +30,9 @@ modelo con ambos, sus fuentes, ficha y funciones:
 
 Las funciones de la v0.1 (en `catalog.LEGACY_UNCATALOGUED`) siguen funcionando, pero aun
 no estan catalogadas: se promueven por familia, cada una con su auditoria de fuentes
-([`ROADMAP.md`](ROADMAP.md), registro de decision 019).
+([`ROADMAP.md`](ROADMAP.md), registro de decision 019). Las que ya tienen reemplazo en el
+catalogo (`catalog.DEPRECATED`) siguen funcionando y emiten un `DeprecationWarning` que
+nombra el reemplazo (registro de decision 023).
 
 ## Descripcion
 
@@ -109,11 +111,14 @@ Los ejemplos siguientes usan funciones de v0.1, que siguen funcionando hasta que
 
 ### Recuperacion metalurgica
 
+La formula de dos productos del catalogo (reemplaza a `metal_recovery` de la v0.1) da
+una fraccion y su desviacion estandar:
+
 ```pycon
->>> from metalurgia.recovery import metal_recovery
->>> rec = metal_recovery(feed_assay=1.5, tail_assay=0.15, concentrate_assay=30.0)
->>> print(rec)
-90.45226130653265
+>>> from metalurgia.balance import two_product_recovery
+>>> rec = two_product_recovery(feed=1.5, concentrate=30.0, tail=0.15)
+>>> round(100 * rec.value, 2)
+90.45
 
 ```
 
@@ -188,8 +193,8 @@ Recuperacion del banco = 99.1 %
 | `catalog` | El catalogo de modelos (v2): cada modelo con su nivel de verificacion, exactitud esperada, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
 | `core` | Corrientes de proceso (v2): serie de mallas, `Stream`, mezcla y division, propiedades de pulpa, interpolacion de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
 | `conversions` | Conversiones explicitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp) y las funciones de pulpa de v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
-| `recovery` | Recuperacion metalurgica | `metal_recovery` |
-| `hydrocyclone` | Carga circulante y balance de hidrociclones | `circulating_load`, `hydrocyclone_balance` |
+| `recovery` | Recuperacion metalurgica (obsoleta: usar `balance.two_product_recovery`) | `metal_recovery` |
+| `hydrocyclone` | Balance de hidrociclones; su `circulating_load` es obsoleta (usar `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
 | `comminution` | Indice de trabajo de Bond, energia de molienda y potencia de molinos | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Balances de concentracion | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |

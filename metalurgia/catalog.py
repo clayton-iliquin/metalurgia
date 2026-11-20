@@ -15,8 +15,9 @@ models are defined, so there is one source of truth:
 
 Each public function or class of the v2 modules (``core``, ``units``, ``balance``,
 ``conversions``) belongs to exactly one entry, except the shared interfaces listed in
-:data:`INFRASTRUCTURE` and the v0.1 functions not yet promoted, listed in
-:data:`LEGACY_UNCATALOGUED`; a test enforces it. Likewise, each public method of
+:data:`INFRASTRUCTURE`, the v0.1 functions not yet promoted, listed in
+:data:`LEGACY_UNCATALOGUED`, and the v0.1 functions already replaced, listed in
+:data:`DEPRECATED`; a test enforces it. Likewise, each public method of
 :class:`~metalurgia.core.Stream` is in one entry or in :data:`STREAM_CONTAINER_METHODS`.
 
 Examples:
@@ -39,6 +40,7 @@ from metalurgia.units import ModelInfo, registered_units
 
 __all__ = [
     "CORE_MODELS",
+    "DEPRECATED",
     "INFRASTRUCTURE",
     "LEGACY_UNCATALOGUED",
     "SCHEMA_VERSION",
@@ -236,13 +238,11 @@ STREAM_CONTAINER_METHODS: tuple[str, ...] = tuple(
 #: 019). They keep working, but have no model card, verification level or provenance audit yet.
 #: The list only shrinks: each family promoted to the catalog leaves it.
 LEGACY_UNCATALOGUED: tuple[str, ...] = (
-    # Two-, three- and four-product balances and metal recovery.
+    # Two-, three- and four-product balances.
     "metalurgia.balance_1_concentrate",
     "metalurgia.balance_2_concentrates",
     "metalurgia.balance_3_concentrates",
-    "metalurgia.metal_recovery",
-    # Hydrocyclone balance and circulating load.
-    "metalurgia.circulating_load",
+    # Hydrocyclone balance.
     "metalurgia.hydrocyclone_balance",
     # Grinding circuit balances.
     "metalurgia.direct_circuit_balance",
@@ -272,6 +272,14 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
     "metalurgia.mill_charge_level",
     "metalurgia.solids_to_density",
 )
+
+#: The v0.1 functions replaced by a catalog entry (record 023), each with its
+#: replacement. They stay in ``import metalurgia`` and emit a ``DeprecationWarning``
+#: naming the replacement; when they are removed is not decided.
+DEPRECATED: dict[str, str] = {
+    "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
+    "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
+}
 
 
 @functools.cache
@@ -319,9 +327,11 @@ def get(model_id: str) -> ModelInfo:
 
 
 def to_dict() -> dict[str, Any]:
-    """The whole catalog as JSON: the entries and the uncatalogued v0.1 functions."""
+    """The whole catalog as JSON: the entries, the uncatalogued and the deprecated v0.1
+    functions (the last with their replacements)."""
     return {
         "schema_version": SCHEMA_VERSION,
         "models": [info.to_dict() for info in models()],
         "legacy_uncatalogued": list(LEGACY_UNCATALOGUED),
+        "deprecated": dict(DEPRECATED),
     }

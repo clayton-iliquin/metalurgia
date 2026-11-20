@@ -22,6 +22,19 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- P1a (decision record 024): `balance.two_product_circulating_load(feed, underflow,
+  overflow, sd_*, quantity="component" | "percent_solids")`, the circulating load `U/O`
+  of a classifier in a closed grinding circuit with its first-order sd, as
+  `s / (1 - s)` over `two_product_split` (the convention of
+  `balance.circulating_load`). The component is a size fraction, a cumulative % passing
+  or a dilution ratio; percent solids are converted to dilution ratios. It is in the
+  `api` of `balance.two_product` (no new card), which adds WILLS2006 to its sources.
+  Reference tests: WILLS2016 Ex. 3.15 and 3.18, WILLS2006 Ex. 3.10 and 3.11; the
+  `CycloBal_Single` oracle cases also run through it. The card records the provenance
+  audit of the two v0.1 functions it replaces. `catalog.DEPRECATED` maps each
+  deprecated v0.1 function to its replacement; `catalog.to_dict()` has a new key
+  `"deprecated"` (`schema_version` stays 2). `GLOSSARY.md` defines the circulating load.
+
 - MCP-2 (decision record 022): three more read-only tools on the MCP server.
   `list_models(family=None)` and `get_model(model_id)` read the model catalog (an
   unknown id or family is a tool error that lists the valid ones);
@@ -254,6 +267,17 @@ Version `0.2.0.dev0`.
   `to_dataframe()` / `to_series()`. Calling them without pandas raises an `ImportError`
   that names the extra. `import metalurgia` no longer imports pandas.
 - The sdist and wheel contain only the library, without tests, tools, docs or examples.
+
+### Deprecated
+
+- `metalurgia.circulating_load` (module `hydrocyclone`) and `metalurgia.metal_recovery`
+  emit a `DeprecationWarning` that names the replacement:
+  `balance.two_product_circulating_load(..., quantity="percent_solids")` and
+  `balance.two_product_recovery` (a fraction, not %). Both give the same values (tested
+  with hypothesis); they leave `LEGACY_UNCATALOGUED` (26 names left). Their removal date
+  is not decided (decision record 023). The v0.1 circuit balances
+  (`hydrocyclone_balance`, direct, reverse and SAG) are not deprecated and do not warn.
+  The README and the guides use the replacements.
 
 ### Removed
 

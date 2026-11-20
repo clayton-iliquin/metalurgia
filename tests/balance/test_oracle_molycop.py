@@ -20,7 +20,13 @@ from typing import Any
 import numpy as np
 import pytest
 
-from metalurgia.balance import Survey, circulating_load, reconcile, two_product_split
+from metalurgia.balance import (
+    Survey,
+    circulating_load,
+    reconcile,
+    two_product_circulating_load,
+    two_product_split,
+)
 from tests.conftest import load_oracle_cases
 
 CYCLOBAL = [
@@ -177,3 +183,27 @@ def test_two_product_circulating_loads(case: dict[str, Any]) -> None:
         tail=1.0 / i["overflow_solids_pct"],
     ).value
     assert s / (1.0 - s) == pytest.approx(e["solids_pct_circulating_load"], rel=tol["flows_rel"])
+
+
+@pytest.mark.oracle(tool="molycop", model_id="balance.two_product")
+@pytest.mark.parametrize("case", CYCLOBAL, ids=[c["id"] for c in CYCLOBAL])
+def test_two_product_circulating_load_function(case: dict[str, Any]) -> None:
+    # The same CycloBal_Single loads from two_product_circulating_load: per size class
+    # from the cumulative % passing, and from the % solids (their dilution ratios).
+    i, e, tol = case["inputs"], case["expected"], case["tolerances"]
+    loads = [
+        two_product_circulating_load(
+            feed=i["feed_passing_pct"][k],
+            underflow=i["underflow_passing_pct"][k],
+            overflow=i["overflow_passing_pct"][k],
+        ).value
+        for k in CLASS_ROWS
+    ]
+    assert loads == pytest.approx(e["class_circulating_load"], rel=tol["flows_rel"])
+    load = two_product_circulating_load(
+        feed=i["feed_solids_pct"],
+        underflow=i["underflow_solids_pct"],
+        overflow=i["overflow_solids_pct"],
+        quantity="percent_solids",
+    ).value
+    assert load == pytest.approx(e["solids_pct_circulating_load"], rel=tol["flows_rel"])

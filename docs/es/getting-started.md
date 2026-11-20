@@ -282,7 +282,8 @@ nonlinear: k 584 um, n 1.145, R2 0.9990
 
 Las funciones siguientes vienen de la version 0.1. Siguen funcionando hasta que se
 porten a los subpaquetes v2 (ver `ROADMAP.md`); las de pulpa y granulometria ya
-funcionan sobre el nucleo v2.
+funcionan sobre el nucleo v2. Las que ya tienen reemplazo en el catalogo emiten un
+`DeprecationWarning` que nombra el reemplazo (`metalurgia.catalog.DEPRECATED`).
 
 ### Conversiones
 
@@ -310,16 +311,22 @@ Nivel de carga del molino: 71.0%
 
 ### Recuperacion metalica
 
-El modulo `recovery` permite calcular la recuperacion metalica a partir de las leyes de alimentacion, cola y concentrado.
+`metal_recovery` y `circulating_load` de la v0.1 son obsoletas: el balance de dos
+productos del catalogo (`balance.two_product`) da los mismos valores como fraccion o
+razon, con su desviacion estandar.
 
 ```pycon
->>> from metalurgia.recovery import metal_recovery
->>> # Ley de alimentacion: 1.5% Cu
->>> # Ley de cola: 0.1% Cu
->>> # Ley de concentrado: 25.0% Cu
->>> recuperacion = metal_recovery(1.5, 0.1, 25.0)
->>> print(f"Recuperacion metalica: {recuperacion:.2f}%")
+>>> from metalurgia.balance import two_product_circulating_load, two_product_recovery
+>>> # Ley de alimentacion: 1.5% Cu, de concentrado: 25.0% Cu, de cola: 0.1% Cu
+>>> recuperacion = two_product_recovery(feed=1.5, concentrate=25.0, tail=0.1)
+>>> print(f"Recuperacion metalica: {100 * recuperacion.value:.2f}%")
 Recuperacion metalica: 93.71%
+>>> # Carga circulante U/O de un circuito cerrado desde el % de solidos del ciclon
+>>> cc = two_product_circulating_load(
+...     feed=45, underflow=70, overflow=30, sd_feed=1, quantity="percent_solids"
+... )
+>>> print(f"Carga circulante: {cc.value:.2f} +/- {cc.sd:.2f}")
+Carga circulante: 1.40 +/- 0.15
 
 ```
 
@@ -327,10 +334,10 @@ Recuperacion metalica: 93.71%
 
 ### Hidrociclon
 
-El modulo `hydrocyclone` permite calcular la carga circulante y realizar el balance completo de un hidrociclon.
+El modulo `hydrocyclone` permite realizar el balance completo de un hidrociclon.
 
 ```pycon
->>> from metalurgia.hydrocyclone import circulating_load, hydrocyclone_balance
+>>> from metalurgia.hydrocyclone import hydrocyclone_balance
 >>> # Balance completo del hidrociclon
 >>> # Alimentacion: 100 tph, Gravedad especifica: 2.7
 >>> # Solidos alimentacion: 45%, Solidos underflow: 70%, Solidos overflow: 30%

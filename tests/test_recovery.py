@@ -1,6 +1,13 @@
 """Tests para el módulo de recuperación."""
 
+import pytest
+
 from metalurgia.recovery import metal_recovery
+
+# The v0.1 function is deprecated (record 024); these legacy tests still cover it.
+pytestmark = pytest.mark.filterwarnings(
+    "ignore:metalurgia.metal_recovery is deprecated:DeprecationWarning"
+)
 
 
 def test_typical_recovery():

@@ -32,7 +32,9 @@ validation. The catalog lists every model with both, its sources, card and funct
 
 The v0.1 functions (listed in `catalog.LEGACY_UNCATALOGUED`) keep working but are not
 catalogued yet: they are promoted family by family, each with its source audit
-([`ROADMAP.md`](ROADMAP.md), decision record 019).
+([`ROADMAP.md`](ROADMAP.md), decision record 019). Those already replaced by a catalog
+entry (`catalog.DEPRECATED`) still work and emit a `DeprecationWarning` that names the
+replacement (decision record 023).
 
 ## Installation
 
@@ -104,11 +106,14 @@ The examples below use v0.1 functions, which keep working until they are ported 
 
 ### Metal recovery
 
+The two-product formula of the catalog (it replaces the v0.1 `metal_recovery`) gives a
+fraction and its standard deviation:
+
 ```pycon
->>> from metalurgia.recovery import metal_recovery
->>> recovery = metal_recovery(feed_assay=1.5, tail_assay=0.15, concentrate_assay=30.0)
->>> print(recovery)
-90.45226130653265
+>>> from metalurgia.balance import two_product_recovery
+>>> recovery = two_product_recovery(feed=1.5, concentrate=30.0, tail=0.15)
+>>> round(100 * recovery.value, 2)
+90.45
 
 ```
 
@@ -182,8 +187,8 @@ Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `Gr
 | `catalog` | The model catalog (v2): every model with its verification level, expected accuracy, sources, card and functions | `models`, `get`, `to_dict` |
 | `core` | Process streams (v2): size series, `Stream`, mixing and splitting, pulp properties, P80 interpolation, Rosin-Rammler and Gaudin-Schuhmann fits | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp) and the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
-| `recovery` | Metallurgical recovery calculations | `metal_recovery` |
-| `hydrocyclone` | Hydrocyclone mass balance and circulating load | `circulating_load`, `hydrocyclone_balance` |
+| `recovery` | Metallurgical recovery (deprecated: use `balance.two_product_recovery`) | `metal_recovery` |
+| `hydrocyclone` | Hydrocyclone mass balance; its `circulating_load` is deprecated (use `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
 | `comminution` | Bond work index, grinding energy, and mill power | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Concentrate mass balance for single and multi-product circuits | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |

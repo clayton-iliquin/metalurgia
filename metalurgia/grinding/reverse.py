@@ -2,7 +2,7 @@
 
 from metalurgia._types import GrindingCircuitResult, StreamBalance
 from metalurgia.grinding.common import (
-    circulating_load,
+    _solids_circulating_load,
     compute_stream,
     fresh_feed_stream,
     validate_circuit_inputs,
@@ -60,7 +60,7 @@ def reverse_circuit_balance(
     # At steady state, all fresh feed ore exits as cyclone overflow
     overflow = compute_stream(ff.ore_tph, sol_overflow, sg)
 
-    cc = circulating_load(sol_overflow, sol_underflow, sol_feed)
+    cc = _solids_circulating_load(sol_overflow, sol_underflow, sol_feed)
 
     # Cyclone underflow: coarse material sent to the mill
     uf_ore = overflow.ore_tph * cc

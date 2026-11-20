@@ -1,14 +1,24 @@
-"""Two-product balance (``metalurgia.balance.two_product``), card ``balance.two_product``."""
+"""Two-product balance (``metalurgia.balance.two_product``), card ``balance.two_product``.
+
+Also the circulating load built on the split (record 024) and the v0.1 functions it
+replaces, which must give the same numbers.
+"""
 
 from __future__ import annotations
 
 import json
+import warnings
 
 import pytest
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from metalurgia.balance import two_product_recovery, two_product_split
+from metalurgia import circulating_load, metal_recovery
+from metalurgia.balance import (
+    two_product_circulating_load,
+    two_product_recovery,
+    two_product_split,
+)
 
 values = st.floats(min_value=0.01, max_value=100)
 sds = st.floats(min_value=0, max_value=5)
@@ -17,6 +27,22 @@ sds = st.floats(min_value=0, max_value=5)
 WILLS_F = {"Zn": 3.93, "Cu": 0.16, "Fe": 11.57}
 WILLS_C = {"Zn": 52.07, "Cu": 0.66, "Fe": 14.67}
 WILLS_T = {"Zn": 0.49, "Cu": 0.14, "Fe": 13.09}
+
+# WILLS2016 Table ex 3.15 (p. 84): % retained in cyclone feed, overflow and underflow,
+# and the printed split to the underflow (f - o)/(u - o) of each size class.
+WILLS_EX_3_15 = [
+    (7.69, 0.01, 12.84, 0.599),
+    (4.69, 0.34, 7.18, 0.636),
+    (6.68, 0.7, 9.96, 0.646),
+    (7.03, 2.61, 9.32, 0.659),
+    (11.29, 7.63, 13.6, 0.613),
+    (13.62, 13.55, 14.91, 0.051),
+    (11.39, 11.52, 10.42, 0.118),
+    (9.81, 15, 7.19, 0.665),
+    (5.65, 9.37, 3.32, 0.615),
+    (22.15, 39.27, 11.26, 0.611),
+]
+solids = st.floats(min_value=5, max_value=95)
 
 
 @pytest.mark.invariants
@@ -218,3 +244,154 @@ class TestValidity:
         r = two_product_recovery(feed=2, concentrate=20, tail=0.5, sd_feed=0.1)
         data = json.loads(json.dumps(r.to_dict()))
         assert data["value"] == r.value and len(data["variance_terms"]) == 3
+
+
+@pytest.mark.invariants
+class TestCirculatingLoadInvariants:
+    @given(f=values, u=values, o=values, sf=sds, su=sds, so=sds)
+    def test_load_is_split_over_its_complement(
+        self, f: float, u: float, o: float, sf: float, su: float, so: float
+    ) -> None:
+        assume(abs(u - o) > 1e-3 and abs(u - f) > 1e-3)
+        cl = two_product_circulating_load(
+            feed=f, underflow=u, overflow=o, sd_feed=sf, sd_underflow=su, sd_overflow=so
+        )
+        s = two_product_split(feed=f, concentrate=u, tail=o).value
+        assert cl.value == pytest.approx(s / (1 - s), rel=1e-9, abs=1e-12)
+        # U = CL * O and F = U + O close the balance of the component.
+        assert (cl.value * u + o) / (1 + cl.value) == pytest.approx(f, rel=1e-6, abs=1e-6)
+        assert cl.sd**2 == pytest.approx(sum(cl.variance_terms), rel=1e-12, abs=1e-300)
+
+    @given(f=solids, u=solids, o=solids)
+    def test_derivatives_match_finite_differences(self, f: float, u: float, o: float) -> None:
+        assume(abs(u - o) > 2 and abs(u - f) > 2)
+        for quantity in ("component", "percent_solids"):
+            base = two_product_circulating_load(feed=f, underflow=u, overflow=o, quantity=quantity)
+            for k, name in enumerate(("feed", "underflow", "overflow")):
+                args = {"feed": f, "underflow": u, "overflow": o}
+                h = 1e-6 * args[name]
+                args[name] += h
+                up = two_product_circulating_load(**args, quantity=quantity).value
+                args[name] -= 2 * h
+                down = two_product_circulating_load(**args, quantity=quantity).value
+                numeric = (up - down) / (2 * h)
+                assert base.derivatives[k] == pytest.approx(numeric, rel=1e-4, abs=1e-6)
+
+    @given(f=solids, u=solids, o=solids)
+    def test_percent_solids_equal_their_dilution_ratios(self, f: float, u: float, o: float) -> None:
+        assume(abs(u - o) > 1 and abs(u - f) > 1)
+        a = two_product_circulating_load(feed=f, underflow=u, overflow=o, quantity="percent_solids")
+        b = two_product_circulating_load(
+            feed=(100 - f) / f, underflow=(100 - u) / u, overflow=(100 - o) / o
+        )
+        assert a.value == pytest.approx(b.value, rel=1e-9, abs=1e-12)
+
+
+@pytest.mark.reference
+class TestCirculatingLoadReference:
+    @pytest.mark.parametrize(("f", "o", "u", "split"), WILLS_EX_3_15)
+    def test_wills2016_example_3_15_by_size_class(
+        self, f: float, o: float, u: float, split: float
+    ) -> None:
+        # WILLS2016 Ex. 3.15 (pp. 84-85): CL = U/O, so U/F = CL/(1 + CL). The book prints
+        # U/F for each size class (two of them, 105 and 74 um, are unstable) and takes
+        # U/F = 0.616 from a regression through the origin, giving CL = 0.616/0.384 = 1.60.
+        cl = two_product_circulating_load(feed=f, underflow=u, overflow=o)
+        assert cl.value / (1 + cl.value) == pytest.approx(split, abs=5e-4)
+
+    def test_wills2016_example_3_15_regression(self) -> None:
+        # The book's regression of (f - o) on (u - o) through the origin, then CL = U/O.
+        x = [u - o for f, o, u, _ in WILLS_EX_3_15]
+        y = [f - o for f, o, u, _ in WILLS_EX_3_15]
+        slope = sum(a * b for a, b in zip(x, y)) / sum(a * a for a in x)
+        assert slope == pytest.approx(0.616, abs=5e-4)
+        assert round(slope, 3) / (1 - round(slope, 3)) == pytest.approx(1.60, abs=5e-3)
+
+    def test_wills2016_example_3_18_from_percent_solids(self) -> None:
+        # WILLS2016 Ex. 3.18 (p. 86): feed 55 %, overflow 41 %, underflow 70 % solids;
+        # dilution ratios 0.818, 1.439, 0.429 (Eq. 3.17, p. 60); split to underflow 0.614.
+        cl = two_product_circulating_load(
+            feed=55, underflow=70, overflow=41, quantity="percent_solids"
+        )
+        assert cl.value / (1 + cl.value) == pytest.approx(0.614, abs=5e-4)
+        # From the printed ratios, rounded to three decimals, the split is 0.6149: within
+        # the rounding of the ratios, not of the printed split.
+        printed = two_product_circulating_load(feed=0.818, underflow=0.429, overflow=1.439)
+        assert printed.value / (1 + printed.value) == pytest.approx(0.614, abs=1e-3)
+
+    @pytest.mark.parametrize(
+        ("feed", "underflow", "overflow", "load"),
+        [(33, 65, 15, 2.44), (48, 74, 31, 1.56)],
+        ids=["example_3_10", "example_3_11"],
+    )
+    def test_wills2006_examples_3_10_and_3_11(
+        self, feed: float, underflow: float, overflow: float, load: float
+    ) -> None:
+        # WILLS2006 Ex. 3.10 and 3.11 (p. 70): a water balance on the cyclone of a closed
+        # circuit gives the circulating load ratio U/O, 61.0/25 = 2.44 and 85.8/55 = 1.56.
+        cl = two_product_circulating_load(
+            feed=feed, underflow=underflow, overflow=overflow, quantity="percent_solids"
+        )
+        assert cl.value == pytest.approx(load, abs=5e-3)
+
+
+@pytest.mark.validity
+class TestCirculatingLoadValidity:
+    @pytest.mark.parametrize(
+        ("kwargs", "message"),
+        [
+            ({"underflow": 1.0, "overflow": 1.0}, "underflow and overflow must differ"),
+            ({"underflow": 2.0, "feed": 2.0}, "underflow and feed must differ"),
+            ({"feed": float("inf")}, "feed must be finite"),
+            ({"overflow": None}, "overflow must be a number"),
+            ({"sd_underflow": -1}, "sd_underflow must be >= 0"),
+            ({"quantity": "solids"}, "quantity must be one of"),
+            ({"quantity": "percent_solids", "underflow": 0}, "underflow must be a percent solids"),
+            ({"quantity": "percent_solids", "feed": 101}, "feed must be a percent solids"),
+        ],
+    )
+    def test_inputs_are_checked(self, kwargs: dict[str, object], message: str) -> None:
+        args: dict[str, object] = {"feed": 50.0, "underflow": 75.0, "overflow": 35.0, **kwargs}
+        with pytest.raises(ValueError, match=message):
+            two_product_circulating_load(**args)  # type: ignore[arg-type]
+
+    def test_a_component_that_does_not_discriminate_is_not_clipped(self) -> None:
+        # The feed outside [o, u]: the split leaves [0, 1] and the load is negative.
+        cl = two_product_circulating_load(feed=10.0, underflow=11.52, overflow=10.42)
+        assert cl.value < 0
+
+    def test_serialises(self) -> None:
+        cl = two_product_circulating_load(feed=50, underflow=75, overflow=35, sd_feed=1)
+        data = json.loads(json.dumps(cl.to_dict()))
+        assert data["value"] == cl.value and len(data["derivatives"]) == 3
+
+
+@pytest.mark.reference
+class TestDeprecatedV01:
+    """The v0.1 functions replaced in P1a give the same numbers as their replacements."""
+
+    @given(f=st.floats(0.1, 10), t=st.floats(0, 0.09), c=st.floats(11, 60))
+    def test_metal_recovery_is_two_product_recovery(self, f: float, t: float, c: float) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            old = metal_recovery(f, t, c)
+        new = two_product_recovery(feed=f, concentrate=c, tail=t)
+        assert old == pytest.approx(100 * new.value, rel=1e-12)
+
+    @given(o=st.floats(10, 40), f=st.floats(41, 60), u=st.floats(61, 85))
+    def test_circulating_load_is_two_product_circulating_load(
+        self, o: float, f: float, u: float
+    ) -> None:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            old = circulating_load(o, u, f)
+        new = two_product_circulating_load(
+            feed=f, underflow=u, overflow=o, quantity="percent_solids"
+        )
+        assert old == pytest.approx(new.value, rel=1e-9)
+
+    def test_both_warn_and_name_their_replacement(self) -> None:
+        with pytest.warns(DeprecationWarning, match="two_product_recovery"):
+            metal_recovery(1.0, 0.1, 25.0)
+        with pytest.warns(DeprecationWarning, match="two_product_circulating_load"):
+            circulating_load(40, 76, 55)

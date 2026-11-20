@@ -1628,8 +1628,9 @@ Milestone H4a-MVP (decision record 015):
   equipment models with the balance (`balance.compare`).
 - `read_survey_csv` and `read_survey_xlsx`: the survey template (CSV
   files, or an Excel workbook with the optional extra `metalurgia[excel]`).
-- `two_product_split` and `two_product_recovery`: the two-product balance
-  with first-order standard deviations (`balance.two_product`).
+- `two_product_split`, `two_product_recovery` and
+  `two_product_circulating_load`: the two-product balance with first-order
+  standard deviations (`balance.two_product`).
 
 `MODELS` holds the metadata (`ModelInfo`) of the balance
 models; each one has a model card in `docs/models/`.
@@ -2032,7 +2033,7 @@ A two-product estimate with its first-order standard deviation.
 
 | Attribute | Description |
 |---|---|
-| `value` | The estimate (a fraction). |
+| `value` | The estimate (a fraction; a ratio for the circulating load). |
 | `sd` | Its standard deviation, `√Σ variance_terms`. |
 | `derivatives` | `(∂/∂f, ∂/∂c, ∂/∂t)`, in 1/(unit of the component). |
 | `variance_terms` | `((∂/∂f * sd_f)², (∂/∂c * sd_c)², (∂/∂t * sd_t)²)`. |
@@ -2571,6 +2572,59 @@ WILLS2016 §3.6.4, Ex. 3.12; NAPIER2014 §3.7–3.9, §13.2.3; NARASIMHAN2000
 Eqs 3-4, 3-8, 3-11 to 3-31, 5-16, 7-2 to 7-14; CROWE1983 Eqs 7-37;
 CROWE1986 Eqs 8-56.
 
+### `two_product_circulating_load`
+
+*function* `metalurgia.balance.two_product.two_product_circulating_load`
+
+Model: [`balance.two_product`](models/balance.two_product.md), verification level N2, expected accuracy: none reported
+
+```python
+two_product_circulating_load(
+    *,
+    feed: float,
+    underflow: float,
+    overflow: float,
+    sd_feed: float = 0.0,
+    sd_underflow: float = 0.0,
+    sd_overflow: float = 0.0,
+    quantity: str = 'component',
+) -> TwoProductEstimate
+```
+
+Circulating load `U/O` of a classifier in a closed grinding circuit, and its sd.
+
+The solids flow of the underflow (returned to the mill) divided by that of the
+overflow (the circuit product, equal to the new feed at steady state), as a ratio
+(1.6 is 160 %). It is `s / (1 − s)`, with `s = U/F = (f − o)/(u − o)` the split
+to the underflow from `two_product_split` (the underflow in the role of the
+concentrate), so `U/O = (f − o)/(u − f)`. The same convention as
+`metalurgia.balance.circulating_load` on a reconciled survey.
+
+With `quantity="component"` the three values are one component measured on the
+three streams: the % of a size class, a cumulative % passing or a dilution ratio
+(mass of water per mass of solids). With `quantity="percent_solids"` they are
+percent solids, converted to dilution ratios `(100 − x)/x` (WILLS2016 Eq. 3.17),
+and the sd are those of the percent solids. The load is not clipped: a negative value
+means the component does not discriminate between the products.
+
+| Argument | Description |
+|---|---|
+| `feed`, `underflow`, `overflow` | The component (or the percent solids) of the classifier feed, underflow and overflow. |
+| `sd_feed`, `sd_underflow`, `sd_overflow` | Their standard deviations (>= 0, default 0). |
+| `quantity` | `"component"` (default) or `"percent_solids"`. |
+
+**Returns:** A `TwoProductEstimate`: the load, its first-order sd, and the derivatives
+and variance terms with respect to `(feed, underflow, overflow)` as given.
+
+**Raises:**
+- `ValueError`: If a value is not finite, an sd is negative, `quantity` is unknown, a percent solids is outside (0, 100], `underflow` equals `overflow` (no split) or `underflow` equals `feed` (no overflow).
+
+**References:**
+
+WILLS2016 Ex. 3.15 (pp. 84–85, CL = U/O from size fractions), Eq. 3.17 (p. 60),
+Ex. 3.18 (p. 86, split from dilution ratios) and p. 170 (definition);
+WILLS2006 Ex. 3.10 and 3.11 (p. 70, load from percent solids).
+
 ### `two_product_recovery`
 
 *function* `metalurgia.balance.two_product.two_product_recovery`
@@ -3041,8 +3095,9 @@ models are defined, so there is one source of truth:
 
 Each public function or class of the v2 modules (`core`, `units`, `balance`,
 `conversions`) belongs to exactly one entry, except the shared interfaces listed in
-`INFRASTRUCTURE` and the v0.1 functions not yet promoted, listed in
-`LEGACY_UNCATALOGUED`; a test enforces it. Likewise, each public method of
+`INFRASTRUCTURE`, the v0.1 functions not yet promoted, listed in
+`LEGACY_UNCATALOGUED`, and the v0.1 functions already replaced, listed in
+`DEPRECATED`; a test enforces it. Likewise, each public method of
 `Stream` is in one entry or in `STREAM_CONTAINER_METHODS`.
 
 ### `get`
@@ -3079,15 +3134,17 @@ Every catalog entry, sorted by `model_id`; only one family if `family` is given.
 to_dict() -> dict[str, Any]
 ```
 
-The whole catalog as JSON: the entries and the uncatalogued v0.1 functions.
+The whole catalog as JSON: the entries, the uncatalogued and the deprecated v0.1
+functions (the last with their replacements).
 
 ### Constants
 
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
+| `DEPRECATED` | dict of 2 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 15 (str) | Public classes and functions that are not models: the stream container, the unit interface, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 28 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 26 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -3289,13 +3346,17 @@ Metallurgical recovery calculation.
 
 *function* `metalurgia.recovery.metal_recovery`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.balance.two_product_recovery`
 
 ```python
 metal_recovery(feed_assay: float, tail_assay: float, concentrate_assay: float) -> float
 ```
 
 Calculate metallurgical recovery using the two-product formula.
+
+Deprecated: use `metalurgia.balance.two_product_recovery`, the same formula
+as a fraction with its sd and a cited source (decision record 024). This function
+emits a `DeprecationWarning`.
 
 | Argument | Description |
 |---|---|
@@ -3313,13 +3374,17 @@ Hydrocyclone mass balance.
 
 *function* `metalurgia.hydrocyclone.circulating_load`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.balance.two_product_circulating_load`
 
 ```python
 circulating_load(sol_overflow: float, sol_underflow: float, sol_feed: float) -> float
 ```
 
 Calculate the circulating load using the solids dilution method.
+
+Deprecated: use `metalurgia.balance.two_product_circulating_load` with
+`quantity="percent_solids"`, which gives the same value with its sd and a cited
+source (decision record 024). This function emits a `DeprecationWarning`.
 
 | Argument | Description |
 |---|---|

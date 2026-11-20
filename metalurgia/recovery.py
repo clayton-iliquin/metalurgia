@@ -1,8 +1,14 @@
 """Metallurgical recovery calculation."""
 
+import warnings
+
 
 def metal_recovery(feed_assay: float, tail_assay: float, concentrate_assay: float) -> float:
     """Calculate metallurgical recovery using the two-product formula.
+
+    Deprecated: use :func:`metalurgia.balance.two_product_recovery`, the same formula
+    as a fraction with its sd and a cited source (decision record 024). This function
+    emits a ``DeprecationWarning``.
 
     Args:
         feed_assay: Feed assay (%).
@@ -12,6 +18,13 @@ def metal_recovery(feed_assay: float, tail_assay: float, concentrate_assay: floa
     Returns:
         Recovery (%).
     """
+    warnings.warn(
+        "metalurgia.metal_recovery is deprecated; use "
+        "metalurgia.balance.two_product_recovery(feed=..., concentrate=..., tail=...), "
+        "which returns a fraction (not %) with its sd",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if feed_assay <= 0:
         raise ValueError(f"feed_assay must be > 0, got {feed_assay}")
     if tail_assay < 0:

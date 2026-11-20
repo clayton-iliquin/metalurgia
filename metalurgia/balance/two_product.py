@@ -9,7 +9,10 @@ ratio…, in any consistent unit):
 - recovery of the component to the concentrate ``R = c (f − t) / (f (c − t))``
   (WILLS2016 Ex. 3.8–3.9, Eq. 3.33);
 - their variance by first-order error propagation from independent errors in ``f``,
-  ``c`` and ``t`` (WILLS2016 Eq. 3.33; NAPIER2014 Eqs 3.34–3.36 and 3.42).
+  ``c`` and ``t`` (WILLS2016 Eq. 3.33; NAPIER2014 Eqs 3.34–3.36 and 3.42);
+- for a classifier in a closed grinding circuit, the circulating load ``U/O`` from the
+  split to the underflow ``U/F`` (WILLS2016 Ex. 3.15, Ex. 3.18), from size fractions or
+  from percent solids through their dilution ratios (WILLS2016 Eq. 3.17).
 
 Model card: ``docs/models/balance.two_product.md``.
 """
@@ -23,20 +26,27 @@ from typing import Any
 from metalurgia.core._validation import finite_float, non_negative
 from metalurgia.units.base import ModelInfo
 
-__all__ = ["TWO_PRODUCT_INFO", "TwoProductEstimate", "two_product_recovery", "two_product_split"]
+__all__ = [
+    "TWO_PRODUCT_INFO",
+    "TwoProductEstimate",
+    "two_product_circulating_load",
+    "two_product_recovery",
+    "two_product_split",
+]
 
 TWO_PRODUCT_INFO = ModelInfo(
     model_id="balance.two_product",
     name="Two-product balance: split, recovery and their variances",
     family="balance",
     maturity="N2",
-    sources=("WILLS2016", "NAPIER2014"),
+    sources=("WILLS2016", "NAPIER2014", "WILLS2006"),
     products=(),
     api=tuple(
         "metalurgia.balance." + name
         for name in (
             "two_product_split",
             "two_product_recovery",
+            "two_product_circulating_load",
             "TwoProductEstimate",
         )
     ),
@@ -48,7 +58,7 @@ class TwoProductEstimate:
     """A two-product estimate with its first-order standard deviation.
 
     Attributes:
-        value: The estimate (a fraction).
+        value: The estimate (a fraction; a ratio for the circulating load).
         sd: Its standard deviation, ``√Σ variance_terms``.
         derivatives: ``(∂/∂f, ∂/∂c, ∂/∂t)``, in 1/(unit of the component).
         variance_terms: ``((∂/∂f * sd_f)², (∂/∂c * sd_c)², (∂/∂t * sd_t)²)``.
@@ -176,3 +186,100 @@ def two_product_recovery(
         c * (f - c) / (f * den**2),
     )
     return _estimate(value, derivatives, sds)
+
+
+# The forms of the component accepted by :func:`two_product_circulating_load`.
+_CL_QUANTITIES = ("component", "percent_solids")
+
+
+def two_product_circulating_load(
+    *,
+    feed: float,
+    underflow: float,
+    overflow: float,
+    sd_feed: float = 0.0,
+    sd_underflow: float = 0.0,
+    sd_overflow: float = 0.0,
+    quantity: str = "component",
+) -> TwoProductEstimate:
+    """Circulating load ``U/O`` of a classifier in a closed grinding circuit, and its sd.
+
+    The solids flow of the underflow (returned to the mill) divided by that of the
+    overflow (the circuit product, equal to the new feed at steady state), as a ratio
+    (1.6 is 160 %). It is ``s / (1 − s)``, with ``s = U/F = (f − o)/(u − o)`` the split
+    to the underflow from :func:`two_product_split` (the underflow in the role of the
+    concentrate), so ``U/O = (f − o)/(u − f)``. The same convention as
+    :func:`metalurgia.balance.circulating_load` on a reconciled survey.
+
+    With ``quantity="component"`` the three values are one component measured on the
+    three streams: the % of a size class, a cumulative % passing or a dilution ratio
+    (mass of water per mass of solids). With ``quantity="percent_solids"`` they are
+    percent solids, converted to dilution ratios ``(100 − x)/x`` (WILLS2016 Eq. 3.17),
+    and the sd are those of the percent solids. The load is not clipped: a negative value
+    means the component does not discriminate between the products.
+
+    Args:
+        feed, underflow, overflow: The component (or the percent solids) of the
+            classifier feed, underflow and overflow.
+        sd_feed, sd_underflow, sd_overflow: Their standard deviations (>= 0, default 0).
+        quantity: ``"component"`` (default) or ``"percent_solids"``.
+
+    Returns:
+        A :class:`TwoProductEstimate`: the load, its first-order sd, and the derivatives
+        and variance terms with respect to ``(feed, underflow, overflow)`` as given.
+
+    Raises:
+        ValueError: If a value is not finite, an sd is negative, ``quantity`` is
+            unknown, a percent solids is outside (0, 100], ``underflow`` equals
+            ``overflow`` (no split) or ``underflow`` equals ``feed`` (no overflow).
+
+    References:
+        WILLS2016 Ex. 3.15 (pp. 84–85, CL = U/O from size fractions), Eq. 3.17 (p. 60),
+        Ex. 3.18 (p. 86, split from dilution ratios) and p. 170 (definition);
+        WILLS2006 Ex. 3.10 and 3.11 (p. 70, load from percent solids).
+
+    Examples:
+        >>> cl = two_product_circulating_load(feed=33, underflow=65, overflow=15,
+        ...                                   quantity="percent_solids")
+        >>> round(cl.value, 2)
+        2.44
+    """
+    if quantity not in _CL_QUANTITIES:
+        raise ValueError(f"quantity must be one of {list(_CL_QUANTITIES)}, got {quantity!r}")
+    values = {
+        "feed": finite_float(feed, "feed"),
+        "underflow": finite_float(underflow, "underflow"),
+        "overflow": finite_float(overflow, "overflow"),
+    }
+    sds = tuple(
+        non_negative(s, n)
+        for s, n in (
+            (sd_feed, "sd_feed"),
+            (sd_underflow, "sd_underflow"),
+            (sd_overflow, "sd_overflow"),
+        )
+    )
+    # d(component)/d(input): 1, or the derivative of the dilution ratio -100/x².
+    scale = {name: 1.0 for name in values}
+    if quantity == "percent_solids":
+        for name, x in values.items():
+            if not 0 < x <= 100:
+                raise ValueError(f"{name} must be a percent solids in (0, 100], got {x!r}")
+            scale[name] = -100.0 / (x * x)
+            values[name] = (100.0 - x) / x
+    f, u, o = values["feed"], values["underflow"], values["overflow"]
+    if u == o:
+        raise ValueError("underflow and overflow must differ: the split is undefined when u = o")
+    if u == f:
+        raise ValueError(
+            "underflow and feed must differ: with u = f all the solids go to the underflow "
+            "and the circulating load is infinite"
+        )
+    split = two_product_split(feed=f, concentrate=u, tail=o)
+    s = split.value
+    d_load = 1.0 / (1.0 - s) ** 2
+    derivatives = tuple(
+        d_load * d * scale[name]
+        for d, name in zip(split.derivatives, ("feed", "underflow", "overflow"))
+    )
+    return _estimate(s / (1.0 - s), derivatives, sds)  # type: ignore[arg-type]

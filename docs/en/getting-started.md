@@ -266,7 +266,8 @@ nonlinear: k 584 um, n 1.145, R2 0.9990
 
 The functions below come from version 0.1. They keep working until they are ported to
 the v2 subpackages (see `ROADMAP.md`); the slurry and granulometry ones already run on
-the v2 core.
+the v2 core. Those already replaced by a catalog entry emit a `DeprecationWarning` that
+names the replacement (`metalurgia.catalog.DEPRECATED`).
 
 ### Conversions
 
@@ -287,14 +288,24 @@ Mill charge level: 71.0%
 
 ```
 
-### Metal Recovery
+### Metal Recovery and Circulating Load
+
+The v0.1 `metal_recovery` and `circulating_load` are deprecated: the two-product balance
+of the catalog (`balance.two_product`) gives the same values as a fraction or ratio, with
+a standard deviation.
 
 ```pycon
->>> from metalurgia import metal_recovery
->>> # Two-product formula: calculate recovery from feed, tail, and concentrate assays
->>> recovery = metal_recovery(feed_assay=1.5, tail_assay=0.1, concentrate_assay=25.0)
->>> print(f"Metal recovery: {recovery:.2f}%")
+>>> from metalurgia.balance import two_product_circulating_load, two_product_recovery
+>>> # Two-product formula: recovery from feed, concentrate and tail assays
+>>> recovery = two_product_recovery(feed=1.5, concentrate=25.0, tail=0.1)
+>>> print(f"Metal recovery: {100 * recovery.value:.2f}%")
 Metal recovery: 93.71%
+>>> # Circulating load U/O of a closed circuit from the % solids of the cyclone streams
+>>> cl = two_product_circulating_load(
+...     feed=45, underflow=70, overflow=30, sd_feed=1, quantity="percent_solids"
+... )
+>>> print(f"Circulating load: {cl.value:.2f} +/- {cl.sd:.2f}")
+Circulating load: 1.40 +/- 0.15
 
 ```
 
