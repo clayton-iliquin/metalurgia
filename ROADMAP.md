@@ -20,7 +20,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Pendiente |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a construido (en revisión) |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -91,6 +91,22 @@ La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
 `plant`, registro 020).
 
+Orden actualizado por el responsable (2026-11-20, registro 023), que reemplaza los pasos
+4 y 5 de la lista anterior: P1, P2 y P3 (promoción de la v0.1); una iteración de
+renombres que alinea la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0;
+MCP-3; H3. El servidor MCP y la skill quedan como en MCP-2 hasta completar P1 a P3.
+
+**V0** (versión 0.2.0): un ingeniero resuelve con modelos del catálogo en N1 o más esta
+lista cerrada de siete tareas:
+
+1. propiedades de pulpa y P80;
+2. balance de 2 a 4 productos;
+3. reconciliación de un muestreo;
+4. carga circulante;
+5. curva de partición de un ciclón;
+6. energía de Bond, potencia y Wi operativo;
+7. cinética de flotación batch y de un banco de celdas.
+
 CAT-1 (2026-11-18): `metalurgia.catalog` reúne un `ModelInfo` por modelo (equipos,
 `balance.MODELS` y `catalog.CORE_MODELS`), con las funciones públicas que cubre y su
 ficha; 16 entradas. Toda función o clase pública de los módulos v2 pertenece a una sola
@@ -119,6 +135,15 @@ a un nodo clasificador, con las entradas del catálogo usadas y los problemas de
 validez); seis herramientas en total. Skill para Claude Code en
 `skills/metalurgia/SKILL.md`. La comparación con modelos y el balance de dos productos
 pasan a MCP-3.
+
+P1a (2026-11-20, registro 024): `balance.two_product_circulating_load`, la carga
+circulante U/O de un clasificador en circuito cerrado con su desviación estándar, sobre
+`two_product_split` (fracción de tamaño, % pasante, razón de dilución o % de sólidos),
+en la `api` de `balance.two_product` (N2; WILLS2016 Ej. 3.15 y 3.18, WILLS2006 Ej. 3.10
+y 3.11, oráculo `CycloBal_Single`). `metalurgia.circulating_load` y
+`metalurgia.metal_recovery` emiten `DeprecationWarning` con su reemplazo y pasan de
+`LEGACY_UNCATALOGUED` a `catalog.DEPRECATED`. Los balances de circuito de la v0.1 no se
+deprecan. P1b (balance de N productos) sigue.
 
 ---
 
@@ -536,7 +561,7 @@ Comparación de un equipo con un muestreo (`compare_unit`) y balance de dos prod
 
 ### P — Promoción de la v0.1 por familia
 
-Una iteración por familia, cada una con ficha, fuentes verificadas (auditoría de procedencia, regla 4.2) y pruebas de referencia: P1 balances de 2 a 4 productos y carga circulante; P2 Bond y potencia; P3 cinética de flotación. Cada familia promovida sale de `LEGACY_UNCATALOGUED` (registro 019).
+Una iteración por familia, cada una con ficha, fuentes verificadas (auditoría de procedencia, regla 4.2) y pruebas de referencia: P1 balances de 2 a 4 productos y carga circulante; P2 Bond y potencia; P3 cinética de flotación. Cada familia promovida sale de `LEGACY_UNCATALOGUED` (registro 019). P1 se divide en P1a (carga circulante y recuperación de dos productos sobre `balance.two_product`; registro 024) y P1b (balance de N productos que reemplaza a `balance_1/2/3_concentrate(s)`).
 
 ### H3 — Molienda y circuitos (iteraciones 3a y 3b)
 
@@ -682,6 +707,7 @@ detalles de la API antigua se descartan.
 | D20 | Referencia de API | Una sola página en inglés generada desde los docstrings y el catálogo (`tools/gen_api_reference.py`, biblioteca estándar), con prueba de que está al día; guías bilingües | CAT | Aceptada (responsable) — [021](docs/decisions/021-referencia-api-generada.md) |
 | D21 | MCP-2 | Herramientas `list_models`, `get_model` y `fit_cyclone_partition` (salidas con `verification_level`); skill para Claude Code en `skills/metalurgia/`, fuera del paquete; comparación y dos productos en MCP-3 | MCP-2 | Aceptada (responsable) — [022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md) |
 | D22 | Contrato y v0.1 | La API Python y el catálogo son el contrato estable; el MCP y la skill, un adaptador delgado (MCP-3 después de P1 a P3); las funciones v0.1 siguen hasta su reemplazo, luego con `DeprecationWarning`, fuera de la skill y del MCP | P | Aceptada (responsable) — [023](docs/decisions/023-contrato-api-y-v01.md) |
+| D23 | Carga circulante (P1a) | `two_product_circulating_load` (U/O, sobre `two_product_split`) en la `api` de `balance.two_product`, sin ficha nueva; `circulating_load` y `metal_recovery` de la v0.1 obsoletas, en `catalog.DEPRECATED` | P | Aceptada (responsable) — [024](docs/decisions/024-carga-circulante-y-p1a.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.
