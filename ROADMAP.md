@@ -17,8 +17,9 @@
 | H3 | Molienda y circuitos | 3a, 3b | Pendiente |
 | H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | Completado (2026-11-17) |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
-| CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Construido: CAT-1 a CAT-3 (CAT-3 en revisión) |
-| MCP-2 | Skill y herramientas de catálogo, comparación y ajuste (adelanto de H6) | MCP-2 | Pendiente |
+| CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
+| MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Construido (en revisión) |
+| MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
@@ -75,7 +76,9 @@ Orden aprobado por el responsable (2026-11-18), tras una revisión externa del p
    nivel de verificación y exactitud esperada (con fuente; si no hay, vacía); **CAT-3**
    referencia de API generada desde los docstrings (en inglés), con las guías bilingües.
 3. **MCP-2**: skill para Claude Code y herramienta `list_models` que lee el catálogo;
-   herramientas de comparación con modelos y de ajuste; balance de dos productos.
+   herramientas de comparación con modelos y de ajuste; balance de dos productos. MCP-2
+   entrega la skill, el catálogo y el ajuste (registro 022); la comparación y el balance
+   de dos productos pasan a MCP-3.
 4. **Promoción de la v0.1 por familia**, una iteración por familia, con auditoría de
    procedencia (regla 4.2; la v0.1 es anterior a ella): primero los balances de 2 a 4
    productos y la carga circulante (P1), luego Bond (P2), luego la cinética (P3). Cada
@@ -107,6 +110,13 @@ CAT-3 (2026-11-18, registro 021): la referencia de API es una sola página en in
 modelo, nivel de verificación y número de declaraciones de exactitud. Una prueba de la
 capa `docs` falla si el archivo no coincide con lo generado. Las páginas escritas a
 mano en `docs/en/` y `docs/es/` se borraron; las guías siguen bilingües.
+
+MCP-2 (2026-11-20, registro 022): el servidor MCP suma `list_models` y `get_model`
+(leen el catálogo) y `fit_cyclone_partition` (reconcilia un muestreo y ajusta una curva
+de Plitt o de Whiten a un nodo clasificador, con las entradas del catálogo usadas y los
+problemas de validez); seis herramientas en total. Skill para Claude Code en
+`skills/metalurgia/SKILL.md`. La comparación con modelos y el balance de dos productos
+pasan a MCP-3.
 
 ---
 
@@ -512,9 +522,15 @@ publicada con sus constantes.
 
 **Salida:** un agente obtiene del catálogo, sin leer código, qué modelos hay, su nivel de verificación, su exactitud esperada y qué funciones cubren. Va antes de MCP-2 y H3.
 
-### MCP-2 — Skill y herramientas de catálogo, comparación y ajuste
+### MCP-2 — Skill y herramientas de catálogo y de ajuste
 
-Skill para Claude Code; herramienta `list_models` que lee el catálogo; comparación de un equipo con un muestreo, ajuste de curvas de partición y balance de dos productos como herramientas (registro 018, consecuencias).
+| Entregables | Pruebas |
+|---|---|
+| `list_models`, `get_model` (catálogo) y `fit_cyclone_partition` (ajuste de Plitt o Whiten a un nodo reconciliado) en el servidor MCP; skill `skills/metalurgia/SKILL.md` (registro 022) | Herramientas en proceso y por stdio; la skill nombra todas las herramientas y las reglas (capa `docs`) |
+
+### MCP-3 — Herramientas de comparación y de dos productos
+
+Comparación de un equipo con un muestreo (`compare_unit`) y balance de dos productos como herramientas (registros 018 y 022, consecuencias).
 
 ### P — Promoción de la v0.1 por familia
 
@@ -662,6 +678,7 @@ detalles de la API antigua se descartan.
 | D18 | Catálogo de modelos | Un solo catálogo público `metalurgia.catalog` de `ModelInfo` (con `api` y `card`) alimentado por los registros existentes; cada función o clase pública v2 en una sola entrada; listas `INFRASTRUCTURE` y `LEGACY_UNCATALOGUED` (solo se achica) | CAT | Aceptada (responsable) — [019](docs/decisions/019-catalogo-de-modelos.md) |
 | D19 | Verificación y exactitud esperada | Nivel de verificación N0 a N2 (campo `maturity`); `ModelInfo.expected_accuracy` con errores publicados por fuentes registradas (o vacía), y la validación con planta como tipo `plant` de esa lista | CAT | Aceptada (responsable) — [020](docs/decisions/020-verificacion-y-exactitud.md) |
 | D20 | Referencia de API | Una sola página en inglés generada desde los docstrings y el catálogo (`tools/gen_api_reference.py`, biblioteca estándar), con prueba de que está al día; guías bilingües | CAT | Aceptada (responsable) — [021](docs/decisions/021-referencia-api-generada.md) |
+| D21 | MCP-2 | Herramientas `list_models`, `get_model` y `fit_cyclone_partition` (salidas con `verification_level`); skill para Claude Code en `skills/metalurgia/`, fuera del paquete; comparación y dos productos en MCP-3 | MCP-2 | Aceptada (responsable) — [022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md) |
 
 Las decisiones tomadas se registran en `docs/decisions/NNN-titulo.md` (contexto, decisión,
 consecuencias) y se marcan aquí.

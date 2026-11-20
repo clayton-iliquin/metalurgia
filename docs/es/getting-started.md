@@ -179,21 +179,30 @@ el muestreo); el unico modelo predefinido es el de granulometria de Napier-Munn 
 ### Usar desde un agente (MCP)
 
 Un agente de IA (Claude Code, Claude Desktop o cualquier cliente MCP) puede balancear
-muestreos con el servidor MCP de la libreria, un extra opcional (registro de decision
-018):
+muestreos, ajustar curvas de particion de ciclones y leer el catalogo de modelos con el
+servidor MCP de la libreria, un extra opcional (registros de decision 018 y 022):
 
 ```bash
 pip install "metalurgia[mcp]"
 ```
 
 Funciona por stdio con el comando `metalurgia-mcp` (o `python -m metalurgia.mcp`) y tiene
-tres herramientas, con JSON de entrada y de salida:
+seis herramientas de solo lectura, con JSON de entrada y de salida:
 
 - `survey_format`: el esquema JSON del muestreo y la estructura de la plantilla Excel/CSV.
 - `analyze_survey`: grados de libertad, observabilidad y redundancia de un muestreo, para
   revisar un plan de muestreo antes de muestrear.
 - `reconcile_survey`: el muestreo reconciliado (`ReconciliationResult.to_dict()`, sin la
   covarianza salvo que `include_covariance` sea verdadero).
+- `fit_cyclone_partition`: reconcilia el muestreo y ajusta una curva de particion de
+  Plitt o de Whiten a un nodo clasificador (`node`, y `product` = la salida con los
+  solidos gruesos, la descarga de un ciclon): el ajuste con sus desviaciones, los
+  parametros del equipo, el reparto del nodo, las entradas del catalogo usadas y los
+  problemas de validez de la reconciliacion.
+- `list_models` y `get_model`: el catalogo de modelos, con el nivel de verificacion de
+  cada modelo (que tan fielmente el codigo reproduce su fuente) y su exactitud esperada
+  (errores informados por una fuente; una lista vacia significa que no hay ninguno
+  informado, no que el error sea cero).
 
 El muestreo se da como JSON en la llamada o como ruta a una plantilla `.xlsx`, un
 directorio de CSV o un archivo `.json` (mejor una ruta absoluta). Un muestreo invalido
@@ -219,8 +228,16 @@ Para Claude Desktop, se agrega en `claude_desktop_config.json`:
 }
 ```
 
-Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx` y dime
-que mediciones son sospechosas".
+La skill para Claude Code de `skills/metalurgia/SKILL.md` le dice al agente cuando usar
+las herramientas y que no hacer (calcular solo con ellas, citar el modelo y su nivel de
+verificacion, pedir las desviaciones que falten, no afirmar validacion en planta). Se
+instala copiando la carpeta a la carpeta de skills del usuario,
+`~/.claude/skills/metalurgia/`, y abriendo una sesion nueva. Si el servidor se registro
+con una version anterior, se registra de nuevo (`claude mcp remove metalurgia` y luego
+el `claude mcp add` de arriba) para que aparezcan las herramientas nuevas.
+
+Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx`, dime
+que mediciones son sospechosas y ajusta una curva de Plitt al ciclon".
 
 ### Series de mallas y ajuste de distribuciones
 

@@ -20,6 +20,19 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- MCP-2 (decision record 022): three more read-only tools on the MCP server.
+  `list_models(family=None)` and `get_model(model_id)` read the model catalog (an
+  unknown id or family is a tool error that lists the valid ones);
+  `fit_cyclone_partition(survey | path, node, product, model="plitt", bypass_frac=None)`
+  reconciles the survey and fits a Plitt or Whiten curve to a classifier node: the fit
+  with its sd and `at_bound`, the unit parameters (`to_params()`, or `null` with a note
+  when the feed carries no water), the node's `SplitSummary`, the catalog entries used
+  (the curve and `balance.compare`) and the reconciliation's global test, unobservable
+  keys and validity issues. MCP outputs name `maturity` `verification_level`. The
+  descriptions say when to use each tool and that an empty expected-accuracy list means
+  no reported error, not zero error. A Claude Code skill, `skills/metalurgia/SKILL.md`
+  (not in the package; copied to the user's skills folder), sets the agent's rules and
+  workflow. Comparison with a unit and the two-product tools move to MCP-3.
 - CAT-3: the API reference is generated from the docstrings and the model catalog
   (decision record 021). `tools/gen_api_reference.py` (standard library only) writes
   one English page, `docs/api-reference.md`: every public function and class with

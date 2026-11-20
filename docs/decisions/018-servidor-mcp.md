@@ -52,6 +52,7 @@ evita igual con un extra.
 - La primera tarea de CI instala el extra y corre la prueba de ida y vuelta por stdio con
   el cliente del SDK; la tarea mínima la omite.
 - Quedan para MCP-2: la skill para Claude Code, las herramientas de comparación con
-  modelos y de ajuste, y el balance de dos productos.
+  modelos y de ajuste, y el balance de dos productos. MCP-2 entregó la skill, el
+  catálogo y el ajuste (registro 022); la comparación y los dos productos pasan a MCP-3.
 - Un cambio de versión mayor del SDK se revisa contra su código instalado antes de
   subir el límite `<3`.

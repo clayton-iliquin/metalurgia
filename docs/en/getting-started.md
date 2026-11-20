@@ -166,21 +166,29 @@ walkthrough is the notebook `examples/mass_balance.ipynb`.
 
 ### Use from an agent (MCP)
 
-An AI agent (Claude Code, Claude Desktop or any MCP client) can balance surveys through
-the MCP server of the library, an optional extra (decision record 018):
+An AI agent (Claude Code, Claude Desktop or any MCP client) can balance surveys, fit
+cyclone partition curves and read the model catalog through the MCP server of the
+library, an optional extra (decision records 018 and 022):
 
 ```bash
 pip install "metalurgia[mcp]"
 ```
 
 It runs over stdio with the command `metalurgia-mcp` (or `python -m metalurgia.mcp`) and
-has three tools, JSON in and JSON out:
+has six read-only tools, JSON in and JSON out:
 
 - `survey_format`: the survey JSON schema and the layout of the Excel/CSV template.
 - `analyze_survey`: degrees of freedom, observability and redundancy of a survey, to
   check a sampling plan before sampling.
 - `reconcile_survey`: the reconciled survey (`ReconciliationResult.to_dict()`, without
   the covariance unless `include_covariance` is true).
+- `fit_cyclone_partition`: reconciles a survey and fits a Plitt or Whiten partition
+  curve to a classifier node (`node`, and `product` = the output with the coarse
+  solids, the underflow of a cyclone): the fit with its sd, the unit parameters, the
+  node split, the catalog entries used and the reconciliation's validity issues.
+- `list_models` and `get_model`: the model catalog, with each model's verification
+  level (how faithfully the code reproduces its source) and expected accuracy (errors
+  reported by a source; an empty list means none reported, not zero error).
 
 A survey is given inline as JSON or as a path to a `.xlsx` template, a directory of CSV
 files or a `.json` file (an absolute path is safest). An invalid survey comes back as a
@@ -205,8 +213,15 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 }
 ```
 
-Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx` and tell me
-which measurements are suspect".
+The Claude Code skill in `skills/metalurgia/SKILL.md` tells the agent when to use the
+tools and what not to do (compute only with the tools, quote the model and its
+verification level, ask for missing sd, never claim plant validation). Install it by
+copying the folder to your skills folder, `~/.claude/skills/metalurgia/`, and start a
+new session. If the server was registered with an earlier version, register it again (`claude mcp
+remove metalurgia`, then the `claude mcp add` above) so the new tools are listed.
+
+Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx`, tell me
+which measurements are suspect and fit a Plitt curve to the cyclone".
 
 ### Sieve series and size distribution fits
 
