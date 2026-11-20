@@ -18,7 +18,7 @@
 | H4a-MVP | Balance de muestreos: reconciliación, dos productos, comparación con modelos (registro 015) | 4a-MVP | Completado (2026-11-17) |
 | H4 | Balance y calibración (resto de 4a; 4b) | 4a, 4b | Pendiente |
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
-| MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Construido (en revisión) |
+| MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Pendiente |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
@@ -111,10 +111,12 @@ modelo, nivel de verificación y número de declaraciones de exactitud. Una prue
 capa `docs` falla si el archivo no coincide con lo generado. Las páginas escritas a
 mano en `docs/en/` y `docs/es/` se borraron; las guías siguen bilingües.
 
-MCP-2 (2026-11-20, registro 022): el servidor MCP suma `list_models` y `get_model`
-(leen el catálogo) y `fit_cyclone_partition` (reconcilia un muestreo y ajusta una curva
-de Plitt o de Whiten a un nodo clasificador, con las entradas del catálogo usadas y los
-problemas de validez); seis herramientas en total. Skill para Claude Code en
+MCP-2: completado el 2026-11-20. Cumple la definición de terminado de ROADMAP 7.3:
+revisión aprobada y revisión del responsable, que lo dio por completado. Registro 022:
+el servidor MCP suma `list_models` y `get_model` (leen el catálogo) y
+`fit_cyclone_partition` (reconcilia un muestreo y ajusta una curva de Plitt o de Whiten
+a un nodo clasificador, con las entradas del catálogo usadas y los problemas de
+validez); seis herramientas en total. Skill para Claude Code en
 `skills/metalurgia/SKILL.md`. La comparación con modelos y el balance de dos productos
 pasan a MCP-3.
 

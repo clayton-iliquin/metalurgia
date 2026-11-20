@@ -1,6 +1,7 @@
 # 022 — MCP-2: herramientas de catálogo y de ajuste, y skill para Claude Code
 
-- Estado: aceptada (plan aprobado por el responsable, 2026-11-18)
+- Estado: aceptada (plan aprobado por el responsable, 2026-11-18); MCP-2 completado el
+  2026-11-20
 - Fecha: 2026-11-20
 - Hito: MCP-2 (adelanto de H6); amplía el registro 018
 

@@ -16,6 +16,8 @@ the JKSimMet oracle moved to the new milestone H2b.
 Milestone H4a-MVP (mass balance of plant surveys, decision records 015-017) was
 completed on 2026-11-17 after an approved review and the owner's review (ROADMAP 7.3);
 it goes ahead of H3 with its own minimal survey topology.
+MCP-2 (catalog and fit tools on the MCP server and a Claude Code skill, decision record
+022) was completed on 2026-11-20 after an approved review and the owner's review.
 Version `0.2.0.dev0`.
 
 ### Added
