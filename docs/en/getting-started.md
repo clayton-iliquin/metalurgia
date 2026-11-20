@@ -217,8 +217,9 @@ The Claude Code skill in `skills/metalurgia/SKILL.md` tells the agent when to us
 tools and what not to do (compute only with the tools, quote the model and its
 verification level, ask for missing sd, never claim plant validation). Install it by
 copying the folder to your skills folder, `~/.claude/skills/metalurgia/`, and start a
-new session. If the server was registered with an earlier version, register it again (`claude mcp
-remove metalurgia`, then the `claude mcp add` above) so the new tools are listed.
+new session. If the server was registered with an earlier version, register it again
+(`claude mcp remove metalurgia`, then the `claude mcp add` above) so the new tools are
+listed.
 
 Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx`, tell me
 which measurements are suspect and fit a Plitt curve to the cyclone".
