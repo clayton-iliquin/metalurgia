@@ -27,12 +27,15 @@ Version `0.2.0.dev0`.
   reconciles the survey and fits a Plitt or Whiten curve to a classifier node: the fit
   with its sd and `at_bound`, the unit parameters (`to_params()`, or `null` with a note
   when the feed carries no water), the node's `SplitSummary`, the catalog entries used
-  (the curve and `balance.compare`) and the reconciliation's global test, unobservable
-  keys and validity issues. MCP outputs name `maturity` `verification_level`. The
+  (the curve, `balance.compare` and `balance.reconcile.wls`), the reconciliation's
+  global test, unobservable keys and validity issues, and `warnings` (a hint when
+  `product` looks like the fine output). MCP outputs name `maturity` `verification_level`. The
   descriptions say when to use each tool and that an empty expected-accuracy list means
   no reported error, not zero error. A Claude Code skill, `skills/metalurgia/SKILL.md`
   (not in the package; copied to the user's skills folder), sets the agent's rules and
-  workflow. Comparison with a unit and the two-product tools move to MCP-3.
+  workflow. The install steps register the server at user scope
+  (`claude mcp add --scope user`), like the skill. Comparison with a unit and the
+  two-product tools move to MCP-3.
 - CAT-3: the API reference is generated from the docstrings and the model catalog
   (decision record 021). `tools/gen_api_reference.py` (standard library only) writes
   one English page, `docs/api-reference.md`: every public function and class with

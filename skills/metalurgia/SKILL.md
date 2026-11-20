@@ -83,12 +83,15 @@ which model to use, or how far a result can be trusted.
 
 1. Install the library with the MCP extra in a Python environment:
    `pip install "metalurgia[mcp]"`.
-2. Register the server in Claude Code with the full path of the command in that
-   environment (`Scripts` on Windows, `bin` on Linux and macOS):
-   `claude mcp add metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp`
-   (if it was registered before, run `claude mcp remove metalurgia` first so the new
-   tools are listed).
+2. Register the server in Claude Code at user scope (every project, like the skill),
+   with the full path of the command in that environment (`Scripts` on Windows, `bin`
+   on Linux and macOS):
+   `claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp`.
+   If it was registered before, also at the default local scope (one project only),
+   remove it first with `claude mcp remove metalurgia` (add `--scope local` or
+   `--scope user` to pick one) and add it again, so the new tools are listed.
 3. Copy this folder (`skills/metalurgia`, with this `SKILL.md`) to the user's skills
    folder, `~/.claude/skills/metalurgia/` (on Windows
    `%USERPROFILE%\.claude\skills\metalurgia\`), or to `.claude/skills/metalurgia/` of a
-   project. Start a new Claude Code session so the skill and the tools load.
+   project. Skills reload live (or with `/reload-skills`); only the MCP server needs a
+   new Claude Code session to load.

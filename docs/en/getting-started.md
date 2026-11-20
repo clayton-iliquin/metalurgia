@@ -194,11 +194,12 @@ A survey is given inline as JSON or as a path to a `.xlsx` template, a directory
 files or a `.json` file (an absolute path is safest). An invalid survey comes back as a
 tool error with the library's message, which names the field, or the sheet and cell.
 
-Register it in Claude Code with the full path of the command in the environment where
-the extra is installed (`Scripts` on Windows, `bin` on Linux and macOS):
+Register it in Claude Code at user scope (available in every project) with the full path
+of the command in the environment where the extra is installed (`Scripts` on Windows,
+`bin` on Linux and macOS):
 
 ```bash
-claude mcp add metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp
+claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp
 ```
 
 For Claude Desktop, add it to `claude_desktop_config.json`:
@@ -216,10 +217,12 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 The Claude Code skill in `skills/metalurgia/SKILL.md` tells the agent when to use the
 tools and what not to do (compute only with the tools, quote the model and its
 verification level, ask for missing sd, never claim plant validation). Install it by
-copying the folder to your skills folder, `~/.claude/skills/metalurgia/`, and start a
-new session. If the server was registered with an earlier version, register it again
-(`claude mcp remove metalurgia`, then the `claude mcp add` above) so the new tools are
-listed.
+copying the folder to your skills folder, `~/.claude/skills/metalurgia/`. Skills reload
+live (or with `/reload-skills`); only the MCP server needs a new session. If the server
+was registered before, with an earlier version or at the default local scope (one
+project only), remove it (`claude mcp remove metalurgia`, with `--scope local` or
+`--scope user` to pick one) and add it again with the command above, so the new tools
+are listed in every project.
 
 Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx`, tell me
 which measurements are suspect and fit a Plitt curve to the cyclone".

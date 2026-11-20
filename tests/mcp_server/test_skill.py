@@ -53,7 +53,7 @@ def test_skill_names_every_tool_and_the_rules() -> None:
         "poorly_determined",
         "unobservable",
         "Never claim plant validation",
-        "claude mcp add metalurgia",
+        "claude mcp add --scope user metalurgia",
         "~/.claude/skills/metalurgia/",
     ):
         assert rule.lower() in text.lower(), rule

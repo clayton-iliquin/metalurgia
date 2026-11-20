@@ -27,8 +27,11 @@ guía para el agente: cuándo usar las herramientas y qué no debe hacer.
      con `fit_node_partition` (no lineal; `beta` 0 en Whiten). Devuelve el ajuste (con
      sus desviaciones y `at_bound`), los parámetros de `to_params()` (o `null` con una
      nota si la alimentación no lleva agua), el `SplitSummary` del nodo, las entradas
-     del catálogo usadas (la curva y `balance.compare`) y la prueba global, las claves no
-     observables y la validez de la reconciliación.
+     del catálogo usadas (la curva, `balance.compare` y `balance.reconcile.wls`, porque
+     la herramienta reconcilia antes de ajustar), la prueba global, las claves no
+     observables y la validez de la reconciliación, y `warnings`: un aviso breve cuando
+     `product` parece la salida fina (la partición baja al crecer el tamaño, o d50c queda
+     bajo la clase más fina).
 2. En las salidas MCP el campo `maturity` se llama `verification_level`, el nombre que
    ven los usuarios (registro 020); en la librería y en el JSON del catálogo no cambia.
 3. Las descripciones dicen cuándo usar cada herramienta y cómo leer el nivel de
@@ -48,8 +51,11 @@ guía para el agente: cuándo usar las herramientas y qué no debe hacer.
 
 ## Consecuencias
 
-- El servidor tiene seis herramientas; un servidor ya registrado se vuelve a registrar
-  (o se reinicia la sesión) para verlas.
+- El servidor tiene seis herramientas. Se registra en el ámbito de usuario
+  (`claude mcp add --scope user`), como la skill, que cubre todos los proyectos; uno ya
+  registrado (con una versión anterior o en el ámbito local) se quita y se agrega de
+  nuevo. Las skills se recargan en vivo (o con `/reload-skills`); solo el servidor MCP
+  necesita una sesión nueva.
 - Pasan a MCP-3: la comparación de un equipo con el muestreo (`compare_unit`) y las
   herramientas de balance de dos productos.
 - Si cambia el catálogo (entradas, niveles o exactitud), las herramientas lo reflejan

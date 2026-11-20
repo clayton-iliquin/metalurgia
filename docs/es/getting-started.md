@@ -209,11 +209,12 @@ directorio de CSV o un archivo `.json` (mejor una ruta absoluta). Un muestreo in
 vuelve como error de la herramienta con el mensaje de la libreria, que nombra el campo, o
 la hoja y la celda.
 
-Para registrarlo en Claude Code se usa la ruta completa del comando en el entorno donde
-esta instalado el extra (`Scripts` en Windows, `bin` en Linux y macOS):
+Para registrarlo en Claude Code, en el ambito de usuario (disponible en todos los
+proyectos), se usa la ruta completa del comando en el entorno donde esta instalado el
+extra (`Scripts` en Windows, `bin` en Linux y macOS):
 
 ```bash
-claude mcp add metalurgia -- <ruta-al-venv>/Scripts/metalurgia-mcp
+claude mcp add --scope user metalurgia -- <ruta-al-venv>/Scripts/metalurgia-mcp
 ```
 
 Para Claude Desktop, se agrega en `claude_desktop_config.json`:
@@ -232,9 +233,12 @@ La skill para Claude Code de `skills/metalurgia/SKILL.md` le dice al agente cuan
 las herramientas y que no hacer (calcular solo con ellas, citar el modelo y su nivel de
 verificacion, pedir las desviaciones que falten, no afirmar validacion en planta). Se
 instala copiando la carpeta a la carpeta de skills del usuario,
-`~/.claude/skills/metalurgia/`, y abriendo una sesion nueva. Si el servidor se registro
-con una version anterior, se registra de nuevo (`claude mcp remove metalurgia` y luego
-el `claude mcp add` de arriba) para que aparezcan las herramientas nuevas.
+`~/.claude/skills/metalurgia/`. Las skills se recargan en vivo (o con `/reload-skills`);
+solo el servidor MCP necesita una sesion nueva. Si el servidor ya estaba registrado, con
+una version anterior o en el ambito local por defecto (un solo proyecto), se quita
+(`claude mcp remove metalurgia`, con `--scope local` o `--scope user` para elegir uno) y
+se agrega de nuevo con el comando de arriba, para que las herramientas nuevas aparezcan
+en todos los proyectos.
 
 Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx`, dime
 que mediciones son sospechosas y ajusta una curva de Plitt al ciclon".
