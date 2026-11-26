@@ -76,10 +76,10 @@ quitar agua.
 grueso 183.6 t/h, fino 216.4 t/h
 >>> print(f"P80 del fino {fino.p80_um:.0f} um")
 P80 del fino 486 um
->>> # La mezcla conserva solidos por clase, agua y finos: deshace la division.
+>>> # La mezcla conserva sólidos por clase, agua y finos: deshace la división.
 >>> print(mix(streams=[grueso, fino]).isclose(alimentacion))
 True
->>> # Agua necesaria para llevar el fino a 35 % de solidos.
+>>> # Agua necesaria para llevar el fino a 35 % de sólidos.
 >>> diluido = fino.with_solids_pct(solids_pct=35.0)
 >>> print(f"agregar {diluido.water_m3h - fino.water_m3h:.1f} m3/h de agua")
 agregar 251.1 m3/h de agua
@@ -148,8 +148,8 @@ balances, estima lo que no se midió e informa lo que no cuadra:
 >>> print([m.key for m in resultado.measurements if m.flagged])
 ['cf.retained_pct[7]', 'cu.retained_pct[7]']
 >>> reparto = resultado.node("cyclone").solids_split_frac["cu"]
->>> print(f"solidos a la descarga {reparto.value:.3f} +/- {reparto.sd:.3f}")
-solidos a la descarga 0.690 +/- 0.019
+>>> print(f"sólidos a la descarga {reparto.value:.3f} +/- {reparto.sd:.3f}")
+sólidos a la descarga 0.690 +/- 0.019
 >>> cc = circulating_load(resultado, recycle="cu", product="co")
 >>> print(f"carga circulante {cc.value:.2f} +/- {cc.sd:.2f}")
 carga circulante 2.22 +/- 0.19
@@ -291,16 +291,16 @@ El módulo `conversions` proporciona funciones para convertir entre distintas re
 
 ```pycon
 >>> from metalurgia.conversions import solids_to_density, density_to_solids, mill_charge_level
->>> # Calcular la densidad de una pulpa con 65% de solidos y gravedad especifica 2.7
+>>> # Calcular la densidad de una pulpa con 65% de sólidos y gravedad específica 2.7
 >>> densidad = solids_to_density(2.7, 65)
 >>> print(f"Densidad de la pulpa: {densidad:.3f} t/m3")
 Densidad de la pulpa: 1.693 t/m3
->>> # Calcular el porcentaje de solidos a partir de la densidad de pulpa
+>>> # Calcular el porcentaje de sólidos a partir de la densidad de pulpa
 >>> porcentaje = density_to_solids(2.7, 1.8)
->>> print(f"Porcentaje de solidos: {porcentaje:.1f}%")
-Porcentaje de solidos: 70.6%
+>>> print(f"Porcentaje de sólidos: {porcentaje:.1f}%")
+Porcentaje de sólidos: 70.6%
 >>> # Calcular el nivel de carga del molino
->>> # Altura libre: 1.2 m, Diametro del molino: 3.6 m
+>>> # Altura libre: 1.2 m, Diámetro del molino: 3.6 m
 >>> nivel = mill_charge_level(1.2, 3.6)
 >>> print(f"Nivel de carga del molino: {nivel:.1f}%")
 Nivel de carga del molino: 71.0%
@@ -317,11 +317,11 @@ razón, con su desviación estándar.
 
 ```pycon
 >>> from metalurgia.balance import two_product_circulating_load, two_product_recovery
->>> # Ley de alimentacion: 1.5% Cu, de concentrado: 25.0% Cu, de cola: 0.1% Cu
+>>> # Ley de alimentación: 1.5% Cu, de concentrado: 25.0% Cu, de cola: 0.1% Cu
 >>> recuperacion = two_product_recovery(feed=1.5, concentrate=25.0, tail=0.1)
->>> print(f"Recuperacion metalica: {100 * recuperacion.value:.2f}%")
-Recuperacion metalica: 93.71%
->>> # Carga circulante U/O de un circuito cerrado desde el % de solidos del ciclon
+>>> print(f"Recuperación metálica: {100 * recuperacion.value:.2f}%")
+Recuperación metálica: 93.71%
+>>> # Carga circulante U/O de un circuito cerrado desde el % de sólidos del ciclón
 >>> cc = two_product_circulating_load(
 ...     feed=45, underflow=70, overflow=30, sd_feed=1, quantity="percent_solids"
 ... )
@@ -338,20 +338,20 @@ El módulo `hydrocyclone` permite realizar el balance completo de un hidrocicló
 
 ```pycon
 >>> from metalurgia.hydrocyclone import hydrocyclone_balance
->>> # Balance completo del hidrociclon
->>> # Alimentacion: 100 tph, Gravedad especifica: 2.7
->>> # Solidos alimentacion: 45%, Solidos underflow: 70%, Solidos overflow: 30%
+>>> # Balance completo del hidrociclón
+>>> # Alimentación: 100 tph, Gravedad específica: 2.7
+>>> # Sólidos alimentación: 45%, Sólidos underflow: 70%, Sólidos overflow: 30%
 >>> resultado = hydrocyclone_balance(
 ...     100, specific_gravity=2.7, sol_feed=45, sol_underflow=70, sol_overflow=30
 ... )
 >>> # Acceder a la carga circulante
->>> # La carga circulante es una razon adimensional (p. ej. 2.5 significa que
+>>> # La carga circulante es una razón adimensional (p. ej. 2.5 significa que
 >>> # recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
 >>> print(f"Carga circulante: {resultado.circulating_load:.2f}")
 Carga circulante: 1.40
 >>> # Acceder a los flujos individuales
->>> print(f"Alimentacion - Mineral seco: {resultado.feed.ore_tph:.1f} tph")
-Alimentacion - Mineral seco: 100.0 tph
+>>> print(f"Alimentación - Mineral seco: {resultado.feed.ore_tph:.1f} tph")
+Alimentación - Mineral seco: 100.0 tph
 >>> print(f"Overflow - Mineral seco: {resultado.overflow.ore_tph:.1f} tph")
 Overflow - Mineral seco: 41.7 tph
 >>> print(f"Underflow - Mineral seco: {resultado.underflow.ore_tph:.1f} tph")
@@ -372,8 +372,8 @@ El módulo `concentration` permite realizar balances metalúrgicos para plantas 
 ```pycon
 >>> from metalurgia.concentration import balance_1_concentrate
 >>> # Balance con un concentrado
->>> # Alimentacion: 1000 toneladas, Humedad: 8%
->>> # Elemento: Cu, Ley alimentacion: 1.5%, Ley concentrado: 25.0%, Ley cola: 0.1%
+>>> # Alimentación: 1000 toneladas, Humedad: 8%
+>>> # Elemento: Cu, Ley alimentación: 1.5%, Ley concentrado: 25.0%, Ley cola: 0.1%
 >>> resultado = balance_1_concentrate(
 ...     1000, feed_humidity=8, element="Cu",
 ...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
@@ -385,9 +385,9 @@ El módulo `concentration` permite realizar balances metalúrgicos para plantas 
 Feed: 920.0 toneladas
 Concentrate: 51.7 toneladas
 Tail: 868.3 toneladas
->>> # Tonelaje seco de alimentacion
->>> print(f"Alimentacion seca: {resultado.feed_tons_dry:.1f} toneladas")
-Alimentacion seca: 920.0 toneladas
+>>> # Tonelaje seco de alimentación
+>>> print(f"Alimentación seca: {resultado.feed_tons_dry:.1f} toneladas")
+Alimentación seca: 920.0 toneladas
 >>> # Ver el balance como DataFrame
 >>> df = resultado.to_dataframe()
 >>> df.shape
@@ -404,15 +404,15 @@ El módulo de molienda ofrece balances para circuitos directos, inversos y SAG. 
 ```pycon
 >>> from metalurgia.grinding.direct import direct_circuit_balance
 >>> # Balance de circuito directo de molienda
->>> # Alimentacion fresca: 200 tph, Humedad: 5%, Gravedad especifica: 2.7
->>> # Solidos overflow: 30%, Solidos underflow: 70%
->>> # Solidos alimentacion ciclon: 45%, Solidos descarga molino: 75%
+>>> # Alimentación fresca: 200 tph, Humedad: 5%, Gravedad específica: 2.7
+>>> # Sólidos overflow: 30%, Sólidos underflow: 70%
+>>> # Sólidos alimentación ciclón: 45%, Sólidos descarga molino: 75%
 >>> resultado = direct_circuit_balance(
 ...     200, moisture=5, specific_gravity=2.7,
 ...     sol_overflow=30, sol_underflow=70, sol_feed=45, sol_discharge=75,
 ... )
 >>> # Carga circulante del circuito
->>> # La carga circulante es una razon adimensional (p. ej. 2.5 significa que
+>>> # La carga circulante es una razón adimensional (p. ej. 2.5 significa que
 >>> # recirculan 2.5 toneladas por cada tonelada de producto), no un porcentaje.
 >>> print(f"Carga circulante: {resultado.circulating_load:.2f}")
 Carga circulante: 1.40
@@ -444,16 +444,16 @@ Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos
 ```pycon
 >>> from metalurgia import (bond_ball_mill_work_index, bond_specific_energy,
 ...     mill_critical_speed, operating_work_index)
->>> # Energia de F80 a P80 (tercera teoria de Bond)
+>>> # Energía de F80 a P80 (tercera teoría de Bond)
 >>> print(f"{bond_specific_energy(work_index=16.1, f80=1000, p80=212):.2f} kWh/t")
 5.97 kWh/t
->>> # Indice de trabajo operacional de un circuito: potencia, tonelaje, F80 y P80
+>>> # Índice de trabajo operacional de un circuito: potencia, tonelaje, F80 y P80
 >>> print(f"{operating_work_index(3150, 450, f80=2500, p80=212):.1f} kWh/t")
 14.4 kWh/t
->>> # Indice de trabajo de molino de bolas del ensayo estandar (toneladas metricas)
+>>> # Índice de trabajo de molino de bolas del ensayo estándar (toneladas métricas)
 >>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")
 11.0 kWh/t
->>> # Velocidad critica de un molino de 0.5 m con bolas de 40 mm
+>>> # Velocidad crítica de un molino de 0.5 m con bolas de 40 mm
 >>> print(f"{mill_critical_speed(diameter=0.5, media_diameter=0.04):.1f} rpm")
 62.4 rpm
 
@@ -541,10 +541,10 @@ Pulpa: 222.22222222222226 tph
 Volumen de pulpa: 159.25925925925927 m3/h
 >>> print(f"Densidad: {flujo.density} t/m3")
 Densidad: 1.3953488372093026 t/m3
->>> print(f"Solidos v/v: {flujo.solids_vv}%")
-Solidos v/v: 23.25581395348837%
->>> print(f"Solidos w/w: {flujo.solids_ww}%")
-Solidos w/w: 45%
+>>> print(f"Sólidos v/v: {flujo.solids_vv}%")
+Sólidos v/v: 23.25581395348837%
+>>> print(f"Sólidos w/w: {flujo.solids_ww}%")
+Sólidos w/w: 45%
 
 ```
 

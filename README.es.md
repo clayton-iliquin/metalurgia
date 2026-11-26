@@ -161,7 +161,7 @@ D50 = 711 um
 
 ```pycon
 >>> from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
->>> # Energia para moler de F80 = 2500 um a P80 = 212 um con Wi = 14.4 kWh/t
+>>> # Energía para moler de F80 = 2500 um a P80 = 212 um con Wi = 14.4 kWh/t
 >>> energia = bond_specific_energy(work_index=14.4, f80=2500, p80=212)   # kWh/t
 >>> potencia = bond_mill_power(14.4, 2500, 212, throughput_tph=450)      # kW
 >>> nc = mill_critical_speed(diameter=4.5)  # rpm
@@ -179,10 +179,10 @@ W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 >>> ajuste = fit_garcia_zuniga(tiempos, recuperaciones)
 >>> print(f"Rmax = {ajuste.r_max:.1f} %, k = {ajuste.k:.2f} 1/min, R2 = {ajuste.r_squared:.4f}")
 Rmax = 86.2 %, k = 0.73 1/min, R2 = 0.9972
->>> # Recuperacion de un banco de 6 celdas en serie, 10 min de residencia total
+>>> # Recuperación de un banco de 6 celdas en serie, 10 min de residencia total
 >>> planta = bank_recovery(ajuste.k, residence_time=10, n_cells=6)
->>> print(f"Recuperacion del banco = {planta:.1f} %")
-Recuperacion del banco = 99.1 %
+>>> print(f"Recuperación del banco = {planta:.1f} %")
+Recuperación del banco = 99.1 %
 
 ```
 
