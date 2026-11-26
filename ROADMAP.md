@@ -33,7 +33,7 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
 - H1, completado el 2026-10-28: núcleo de corrientes, modelos con oráculo en N2; registros
   [007](docs/decisions/007-diseno-stream.md) a [011](docs/decisions/011-split-n2-en-h1.md).
 - H2, completado el 2026-10-31: curvas de partición y ciclón de Plitt (el CIMM pasa a
-  H2b); registros [013](docs/decisions/013-alcance-h2-h2b.md) y
+  H2b); registros [012](docs/decisions/012-interfaz-equipos.md) a
   [014](docs/decisions/014-salida-h2-cimm.md).
 - H4a-MVP, completado el 2026-11-17: balance de muestreos; registros
   [015](docs/decisions/015-balance-reconciliacion.md) a
@@ -58,7 +58,8 @@ Orden actualizado por el responsable (2026-11-20,
 [registro 023](docs/decisions/023-contrato-api-y-v01.md)), que reemplaza el orden aprobado
 el 2026-11-18 tras una revisión externa del proyecto (cuyos pasos CAT-1 a CAT-3 y MCP-2 ya
 se cumplieron): P1, P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea
-la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP y la skill quedan como en MCP-2 hasta completar P1 a P3.
+la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor
+MCP y la skill quedan como en MCP-2 hasta completar P1 a P3.
 
 **V0** (versión 0.2.0): un ingeniero resuelve con modelos del catálogo en N1 o más esta
 lista cerrada de siete tareas:

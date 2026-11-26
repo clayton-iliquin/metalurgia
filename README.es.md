@@ -199,6 +199,7 @@ Los módulos v2, construidos alrededor de las corrientes de proceso y del catál
 | `balance` | Balance de masa de muestreos de planta: modelo del muestreo y plantillas, reconciliación por mínimos cuadrados ponderados, carga circulante, ajuste de partición y comparación con modelos en nodos balanceados, fórmulas de dos productos | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery` |
 | `mcp` | Servidor MCP con herramientas de muestreo, catálogo y ajuste de partición, con JSON de entrada y de salida (extra `metalurgia[mcp]`, comando `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
 | `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp); también contiene las funciones de pulpa de la v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `errors` | Avisos y excepciones comunes a toda la librería: un modelo evaluado fuera de su rango de validez igual devuelve un resultado y emite un aviso; un solver de circuito que no converge lanza una excepción | `ModelRangeWarning`, `ConvergenceError` |
 
 Los subpaquetes `calc`, `fitting` y `flowsheet` están reservados para hitos posteriores y aún
 están vacíos.

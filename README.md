@@ -193,6 +193,7 @@ The v2 modules, built around process streams and the model catalog:
 | `balance` | Mass balance of plant surveys: survey model and templates, weighted least-squares reconciliation, circulating load, partition fits and model comparison on balanced nodes, two-product formulas | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery` |
 | `mcp` | MCP server with survey, catalog and partition-fit tools, JSON in and out (extra `metalurgia[mcp]`, command `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp); it also holds the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `errors` | Warnings and exceptions shared by the whole library: a model evaluated outside its validity range still returns a result and warns; a circuit solver that does not converge raises | `ModelRangeWarning`, `ConvergenceError` |
 
 The subpackages `calc`, `fitting` and `flowsheet` are placeholders for later milestones and are
 still empty.
