@@ -30,6 +30,7 @@ verification and the sources.
 |---|---|---|---|---|
 | [`balance.compare`](models/balance.compare.md) | Comparison of an equipment model with a reconciled survey | balance | N0 | none reported |
 | [`balance.error_model.napier1996_sizing`](models/balance.error_model.napier1996_sizing.md) | Sizing error model of NAPIER1996 Table 5.6 | balance | N1 | none reported |
+| [`balance.n_product`](models/balance.n_product.md) | N-product balance: splits and recoveries from N - 1 components | balance | N1 | none reported |
 | [`balance.reconcile.wls`](models/balance.reconcile.wls.md) | Weighted least-squares survey reconciliation (flows, % solids, sizes, assays) | balance | N2 | none reported |
 | [`balance.two_product`](models/balance.two_product.md) | Two-product balance: split, recovery and their variances | balance | N2 | none reported |
 | [`classification.hydrocyclone.plitt`](models/classification.hydrocyclone.plitt.md) | Plitt hydrocyclone model (Flintoff et al. 1987 form) | classification | N0 | 2 statements |
@@ -1631,6 +1632,9 @@ Milestone H4a-MVP (decision record 015):
 - `two_product_split`, `two_product_recovery` and
   `two_product_circulating_load`: the two-product balance with first-order
   standard deviations (`balance.two_product`).
+- `n_product_balance`: the splits and recoveries of one node with `N` products
+  from `N − 1` components, with first-order standard deviations
+  (`balance.n_product`).
 
 `MODELS` holds the metadata (`ModelInfo`) of the balance
 models; each one has a model card in `docs/models/`.
@@ -1783,6 +1787,36 @@ SST"). A fixed or clipped value is not adjusted by the projection.
 
 - `to_dict() -> dict[str, Any]`
 - classmethod `from_dict(data: Mapping[str, Any]) -> MeasurementAdjustment`
+
+### `NProductBalance`
+
+*class* `metalurgia.balance.n_product.NProductBalance`
+
+Model: [`balance.n_product`](models/balance.n_product.md), verification level N1, expected accuracy: none reported
+
+```python
+NProductBalance(
+    *,
+    splits: Mapping[str, Value],
+    recoveries: Mapping[str, Mapping[str, Value]],
+)
+```
+
+Splits and recoveries of an N-product balance, with first-order sd.
+
+Products are keyed by the names given in `concentrates`, in that order, then
+`"tail"`. Nothing is clipped: a split outside [0, 1] (or a negative recovery)
+means the assays are inconsistent with a balance of these products.
+
+| Attribute | Description |
+|---|---|
+| `splits` | Mass split of the feed solids to each product, `s_k` (fractions that add up to 1). |
+| `recoveries` | Recovery of each component to each product, by product then by component, `R_jk = s_k x_jk / f_j` (fractions; for each component they add up to 1 over the products). |
+
+**Methods:**
+
+- `to_dict() -> dict[str, Any]`: JSON-ready representation.
+- classmethod `from_dict(data: Mapping[str, Any]) -> NProductBalance`: Rebuild from `to_dict`.
 
 ### `NodeBalance`
 
@@ -2474,6 +2508,65 @@ recovery to `product`.
 **Raises:**
 - `ValueError`: If `model` is unknown or the partition cannot be built.
 
+### `n_product_balance`
+
+*function* `metalurgia.balance.n_product.n_product_balance`
+
+Model: [`balance.n_product`](models/balance.n_product.md), verification level N1, expected accuracy: none reported
+
+```python
+n_product_balance(
+    *,
+    feed: Mapping[str, float],
+    concentrates: Mapping[str, Mapping[str, float]],
+    tail: Mapping[str, float],
+    sd_feed: Mapping[str, float] | None = None,
+    sd_concentrates: Mapping[str, Mapping[str, float]] | None = None,
+    sd_tail: Mapping[str, float] | None = None,
+) -> NProductBalance
+```
+
+Splits and recoveries of one node with `N` products from `N − 1` components.
+
+The feed splits into the `N − 1` `concentrates` and the `tail`. The splits
+`s_k` solve the solids balance and one balance per component (WILLS2016 Eqs
+3.28–3.29), `Σ s_k = 1` and `Σ s_k x_jk = f_j`, a linear system with exactly
+one solution when the products differ in the components; the recoveries are
+`R_jk = s_k x_jk / f_j`. The standard deviations propagate independent errors in
+the components to first order (WILLS2016 Eq. 3.30; NAPIER2014 Eq. 3.31). At
+`N = 2` this is `two_product_split` and `two_product_recovery`.
+
+When to use it, and when `reconcile`: this function solves the exactly
+determined case (one node, `N − 1` components). It adjusts nothing and always
+closes the balance, so it cannot detect bad data; a split below 0 or above 1 is the
+only sign of inconsistent assays. With more components than `N − 1` (redundant
+data), several nodes, measured flows, or to test for gross errors, use
+`reconcile`.
+
+Tonnages: the splits are fractions of the dry feed. From a wet feed tonnage and its
+moisture (%), `dry = wet * (1 − moisture/100)` and each product is
+`split * dry`.
+
+| Argument | Description |
+|---|---|
+| `feed` | The component values of the feed, by component; the components (exactly `N − 1`) are its keys. Each must be > 0 (a recovery divides by it). |
+| `concentrates` | The component values of each concentrate, by product name then by component (the same components as `feed`). At least one; no product may be named `"tail"`. |
+| `tail` | The component values of the tail, by component. |
+| `sd_feed` | Standard deviations of `feed` (>= 0, same keys); `None` for 0. |
+| `sd_concentrates` | Standard deviations of `concentrates` (>= 0, same keys); `None` for 0. |
+| `sd_tail` | Standard deviations of `tail` (>= 0, same keys); `None` for 0. |
+
+**Returns:** An `NProductBalance`: `splits` and `recoveries` keyed by the
+concentrate names and `"tail"`, each a `Value` with its sd.
+
+**Raises:**
+- `ValueError`: If an argument is not a mapping of the expected keys, a value is not finite, an sd is negative, a feed value is <= 0, a concentrate is named `"tail"`, the number of components is not `N − 1` (more: use `reconcile`), or the components do not separate the products (the system is singular).
+
+**References:**
+
+WILLS2016 Eqs 3.27–3.29 (p. 70), Table 3.1 and Eq. 3.30 (p. 71); NAPIER2014
+Eq. 3.31 (p. 95).
+
 ### `node_partition`
 
 *function* `metalurgia.balance.compare.node_partition`
@@ -2700,7 +2793,8 @@ WILLS2016 Ex. 3.8 (p. 70) and Table 3.2 (p. 72); NAPIER2014 Eq. 3.42, Ex. 3.13
 | Name | Value | Description |
 |---|---|---|
 | `COMPARE_INFO` | ModelInfo |  |
-| `MODELS` | dict of 4 (str) | Metadata of the balance models, by `model_id` (each has a card in docs/models). |
+| `MODELS` | dict of 5 (str) | Metadata of the balance models, by `model_id` (each has a card in docs/models). |
+| `N_PRODUCT_INFO` | ModelInfo |  |
 | `RECONCILE_INFO` | ModelInfo | Metadata of `balance.reconcile.wls` (model card `docs/models/balance.reconcile.wls.md`). |
 | `TEMPLATE_TABLES` | tuple of 7 (str) | Tables of the template; the first five are required. |
 | `TWO_PRODUCT_INFO` | ModelInfo |  |

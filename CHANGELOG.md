@@ -22,6 +22,17 @@ Version `0.2.0.dev0`.
 
 ### Added
 
+- P1b: `balance.n_product_balance(feed, concentrates, tail, sd_feed=None,
+  sd_concentrates=None, sd_tail=None)`, the balance of one node with `N` products
+  (`N - 1` concentrates and a tail) from exactly `N - 1` components: mass splits and
+  recoveries of each component to each product, each a `Value` with its first-order sd,
+  in a new frozen `NProductBalance` (`to_dict`/`from_dict`). Splits are not clipped;
+  more components than `N - 1` raise a `ValueError` that points to `reconcile`. New
+  catalog entry and card `balance.n_product` at N1 (WILLS2016 Eqs 3.25-3.30,
+  NAPIER2014 Eq. 3.31): no registered source prints a worked example with three or
+  more products and a tail assay, so `N = 2` reproduces the published two-product
+  examples and `N >= 3` is checked by closure, finite differences of the sd and
+  agreement with `reconcile` on non-redundant data, as the card states.
 - P1a (decision record 024): `balance.two_product_circulating_load(feed, underflow,
   overflow, sd_*, quantity="component" | "percent_solids")`, the circulating load `U/O`
   of a classifier in a closed grinding circuit with its first-order sd, as

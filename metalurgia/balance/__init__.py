@@ -16,6 +16,9 @@ Milestone H4a-MVP (decision record 015):
 - :func:`two_product_split`, :func:`two_product_recovery` and
   :func:`two_product_circulating_load`: the two-product balance with first-order
   standard deviations (``balance.two_product``).
+- :func:`n_product_balance`: the splits and recoveries of one node with ``N`` products
+  from ``N − 1`` components, with first-order standard deviations
+  (``balance.n_product``).
 
 ``MODELS`` holds the metadata (:class:`~metalurgia.units.ModelInfo`) of the balance
 models; each one has a model card in ``docs/models/``.
@@ -40,6 +43,7 @@ from metalurgia.balance.compare import (
     fit_node_partition,
     node_partition,
 )
+from metalurgia.balance.n_product import N_PRODUCT_INFO, NProductBalance, n_product_balance
 from metalurgia.balance.reconcile import analyze_survey, circulating_load, reconcile
 from metalurgia.balance.result import (
     RECONCILE_INFO,
@@ -84,6 +88,7 @@ MODELS = {
     for info in (
         RECONCILE_INFO,
         TWO_PRODUCT_INFO,
+        N_PRODUCT_INFO,
         COMPARE_INFO,
         NAPIER1996_SIZING_INFO,
     )
@@ -92,6 +97,7 @@ MODELS = {
 __all__ = [
     "COMPARE_INFO",
     "MODELS",
+    "N_PRODUCT_INFO",
     "RECONCILE_INFO",
     "TEMPLATE_TABLES",
     "Compared",
@@ -99,6 +105,7 @@ __all__ = [
     "Estimate",
     "GlobalTest",
     "MeasurementAdjustment",
+    "NProductBalance",
     "NodeBalance",
     "ProductComparison",
     "ReconciliationResult",
@@ -110,6 +117,7 @@ __all__ = [
     "circulating_load",
     "compare_unit",
     "fit_node_partition",
+    "n_product_balance",
     "node_partition",
     "read_survey_csv",
     "read_survey_xlsx",
