@@ -1,6 +1,6 @@
 # Hoja de ruta — metalurgia v2
 
-> Estado: **borrador para revisión**, 2026-10-27
+> Estado: **vigente**, actualizada el 2026-11-26
 >
 > Este documento es la guía de desarrollo de la librería. Toda iteración parte de aquí y
 > termina actualizándolo (tabla de estado, decisiones). Si algo de lo que se implementa
@@ -27,74 +27,38 @@
 
 H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
 
-H1: completado el 2026-10-28. Cumple la definición de terminado de ROADMAP 7.3: revisión
-aprobada y revisión del responsable, que la dio por completada. Con ejemplos
-publicados verificados (WILLS2006, WILLS2016, NAPIER1996, NAPIER2014) todos los modelos de
-H1 con oráculo están en N2: `core.pulp`, `core.psd.interpolation`,
-`core.psd.rosin_rammler`, `core.psd.gaudin_schuhmann`, `core.stream.mix`,
-`core.stream.water`, `core.stream.split` (WILLS2016, Tablas 11.1 y 11.5;
-registro 011, que reemplaza la excepción del 010), `core.size_series` y
-`conversions.units` (sus tablas de referencia cuentan para N1, registro 009). Ver fichas
-en `docs/models/`.
+Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
+[CHANGELOG](CHANGELOG.md) y en los registros de decisión:
 
-H2: completado el 2026-10-31. Cumple la definición de terminado de ROADMAP 7.3: revisión
-aprobada y revisión del responsable, que la dio por completada. Alcance del registro 013
-y salida aprobada por el responsable el 2026-10-30 (registro 014): interfaz de equipos
-(registro 012); `classification.partition.plitt` en N2 (NAPIER2014 Ej. 6.14, KING2001
-Ej. 4.5, WILLS2006 Tabla 9.1; tres casos `CycloSim_Single`, uno en el borde);
-`classification.partition.whiten` en N1 (NAPIER2014 Ej. 6.9–6.10; su oráculo JKSimMet
-quedó en H2b); ajuste mínimo de ambas curvas; `core.stream.split` revalidado;
-`classification.hydrocyclone.plitt` en N0, declarado no validado y fuera del conjunto
-por defecto de la capa agéntica (sin ejemplo resuelto publicado; `CycloSim_Single`
-implementa la variante CIMM y solo valida la parte común). El modelo CIMM pasa a H2b: no
-hay fuente publicada con sus constantes. Notebook de ejemplo de la API v2:
-`examples/streams_and_classification.ipynb`.
-
-H4a-MVP: completado el 2026-11-17. Cumple la definición de terminado de ROADMAP 7.3:
-revisión aprobada y revisión del responsable, que la dio por completada. Paso previo P0 (registro 016), modelo de muestreo y
-plantilla CSV/Excel (registros 015 y 017), reconciliación por mínimos cuadrados
-ponderados `balance.reconcile.wls`, balance de dos productos `balance.two_product`,
-modelo de error de granulometría de NAPIER1996 (N1) y comparación con modelos
-`balance.compare` (N0); `balance.reconcile.wls` y `balance.two_product` en N2 con los
-oráculos Moly-Cop `CycloBal_Single` (tres casos, uno en el borde) y `BallBal_Reverse`.
-Fuentes de reconciliación verificadas: NARASIMHAN2000,
-CROWE1983, CROWE1986. Notebook de ejemplo: `examples/mass_balance.ipynb`. Niveles de
-madurez en las fichas. Va antes que H3.
-
-MCP-1 (adelanto de H6, 2026-11-17): servidor MCP `metalurgia.mcp` con tres herramientas
-de balance (`reconcile_survey`, `analyze_survey`, `survey_format`), registro 018. La
-skill, la comparación con modelos, el ajuste y el balance de dos productos quedan para
-MCP-2. Las herramientas fueron anotadas de solo lectura, idempotentes y de mundo cerrado,
-y un archivo que no se puede abrir devuelve un error que nombra la ruta y el tipo de
-excepción (seguimiento de la revisión de MCP-1, 2026-11-18).
-
-Orden aprobado por el responsable (2026-11-18), tras una revisión externa del proyecto:
-
-1. Cerrar la revisión de MCP-1 (hecho).
-2. Hito corto de catálogo antes de MCP-2 y H3, en iteraciones pequeñas: **CAT-1**
-   catálogo único y prueba de cobertura (registro 019); **CAT-2** separar la madurez en
-   nivel de verificación y exactitud esperada (con fuente; si no hay, vacía); **CAT-3**
-   referencia de API generada desde los docstrings (en inglés), con las guías bilingües.
-3. **MCP-2**: skill para Claude Code y herramienta `list_models` que lee el catálogo;
-   herramientas de comparación con modelos y de ajuste; balance de dos productos. MCP-2
-   entrega la skill, el catálogo y el ajuste (registro 022); la comparación y el balance
-   de dos productos pasan a MCP-3.
-4. **Promoción de la v0.1 por familia**, una iteración por familia, con auditoría de
-   procedencia (regla 4.2; la v0.1 es anterior a ella): primero los balances de 2 a 4
-   productos y la carga circulante (P1), luego Bond (P2), luego la cinética (P3). Cada
-   familia promovida sale de `LEGACY_UNCATALOGUED`.
-5. **H3** molinos y circuitos: un núcleo de topología común (el muestreo de H4a se adapta
-   a él) y una enmienda del registro 012 para equipos que no conservan cada clase de
-   tamaño (los molinos).
+- H1, completado el 2026-10-28: núcleo de corrientes, modelos con oráculo en N2; registros
+  [007](docs/decisions/007-diseno-stream.md) a [011](docs/decisions/011-split-n2-en-h1.md).
+- H2, completado el 2026-10-31: curvas de partición y ciclón de Plitt (el CIMM pasa a
+  H2b); registros [013](docs/decisions/013-alcance-h2-h2b.md) y
+  [014](docs/decisions/014-salida-h2-cimm.md).
+- H4a-MVP, completado el 2026-11-17: balance de muestreos; registros
+  [015](docs/decisions/015-balance-reconciliacion.md) a
+  [017](docs/decisions/017-plantilla-excel.md).
+- MCP-1, 2026-11-17: servidor MCP con tres herramientas de balance;
+  [registro 018](docs/decisions/018-servidor-mcp.md).
+- CAT-1 a CAT-3, 2026-11-18: catálogo, verificación y exactitud esperada, referencia de API
+  generada; registros [019](docs/decisions/019-catalogo-de-modelos.md),
+  [020](docs/decisions/020-verificacion-y-exactitud.md) y
+  [021](docs/decisions/021-referencia-api-generada.md).
+- MCP-2, completado el 2026-11-20: herramientas de catálogo y de ajuste, skill;
+  [registro 022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md).
+- P1a, 2026-11-20 (en revisión): carga circulante de dos productos y primeras funciones
+  v0.1 obsoletas; [registro 024](docs/decisions/024-carga-circulante-y-p1a.md). Sigue P1b
+  (balance de N productos).
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
 `plant`, registro 020).
 
-Orden actualizado por el responsable (2026-11-20, registro 023), que reemplaza los pasos
-4 y 5 de la lista anterior: P1, P2 y P3 (promoción de la v0.1); una iteración de
-renombres que alinea la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0;
-MCP-3; H3. El servidor MCP y la skill quedan como en MCP-2 hasta completar P1 a P3.
+Orden actualizado por el responsable (2026-11-20,
+[registro 023](docs/decisions/023-contrato-api-y-v01.md)), que reemplaza el orden aprobado
+el 2026-11-18 tras una revisión externa del proyecto (cuyos pasos CAT-1 a CAT-3 y MCP-2 ya
+se cumplieron): P1, P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea
+la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP y la skill quedan como en MCP-2 hasta completar P1 a P3.
 
 **V0** (versión 0.2.0): un ingeniero resuelve con modelos del catálogo en N1 o más esta
 lista cerrada de siete tareas:
@@ -106,44 +70,6 @@ lista cerrada de siete tareas:
 5. curva de partición de un ciclón;
 6. energía de Bond, potencia y Wi operativo;
 7. cinética de flotación batch y de un banco de celdas.
-
-CAT-1 (2026-11-18): `metalurgia.catalog` reúne un `ModelInfo` por modelo (equipos,
-`balance.MODELS` y `catalog.CORE_MODELS`), con las funciones públicas que cubre y su
-ficha; 16 entradas. Toda función o clase pública de los módulos v2 pertenece a una sola
-entrada, a `INFRASTRUCTURE` o a `LEGACY_UNCATALOGUED` (28 funciones de la v0.1); una
-prueba lo verifica junto con la concordancia de cada entrada con su ficha.
-
-CAT-2 (2026-11-18, registro 020): la madurez se separa en dos ejes. El nivel de
-verificación (campo `maturity`) queda en N0 a N2, con el mismo significado; N3 sale de
-ese eje. La exactitud esperada (`ModelInfo.expected_accuracy`, en el JSON del catálogo,
-`schema_version` 2, y en las fichas) lista los errores frente a datos medidos que
-informan las fuentes registradas, o queda vacía. Solo `classification.hydrocyclone.plitt`
-tiene declaraciones (ZHAO2023, p. 8); las otras 15 entradas están vacías.
-
-CAT-3 (2026-11-18, registro 021): la referencia de API es una sola página en inglés,
-`docs/api-reference.md`, generada desde los docstrings y el catálogo por
-`tools/gen_api_reference.py` (biblioteca estándar); cada nombre catalogado muestra su
-modelo, nivel de verificación y número de declaraciones de exactitud. Una prueba de la
-capa `docs` falla si el archivo no coincide con lo generado. Las páginas escritas a
-mano en `docs/en/` y `docs/es/` se borraron; las guías siguen bilingües.
-
-MCP-2: completado el 2026-11-20. Cumple la definición de terminado de ROADMAP 7.3:
-revisión aprobada y revisión del responsable, que lo dio por completado. Registro 022:
-el servidor MCP suma `list_models` y `get_model` (leen el catálogo) y
-`fit_cyclone_partition` (reconcilia un muestreo y ajusta una curva de Plitt o de Whiten
-a un nodo clasificador, con las entradas del catálogo usadas y los problemas de
-validez); seis herramientas en total. Skill para Claude Code en
-`skills/metalurgia/SKILL.md`. La comparación con modelos y el balance de dos productos
-pasan a MCP-3.
-
-P1a (2026-11-20, registro 024): `balance.two_product_circulating_load`, la carga
-circulante U/O de un clasificador en circuito cerrado con su desviación estándar, sobre
-`two_product_split` (fracción de tamaño, % pasante, razón de dilución o % de sólidos),
-en la `api` de `balance.two_product` (N2; WILLS2016 Ej. 3.15 y 3.18, WILLS2006 Ej. 3.10
-y 3.11, oráculo `CycloBal_Single`). `metalurgia.circulating_load` y
-`metalurgia.metal_recovery` emiten `DeprecationWarning` con su reemplazo y pasan de
-`LEGACY_UNCATALOGUED` a `catalog.DEPRECATED`. Los balances de circuito de la v0.1 no se
-deprecan. P1b (balance de N productos) sigue.
 
 ---
 

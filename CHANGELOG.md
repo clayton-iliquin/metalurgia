@@ -223,6 +223,10 @@ Version `0.2.0.dev0`.
 
 ### Changed
 
+- Documentation: the Spanish README and guides use full Spanish orthography; the README
+  module tables list the v2 modules (`units`, `units.classification`, `balance`, `mcp`
+  added) apart from the v0.1 ones; the ROADMAP status section keeps one entry per closed
+  milestone with links to its decision records, the details being in this changelog.
 - CAT-2 review: the remaining docs and notebooks use the verification-level wording
   ("verification level N0", "no plant validation", "Verification"); `ModelInfo`
   rejects a `literature` accuracy statement whose source is not in `sources`; the MCP
