@@ -2560,7 +2560,7 @@ moisture (%), `dry = wet * (1 − moisture/100)` and each product is
 concentrate names and `"tail"`, each a `Value` with its sd.
 
 **Raises:**
-- `ValueError`: If an argument is not a mapping of the expected keys, a value is not finite, an sd is negative, a feed value is <= 0, a concentrate is named `"tail"`, the number of components is not `N − 1` (more: use `reconcile`), or the components do not separate the products (the system is singular).
+- `ValueError`: If an argument is not a mapping of the expected keys, a value is not finite, an sd is negative, a feed value is <= 0, a concentrate is named `"tail"`, the number of components is not `N − 1` (more: use `reconcile`), or the components do not separate the products (the system is singular, or nearly: its condition number, with each row scaled to a largest value of 1, exceeds 1e12); the message names the products that are nearly a mixture of each other.
 
 **References:**
 

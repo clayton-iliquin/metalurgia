@@ -27,7 +27,9 @@ Version `0.2.0.dev0`.
   (`N - 1` concentrates and a tail) from exactly `N - 1` components: mass splits and
   recoveries of each component to each product, each a `Value` with its first-order sd,
   in a new frozen `NProductBalance` (`to_dict`/`from_dict`). Splits are not clipped;
-  more components than `N - 1` raise a `ValueError` that points to `reconcile`. New
+  more components than `N - 1` raise a `ValueError` that points to `reconcile`; a
+  nearly singular system (condition number above 1e12 with the rows scaled) raises one
+  that names the products that are nearly a mixture of each other. New
   catalog entry and card `balance.n_product` at N1 (WILLS2016 Eqs 3.25-3.30,
   NAPIER2014 Eq. 3.31): no registered source prints a worked example with three or
   more products and a tail assay, so `N = 2` reproduces the published two-product
@@ -292,8 +294,10 @@ Version `0.2.0.dev0`.
   distributions (%); tested with hypothesis. They leave `LEGACY_UNCATALOGUED` (23 names
   left) for `catalog.DEPRECATED`. The v0.1 functions refused a condition number above
   1e12 and returned a distribution of 0 for a zero feed assay; the replacement refuses
-  only a singular system and requires feed values > 0. The README and the guides use
-  the replacement.
+  the same condition number, measured with each row of the system scaled to a largest
+  value of 1 (so the unit of a component does not matter), names the products that are
+  nearly a mixture of each other, and requires feed values > 0. The README and the
+  guides use the replacement.
 - `metalurgia.circulating_load` (module `hydrocyclone`) and `metalurgia.metal_recovery`
   emit a `DeprecationWarning` that names the replacement:
   `balance.two_product_circulating_load(..., quantity="percent_solids")` and

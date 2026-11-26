@@ -426,6 +426,31 @@ class TestValidity:
         with pytest.raises(ValueError, match=r"sd_concentrates must have the products"):
             n_product_balance(**args, sd_concentrates={k: {"Cu": 0, "Zn": 0} for k in concs})
 
+    def test_nearly_singular_system_is_refused(self) -> None:
+        # Zn is twice Cu in every product but for 1e-13: rank 3, condition number
+        # ~1e14, splits are noise. Refused above 1e12, the limit of v0.1.
+        concs = {"c1": {"Cu": 2.0, "Zn": 4.0}, "c2": {"Cu": 1.0, "Zn": 2.0 + 1e-13}}
+        args = {"feed": {"Cu": 1.0, "Zn": 2.0}, "concentrates": concs}
+        message = r"concentrates and tail .* nearly singular \(condition number .* > 1e\+12"
+        with pytest.raises(ValueError, match=message + r".*\['c1', 'c2', 'tail'\] are nearly"):
+            n_product_balance(**args, tail={"Cu": 0.5, "Zn": 1.0})
+        # Only the near-duplicate products are named.
+        near = {**CONCS3, "Zn_conc": dict(CONCS3["Cu_conc"])}
+        near["Zn_conc"]["Zn"] += 1e-11
+        with pytest.raises(ValueError, match=r"\['Cu_conc', 'Zn_conc'\] are nearly a mixture"):
+            n_product_balance(**{**inputs(3), "concentrates": near})
+
+    @pytest.mark.parametrize("k", [1e-12, 1e12])
+    def test_condition_limit_does_not_depend_on_the_unit(self, k: float) -> None:
+        # The limit applies to the row-scaled system: scaling one component by 1e12
+        # (unscaled condition number above 1e12) changes no split and is not refused.
+        args = json.loads(json.dumps(inputs(4)))
+        for table in (args["feed"], args["tail"], *args["concentrates"].values()):
+            table["Zn"] *= k
+        b = n_product_balance(**args)
+        for name, split in SPLITS4.items():
+            assert b.splits[name].value == pytest.approx(split, rel=1e-9)
+
     def test_inconsistent_assays_give_a_split_outside_0_1(self) -> None:
         # Not clipped: an inconsistent feed gives a negative split (like WILLS2016
         # Table 3.2, Fe row, at N = 2).

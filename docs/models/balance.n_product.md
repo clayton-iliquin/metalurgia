@@ -80,13 +80,16 @@ None.
 | Variable | Min | Max | Source |
 |---|---|---|---|
 | Number of components | `N − 1` | `N − 1` | WILLS2016 Table 3.1 |
-| `A` | not singular | — | Eqs (1)–(2) |
+| Condition number of `A`, each row scaled to a largest value of 1 | — | 10¹² | Eqs (1)–(2); limit of v0.1 |
 | `f_j` | > 0 | — | Eq. (3) |
 
 The splits are not clipped to [0, 1]: a value outside it means the assays are not
 consistent with a balance of these products (as the Fe row of WILLS2016 Table 3.2, p. 72,
 shows at `N = 2`). The first-order sd is poor when the products differ little in the
 components (`A` nearly singular), as for the two-product balance (WILLS2016 Ex. 3.19).
+Above a condition number of 10¹² the splits are numerical noise, so the system is refused
+with the products that are nearly a mixture of each other; the rows are scaled first so
+that the unit of a component does not change the limit.
 
 ## Differences from reference software
 
@@ -128,7 +131,7 @@ and agreement with `balance.reconcile.wls` on non-redundant data.
 | Invariants | `N` = 2, 3, 4 (hypothesis): the splits of a consistent node are recovered and add up to 1, recoveries add up to 1 for each component and equal (3); sd equal the central finite differences for every input (`N` = 3, 4); sd add in quadrature; results do not depend on the unit of a component; at `N = 2` value and sd equal `two_product_split` and `two_product_recovery`; the order of the concentrates does not matter; on non-redundant data (`N` = 3, 4) `reconcile` has 0 degrees of freedom, adjusts nothing and gives the same splits, recoveries and sd | 1e-9 (closure); sd 1e-5 (finite differences), 1e-4 (`reconcile`) | Pass |
 | Reference | At `N = 2`: WILLS2016 Ex. 3.8 (split 0.067, recovery 0.884), Table 3.2 Zn and Fe rows, Ex. 3.19 (a) and (b); NAPIER2014 Ex. 3.10 (sd of the recovery 1.93 % Cu, 1.67 % Au) and Ex. 3.13 (yield 76.7 % ± 4.3 %) | half a unit of the last printed digit | Pass |
 | Oracle | None | — | — |
-| Validity | Not a mapping, no concentrate, a concentrate named `tail`, fewer or more than `N − 1` components (more: the message points to `reconcile`), missing or unknown components or products, non-finite values, negative sd, a feed value <= 0, a singular system | — | Pass |
+| Validity | Not a mapping, no concentrate, a concentrate named `tail`, fewer or more than `N − 1` components (more: the message points to `reconcile`), missing or unknown components or products, non-finite values, negative sd, a feed value <= 0, a singular or nearly singular system (condition number above 10¹², with the products named), the limit independent of the unit of a component | — | Pass |
 | v0.1 | `balance_1_concentrate`, `balance_2_concentrates` and `balance_3_concentrates`: their dry tonnages equal the splits times the dry feed and their distributions (%) equal 100 × the recoveries (hypothesis, `N` = 2, 3, 4); all three emit a `DeprecationWarning` naming the replacement | 1e-9 | Pass |
 
 ## Provenance audit of the v0.1 functions
@@ -140,8 +143,9 @@ with no source. They are Eqs (1)–(2) for `N` = 2, 3 and 4 (WILLS2016 Eqs 3.25 
 3.28–3.29, Table 3.1), solved as a linear system, with the recovery (3) in percent
 (their "distribution"), the dry feed `wet (100 − humidity)/100` and each product
 `split × dry feed`; the metal masses take the assays as %. Differences: they refuse a
-system whose condition number exceeds 10¹² (the replacement refuses only a singular
-system and reports the sd), they return a distribution of 0 for a feed assay of 0 (the
+system whose condition number exceeds 10¹² on the unscaled matrix (the replacement uses
+the same limit with each row scaled to a largest value of 1, so it does not depend on the
+unit of a component), they return a distribution of 0 for a feed assay of 0 (the
 replacement requires a feed value > 0), and they give no sd. Replaced by
 `n_product_balance`; the tonnages are the splits times the dry feed.
 

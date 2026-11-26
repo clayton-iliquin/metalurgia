@@ -45,6 +45,8 @@ N_PRODUCT_INFO = ModelInfo(
 
 # The key of the tail in NProductBalance.splits and recoveries.
 _TAIL = "tail"
+# Largest condition number of the row-scaled system (the limit of v0.1).
+_MAX_COND = 1e12
 
 
 @dataclass(frozen=True, kw_only=True, eq=False)
@@ -177,7 +179,9 @@ def n_product_balance(
             finite, an sd is negative, a feed value is <= 0, a concentrate is named
             ``"tail"``, the number of components is not ``N − 1`` (more: use
             :func:`reconcile`), or the components do not separate the products (the
-            system is singular).
+            system is singular, or nearly: its condition number, with each row scaled
+            to a largest value of 1, exceeds 1e12); the message names the products
+            that are nearly a mixture of each other.
 
     References:
         WILLS2016 Eqs 3.27–3.29 (p. 70), Table 3.1 and Eq. 3.30 (p. 71); NAPIER2014
@@ -256,6 +260,21 @@ def n_product_balance(
             f"concentrates and tail do not differ enough in the components {components}: "
             f"the balance of the {n} products is singular (a product is a mixture of the "
             "others in these components); use other components"
+        )
+    # Nearly singular: the limit of v0.1 (condition number 1e12), on A with each row
+    # scaled to a largest value of 1 so that the unit of a component does not matter.
+    scaled = a / np.abs(a).max(axis=1, keepdims=True)
+    _, singular, vt = np.linalg.svd(scaled)
+    cond = singular[0] / singular[-1]
+    if cond > _MAX_COND:
+        mixture = np.abs(vt[-1])
+        near = [p for p, w in zip([*names, _TAIL], mixture) if w >= 0.1 * mixture.max()]
+        raise ValueError(
+            f"concentrates and tail do not differ enough in the components {components}: "
+            f"the balance of the {n} products is nearly singular (condition number "
+            f"{cond:.1e} > {_MAX_COND:.0e}; {near} are nearly a mixture of each other in "
+            "these components), so small errors in the components give very different "
+            "splits; use other components"
         )
     a_inv = np.linalg.inv(a)
     s = a_inv @ b
