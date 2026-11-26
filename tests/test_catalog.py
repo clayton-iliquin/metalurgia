@@ -210,12 +210,27 @@ class TestCoverage:
     @pytest.mark.parametrize("path", sorted(catalog.DEPRECATED))
     def test_deprecated_names_warn_with_their_replacement(self, path: str) -> None:
         function = _resolve(path)
-        args = {
-            "metalurgia.circulating_load": (40, 76, 55),
-            "metalurgia.metal_recovery": (1.0, 0.1, 25.0),
+        two = {"elements": ("Cu", "Zn"), "feed_assays": (0.867, 2.896)}
+        two |= {"conc1_assays": (25.0, 4.0), "conc2_assays": (0.5, 50.0)}
+        three = {"elements": ("Cu", "Pb", "Zn"), "feed_assays": (1.0, 2.0, 3.0)}
+        three |= {"conc1_assays": (28.0, 3.0, 5.0), "conc2_assays": (1.5, 60.0, 6.0)}
+        three |= {"conc3_assays": (0.8, 1.2, 52.0), "tail_assays": (0.08, 0.3, 0.4)}
+        args, kwargs = {
+            "metalurgia.balance_1_concentrate": (
+                (1000,),
+                {"feed_humidity": 8, "element": "Cu", "feed_assay": 1.5}
+                | {"concentrate_assay": 25.0, "tail_assay": 0.1},
+            ),
+            "metalurgia.balance_2_concentrates": (
+                (1000,),
+                {"feed_humidity": 8, "tail_assays": (0.1, 0.3), **two},
+            ),
+            "metalurgia.balance_3_concentrates": ((1000,), {"feed_humidity": 8, **three}),
+            "metalurgia.circulating_load": ((40, 76, 55), {}),
+            "metalurgia.metal_recovery": ((1.0, 0.1, 25.0), {}),
         }[path]
         with pytest.warns(DeprecationWarning, match=re.escape(catalog.DEPRECATED[path])):
-            function(*args)
+            function(*args, **kwargs)
 
     def test_every_stream_method_is_placed(self) -> None:
         stream = catalog.STREAM_CONTAINER_METHODS

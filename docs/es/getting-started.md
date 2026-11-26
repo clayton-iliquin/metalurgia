@@ -367,31 +367,31 @@ Underflow - Mineral seco: 58.3 tph
 
 ### Concentración
 
-El módulo `concentration` permite realizar balances metalúrgicos para plantas de concentración con uno, dos o tres concentrados.
+`balance_1_concentrate`, `balance_2_concentrates` y `balance_3_concentrates` de la
+v0.1 son obsoletas: el balance de N productos del catálogo (`balance.n_product`) resuelve
+un nodo con `N` productos a partir de `N - 1` leyes y da los repartos de masa
+(`splits`) y las recuperaciones como fracción, con su desviación estándar. Los tonelajes
+son los repartos por la alimentación seca.
 
 ```pycon
->>> from metalurgia.concentration import balance_1_concentrate
->>> # Balance con un concentrado
->>> # Alimentación: 1000 toneladas, Humedad: 8%
->>> # Elemento: Cu, Ley alimentación: 1.5%, Ley concentrado: 25.0%, Ley cola: 0.1%
->>> resultado = balance_1_concentrate(
-...     1000, feed_humidity=8, element="Cu",
-...     feed_assay=1.5, concentrate_assay=25.0, tail_assay=0.1,
+>>> from metalurgia.balance import n_product_balance
+>>> # Concentrados de Cu y de Zn y una cola, con las leyes de Cu y Zn (%)
+>>> b = n_product_balance(
+...     feed={"Cu": 0.867, "Zn": 2.896},
+...     concentrates={"Conc Cu": {"Cu": 25.0, "Zn": 4.0},
+...                   "Conc Zn": {"Cu": 0.5, "Zn": 50.0}},
+...     tail={"Cu": 0.1, "Zn": 0.3},
 ... )
->>> # Acceder a los flujos del balance
->>> for stream in resultado.streams:
-...     print(f"{stream.name}: {stream.mass_tons:.1f} toneladas")
+>>> seco_t = 1000 * (1 - 8 / 100)  # 1000 t de alimentación húmeda con 8 % de humedad
+>>> for nombre, reparto in b.splits.items():
+...     print(f"{nombre}: {reparto.value * seco_t:.1f} t secas")
 ...
-Feed: 920.0 toneladas
-Concentrate: 51.7 toneladas
-Tail: 868.3 toneladas
->>> # Tonelaje seco de alimentación
->>> print(f"Alimentación seca: {resultado.feed_tons_dry:.1f} toneladas")
-Alimentación seca: 920.0 toneladas
->>> # Ver el balance como DataFrame
->>> df = resultado.to_dataframe()
->>> df.shape
-(3, 6)
+Conc Cu: 27.6 t secas
+Conc Zn: 46.0 t secas
+tail: 846.4 t secas
+>>> r = b.recoveries["Conc Cu"]["Cu"]
+>>> print(f"Recuperación de Cu al concentrado de Cu: {100 * r.value:.1f}%")
+Recuperación de Cu al concentrado de Cu: 86.5%
 
 ```
 

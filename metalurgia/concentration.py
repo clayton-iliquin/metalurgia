@@ -1,11 +1,29 @@
-"""Concentration metallurgical balance (1, 2, or 3 concentrates)."""
+"""Concentration metallurgical balance (1, 2, or 3 concentrates).
+
+Deprecated: use :func:`metalurgia.balance.n_product_balance`, which balances one node
+with any number of products and gives the splits and recoveries with their sd (catalog
+entry ``balance.n_product``).
+"""
 
 from __future__ import annotations
+
+import warnings
 
 import numpy as np
 
 from metalurgia._solver import solve_linear_system
 from metalurgia._types import ConcentrateResult, ConcentrateStream
+
+
+def _warn(name: str) -> None:
+    warnings.warn(
+        f"metalurgia.{name} is deprecated; use "
+        "metalurgia.balance.n_product_balance(feed=..., concentrates=..., tail=...), "
+        "which returns the splits and recoveries as fractions (not %) with their sd; "
+        "multiply the splits by the dry feed tonnage, wet * (1 - moisture/100), for tonnes",
+        DeprecationWarning,
+        stacklevel=3,
+    )
 
 
 def balance_1_concentrate(
@@ -18,6 +36,9 @@ def balance_1_concentrate(
     tail_assay: float,
 ) -> ConcentrateResult:
     """Metallurgical balance with one concentrate and one element (lever rule).
+
+    Deprecated: use :func:`metalurgia.balance.n_product_balance` with one concentrate
+    (decision record 023). This function emits a ``DeprecationWarning``.
 
     All arguments except ``feed_tons`` are keyword-only: the assay inputs
     are easy to transpose, and a swapped pair would produce a
@@ -34,6 +55,7 @@ def balance_1_concentrate(
     Returns:
         ConcentrateResult with Feed, Concentrate, and Tail.
     """
+    _warn("balance_1_concentrate")
     feed_dry = feed_tons * (100 - feed_humidity) / 100
 
     # Lever rule: the fraction of feed that reports to concentrate.
@@ -92,6 +114,9 @@ def balance_2_concentrates(
 ) -> ConcentrateResult:
     """Metallurgical balance with two concentrates and two elements.
 
+    Deprecated: use :func:`metalurgia.balance.n_product_balance` with two concentrates
+    (decision record 023). This function emits a ``DeprecationWarning``.
+
     Solves the 3x3 system using linear algebra. All arguments except
     ``feed_tons`` are keyword-only to prevent transposed assay tuples.
 
@@ -107,6 +132,7 @@ def balance_2_concentrates(
     Returns:
         ConcentrateResult with Feed, Conc1, Conc2, and Tail.
     """
+    _warn("balance_2_concentrates")
     feed_dry = feed_tons * (100 - feed_humidity) / 100
     e1, e2 = elements
 
@@ -177,6 +203,9 @@ def balance_3_concentrates(
 ) -> ConcentrateResult:
     """Metallurgical balance with three concentrates and three elements.
 
+    Deprecated: use :func:`metalurgia.balance.n_product_balance` with three concentrates
+    (decision record 023). This function emits a ``DeprecationWarning``.
+
     Solves the 4x4 system using linear algebra. All arguments except
     ``feed_tons`` are keyword-only to prevent transposed assay tuples.
 
@@ -193,6 +222,7 @@ def balance_3_concentrates(
     Returns:
         ConcentrateResult with Feed, Conc1, Conc2, Conc3, and Tail.
     """
+    _warn("balance_3_concentrates")
     feed_dry = feed_tons * (100 - feed_humidity) / 100
     e1, e2, e3 = elements
 

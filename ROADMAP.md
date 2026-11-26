@@ -20,7 +20,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a construido (en revisión) |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a aprobado por el revisor; P1b construido (en revisión) |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |

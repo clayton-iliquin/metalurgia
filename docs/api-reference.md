@@ -3236,9 +3236,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mappingproxy of 2 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `DEPRECATED` | mappingproxy of 5 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 15 (str) | Public classes and functions that are not models: the stream container, the unit interface, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 26 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 23 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -3526,11 +3526,15 @@ plausible-looking but wrong balance.
 
 Concentration metallurgical balance (1, 2, or 3 concentrates).
 
+Deprecated: use `metalurgia.balance.n_product_balance`, which balances one node
+with any number of products and gives the splits and recoveries with their sd (catalog
+entry `balance.n_product`).
+
 #### `balance_1_concentrate`
 
 *function* `metalurgia.concentration.balance_1_concentrate`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.balance.n_product_balance`
 
 ```python
 balance_1_concentrate(
@@ -3545,6 +3549,9 @@ balance_1_concentrate(
 ```
 
 Metallurgical balance with one concentrate and one element (lever rule).
+
+Deprecated: use `metalurgia.balance.n_product_balance` with one concentrate
+(decision record 023). This function emits a `DeprecationWarning`.
 
 All arguments except `feed_tons` are keyword-only: the assay inputs
 are easy to transpose, and a swapped pair would produce a
@@ -3565,7 +3572,7 @@ plausible-looking but wrong balance.
 
 *function* `metalurgia.concentration.balance_2_concentrates`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.balance.n_product_balance`
 
 ```python
 balance_2_concentrates(
@@ -3581,6 +3588,9 @@ balance_2_concentrates(
 ```
 
 Metallurgical balance with two concentrates and two elements.
+
+Deprecated: use `metalurgia.balance.n_product_balance` with two concentrates
+(decision record 023). This function emits a `DeprecationWarning`.
 
 Solves the 3x3 system using linear algebra. All arguments except
 `feed_tons` are keyword-only to prevent transposed assay tuples.
@@ -3601,7 +3611,7 @@ Solves the 3x3 system using linear algebra. All arguments except
 
 *function* `metalurgia.concentration.balance_3_concentrates`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.balance.n_product_balance`
 
 ```python
 balance_3_concentrates(
@@ -3618,6 +3628,9 @@ balance_3_concentrates(
 ```
 
 Metallurgical balance with three concentrates and three elements.
+
+Deprecated: use `metalurgia.balance.n_product_balance` with three concentrates
+(decision record 023). This function emits a `DeprecationWarning`.
 
 Solves the 4x4 system using linear algebra. All arguments except
 `feed_tons` are keyword-only to prevent transposed assay tuples.

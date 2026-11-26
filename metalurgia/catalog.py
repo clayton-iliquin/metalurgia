@@ -241,10 +241,6 @@ STREAM_CONTAINER_METHODS: tuple[str, ...] = tuple(
 #: 019). They keep working, but have no model card, verification level or provenance audit yet.
 #: The list only shrinks: each family promoted to the catalog leaves it.
 LEGACY_UNCATALOGUED: tuple[str, ...] = (
-    # Two-, three- and four-product balances.
-    "metalurgia.balance_1_concentrate",
-    "metalurgia.balance_2_concentrates",
-    "metalurgia.balance_3_concentrates",
     # Hydrocyclone balance.
     "metalurgia.hydrocyclone_balance",
     # Grinding circuit balances.
@@ -281,6 +277,9 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
 #: naming the replacement; when they are removed is not decided.
 DEPRECATED: Mapping[str, str] = MappingProxyType(
     {
+        "metalurgia.balance_1_concentrate": "metalurgia.balance.n_product_balance",
+        "metalurgia.balance_2_concentrates": "metalurgia.balance.n_product_balance",
+        "metalurgia.balance_3_concentrates": "metalurgia.balance.n_product_balance",
         "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
         "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
     }

@@ -129,6 +129,21 @@ and agreement with `balance.reconcile.wls` on non-redundant data.
 | Reference | At `N = 2`: WILLS2016 Ex. 3.8 (split 0.067, recovery 0.884), Table 3.2 Zn and Fe rows, Ex. 3.19 (a) and (b); NAPIER2014 Ex. 3.10 (sd of the recovery 1.93 % Cu, 1.67 % Au) and Ex. 3.13 (yield 76.7 % ± 4.3 %) | half a unit of the last printed digit | Pass |
 | Oracle | None | — | — |
 | Validity | Not a mapping, no concentrate, a concentrate named `tail`, fewer or more than `N − 1` components (more: the message points to `reconcile`), missing or unknown components or products, non-finite values, negative sd, a feed value <= 0, a singular system | — | Pass |
+| v0.1 | `balance_1_concentrate`, `balance_2_concentrates` and `balance_3_concentrates`: their dry tonnages equal the splits times the dry feed and their distributions (%) equal 100 × the recoveries (hypothesis, `N` = 2, 3, 4); all three emit a `DeprecationWarning` naming the replacement | 1e-9 | Pass |
+
+## Provenance audit of the v0.1 functions
+
+Rule 4.2 audit of the three v0.1 functions this entry replaces
+(`metalurgia.balance_1_concentrate`, `balance_2_concentrates` and
+`balance_3_concentrates`, module `concentration`): in the first commit of version 0.1,
+with no source. They are Eqs (1)–(2) for `N` = 2, 3 and 4 (WILLS2016 Eqs 3.25 and
+3.28–3.29, Table 3.1), solved as a linear system, with the recovery (3) in percent
+(their "distribution"), the dry feed `wet (100 − humidity)/100` and each product
+`split × dry feed`; the metal masses take the assays as %. Differences: they refuse a
+system whose condition number exceeds 10¹² (the replacement refuses only a singular
+system and reports the sd), they return a distribution of 0 for a feed assay of 0 (the
+replacement requires a feed value > 0), and they give no sd. Replaced by
+`n_product_balance`; the tonnages are the splits times the dry feed.
 
 ## Expected accuracy
 

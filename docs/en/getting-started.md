@@ -341,29 +341,31 @@ Circulating load: 1.40
 
 ### Concentration Mass Balance
 
+The v0.1 `balance_1_concentrate`, `balance_2_concentrates` and `balance_3_concentrates`
+are deprecated: the N-product balance of the catalog (`balance.n_product`) balances one
+node with `N` products from `N - 1` assays and gives the splits and recoveries as
+fractions, with their standard deviations. The tonnages are the splits times the dry
+feed.
+
 ```pycon
->>> from metalurgia import balance_1_concentrate
->>> # Single-element, single-concentrate mass balance
->>> result = balance_1_concentrate(
-...     feed_tons=1000,
-...     feed_humidity=8,
-...     element="Cu",
-...     feed_assay=1.5,
-...     concentrate_assay=25.0,
-...     tail_assay=0.1,
+>>> from metalurgia.balance import n_product_balance
+>>> # Cu and Zn concentrates and a tail, from the Cu and Zn assays (%)
+>>> b = n_product_balance(
+...     feed={"Cu": 0.867, "Zn": 2.896},
+...     concentrates={"Cu conc": {"Cu": 25.0, "Zn": 4.0},
+...                   "Zn conc": {"Cu": 0.5, "Zn": 50.0}},
+...     tail={"Cu": 0.1, "Zn": 0.3},
 ... )
->>> # Export to a pandas DataFrame with streams as rows
->>> df = result.to_dataframe()
->>> df.shape
-(3, 6)
->>> # Access individual streams (ratio is None for the Feed and Tail streams)
->>> for stream in result.streams:
-...     ratio = f", ratio {stream.ratio:.2f}" if stream.ratio is not None else ""
-...     print(f"{stream.name}: {stream.mass_tons:.1f} dry tons{ratio}")
+>>> dry_t = 1000 * (1 - 8 / 100)  # 1000 t of wet feed at 8 % moisture
+>>> for name, split in b.splits.items():
+...     print(f"{name}: {split.value * dry_t:.1f} dry t")
 ...
-Feed: 920.0 dry tons
-Concentrate: 51.7 dry tons, ratio 17.79
-Tail: 868.3 dry tons
+Cu conc: 27.6 dry t
+Zn conc: 46.0 dry t
+tail: 846.4 dry t
+>>> r = b.recoveries["Cu conc"]["Cu"]
+>>> print(f"Cu recovery to the Cu concentrate: {100 * r.value:.1f}%")
+Cu recovery to the Cu concentrate: 86.5%
 
 ```
 

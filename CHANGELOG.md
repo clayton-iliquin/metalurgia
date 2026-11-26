@@ -285,6 +285,15 @@ Version `0.2.0.dev0`.
 
 ### Deprecated
 
+- P1b: `metalurgia.balance_1_concentrate`, `balance_2_concentrates` and
+  `balance_3_concentrates` (module `concentration`) emit a `DeprecationWarning` that
+  names the replacement, `balance.n_product_balance`, whose splits times the dry feed
+  tonnage give their dry tonnages and whose recoveries (fractions) are their
+  distributions (%); tested with hypothesis. They leave `LEGACY_UNCATALOGUED` (23 names
+  left) for `catalog.DEPRECATED`. The v0.1 functions refused a condition number above
+  1e12 and returned a distribution of 0 for a zero feed assay; the replacement refuses
+  only a singular system and requires feed values > 0. The README and the guides use
+  the replacement.
 - `metalurgia.circulating_load` (module `hydrocyclone`) and `metalurgia.metal_recovery`
   emit a `DeprecationWarning` that names the replacement:
   `balance.two_product_circulating_load(..., quantity="percent_solids")` and

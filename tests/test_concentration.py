@@ -8,6 +8,11 @@ from metalurgia.concentration import (
     balance_3_concentrates,
 )
 
+# Deprecated in P1b (replacement: metalurgia.balance.n_product_balance).
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:metalurgia\.balance_[123]_concentrates? is deprecated:DeprecationWarning"
+)
+
 
 class TestBalance1Concentrate:
     def test_mass_conservation(self):
