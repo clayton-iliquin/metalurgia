@@ -281,10 +281,17 @@ Version `0.2.0.dev0`.
   with hypothesis); they leave `LEGACY_UNCATALOGUED` (26 names left). Their removal date
   is not decided (decision record 023). The v0.1 circuit balances
   (`hydrocyclone_balance`, direct, reverse and SAG) are not deprecated and do not warn.
-  The README and the guides use the replacements.
+  The README and the guides use the replacements. One behaviour differs: the v0.1
+  `circulating_load` raised a `ValueError` unless the percent solids satisfied
+  `overflow <= feed < underflow`; the replacement accepts any order and returns a
+  negative load when the component does not discriminate (documented in its docstring
+  and in the card `balance.two_product`).
 
 ### Removed
 
+- P1a: the implicit re-export `metalurgia.grinding.common.circulating_load` (an import
+  of the v0.1 `circulating_load` into that module). The circuit balances use a private
+  copy; `metalurgia.circulating_load` itself stays, deprecated.
 - CAT-3: the hand-written `docs/en/api-reference.md` and `docs/es/api-reference.md`,
   replaced by the generated `docs/api-reference.md` (decision record 021).
 - `GranulometryPlot`, the `granulometry.plotting` module, the `plot` extra and the

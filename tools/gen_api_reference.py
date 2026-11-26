@@ -26,7 +26,7 @@ import re
 import sys
 import textwrap
 from pathlib import Path
-from types import ModuleType
+from types import MappingProxyType, ModuleType
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -445,7 +445,7 @@ def _constant_doc(module: ModuleType, name: str) -> str:
 def _constant(module: ModuleType, name: str, value: Any) -> str:
     text = repr(value)
     if len(text) > 70 or "\n" in text:
-        if isinstance(value, (tuple, list, frozenset, set, dict)):
+        if isinstance(value, (tuple, list, frozenset, set, dict, MappingProxyType)):
             kinds = sorted({type(v).__name__ for v in value})
             shown = _cell(f"{type(value).__name__} of {len(value)} ({', '.join(kinds)})")
         else:

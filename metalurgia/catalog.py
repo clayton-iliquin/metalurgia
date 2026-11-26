@@ -32,6 +32,8 @@ Examples:
 from __future__ import annotations
 
 import functools
+from collections.abc import Mapping
+from types import MappingProxyType
 from typing import Any
 
 import metalurgia.units.classification  # noqa: F401  (registers the library units)
@@ -51,7 +53,8 @@ __all__ = [
 ]
 
 #: Version of the JSON layout of :func:`to_dict` (2: ``expected_accuracy`` in every
-#: entry and ``maturity`` limited to N0-N2, record 020).
+#: entry and ``maturity`` limited to N0-N2, record 020). New keys are additive; renamed
+#: or removed keys bump it.
 SCHEMA_VERSION = 2
 
 _CORE = "metalurgia.core."
@@ -276,10 +279,12 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
 #: The v0.1 functions replaced by a catalog entry (record 023), each with its
 #: replacement. They stay in ``import metalurgia`` and emit a ``DeprecationWarning``
 #: naming the replacement; when they are removed is not decided.
-DEPRECATED: dict[str, str] = {
-    "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
-    "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
-}
+DEPRECATED: Mapping[str, str] = MappingProxyType(
+    {
+        "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
+        "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
+    }
+)
 
 
 @functools.cache
