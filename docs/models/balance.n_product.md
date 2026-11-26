@@ -124,13 +124,16 @@ n-product case), NAPIER2014 chapters 3 and 13 (two-product examples only) and, b
 search, KING2001 and NARASIMHAN2000. The level is N1 because at `N = 2` the model
 reproduces the published two-product examples; **for `N >= 3` it is checked only by
 invariants**: closure of the solids and component balances, finite differences of the sd,
-and agreement with `balance.reconcile.wls` on non-redundant data.
+and agreement with `balance.reconcile.wls` on non-redundant data. A realistic Cu-Pb-Zn
+plant case is kept as a regression test; it has no registered source, so it does not
+count as a reference.
 
 | Layer | Cases | Tolerance | Status |
 |---|---|---|---|
 | Invariants | `N` = 2, 3, 4 (hypothesis): the splits of a consistent node are recovered and add up to 1, recoveries add up to 1 for each component and equal (3); sd equal the central finite differences for every input (`N` = 3, 4); sd add in quadrature; results do not depend on the unit of a component; at `N = 2` value and sd equal `two_product_split` and `two_product_recovery`; the order of the concentrates does not matter; on non-redundant data (`N` = 3, 4) `reconcile` has 0 degrees of freedom, adjusts nothing and gives the same splits, recoveries and sd | 1e-9 (closure); sd 1e-5 (finite differences), 1e-4 (`reconcile`) | Pass |
 | Reference | At `N = 2`: WILLS2016 Ex. 3.8 (split 0.067, recovery 0.884), Table 3.2 Zn and Fe rows, Ex. 3.19 (a) and (b); NAPIER2014 Ex. 3.10 (sd of the recovery 1.93 % Cu, 1.67 % Au) and Ex. 3.13 (yield 76.7 % ± 4.3 %) | half a unit of the last printed digit | Pass |
 | Oracle | None | — | — |
+| Regression | A Cu-Pb-Zn plant case with no registered source (four products, assays in %, 4000 t dry feed): dry tonnes and recoveries frozen at three decimals, and equal to v0.1 `balance_3_concentrates` | 5e-4 (frozen values), 1e-9 (v0.1) | Pass |
 | Validity | Not a mapping, no concentrate, a concentrate named `tail`, fewer or more than `N − 1` components (more: the message points to `reconcile`), missing or unknown components or products, non-finite values, negative sd, a feed value <= 0, a singular or nearly singular system (condition number above 10¹², with the products named), the limit independent of the unit of a component | — | Pass |
 | v0.1 | `balance_1_concentrate`, `balance_2_concentrates` and `balance_3_concentrates`: their dry tonnages equal the splits times the dry feed and their distributions (%) equal 100 × the recoveries (hypothesis, `N` = 2, 3, 4); all three emit a `DeprecationWarning` naming the replacement | 1e-9 | Pass |
 

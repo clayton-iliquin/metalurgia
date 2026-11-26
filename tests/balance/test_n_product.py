@@ -3,8 +3,9 @@
 No registered source prints a worked example with three or more products and a tail
 assay (see the card), so the reference layer runs the published two-product examples
 through ``n_product_balance`` at N = 2; N >= 3 is checked by closure, by finite
-differences of the sd and by agreement with ``reconcile`` on non-redundant data. The
-v0.1 functions it replaces must give the same numbers.
+differences of the sd and by agreement with ``reconcile`` on non-redundant data, and a
+Cu-Pb-Zn plant case with no registered source is a regression test. The v0.1 functions
+it replaces must give the same numbers.
 """
 
 from __future__ import annotations
@@ -371,6 +372,49 @@ class TestReplacesV01:
                     )
             new = n_product_balance(**args)
             self.check(old, new, wet * (1 - moisture / 100), elements)
+
+
+@pytest.mark.regression
+class TestRegression:
+    """A Cu-Pb-Zn plant case (four products, assays in %, 4000 t dry feed) with no
+    registered source: the numbers are this function's own, checked against v0.1
+    ``balance_3_concentrates``."""
+
+    FEED = {"Cu": 0.89, "Pb": 1.83, "Zn": 5.66}
+    CONCS = {
+        "Cu_conc": {"Cu": 24.29, "Pb": 7.45, "Zn": 6.99},
+        "Pb_conc": {"Cu": 0.85, "Pb": 60.97, "Zn": 8.90},
+        "Zn_conc": {"Cu": 2.74, "Pb": 0.82, "Zn": 56.14},
+    }
+    TAIL = {"Cu": 0.11, "Pb": 0.17, "Zn": 0.66}
+    # Dry tonnes and recoveries (%) of each product.
+    TONNES = {"Cu_conc": 89.563, "Pb_conc": 94.893, "Zn_conc": 336.178, "tail": 3479.367}
+    RECOVERIES = {
+        "Cu_conc": {"Cu": 61.109, "Pb": 9.115, "Zn": 2.765},
+        "Pb_conc": {"Cu": 2.266, "Pb": 79.038, "Zn": 3.730},
+        "Zn_conc": {"Cu": 25.874, "Pb": 3.766, "Zn": 83.361},
+        "tail": {"Cu": 10.751, "Pb": 8.080, "Zn": 10.143},
+    }
+
+    def test_cu_pb_zn_plant_case(self) -> None:
+        b = n_product_balance(feed=self.FEED, concentrates=self.CONCS, tail=self.TAIL)
+        for name, tonnes in self.TONNES.items():
+            assert 4000 * b.splits[name].value == pytest.approx(tonnes, abs=5e-4)
+            for c, rec in self.RECOVERIES[name].items():
+                assert 100 * b.recoveries[name][c].value == pytest.approx(rec, abs=5e-4)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            old = balance_3_concentrates(
+                4000,
+                feed_humidity=0,
+                elements=("Cu", "Pb", "Zn"),
+                feed_assays=tuple(self.FEED.values()),
+                conc1_assays=tuple(self.CONCS["Cu_conc"].values()),
+                conc2_assays=tuple(self.CONCS["Pb_conc"].values()),
+                conc3_assays=tuple(self.CONCS["Zn_conc"].values()),
+                tail_assays=tuple(self.TAIL.values()),
+            )
+        TestReplacesV01.check(old, b, 4000.0, ["Cu", "Pb", "Zn"])
 
 
 @pytest.mark.validity
