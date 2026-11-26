@@ -2,19 +2,19 @@
 
 <!-- badges -->
 
-Libreria de calculos para ingenieria metalurgica y procesamiento de minerales en Python.
+Librería de cálculos para ingeniería metalúrgica y procesamiento de minerales en Python.
 
-## Que esperar
+## Qué esperar
 
 Cada modelo v2 es **fiel a su fuente publicada y verificado**: sus ecuaciones se citan
-por numero y pagina, y su ficha dice como se comprobo, con un nivel de verificacion: N0
+por número y página, y su ficha dice cómo se comprobó, con un nivel de verificación: N0
 (implementado, pruebas de invariantes), N1 (reproduce un ejemplo resuelto publicado) o N2
-(ademas coincide con software de referencia en al menos tres casos). La verificacion dice
-que el codigo reproduce su fuente, no que tan cerca esta el modelo de una planta real.
+(además coincide con software de referencia en al menos tres casos). La verificación dice
+que el código reproduce su fuente, no qué tan cerca está el modelo de una planta real.
 Eso es otro campo, la exactitud esperada: los errores frente a datos medidos que informan
-las fuentes del modelo, copiados con sus condiciones y pagina, o vacia si ninguna fuente
-los informa (la libreria nunca la estima). Ningun modelo esta validado todavia con datos
-de planta: la libreria no afirma una validacion industrial. El catalogo lista cada
+las fuentes del modelo, copiados con sus condiciones y página, o vacía si ninguna fuente
+los informa (la librería nunca la estima). Ningún modelo está validado todavía con datos
+de planta: la librería no afirma una validación industrial. El catálogo lista cada
 modelo con ambos, sus fuentes, ficha y funciones:
 
 ```pycon
@@ -28,25 +28,25 @@ modelo con ambos, sus fuentes, ficha y funciones:
 
 ```
 
-Las funciones de la v0.1 (en `catalog.LEGACY_UNCATALOGUED`) siguen funcionando, pero aun
-no estan catalogadas: se promueven por familia, cada una con su auditoria de fuentes
-([`ROADMAP.md`](ROADMAP.md), registro de decision 019). Las que ya tienen reemplazo en el
-catalogo (`catalog.DEPRECATED`) siguen funcionando y emiten un `DeprecationWarning` que
-nombra el reemplazo (registro de decision 023).
+Las funciones de la v0.1 (en `catalog.LEGACY_UNCATALOGUED`) siguen funcionando, pero aún
+no están catalogadas: se promueven por familia, cada una con su auditoría de fuentes
+([`ROADMAP.md`](ROADMAP.md), registro de decisión 019). Las que ya tienen reemplazo en el
+catálogo (`catalog.DEPRECATED`) siguen funcionando y emiten un `DeprecationWarning` que
+nombra el reemplazo (registro de decisión 023).
 
-## Descripcion
+## Descripción
 
-**metalurgia** es una libreria de Python que proporciona funciones para realizar calculos comunes en ingenieria metalurgica y procesamiento de minerales, incluyendo conversiones de pulpa, recuperacion metalurgica, balance de hidrociclones, balances de concentracion y circuitos de molienda.
+**metalurgia** es una librería de Python que proporciona funciones para realizar cálculos comunes en ingeniería metalúrgica y procesamiento de minerales, incluyendo conversiones de pulpa, recuperación metalúrgica, balance de hidrociclones, balances de concentración y circuitos de molienda.
 
-Todos los resultados se devuelven como dataclasses tipadas que incluyen un metodo `.to_dataframe()` para generar DataFrames de pandas (requiere el extra `pandas`).
+Todos los resultados se devuelven como dataclasses tipadas que incluyen un método `.to_dataframe()` para generar DataFrames de pandas (requiere el extra `pandas`).
 
-## Instalacion
+## Instalación
 
 ```bash
 pip install metalurgia
 ```
 
-La exportacion a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional. Para incluirla:
+La exportación a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional. Para incluirla:
 
 ```bash
 pip install "metalurgia[pandas]"
@@ -66,12 +66,12 @@ cd metalurgia
 pip install -e ".[dev]"
 ```
 
-## Inicio rapido
+## Inicio rápido
 
-### Corrientes de proceso (nucleo v2)
+### Corrientes de proceso (núcleo v2)
 
-Una `Stream` guarda solidos secos por clase de tamano, agua, densidad de solidos y leyes
-opcionales; el % de solidos, la densidad de pulpa, el P80 y las leyes globales se
+Una `Stream` guarda sólidos secos por clase de tamaño, agua, densidad de sólidos y leyes
+opcionales; el % de sólidos, la densidad de pulpa, el P80 y las leyes globales se
 calculan a partir de ellas.
 
 ```pycon
@@ -99,7 +99,7 @@ Ver [`docs/es/getting-started.md`](docs/es/getting-started.md) para el recorrido
 
 Los ejemplos siguientes usan funciones de v0.1, que siguen funcionando hasta que se porten a los subpaquetes v2 ([`ROADMAP.md`](ROADMAP.md)).
 
-### Conversion de porcentaje de solidos a densidad de pulpa
+### Conversión de porcentaje de sólidos a densidad de pulpa
 
 ```pycon
 >>> from metalurgia.conversions import solids_to_density
@@ -109,10 +109,10 @@ Los ejemplos siguientes usan funciones de v0.1, que siguen funcionando hasta que
 
 ```
 
-### Recuperacion metalurgica
+### Recuperación metalúrgica
 
-La formula de dos productos del catalogo (reemplaza a `metal_recovery` de la v0.1) da
-una fraccion y su desviacion estandar:
+La fórmula de dos productos del catálogo (reemplaza a `metal_recovery` de la v0.1) da
+una fracción y su desviación estándar:
 
 ```pycon
 >>> from metalurgia.balance import two_product_recovery
@@ -142,7 +142,7 @@ HydrocycloneResult(feed=StreamBalance(ore_tph=500, water_m3h=269.23076923076917,
 
 ```
 
-### P80 / D50 de una curva granulometrica
+### P80 / D50 de una curva granulométrica
 
 ```pycon
 >>> from metalurgia import GranulometricCurve
@@ -157,7 +157,7 @@ D50 = 711 um
 
 ```
 
-### Energia Bond y potencia de molino
+### Energía Bond y potencia de molino
 
 ```pycon
 >>> from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
@@ -170,7 +170,7 @@ W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 
 ```
 
-### Cinetica de flotacion
+### Cinética de flotación
 
 ```pycon
 >>> from metalurgia import fit_garcia_zuniga, bank_recovery
@@ -186,36 +186,36 @@ Recuperacion del banco = 99.1 %
 
 ```
 
-## Modulos disponibles
+## Módulos disponibles
 
-| Modulo | Descripcion | Funciones principales |
+| Módulo | Descripción | Funciones principales |
 |---|---|---|
-| `catalog` | El catalogo de modelos (v2): cada modelo con su nivel de verificacion, exactitud esperada, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
-| `core` | Corrientes de proceso (v2): serie de mallas, `Stream`, mezcla y division, propiedades de pulpa, interpolacion de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
-| `conversions` | Conversiones explicitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp) y las funciones de pulpa de v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
-| `recovery` | Recuperacion metalurgica (obsoleta: usar `balance.two_product_recovery`) | `metal_recovery` |
+| `catalog` | El catálogo de modelos (v2): cada modelo con su nivel de verificación, exactitud esperada, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
+| `core` | Corrientes de proceso (v2): serie de mallas, `Stream`, mezcla y división, propiedades de pulpa, interpolación de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
+| `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp) y las funciones de pulpa de v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `recovery` | Recuperación metalúrgica (obsoleta: usar `balance.two_product_recovery`) | `metal_recovery` |
 | `hydrocyclone` | Balance de hidrociclones; su `circulating_load` es obsoleta (usar `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
-| `comminution` | Indice de trabajo de Bond, energia de molienda y potencia de molinos | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
-| `concentration` | Balances de concentracion | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
+| `comminution` | Índice de trabajo de Bond, energía de molienda y potencia de molinos | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
+| `concentration` | Balances de concentración | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
-| `flotation` | Cinetica de flotacion batch y recuperacion de bancos | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
+| `flotation` | Cinética de flotación batch y recuperación de bancos | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
 
 ### Tipos de resultado
 
-Los resultados se devuelven como dataclasses que incluyen el metodo `.to_dataframe()` (requiere el extra `pandas`):
+Los resultados se devuelven como dataclasses que incluyen el método `.to_dataframe()` (requiere el extra `pandas`):
 
 - `HydrocycloneResult` - Resultado de balance de hidrociclones
-- `ConcentrateResult` - Resultado de balance de concentracion
+- `ConcentrateResult` - Resultado de balance de concentración
 - `GrindingCircuitResult` - Resultado de circuito de molienda
 
 `StreamBalance` (balance de un flujo de pulpa) se exporta con `.to_series()`.
 
-## Documentacion
+## Documentación
 
-Las guias estan en [`docs/es/`](docs/es/) (y [en ingles](docs/en/)). La
+Las guías están en [`docs/es/`](docs/es/) (y [en inglés](docs/en/)). La
 [referencia de API](docs/api-reference.md), generada desde los docstrings (en
-ingles), lista cada funcion y clase publica con su entrada del catalogo de modelos;
-las fichas de modelo estan en [`docs/models/`](docs/models/).
+inglés), lista cada función y clase pública con su entrada del catálogo de modelos;
+las fichas de modelo están en [`docs/models/`](docs/models/).
 
 ## Ejemplos
 
@@ -224,12 +224,12 @@ Cuatro notebooks de Jupyter en [`examples/`](examples/):
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — el balance de masa de un muestreo de ciclón desde la plantilla de [`examples/surveys/`](examples/surveys/) (datos sintéticos): análisis del muestreo, reconciliación por mínimos cuadrados ponderados y sus diagnósticos (chi-cuadrado, mediciones sospechosas), corrientes balanceadas y carga circulante con su desviación estándar, ajuste de Plitt del ciclón balanceado y comparación del modelo con el balance. Se ejecuta en la capa `docs` de los tests.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (nivel de verificación N0, sin validación con planta) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
 
-- [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: analisis granulometrico → F80/P80 → ajuste de modelos de distribucion → energia de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
-- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce casos de estudio publicados con las funciones de la v0.1: los ejemplos resueltos y reportes de laboratorio de la guia GMG de eficiencia de Bond, el articulo de cinetica de flotacion de electrum (PPMP 57(6), 2021), la comparacion de bancos de celdas en serie, y el ejemplo clasico de P80 de Gaudin-Schuhmann.
+- [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: análisis granulométrico → F80/P80 → ajuste de modelos de distribución → energía de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
+- [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce casos de estudio publicados con las funciones de la v0.1: los ejemplos resueltos y reportes de laboratorio de la guía GMG de eficiencia de Bond, el artículo de cinética de flotación de electrum (PPMP 57(6), 2021), la comparación de bancos de celdas en serie, y el ejemplo clásico de P80 de Gaudin-Schuhmann.
 
 ## Contribuciones
 
-Las contribuciones son bienvenidas. Por favor, abre un issue para reportar errores o sugerir mejoras, y envia un pull request con tus cambios.
+Las contribuciones son bienvenidas. Por favor, abre un issue para reportar errores o sugerir mejoras, y envía un pull request con tus cambios.
 
 ## Licencia
 

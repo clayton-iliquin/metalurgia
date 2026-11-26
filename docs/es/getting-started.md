@@ -1,8 +1,8 @@
-# Guia de Inicio - metalurgia
+# Guía de Inicio - metalurgia
 
-Bienvenido a **metalurgia**, una biblioteca de Python para calculos de ingenieria metalurgica y procesamiento de minerales. Todos los ejemplos de esta pagina los ejecuta la suite de tests (`pytest -m docs`).
+Bienvenido a **metalurgia**, una biblioteca de Python para cálculos de ingeniería metalúrgica y procesamiento de minerales. Todos los ejemplos de esta página los ejecuta la suite de tests (`pytest -m docs`).
 
-## Instalacion
+## Instalación
 
 ### Desde PyPI
 
@@ -10,15 +10,15 @@ Bienvenido a **metalurgia**, una biblioteca de Python para calculos de ingenieri
 pip install metalurgia
 ```
 
-La exportacion a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional:
+La exportación a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional:
 
 ```bash
 pip install "metalurgia[pandas]"
 ```
 
-### Instalacion en modo desarrollo
+### Instalación en modo desarrollo
 
-Si desea contribuir o modificar el codigo fuente, clone el repositorio e instale en modo editable con las dependencias de desarrollo:
+Si desea contribuir o modificar el código fuente, clone el repositorio e instale en modo editable con las dependencias de desarrollo:
 
 ```bash
 git clone https://github.com/tu-usuario/metalurgia.git
@@ -28,18 +28,18 @@ pip install -e .[dev]
 
 ---
 
-## Corrientes de proceso (nucleo v2)
+## Corrientes de proceso (núcleo v2)
 
-La version 2 se construye alrededor de la **corriente de proceso**,
-`metalurgia.core.Stream`. Una corriente guarda solo magnitudes primarias: solidos secos
-por clase de tamano (t/h), agua (m3/h), densidad de solidos (t/m3) y, opcionalmente,
-leyes por clase de tamano y por elemento. Todo lo demas (% solidos, densidad de pulpa,
-P80, leyes globales, finos) se calcula a partir de ellas, asi que una corriente nunca
-queda inconsistente. Las corrientes son inmutables: toda operacion devuelve corrientes
+La versión 2 se construye alrededor de la **corriente de proceso**,
+`metalurgia.core.Stream`. Una corriente guarda solo magnitudes primarias: sólidos secos
+por clase de tamaño (t/h), agua (m3/h), densidad de sólidos (t/m3) y, opcionalmente,
+leyes por clase de tamaño y por elemento. Todo lo demás (% sólidos, densidad de pulpa,
+P80, leyes globales, finos) se calcula a partir de ellas, así que una corriente nunca
+queda inconsistente. Las corrientes son inmutables: toda operación devuelve corrientes
 nuevas.
 
 Todas las corrientes de un circuito comparten una `SizeSeries`: aberturas de malla en
-um, de mayor a menor. `n` mallas definen `n + 1` clases de tamano; la ultima es el fino
+um, de mayor a menor. `n` mallas definen `n + 1` clases de tamaño; la última es el fino
 bajo la malla menor.
 
 ```pycon
@@ -63,8 +63,8 @@ P80 904 um, Cu 0.941 %, 3.76 t/h de Cu
 
 ```
 
-Operaciones: mezclar corrientes, dividirlas por una fraccion o por una curva de
-particion (la fraccion de cada clase de tamano que va al primer producto) y agregar o
+Operaciones: mezclar corrientes, dividirlas por una fracción o por una curva de
+partición (la fracción de cada clase de tamaño que va al primer producto) y agregar o
 quitar agua.
 
 ```pycon
@@ -96,7 +96,7 @@ True
 
 ```
 
-Una entrada fisicamente imposible levanta `ValueError` con el nombre del argumento:
+Una entrada físicamente imposible levanta `ValueError` con el nombre del argumento:
 
 ```pycon
 >>> try:
@@ -108,12 +108,12 @@ water_m3h of -1000 would remove more water than the stream carries (215.385 m³/
 
 ```
 
-### Clasificacion: simular y ajustar desde las corrientes
+### Clasificación: simular y ajustar desde las corrientes
 
-Un clasificador divide una corriente segun su curva de particion. Una curva tambien se
-puede ajustar directamente desde una alimentacion y una descarga (medidas o
-reconciliadas), y el ajuste se convierte en los parametros del equipo, con la
-recuperacion de agua de las corrientes:
+Un clasificador divide una corriente según su curva de partición. Una curva también se
+puede ajustar directamente desde una alimentación y una descarga (medidas o
+reconciliadas), y el ajuste se convierte en los parámetros del equipo, con la
+recuperación de agua de las corrientes:
 
 ```pycon
 >>> from metalurgia.units.classification import (PlittClassifier, PlittCurveParams,
@@ -133,11 +133,11 @@ recuperacion de agua de las corrientes:
 
 ### Balance de masa de un muestreo de planta
 
-Un muestreo (corrientes, mediciones con su desviacion estandar, nodos de balance) se
+Un muestreo (corrientes, mediciones con su desviación estándar, nodos de balance) se
 llena en la plantilla `examples/surveys/cyclone_survey.xlsx` (una hoja por tabla;
 `pip install "metalurgia[excel]"`), en archivos CSV, o se escribe en JSON. `reconcile`
-ajusta las mediciones lo minimo que permiten sus errores para que cierren todos los
-balances, estima lo que no se midio e informa lo que no cuadra:
+ajusta las mediciones lo mínimo que permiten sus errores para que cierren todos los
+balances, estima lo que no se midió e informa lo que no cuadra:
 
 ```pycon
 >>> from metalurgia.balance import circulating_load, read_survey_csv, reconcile
@@ -156,7 +156,7 @@ carga circulante 2.22 +/- 0.19
 
 ```
 
-El ciclon balanceado da una curva de particion y los parametros del equipo, y un modelo
+El ciclón balanceado da una curva de partición y los parámetros del equipo, y un modelo
 se compara con el balance clase por clase:
 
 ```pycon
@@ -171,16 +171,16 @@ se compara con el balance clase por clase:
 
 ```
 
-Toda medicion necesita una desviacion estandar (dada, o de un modelo de error escrito en
-el muestreo); el unico modelo predefinido es el de granulometria de Napier-Munn et al.
-(1996, Tabla 5.6). El recorrido completo esta en el notebook
+Toda medición necesita una desviación estándar (dada, o de un modelo de error escrito en
+el muestreo); el único modelo predefinido es el de granulometría de Napier-Munn et al.
+(1996, Tabla 5.6). El recorrido completo está en el notebook
 `examples/mass_balance.ipynb`.
 
 ### Usar desde un agente (MCP)
 
 Un agente de IA (Claude Code, Claude Desktop o cualquier cliente MCP) puede balancear
-muestreos, ajustar curvas de particion de ciclones y leer el catalogo de modelos con el
-servidor MCP de la libreria, un extra opcional (registros de decision 018 y 022):
+muestreos, ajustar curvas de partición de ciclones y leer el catálogo de modelos con el
+servidor MCP de la librería, un extra opcional (registros de decisión 018 y 022):
 
 ```bash
 pip install "metalurgia[mcp]"
@@ -194,23 +194,23 @@ seis herramientas de solo lectura, con JSON de entrada y de salida:
   revisar un plan de muestreo antes de muestrear.
 - `reconcile_survey`: el muestreo reconciliado (`ReconciliationResult.to_dict()`, sin la
   covarianza salvo que `include_covariance` sea verdadero).
-- `fit_cyclone_partition`: reconcilia el muestreo y ajusta una curva de particion de
+- `fit_cyclone_partition`: reconcilia el muestreo y ajusta una curva de partición de
   Plitt o de Whiten a un nodo clasificador (`node`, y `product` = la salida con los
-  solidos gruesos, la descarga de un ciclon): el ajuste con sus desviaciones, los
-  parametros del equipo, el reparto del nodo, las entradas del catalogo usadas y los
-  problemas de validez de la reconciliacion.
-- `list_models` y `get_model`: el catalogo de modelos, con el nivel de verificacion de
-  cada modelo (que tan fielmente el codigo reproduce su fuente) y su exactitud esperada
-  (errores informados por una fuente; una lista vacia significa que no hay ninguno
+  sólidos gruesos, la descarga de un ciclón): el ajuste con sus desviaciones, los
+  parámetros del equipo, el reparto del nodo, las entradas del catálogo usadas y los
+  problemas de validez de la reconciliación.
+- `list_models` y `get_model`: el catálogo de modelos, con el nivel de verificación de
+  cada modelo (qué tan fielmente el código reproduce su fuente) y su exactitud esperada
+  (errores informados por una fuente; una lista vacía significa que no hay ninguno
   informado, no que el error sea cero).
 
 El muestreo se da como JSON en la llamada o como ruta a una plantilla `.xlsx`, un
-directorio de CSV o un archivo `.json` (mejor una ruta absoluta). Un muestreo invalido
-vuelve como error de la herramienta con el mensaje de la libreria, que nombra el campo, o
+directorio de CSV o un archivo `.json` (mejor una ruta absoluta). Un muestreo inválido
+vuelve como error de la herramienta con el mensaje de la librería, que nombra el campo, o
 la hoja y la celda.
 
-Para registrarlo en Claude Code, en el ambito de usuario (disponible en todos los
-proyectos), se usa la ruta completa del comando en el entorno donde esta instalado el
+Para registrarlo en Claude Code, en el ámbito de usuario (disponible en todos los
+proyectos), se usa la ruta completa del comando en el entorno donde está instalado el
 extra (`Scripts` en Windows, `bin` en Linux y macOS):
 
 ```bash
@@ -229,27 +229,27 @@ Para Claude Desktop, se agrega en `claude_desktop_config.json`:
 }
 ```
 
-La skill para Claude Code de `skills/metalurgia/SKILL.md` le dice al agente cuando usar
-las herramientas y que no hacer (calcular solo con ellas, citar el modelo y su nivel de
-verificacion, pedir las desviaciones que falten, no afirmar validacion en planta). Se
+La skill para Claude Code de `skills/metalurgia/SKILL.md` le dice al agente cuándo usar
+las herramientas y qué no hacer (calcular solo con ellas, citar el modelo y su nivel de
+verificación, pedir las desviaciones que falten, no afirmar validación en planta). Se
 instala copiando la carpeta a la carpeta de skills del usuario,
 `~/.claude/skills/metalurgia/`. Las skills se recargan en vivo (o con `/reload-skills`);
-solo el servidor MCP necesita una sesion nueva. Si el servidor ya estaba registrado, con
-una version anterior o en el ambito local por defecto (un solo proyecto), se quita
+solo el servidor MCP necesita una sesión nueva. Si el servidor ya estaba registrado, con
+una versión anterior o en el ámbito local por defecto (un solo proyecto), se quita
 (`claude mcp remove metalurgia`, con `--scope local` o `--scope user` para elegir uno) y
 se agrega de nuevo con el comando de arriba, para que las herramientas nuevas aparezcan
 en todos los proyectos.
 
 Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx`, dime
-que mediciones son sospechosas y ajusta una curva de Plitt al ciclon".
+qué mediciones son sospechosas y ajusta una curva de Plitt al ciclón".
 
 ### Series de mallas y ajuste de distribuciones
 
-Ademas de una lista propia de aberturas y de la serie √2, una serie puede seguir las
-mallas Tyler. La distribucion de Rosin-Rammler (o de Gates-Gaudin-Schuhmann) se ajusta
+Además de una lista propia de aberturas y de la serie √2, una serie puede seguir las
+mallas Tyler. La distribución de Rosin-Rammler (o de Gates-Gaudin-Schuhmann) se ajusta
 sobre las mallas con 0 < % pasante < 100, sobre la forma linealizada, como Moly-Cop
-Tools (por defecto), o por minimos cuadrados no lineales sobre el % pasante, como los
-parametros impresos en Napier-Munn et al. (1996, Tabla A3.2); ver la decision 008.
+Tools (por defecto), o por mínimos cuadrados no lineales sobre el % pasante, como los
+parámetros impresos en Napier-Munn et al. (1996, Tabla A3.2); ver la decisión 008.
 
 ```pycon
 >>> tyler = SizeSeries.tyler(coarsest_mesh=10, finest_mesh=200)
@@ -280,14 +280,14 @@ nonlinear: k 584 um, n 1.145, R2 0.9990
 
 ## Funciones de v0.1
 
-Las funciones siguientes vienen de la version 0.1. Siguen funcionando hasta que se
-porten a los subpaquetes v2 (ver `ROADMAP.md`); las de pulpa y granulometria ya
-funcionan sobre el nucleo v2. Las que ya tienen reemplazo en el catalogo emiten un
+Las funciones siguientes vienen de la versión 0.1. Siguen funcionando hasta que se
+porten a los subpaquetes v2 (ver `ROADMAP.md`); las de pulpa y granulometría ya
+funcionan sobre el núcleo v2. Las que ya tienen reemplazo en el catálogo emiten un
 `DeprecationWarning` que nombra el reemplazo (`metalurgia.catalog.DEPRECATED`).
 
 ### Conversiones
 
-El modulo `conversions` proporciona funciones para convertir entre distintas representaciones de pulpa y calcular el nivel de carga de un molino.
+El módulo `conversions` proporciona funciones para convertir entre distintas representaciones de pulpa y calcular el nivel de carga de un molino.
 
 ```pycon
 >>> from metalurgia.conversions import solids_to_density, density_to_solids, mill_charge_level
@@ -309,11 +309,11 @@ Nivel de carga del molino: 71.0%
 
 ---
 
-### Recuperacion metalica
+### Recuperación metálica
 
 `metal_recovery` y `circulating_load` de la v0.1 son obsoletas: el balance de dos
-productos del catalogo (`balance.two_product`) da los mismos valores como fraccion o
-razon, con su desviacion estandar.
+productos del catálogo (`balance.two_product`) da los mismos valores como fracción o
+razón, con su desviación estándar.
 
 ```pycon
 >>> from metalurgia.balance import two_product_circulating_load, two_product_recovery
@@ -332,9 +332,9 @@ Carga circulante: 1.40 +/- 0.15
 
 ---
 
-### Hidrociclon
+### Hidrociclón
 
-El modulo `hydrocyclone` permite realizar el balance completo de un hidrociclon.
+El módulo `hydrocyclone` permite realizar el balance completo de un hidrociclón.
 
 ```pycon
 >>> from metalurgia.hydrocyclone import hydrocyclone_balance
@@ -365,9 +365,9 @@ Underflow - Mineral seco: 58.3 tph
 
 ---
 
-### Concentracion
+### Concentración
 
-El modulo `concentration` permite realizar balances metalurgicos para plantas de concentracion con uno, dos o tres concentrados.
+El módulo `concentration` permite realizar balances metalúrgicos para plantas de concentración con uno, dos o tres concentrados.
 
 ```pycon
 >>> from metalurgia.concentration import balance_1_concentrate
@@ -399,7 +399,7 @@ Alimentacion seca: 920.0 toneladas
 
 ### Molienda
 
-El modulo de molienda ofrece balances para circuitos directos, inversos y SAG. Cada funcion retorna un objeto `GrindingCircuitResult` con los flujos del circuito y la carga circulante.
+El módulo de molienda ofrece balances para circuitos directos, inversos y SAG. Cada función retorna un objeto `GrindingCircuitResult` con los flujos del circuito y la carga circulante.
 
 ```pycon
 >>> from metalurgia.grinding.direct import direct_circuit_balance
@@ -435,10 +435,10 @@ Cyclone Overflow: 190.0 tph mineral, 443.3 m3/h agua
 
 ```
 
-### Energia de Bond y potencia de molinos
+### Energía de Bond y potencia de molinos
 
-Tamanos en um, energia en kWh por tonelada metrica, potencia en kW, tonelaje en t/h y
-dimensiones del molino en m. Las ecuaciones siguen la guia GMG *Determining the Bond
+Tamaños en um, energía en kWh por tonelada métrica, potencia en kW, tonelaje en t/h y
+dimensiones del molino en m. Las ecuaciones siguen la guía GMG *Determining the Bond
 Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
 
 ```pycon
@@ -459,9 +459,9 @@ Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos
 
 ```
 
-### Cinetica de flotacion
+### Cinética de flotación
 
-Tiempos en minutos, recuperaciones en %, constantes cineticas en 1/min. Ambos ajustes
+Tiempos en minutos, recuperaciones en %, constantes cinéticas en 1/min. Ambos ajustes
 limitan Rmax a 100 %. `bank_recovery` trata un banco de celdas perfectamente mezcladas
 en serie; el tiempo de residencia es el del banco completo.
 
@@ -479,12 +479,12 @@ Klimpel: Rmax=93.7%, k=1.53 1/min, R2=0.9985
 
 ```
 
-### Curva granulometrica
+### Curva granulométrica
 
-`GranulometricCurve` recibe de 3 a 25 tamanos (um) con su % pasante acumulado, en
-cualquier orden. Los tamanos se interpolan entre los dos puntos que encierran el valor,
-en log-log por defecto (tambien `method="semilog"` o `"linear"`); fuera del rango medido
-lanza `ValueError`. El codigo nuevo puede usar `Stream` y `metalurgia.core.psd`.
+`GranulometricCurve` recibe de 3 a 25 tamaños (um) con su % pasante acumulado, en
+cualquier orden. Los tamaños se interpolan entre los dos puntos que encierran el valor,
+en log-log por defecto (también `method="semilog"` o `"linear"`); fuera del rango medido
+lanza `ValueError`. El código nuevo puede usar `Stream` y `metalurgia.core.psd`.
 
 ```pycon
 >>> from metalurgia import GranulometricCurve, fit_gaudin_schumann, fit_rosin_rammler
@@ -507,11 +507,11 @@ Gaudin-Schumann: k=4028.2, m=0.638, R2=0.9128
 
 ## Trabajando con resultados
 
-Todas las funciones de balance retornan objetos con estructura consistente que facilitan el analisis posterior.
+Todas las funciones de balance retornan objetos con estructura consistente que facilitan el análisis posterior.
 
 ### Convertir a DataFrame
 
-Todos los objetos de resultado incluyen el metodo `.to_dataframe()` que retorna un `pandas.DataFrame` listo para analisis o exportacion (requiere el extra `pandas`):
+Todos los objetos de resultado incluyen el método `.to_dataframe()` que retorna un `pandas.DataFrame` listo para análisis o exportación (requiere el extra `pandas`):
 
 ```pycon
 >>> resultado = hydrocyclone_balance(
@@ -550,7 +550,7 @@ Solidos w/w: 45%
 
 ### Convertir un flujo a pandas Series
 
-Cada `StreamBalance` puede convertirse en una `pandas.Series` con el metodo `.to_series()`:
+Cada `StreamBalance` puede convertirse en una `pandas.Series` con el método `.to_series()`:
 
 ```pycon
 >>> serie = resultado.feed.to_series("Alimentacion")
@@ -563,8 +563,8 @@ Cada `StreamBalance` puede convertirse en una `pandas.Series` con el metodo `.to
 
 ## Siguiente paso
 
-Para conocer todos los parametros y opciones disponibles, consulte la
-[referencia de API](../api-reference.md), generada desde los docstrings (en ingles): la
-firma, los argumentos y la entrada del catalogo de modelos (nivel de verificacion y
-exactitud esperada) de cada funcion y clase publica. Las fichas de modelo en
+Para conocer todos los parámetros y opciones disponibles, consulte la
+[referencia de API](../api-reference.md), generada desde los docstrings (en inglés): la
+firma, los argumentos y la entrada del catálogo de modelos (nivel de verificación y
+exactitud esperada) de cada función y clase pública. Las fichas de modelo en
 [`docs/models/`](../models/) dan las ecuaciones y las fuentes.
