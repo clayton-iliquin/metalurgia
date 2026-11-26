@@ -35,7 +35,7 @@ Version `0.2.0.dev0`.
   more products and a tail assay, so `N = 2` reproduces the published two-product
   examples and `N >= 3` is checked by closure, finite differences of the sd and
   agreement with `reconcile` on non-redundant data, as the card states. A Cu-Pb-Zn
-  plant case with no registered source is a regression test that also runs the v0.1
+  case (unpublished assay data, regression only) also runs the v0.1
   `balance_3_concentrates`.
 - P1a (decision record 024): `balance.two_product_circulating_load(feed, underflow,
   overflow, sd_*, quantity="component" | "percent_solids")`, the circulating load `U/O`

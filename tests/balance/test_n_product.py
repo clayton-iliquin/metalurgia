@@ -4,8 +4,8 @@ No registered source prints a worked example with three or more products and a t
 assay (see the card), so the reference layer runs the published two-product examples
 through ``n_product_balance`` at N = 2; N >= 3 is checked by closure, by finite
 differences of the sd and by agreement with ``reconcile`` on non-redundant data, and a
-Cu-Pb-Zn plant case with no registered source is a regression test. The v0.1 functions
-it replaces must give the same numbers.
+Cu-Pb-Zn case (unpublished assay data, regression only) freezes its numbers. The v0.1
+functions it replaces must give the same numbers.
 """
 
 from __future__ import annotations
@@ -376,8 +376,8 @@ class TestReplacesV01:
 
 @pytest.mark.regression
 class TestRegression:
-    """A Cu-Pb-Zn plant case (four products, assays in %, 4000 t dry feed) with no
-    registered source: the numbers are this function's own, checked against v0.1
+    """A Cu-Pb-Zn case (four products, assays in %, 4000 t dry feed), unpublished assay
+    data, regression only: the numbers are this function's own, checked against v0.1
     ``balance_3_concentrates``."""
 
     FEED = {"Cu": 0.89, "Pb": 1.83, "Zn": 5.66}
@@ -396,7 +396,7 @@ class TestRegression:
         "tail": {"Cu": 10.751, "Pb": 8.080, "Zn": 10.143},
     }
 
-    def test_cu_pb_zn_plant_case(self) -> None:
+    def test_cu_pb_zn_assay_case(self) -> None:
         b = n_product_balance(feed=self.FEED, concentrates=self.CONCS, tail=self.TAIL)
         for name, tonnes in self.TONNES.items():
             assert 4000 * b.splits[name].value == pytest.approx(tonnes, abs=5e-4)
