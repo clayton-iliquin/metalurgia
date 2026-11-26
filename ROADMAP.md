@@ -5,6 +5,10 @@
 > Este documento es la guía de desarrollo de la librería. Toda iteración parte de aquí y
 > termina actualizándolo (tabla de estado, decisiones). Si algo de lo que se implementa
 > contradice este documento, se corrige primero el documento.
+>
+> Los roles del proyecto (el responsable y los agentes de IA que asesoran, construyen y
+> revisan), los códigos de iteración y las palabras de estado de este documento se definen
+> en [AGENTS.md](AGENTS.md) (en inglés).
 
 ## Estado de hitos
 
@@ -20,7 +24,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a aprobado por el revisor; P1b construido (en revisión) |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a aprobado; P1b construido (en revisión) |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -46,7 +50,7 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
   [021](docs/decisions/021-referencia-api-generada.md).
 - MCP-2, completado el 2026-11-20: herramientas de catálogo y de ajuste, skill;
   [registro 022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md).
-- P1a, 2026-11-20 (en revisión): carga circulante de dos productos y primeras funciones
+- P1a, 2026-11-20 (aprobado): carga circulante de dos productos y primeras funciones
   v0.1 obsoletas; [registro 024](docs/decisions/024-carga-circulante-y-p1a.md). Sigue P1b
   (balance de N productos).
 

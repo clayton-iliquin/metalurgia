@@ -15,6 +15,9 @@ notes are in [`docs/dev/`](docs/dev/):
 - [`docs/references.md`](docs/references.md): source keys cited in docstrings and model
   cards.
 
+How the work is organised (the owner and the AI agents that build and review, iteration
+codes, status words, commit conventions) is in [`AGENTS.md`](AGENTS.md).
+
 ## Branches
 
 - `v2`: active development of the rewrite.
