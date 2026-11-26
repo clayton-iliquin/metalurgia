@@ -1,4 +1,4 @@
-# Guía de Inicio - metalurgia
+# Guía de inicio - metalurgia
 
 Bienvenido a **metalurgia**, una biblioteca de Python para cálculos de ingeniería metalúrgica y procesamiento de minerales. Todos los ejemplos de esta página los ejecuta la suite de tests (`pytest -m docs`).
 

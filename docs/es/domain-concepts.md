@@ -1,10 +1,10 @@
-# Conceptos de Dominio para No-Metalurgistas
+# Conceptos de dominio para no metalurgistas
 
 Esta página explica los conceptos metalúrgicos usados en la librería. No necesitas ser metalurgista para contribuir código, pero entender estos términos te ayudará a razonar sobre qué calculan las fórmulas y por qué los resultados tienen sentido.
 
 ---
 
-## Mineral y Pulpa
+## Mineral y pulpa
 
 **Mineral (ore)** es la roca que contiene minerales valiosos (ej. cobre, oro, zinc). Se extrae de la mina, se tritura y se muele en partículas finas.
 
@@ -14,7 +14,7 @@ Esta página explica los conceptos metalúrgicos usados en la librería. No nece
 - **Densidad (ton/m³):** masa por unidad de volumen de la pulpa. Agua pura = 1.0; pulpas típicas van de 1.2 a 2.0.
 - **Gravedad específica (SG):** densidad del mineral seco relativa al agua. Por ejemplo, SG = 2.7 significa que el mineral pesa 2.7 ton/m³ cuando está perfectamente seco y compacto.
 
-Estas tres propiedades están matemáticamente vinculadas (ver `metalurgia.core.pulp`), así que conociendo dos se puede calcular la tercera. Una pulpa nunca es más liviana que el agua ni más pesada que los sólidos secos, así que una densidad de pulpa medida fuera de [1, GE] se rechaza por imposible.
+Estas tres propiedades están matemáticamente vinculadas (ver `metalurgia.core.pulp`), así que conociendo dos se puede calcular la tercera. Una pulpa nunca es más liviana que el agua ni más pesada que los sólidos secos, así que una densidad de pulpa medida fuera de [1, SG] se rechaza por imposible.
 
 ---
 
@@ -26,7 +26,7 @@ Las clases de tamaño vienen de una **serie de mallas** (`SizeSeries`): `n` mall
 
 ---
 
-## Balance de Masa
+## Balance de masa
 
 El principio fundamental: **masa que entra = masa que sale** para cualquier proceso en estado estacionario. Si 100 tph de mineral seco entran a un molino, 100 tph deben salir. Esto aplica a la masa total, al agua y a cada elemento individual.
 
@@ -55,7 +55,7 @@ Un **circuito** de molienda es el lazo cerrado de molino + clasificador. El clas
 
 ### Carga circulante
 
-La **carga circulante (CC)** es la razón entre el material recirculado y el producto final. Un CC de 2.5 significa que 2.5 toneladas recirculan por cada 1 tonelada de producto. Valores típicos van de 1.5 a 4.0.
+La **carga circulante (CC)** es la razón entre el material recirculado y el producto final. Una CC de 2.5 significa que 2.5 toneladas recirculan por cada 1 tonelada de producto. Valores típicos van de 1.5 a 4.0.
 
 Se calcula a partir del porcentaje de sólidos en las tres corrientes del ciclón (overflow, underflow, alimentación) usando la fórmula de dilución de sólidos.
 
@@ -93,7 +93,7 @@ Cuando el mineral contiene múltiples metales valiosos (ej. cobre, plomo, zinc),
 
 ---
 
-## Distribución de Tamaño de Partícula (Granulometría)
+## Distribución de tamaño de partícula (granulometría)
 
 Después de la molienda, los tamaños de partícula no son uniformes — siguen una distribución. Se mide por **análisis granulométrico**: pasar la muestra por una pila de tamices con mallas de tamaño decreciente y pesar lo retenido en cada uno.
 
@@ -116,7 +116,7 @@ El P80 es el descriptor de tamaño estándar en conminución: las ecuaciones de 
 
 ---
 
-## Cinética de Flotación
+## Cinética de flotación
 
 La **flotación por espumas** es el principal proceso de concentración para minerales sulfurados: se dispersan burbujas de aire en la pulpa y las partículas valiosas, acondicionadas químicamente, se adhieren a ellas y flotan a la superficie como espuma, que se retira como concentrado.
 
@@ -133,7 +133,7 @@ La flotación industrial ocurre en un **banco**: una fila de celdas conectadas e
 
 ---
 
-## Energía de Conminución (Ley de Bond)
+## Energía de conminución (ley de Bond)
 
 **Conminución** es el nombre colectivo del chancado y la molienda — romper la roca en partículas más pequeñas. Es el mayor consumidor de energía de una planta concentradora, y por eso predecir su demanda energética es tan importante.
 
@@ -157,7 +157,7 @@ La potencia que consume un molino rotatorio depende de su diámetro, del volumen
 
 ---
 
-## Convención de Unidades
+## Convención de unidades
 
 | Cantidad | Unidad | Notas |
 |----------|--------|-------|
