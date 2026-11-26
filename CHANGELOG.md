@@ -28,10 +28,10 @@ Version `0.2.0.dev0`.
   recoveries of each component to each product, each a `Value` with its first-order sd,
   in a new frozen `NProductBalance` (`to_dict`/`from_dict`). Splits are not clipped;
   more components than `N - 1` raise a `ValueError` that points to `reconcile`; a
-  nearly singular system (condition number above 1e12 with the rows scaled) raises one
-  that names the products that are nearly a mixture of each other. New
-  catalog entry and card `balance.n_product` at N1 (WILLS2016 Eqs 3.25-3.30,
-  NAPIER2014 Eq. 3.31): no registered source prints a worked example with three or
+  singular or nearly singular system (condition number above 1e12; both checked with each
+  row scaled) raises one, and a nearly singular one names the products that are nearly a
+  mixture of each other. New catalog entry and card `balance.n_product` at N1 (WILLS2016
+  Eqs 3.25-3.30, NAPIER2014 Eq. 3.31): no registered source prints a worked example with three or
   more products and a tail assay, so `N = 2` reproduces the published two-product
   examples and `N >= 3` is checked by closure, finite differences of the sd and
   agreement with `reconcile` on non-redundant data, as the card states. A Cu-Pb-Zn

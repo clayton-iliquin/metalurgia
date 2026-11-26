@@ -255,15 +255,19 @@ def n_product_balance(
     # Eqs 3.28-3.29).
     a = np.vstack([np.ones(n), x])
     b = np.concatenate([[1.0], f])
-    if np.linalg.matrix_rank(a) < n:
+    # Both checks run on A with each row scaled to a largest value of 1, so that the unit
+    # of a component does not matter; a component that is zero in every product is a
+    # zero row, so the balance is singular.
+    row_max = np.abs(a).max(axis=1, keepdims=True)
+    zero_row = bool((row_max == 0).any())
+    scaled = a / np.where(row_max == 0, 1.0, row_max)
+    if zero_row or np.linalg.matrix_rank(scaled) < n:
         raise ValueError(
             f"concentrates and tail do not differ enough in the components {components}: "
             f"the balance of the {n} products is singular (a product is a mixture of the "
             "others in these components); use other components"
         )
-    # Nearly singular: the limit of v0.1 (condition number 1e12), on A with each row
-    # scaled to a largest value of 1 so that the unit of a component does not matter.
-    scaled = a / np.abs(a).max(axis=1, keepdims=True)
+    # Nearly singular: the limit of v0.1 (condition number 1e12).
     _, singular, vt = np.linalg.svd(scaled)
     cond = singular[0] / singular[-1]
     if cond > _MAX_COND:

@@ -88,8 +88,8 @@ consistent with a balance of these products (as the Fe row of WILLS2016 Table 3.
 shows at `N = 2`). The first-order sd is poor when the products differ little in the
 components (`A` nearly singular), as for the two-product balance (WILLS2016 Ex. 3.19).
 Above a condition number of 10¹² the splits are numerical noise, so the system is refused
-with the products that are nearly a mixture of each other; the rows are scaled first so
-that the unit of a component does not change the limit.
+with the products that are nearly a mixture of each other. Both checks, singular and
+nearly singular, scale each row first, so the unit of a component does not change them.
 
 ## Differences from reference software
 

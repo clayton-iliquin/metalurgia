@@ -484,16 +484,24 @@ class TestValidity:
         with pytest.raises(ValueError, match=r"\['Cu_conc', 'Zn_conc'\] are nearly a mixture"):
             n_product_balance(**{**inputs(3), "concentrates": near})
 
-    @pytest.mark.parametrize("k", [1e-12, 1e12])
+    @pytest.mark.parametrize("k", [1e-14, 1e-12, 1e12, 1e14])
     def test_condition_limit_does_not_depend_on_the_unit(self, k: float) -> None:
-        # The limit applies to the row-scaled system: scaling one component by 1e12
-        # (unscaled condition number above 1e12) changes no split and is not refused.
+        # Both checks apply to the row-scaled system: scaling one component by up to
+        # 1e14 (unscaled condition number above 1e12, unscaled rank deficient at 1e14)
+        # changes no split and is not refused.
         args = json.loads(json.dumps(inputs(4)))
         for table in (args["feed"], args["tail"], *args["concentrates"].values()):
             table["Zn"] *= k
         b = n_product_balance(**args)
         for name, split in SPLITS4.items():
             assert b.splits[name].value == pytest.approx(split, rel=1e-9)
+
+    def test_component_zero_in_every_product_is_singular(self) -> None:
+        args = json.loads(json.dumps(inputs(3)))
+        for table in (args["tail"], *args["concentrates"].values()):
+            table["Zn"] = 0.0
+        with pytest.raises(ValueError, match=r"products is singular \(a product"):
+            n_product_balance(**args)
 
     def test_inconsistent_assays_give_a_split_outside_0_1(self) -> None:
         # Not clipped: an inconsistent feed gives a negative split (like WILLS2016
