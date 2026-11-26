@@ -14,7 +14,10 @@ Esta página explica los conceptos metalúrgicos usados en la librería. No nece
 - **Densidad (ton/m³):** masa por unidad de volumen de la pulpa. Agua pura = 1.0; pulpas típicas van de 1.2 a 2.0.
 - **Gravedad específica (SG):** densidad del mineral seco relativa al agua. Por ejemplo, SG = 2.7 significa que el mineral pesa 2.7 ton/m³ cuando está perfectamente seco y compacto.
 
-Estas tres propiedades están matemáticamente vinculadas (ver `metalurgia.core.pulp`), así que conociendo dos se puede calcular la tercera. Una pulpa nunca es más liviana que el agua ni más pesada que los sólidos secos, así que una densidad de pulpa medida fuera de [1, SG] se rechaza por imposible.
+Estas tres propiedades están matemáticamente vinculadas (ver `metalurgia.core.pulp`), así que
+conociendo dos se puede calcular la tercera. Una pulpa nunca es más liviana que el agua ni más
+pesada que los sólidos secos, así que una densidad de pulpa medida fuera de [1, SG] se rechaza
+por imposible.
 
 ---
 
@@ -55,7 +58,9 @@ Un **circuito** de molienda es el lazo cerrado de molino + clasificador. El clas
 
 ### Carga circulante
 
-La **carga circulante (CC)** es la razón entre el material recirculado y el producto final. Una CC de 2.5 significa que 2.5 toneladas recirculan por cada 1 tonelada de producto. Valores típicos van de 1.5 a 4.0.
+La **carga circulante (CC)** es la razón entre el material recirculado y el producto final.
+Una CC de 2.5 significa que 2.5 toneladas recirculan por cada 1 tonelada de producto. Valores
+típicos van de 1.5 a 4.0.
 
 Se calcula a partir del porcentaje de sólidos en las tres corrientes del ciclón (overflow, underflow, alimentación) usando la fórmula de dilución de sólidos.
 
