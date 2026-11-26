@@ -3161,8 +3161,9 @@ The behaviour they encode is fixed by ROADMAP section 3.4:
 - A valid input outside the validity range of a model is still calculated; the
   result reports it in `validity.issues` and a `ModelRangeWarning` is
   emitted.
-- A circuit solver that does not converge raises `ConvergenceError`, which
-  carries the iteration count, the final residual and the tear streams.
+- An iterative solver or fit that does not converge (today the reconciliation and the
+  nonlinear size-distribution fits) raises `ConvergenceError`, which carries the
+  iteration count, the final residual and, for a circuit solver, the tear streams.
 
 ### `ConvergenceError`
 
