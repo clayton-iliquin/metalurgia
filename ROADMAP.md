@@ -24,7 +24,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a aprobado; P1b construido (en revisión) |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a, P1b y P1b-fix aprobados (falta la revisión de la familia P1 por el responsable); P1b-fix2 construido (en revisión) |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -51,8 +51,10 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
 - MCP-2, completado el 2026-11-20: herramientas de catálogo y de ajuste, skill;
   [registro 022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md).
 - P1a, 2026-11-20 (aprobado): carga circulante de dos productos y primeras funciones
-  v0.1 obsoletas; [registro 024](docs/decisions/024-carga-circulante-y-p1a.md). Sigue P1b
-  (balance de N productos).
+  v0.1 obsoletas; [registro 024](docs/decisions/024-carga-circulante-y-p1a.md).
+- P1b, 2026-11-26 (aprobado, con P1b-fix): balance de N productos
+  (`balance.n_product`), que deja obsoletas `balance_1/2/3_concentrate(s)`. Falta la
+  revisión de la familia P1 por el responsable; después sigue P2 (Bond).
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
