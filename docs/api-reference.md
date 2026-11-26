@@ -654,7 +654,7 @@ sqrt(2)). Pending verification against the book (docs/references.md).
 
 | Name | Value | Description |
 |---|---|---|
-| `ASSAY_UNITS` | `mappingproxy({'%': 0.01, 'g/t': 1e-06, 'ppm': 1e-06})` | Accepted assay units and the factor that turns each into a mass fraction. |
+| `ASSAY_UNITS` | `{'%': 0.01, 'g/t': 1e-06, 'ppm': 1e-06}` | Accepted assay units and the factor that turns each into a mass fraction. |
 | `FIT_METHODS` | `('linearized', 'nonlinear')` | Fitting methods of `fit_rosin_rammler` and `fit_gaudin_schuhmann`; the first is the default (decision 008). |
 | `TYLER_MESHES` | tuple of 32 (float, int) | Tyler mesh designations supported, coarse to fine (2.5 to 400 mesh). |
 | `WATER_DENSITY_TM3` | `1.0` | Density of the process water, t/m³ (= g/cm³). Fixed by convention (ROADMAP 3.1). |

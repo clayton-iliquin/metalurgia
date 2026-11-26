@@ -443,11 +443,12 @@ def _constant_doc(module: ModuleType, name: str) -> str:
 
 
 def _constant(module: ModuleType, name: str, value: Any) -> str:
-    text = repr(value)
+    # A read-only MappingProxyType reads as a "mapping", not "mappingproxy": its short form
+    # is the repr of a plain dict, its long form "mapping of N".
+    text = repr(dict(value)) if isinstance(value, MappingProxyType) else repr(value)
     if len(text) > 70 or "\n" in text:
         if isinstance(value, (tuple, list, frozenset, set, dict, MappingProxyType)):
             kinds = sorted({type(v).__name__ for v in value})
-            # A read-only MappingProxyType reads as a "mapping", not "mappingproxy".
             label = "mapping" if isinstance(value, MappingProxyType) else type(value).__name__
             shown = _cell(f"{label} of {len(value)} ({', '.join(kinds)})")
         else:

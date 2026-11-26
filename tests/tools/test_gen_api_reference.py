@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib.util
 import sys
 from pathlib import Path
-from types import ModuleType
+from types import MappingProxyType, ModuleType
 
 import pytest
 
@@ -167,3 +167,14 @@ def test_annotation_accepts_only_strings_and_plain_classes() -> None:
     assert tool._annotation(None) == "None"
     with pytest.raises(ValueError, match="neither a string nor a plain class"):
         tool._annotation(list[float])
+
+
+@pytest.mark.docs
+def test_a_read_only_mapping_never_shows_mappingproxy() -> None:
+    import metalurgia
+
+    short = tool._constant(metalurgia, "X", MappingProxyType({"%": 0.01}))
+    assert "| `{'%': 0.01}` |" in short
+    long = tool._constant(metalurgia, "X", MappingProxyType({f"k{i}": "v" * 9 for i in range(9)}))
+    assert "| mapping of 9 (str) |" in long
+    assert "mappingproxy" not in short + long
