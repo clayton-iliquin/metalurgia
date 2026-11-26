@@ -188,17 +188,33 @@ Recuperacion del banco = 99.1 %
 
 ## Módulos disponibles
 
+Los módulos v2, construidos alrededor de las corrientes de proceso y del catálogo de modelos:
+
 | Módulo | Descripción | Funciones principales |
 |---|---|---|
-| `catalog` | El catálogo de modelos (v2): cada modelo con su nivel de verificación, exactitud esperada, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
-| `core` | Corrientes de proceso (v2): serie de mallas, `Stream`, mezcla y división, propiedades de pulpa, interpolación de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
-| `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp) y las funciones de pulpa de v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `catalog` | El catálogo de modelos: cada modelo con su nivel de verificación, exactitud esperada, fuentes, ficha y funciones | `models`, `get`, `to_dict` |
+| `core` | Corrientes de proceso: serie de mallas, `Stream`, mezcla y división, propiedades de pulpa, interpolación de P80, ajustes Rosin-Rammler y Gaudin-Schuhmann | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
+| `units` | La interfaz común de los equipos: un equipo recibe una `Stream` y devuelve los productos, la partición y un informe de validez | `Unit`, `UnitResult`, `ValidityReport`, `ModelInfo`, `unit_from_dict` |
+| `units.classification` | Curvas de partición e hidrociclones: clasificadores de Whiten y de Plitt, el hidrociclón de Plitt, partición medida y ajuste de curvas | `WhitenClassifier`, `PlittClassifier`, `PlittHydrocyclone`, `partition_from_streams`, `fit_whiten`, `fit_plitt` |
+| `balance` | Balance de masa de muestreos de planta: modelo del muestreo y plantillas, reconciliación por mínimos cuadrados ponderados, carga circulante, ajuste de partición y comparación con modelos en nodos balanceados, fórmulas de dos productos | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery` |
+| `mcp` | Servidor MCP con herramientas de muestreo, catálogo y ajuste de partición, con JSON de entrada y de salida (extra `metalurgia[mcp]`, comando `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
+| `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp); también contiene las funciones de pulpa de la v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+
+Los subpaquetes `calc`, `fitting` y `flowsheet` están reservados para hitos posteriores y aún
+están vacíos.
+
+Los módulos de la v0.1, que siguen funcionando hasta que cada familia se promueva al catálogo
+([`ROADMAP.md`](ROADMAP.md)):
+
+| Módulo | Descripción | Funciones principales |
+|---|---|---|
 | `recovery` | Recuperación metalúrgica (obsoleta: usar `balance.two_product_recovery`) | `metal_recovery` |
 | `hydrocyclone` | Balance de hidrociclones; su `circulating_load` es obsoleta (usar `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
 | `comminution` | Índice de trabajo de Bond, energía de molienda y potencia de molinos | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Balances de concentración | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
 | `flotation` | Cinética de flotación batch y recuperación de bancos | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
+| `granulometry` | Curva granulométrica (P80, D50) y ajustes Rosin-Rammler y Gaudin-Schuhmann | `GranulometricCurve`, `fit_rosin_rammler`, `fit_gaudin_schumann` |
 
 ### Tipos de resultado
 
@@ -223,7 +239,6 @@ Cuatro notebooks de Jupyter en [`examples/`](examples/):
 
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — el balance de masa de un muestreo de ciclón desde la plantilla de [`examples/surveys/`](examples/surveys/) (datos sintéticos): análisis del muestreo, reconciliación por mínimos cuadrados ponderados y sus diagnósticos (chi-cuadrado, mediciones sospechosas), corrientes balanceadas y carga circulante con su desviación estándar, ajuste de Plitt del ciclón balanceado y comparación del modelo con el balance. Se ejecuta en la capa `docs` de los tests.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (nivel de verificación N0, sin validación con planta) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
-
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: análisis granulométrico → F80/P80 → ajuste de modelos de distribución → energía de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
 - [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduce casos de estudio publicados con las funciones de la v0.1: los ejemplos resueltos y reportes de laboratorio de la guía GMG de eficiencia de Bond, el artículo de cinética de flotación de electrum (PPMP 57(6), 2021), la comparación de bancos de celdas en serie, y el ejemplo clásico de P80 de Gaudin-Schuhmann.
 

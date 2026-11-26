@@ -182,17 +182,33 @@ Results are typed dataclasses. `HydrocycloneResult`, `ConcentrateResult` and `Gr
 
 ## Available Modules
 
+The v2 modules, built around process streams and the model catalog:
+
 | Module | Description | Key Functions |
 |--------|-------------|---------------|
-| `catalog` | The model catalog (v2): every model with its verification level, expected accuracy, sources, card and functions | `models`, `get`, `to_dict` |
-| `core` | Process streams (v2): size series, `Stream`, mixing and splitting, pulp properties, P80 interpolation, Rosin-Rammler and Gaudin-Schuhmann fits | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
-| `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp) and the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+| `catalog` | The model catalog: every model with its verification level, expected accuracy, sources, card and functions | `models`, `get`, `to_dict` |
+| `core` | Process streams: size series, `Stream`, mixing and splitting, pulp properties, P80 interpolation, Rosin-Rammler and Gaudin-Schuhmann fits | `SizeSeries`, `Stream`, `Assay`, `mix`, `pulp_density_tm3`, `passing_size_um`, `fit_rosin_rammler` |
+| `units` | The common equipment interface: a unit takes a `Stream` and returns the products, the partition and a validity report | `Unit`, `UnitResult`, `ValidityReport`, `ModelInfo`, `unit_from_dict` |
+| `units.classification` | Partition curves and hydrocyclones: Whiten and Plitt classifiers, the Plitt hydrocyclone, measured partition and curve fits | `WhitenClassifier`, `PlittClassifier`, `PlittHydrocyclone`, `partition_from_streams`, `fit_whiten`, `fit_plitt` |
+| `balance` | Mass balance of plant surveys: survey model and templates, weighted least-squares reconciliation, circulating load, partition fits and model comparison on balanced nodes, two-product formulas | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery` |
+| `mcp` | MCP server with survey, catalog and partition-fit tools, JSON in and out (extra `metalurgia[mcp]`, command `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
+| `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp); it also holds the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
+
+The subpackages `calc`, `fitting` and `flowsheet` are placeholders for later milestones and are
+still empty.
+
+The v0.1 modules, which keep working until each family is promoted to the catalog
+([`ROADMAP.md`](ROADMAP.md)):
+
+| Module | Description | Key Functions |
+|--------|-------------|---------------|
 | `recovery` | Metallurgical recovery (deprecated: use `balance.two_product_recovery`) | `metal_recovery` |
 | `hydrocyclone` | Hydrocyclone mass balance; its `circulating_load` is deprecated (use `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
 | `comminution` | Bond work index, grinding energy, and mill power | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
 | `concentration` | Concentrate mass balance for single and multi-product circuits | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
 | `flotation` | Batch flotation kinetics and bank recovery | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
+| `granulometry` | Granulometric curve (P80, D50) and Rosin-Rammler and Gaudin-Schuhmann fits | `GranulometricCurve`, `fit_rosin_rammler`, `fit_gaudin_schumann` |
 
 ## Documentation
 
@@ -206,7 +222,6 @@ public function and class with its model catalog entry; the model cards are in
 Four Jupyter notebooks in [`examples/`](examples/):
 
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — the v2 API on a hydrocyclone survey from published data: streams (percent solids, P80, fits, mixing, splitting, water, assays), the measured partition and the Whiten and Plitt fits compared with the books, the classifier units with their validity report, the Plitt cyclone (verification level N0, no plant validation) and JSON serialization. It runs as part of the `docs` test layer.
-
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — the mass balance of a cyclone survey from the template in [`examples/surveys/`](examples/surveys/) (synthetic data): survey analysis, weighted least-squares reconciliation and its diagnostics (chi-square, suspect measurements), balanced streams and circulating load with their standard deviations, a Plitt fit of the balanced cyclone and the comparison of the model with the balance. It runs as part of the `docs` test layer.
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.
 - [`published_case_studies.ipynb`](examples/published_case_studies.ipynb) — reproduces published case studies with the v0.1 functions: the GMG Bond-efficiency worked examples and laboratory test reports, the electrum flotation kinetics paper (PPMP 57(6), 2021), the tanks-in-series bank recovery comparison, and the classic Gaudin-Schuhmann P80 example.
@@ -221,4 +236,4 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ---
 
-[Documentacion en espanol](README.es.md)
+[Documentación en español](README.es.md)
