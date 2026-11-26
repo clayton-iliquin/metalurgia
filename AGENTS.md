@@ -48,12 +48,12 @@ section 8 describes each milestone.
 - **P1, P2, P3**: promotion of the v0.1 code by family, one iteration each, with a
   provenance audit; a letter marks a step (P1a, P1b).
 - A **-fix** suffix (P1b-fix) is a short follow-up iteration that fixes the findings of a
-  review.
+  review; a second one is -fix2 (P1b-fix2).
 
 ## Status words
 
 Used in the `ROADMAP.md` status table, the CHANGELOG and the decision records (Spanish
-in brackets):
+in parentheses):
 
 - **Pending** (*pendiente*): not started. **In progress** (*en curso*): some iterations
   done.
@@ -63,7 +63,9 @@ in brackets):
   for a -fix iteration.
 - **Completed** (*completado*): approved and reviewed with the owner, the last item of the
   definition of done of an iteration (ROADMAP 7.3).
-- A decision record **accepted** (*aceptada*) was accepted by the owner.
+- A decision record is **proposed** (*propuesta*) until the owner accepts it,
+  **accepted** (*aceptada*) once the owner accepts it, and **superseded by NNN**
+  (*reemplazada por NNN*) when a later record NNN replaces it; the record stays.
 
 ## Trust contract
 
@@ -99,7 +101,7 @@ out of date.
 - Active branch `v2`; `main` and the tag `v0.1.0` are the frozen previous version.
 - Small commits, one logical change each: a summary line in the imperative and a body
   that says what changed and why. No trailers.
-- Agents never push, add remotes or rewrite history.
+- Agents never push or add remotes, and never rewrite history unless the owner asks.
 
 ## Writing
 
