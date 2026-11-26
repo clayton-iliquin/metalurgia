@@ -447,7 +447,9 @@ def _constant(module: ModuleType, name: str, value: Any) -> str:
     if len(text) > 70 or "\n" in text:
         if isinstance(value, (tuple, list, frozenset, set, dict, MappingProxyType)):
             kinds = sorted({type(v).__name__ for v in value})
-            shown = _cell(f"{type(value).__name__} of {len(value)} ({', '.join(kinds)})")
+            # A read-only MappingProxyType reads as a "mapping", not "mappingproxy".
+            label = "mapping" if isinstance(value, MappingProxyType) else type(value).__name__
+            shown = _cell(f"{label} of {len(value)} ({', '.join(kinds)})")
         else:
             shown = _cell(type(value).__name__)
     else:
