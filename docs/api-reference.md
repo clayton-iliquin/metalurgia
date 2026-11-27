@@ -49,6 +49,8 @@ verification and the sources.
 | [`core.stream.mix`](models/core.stream.mix.md) | Mixing of process streams | core | N2 | none reported |
 | [`core.stream.split`](models/core.stream.split.md) | Splitting of a stream by fraction or partition curve | core | N2 | none reported |
 | [`core.stream.water`](models/core.stream.water.md) | Water addition and removal (dilution to a target percent solids) | core | N2 | none reported |
+| [`flotation.bank`](models/flotation.bank.md) | Recovery of a bank of perfectly mixed flotation cells | flotation | N1 | none reported |
+| [`flotation.cell_volume`](models/flotation.cell_volume.md) | Effective volume of a flotation bank | flotation | N1 | none reported |
 | [`flotation.first_order`](models/flotation.first_order.md) | First-order batch flotation kinetics | flotation | N1 | none reported |
 
 ## `metalurgia.core`: Streams and their basic operations
@@ -2832,6 +2834,10 @@ catalog entry `flotation.first_order`): the recovery `first_order_recovery_pct`
 and the fit of a batch test `fit_first_order`, which returns a
 `FlotationKineticsFit`.
 
+Iteration P3b: the recovery of a bank of perfectly mixed flotation cells in series,
+`bank_recovery_pct` (catalog entry `flotation.bank`), and the effective volume
+of a bank, `bank_volume_m3` (catalog entry `flotation.cell_volume`).
+
 Calculations return a `CalcResult`; fits return their Fit class. The pattern
 every calculation of this package follows:
 
@@ -2946,6 +2952,123 @@ Result of `fit_first_order`.
 - `recovery_pct(*, time_min: float) -> float`: Recovery of the fitted model at `time_min` (%), without an sd.
 - `to_dict() -> dict[str, Any]`: JSON-ready representation.
 - classmethod `from_dict(data: Mapping[str, Any]) -> FlotationKineticsFit`: Inverse of `to_dict`; validates the keys.
+
+### `bank_recovery_pct`
+
+*function* `metalurgia.calc.flotation.bank_recovery_pct`
+
+Model: [`flotation.bank`](models/flotation.bank.md), verification level N1, expected accuracy: none reported
+
+```python
+bank_recovery_pct(
+    *,
+    rate_constant_per_min: float,
+    residence_time_min: float,
+    n_cells: int = 1,
+    sd_rate_constant_per_min: float = 0.0,
+    sd_residence_time_min: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Recovery of a bank of perfectly mixed cells in series, `R = 1 − (N / (N + k T))^N`.
+
+`T` is the residence time of the whole bank, split equally among its `N` cells,
+each perfectly mixed and with the same first-order rate constant `k` (so every
+cell recovers the same fraction of its feed). With one cell it is
+`R = k T / (1 + k T)`; as `N` grows it approaches plug flow,
+`R = 1 − exp(−k T)` (`first_order_recovery_pct`). The maximum recovery is
+100 %: a mineral that does not float completely is not described.
+
+`k` and `T` are plant values. A rate constant fitted to a laboratory batch test
+(`fit_first_order`) is not the plant one: WILLS2016 scales the laboratory time
+up by a factor 2.5 to estimate the plant time (p. 306 and Example 12.2, p. 324),
+which is the same as dividing the laboratory `k` by 2.5 at equal time (only the
+product `k T` enters the equation). No factor is applied here.
+
+The model declares no range: `validity` is always empty and `warn` never emits
+a warning (it is accepted like in every function of `metalurgia.calc`).
+
+| Argument | Description |
+|---|---|
+| `rate_constant_per_min` | First-order rate constant `k` (1/min, > 0). |
+| `residence_time_min` | Residence time of the whole bank `T` (min, >= 0). |
+| `n_cells` | Number of cells in series `N` (an integer >= 1; default 1). |
+| `sd_rate_constant_per_min`, `sd_residence_time_min` | Their standard deviations (>= 0, default 0), taken as independent. |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `model_id` `"flotation.bank"`
+and `quantity` `"recovery_pct"` (%).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `rate_constant_per_min` is not positive, `residence_time_min` is negative, `n_cells` is not an integer >= 1, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 Eqs 12.45–12.46 (p. 308), Eq. 12.28 (p. 298) and Table 12.6 (p. 307).
+
+### `bank_volume_m3`
+
+*function* `metalurgia.calc.flotation.bank_volume_m3`
+
+Model: [`flotation.cell_volume`](models/flotation.cell_volume.md), verification level N1, expected accuracy: none reported
+
+```python
+bank_volume_m3(
+    *,
+    throughput_tph: float,
+    residence_time_min: float,
+    gas_holdup_pct: float,
+    solids_pct: float,
+    solids_density_tm3: float,
+    sd_throughput_tph: float = 0.0,
+    sd_residence_time_min: float = 0.0,
+    sd_gas_holdup_pct: float = 0.0,
+    sd_solids_pct: float = 0.0,
+    sd_solids_density_tm3: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Effective volume of a flotation bank, `N Veff = F T E P / 60`.
+
+The volume of pulp and air the cells of a bank must hold so that the pulp stays a
+residence time `T` in the bank: `F` is the throughput of dry solids,
+`E = 100 / (100 − GH)` expands the pulp volume by the gas holdup `GH` and
+`P = 1 / ρs + 100 / Cw − 1` is the pulp volume per tonne of solids (`ρs` the
+solids density, `Cw` the percent solids). Dividing by the number of cells gives
+the effective volume of one cell (without the impeller, launders and other
+internals; WILLS2016 takes it as the total volume of the cell when it is not known).
+
+`T` is the plant residence time. WILLS2016 obtains it from the laboratory
+flotation time times a scale-up factor, 2.5 in its example (p. 306 and
+Example 12.2, p. 324); no factor is applied here. WILLS2016 takes a gas holdup of
+15 % when it is not known (p. 324); here it must be given.
+
+The model declares no range: `validity` is always empty and `warn` never emits
+a warning (it is accepted like in every function of `metalurgia.calc`).
+
+| Argument | Description |
+|---|---|
+| `throughput_tph` | Dry solids throughput of the bank `F` (t/h, > 0). |
+| `residence_time_min` | Plant residence time of the bank `T` (min, > 0). |
+| `gas_holdup_pct` | Gas holdup `GH`, the volume of air in the aerated pulp (%, in [0, 100)). |
+| `solids_pct` | Percent solids of the bank feed `Cw` (%, in (0, 100]). |
+| `solids_density_tm3` | Solids density `ρs` (t/m³, > 0). |
+| `sd_throughput_tph`, `sd_residence_time_min`, `sd_gas_holdup_pct` | Their standard deviations (>= 0, default 0), taken as independent. |
+| `sd_solids_pct`, `sd_solids_density_tm3` | The same for the pulp arguments. |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `model_id`
+`"flotation.cell_volume"` and `quantity` `"bank_volume_m3"` (m³), the
+effective volume of all the cells of the bank.
+
+**Raises:**
+- `ValueError`: If a value is not finite, `throughput_tph`, `residence_time_min` or `solids_density_tm3` is not positive, `gas_holdup_pct` is outside [0, 100), `solids_pct` is outside (0, 100], an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 Eq. 12.54 and Example 12.2 (p. 324).
 
 ### `bond_ball_mill_work_index`
 
@@ -3349,11 +3472,13 @@ WILLS2016 p. 119 and Ex. 5.2 (p. 119).
 
 | Name | Value | Description |
 |---|---|---|
+| `BANK_INFO` | ModelInfo | Metadata of `flotation.bank` (model card `docs/models/flotation.bank.md`). No registered source gives a validity range, so none is declared. |
 | `BOND_INFO` | ModelInfo | Metadata of `comminution.bond` (model card `docs/models/comminution.bond.md`). |
 | `BOND_TEST_INFO` | ModelInfo | Metadata of `comminution.bond_test` (model card `docs/models/comminution.bond_test.md`). |
+| `CELL_VOLUME_INFO` | ModelInfo | Metadata of `flotation.cell_volume` (model card `docs/models/flotation.cell_volume.md`). No registered source gives a validity range, so none is declared. |
 | `CRITICAL_SPEED_INFO` | ModelInfo | Metadata of `comminution.critical_speed` (model card `docs/models/comminution.critical_speed.md`). No registered source gives a validity range, so none is declared. |
 | `FIRST_ORDER_INFO` | ModelInfo | Metadata of `flotation.first_order` (model card `docs/models/flotation.first_order.md`). No registered source gives a validity range, so none is declared. |
-| `MODELS` | dict of 4 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
+| `MODELS` | dict of 6 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
 
 ## `metalurgia.conversions`: Unit conversions
 
@@ -3789,9 +3914,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mapping of 13 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `DEPRECATED` | mapping of 14 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 16 (str) | Public classes and functions that are not models: the stream container, the unit interface, the result of the scalar models, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 15 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 14 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -4667,7 +4792,9 @@ Times are in minutes, recoveries in percent, rate constants in 1/min.
 
 Deprecated (decision record 023): `fit_garcia_zuniga` is replaced by
 `metalurgia.calc.fit_first_order` (catalog entry `flotation.first_order`) and
-emits a `DeprecationWarning` that names the replacement.
+emits a `DeprecationWarning` that names the replacement; `bank_recovery` is replaced
+by `metalurgia.calc.bank_recovery_pct` (catalog entry `flotation.bank`) the same
+way.
 
 #### `fit_garcia_zuniga`
 
@@ -4727,13 +4854,17 @@ and R^2. Rmax is clamped to the physical limit of 100 %.
 
 *function* `metalurgia.flotation.bank_recovery`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.bank_recovery_pct`
 
 ```python
 bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float
 ```
 
 Recovery of a bank of N perfectly mixed flotation cells in series.
+
+Deprecated: use `metalurgia.calc.bank_recovery_pct` (catalog entry
+`flotation.bank`), which returns the same recovery as a `CalcResult` with its
+first-order sd. This function emits a `DeprecationWarning`.
 
 R = 1 - (1 + k*tau/N)^(-N)
 

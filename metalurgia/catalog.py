@@ -256,7 +256,6 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
     "metalurgia.bond_rod_mill_work_index",
     "metalurgia.rod_mill_power_per_tonne_rods",
     # Flotation kinetics.
-    "metalurgia.bank_recovery",
     "metalurgia.fit_klimpel",
     # Size distributions (replaced by metalurgia.core.psd).
     "metalurgia.GranulometricCurve",
@@ -274,6 +273,7 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
 DEPRECATED: Mapping[str, str] = MappingProxyType(
     {
         "metalurgia.balance_1_concentrate": "metalurgia.balance.n_product_balance",
+        "metalurgia.bank_recovery": "metalurgia.calc.bank_recovery_pct",
         "metalurgia.balance_2_concentrates": "metalurgia.balance.n_product_balance",
         "metalurgia.balance_3_concentrates": "metalurgia.balance.n_product_balance",
         "metalurgia.bond_ball_mill_work_index": "metalurgia.calc.bond_ball_mill_work_index",

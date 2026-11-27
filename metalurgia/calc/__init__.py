@@ -20,6 +20,10 @@ catalog entry ``flotation.first_order``): the recovery :func:`first_order_recove
 and the fit of a batch test :func:`fit_first_order`, which returns a
 :class:`FlotationKineticsFit`.
 
+Iteration P3b: the recovery of a bank of perfectly mixed flotation cells in series,
+:func:`bank_recovery_pct` (catalog entry ``flotation.bank``), and the effective volume
+of a bank, :func:`bank_volume_m3` (catalog entry ``flotation.cell_volume``).
+
 Calculations return a :class:`CalcResult`; fits return their Fit class. The pattern
 every calculation of this package follows:
 
@@ -72,8 +76,12 @@ from metalurgia.calc.comminution import (
     work_index_efficiency_ratio,
 )
 from metalurgia.calc.flotation import (
+    BANK_INFO,
+    CELL_VOLUME_INFO,
     FIRST_ORDER_INFO,
     FlotationKineticsFit,
+    bank_recovery_pct,
+    bank_volume_m3,
     first_order_recovery_pct,
     fit_first_order,
 )
@@ -82,17 +90,28 @@ from metalurgia.calc.flotation import (
 #: docs/models).
 MODELS = {
     info.model_id: info
-    for info in (BOND_INFO, BOND_TEST_INFO, CRITICAL_SPEED_INFO, FIRST_ORDER_INFO)
+    for info in (
+        BOND_INFO,
+        BOND_TEST_INFO,
+        CRITICAL_SPEED_INFO,
+        FIRST_ORDER_INFO,
+        BANK_INFO,
+        CELL_VOLUME_INFO,
+    )
 }
 
 __all__ = [
+    "BANK_INFO",
     "BOND_INFO",
     "BOND_TEST_INFO",
+    "CELL_VOLUME_INFO",
     "CRITICAL_SPEED_INFO",
     "FIRST_ORDER_INFO",
     "MODELS",
     "CalcResult",
     "FlotationKineticsFit",
+    "bank_recovery_pct",
+    "bank_volume_m3",
     "bond_ball_mill_work_index",
     "bond_power_kw",
     "bond_specific_energy",

@@ -21,9 +21,11 @@ import pytest
 from metalurgia.flotation import bank_recovery, fit_garcia_zuniga, fit_klimpel
 
 # Deprecated in P3a (replacement metalurgia.calc.fit_first_order, catalog entry
-# flotation.first_order).
+# flotation.first_order) and P3b (bank_recovery, replacement
+# metalurgia.calc.bank_recovery_pct, catalog entry flotation.bank).
 pytestmark = pytest.mark.filterwarnings(
-    r"ignore:metalurgia\.fit_garcia_zuniga is deprecated:DeprecationWarning"
+    r"ignore:metalurgia\.fit_garcia_zuniga is deprecated:DeprecationWarning",
+    r"ignore:metalurgia\.bank_recovery is deprecated:DeprecationWarning",
 )
 
 # Tiempos acumulados tipicos de un ensayo batch (min)

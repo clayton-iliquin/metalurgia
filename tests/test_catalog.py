@@ -236,6 +236,7 @@ class TestCoverage:
             "metalurgia.bond_ball_mill_work_index": ((75, 1.22, 2540, 57), {}),
             "metalurgia.mill_critical_speed": ((4.5,), {}),
             "metalurgia.fit_garcia_zuniga": (([0.5, 1, 2, 4, 8], [28, 45, 65, 80, 86]), {}),
+            "metalurgia.bank_recovery": ((1.0, 4.0, 4), {}),
         }[path]
         with pytest.warns(DeprecationWarning, match=re.escape(catalog.DEPRECATED[path])):
             function(*args, **kwargs)

@@ -17,7 +17,9 @@ Times are in minutes, recoveries in percent, rate constants in 1/min.
 
 Deprecated (decision record 023): ``fit_garcia_zuniga`` is replaced by
 :func:`metalurgia.calc.fit_first_order` (catalog entry ``flotation.first_order``) and
-emits a ``DeprecationWarning`` that names the replacement.
+emits a ``DeprecationWarning`` that names the replacement; ``bank_recovery`` is replaced
+by :func:`metalurgia.calc.bank_recovery_pct` (catalog entry ``flotation.bank``) the same
+way.
 """
 
 from __future__ import annotations
@@ -181,6 +183,10 @@ def fit_klimpel(times, recoveries) -> FlotationKineticsResult:
 def bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float:
     """Recovery of a bank of N perfectly mixed flotation cells in series.
 
+    Deprecated: use :func:`metalurgia.calc.bank_recovery_pct` (catalog entry
+    ``flotation.bank``), which returns the same recovery as a ``CalcResult`` with its
+    first-order sd. This function emits a ``DeprecationWarning``.
+
     R = 1 - (1 + k*tau/N)^(-N)
 
     where tau is the TOTAL bank residence time, split evenly among the
@@ -198,6 +204,14 @@ def bank_recovery(k: float, residence_time: float, n_cells: int = 1) -> float:
     Returns:
         Recovery (%).
     """
+    warnings.warn(
+        "metalurgia.bank_recovery is deprecated; use "
+        "metalurgia.calc.bank_recovery_pct(rate_constant_per_min=..., "
+        "residence_time_min=..., n_cells=...), which returns a CalcResult (value in %, "
+        "its sd and validity)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     if k <= 0:
         raise ValueError(f"k must be > 0, got {k}")
     if residence_time <= 0:

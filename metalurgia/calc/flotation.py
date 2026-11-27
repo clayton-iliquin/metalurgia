@@ -1,6 +1,8 @@
-"""First-order batch flotation kinetics and its fit.
+"""First-order flotation kinetics: batch test, bank of cells and bank volume.
 
-Catalog entry ``flotation.first_order``.
+Catalog entries ``flotation.first_order`` (batch kinetics and its fit),
+``flotation.bank`` (recovery of a bank of perfectly mixed cells in series) and
+``flotation.cell_volume`` (effective volume of a bank).
 
 The cumulative recovery of a floatable mineral after a flotation time ``t`` in a batch
 cell (or after a residence time ``t`` in plug flow) with a first-order rate constant
@@ -18,15 +20,26 @@ p. 267; KING2001 Eqs 9.111–9.112, p. 338).
   test by unweighted least squares, with ``R∞`` bounded to [0, 100] %, and returns a
   :class:`FlotationKineticsFit` with the standard errors of both parameters.
 
-No registered source gives a validity range, so none is declared: the report of
-:func:`first_order_recovery_pct` is always empty.
+A bank of ``N`` perfectly mixed cells in series, with a total residence time ``T``,
+recovers ``R = 1 − (N / (N + k T))^N`` (WILLS2016 Eq. 12.46, p. 308, from Eqs 12.28,
+p. 298, and 12.45, p. 308): :func:`bank_recovery_pct`. The effective volume of a bank
+that gives a plant residence time ``T`` is ``N Veff = F T E P / 60`` (WILLS2016
+Eq. 12.54, p. 324): :func:`bank_volume_m3`. The rate constant and the time of a
+laboratory test are not those of the plant: WILLS2016 scales the laboratory time up by
+a factor 2.5 to estimate the plant time (p. 306 and Example 12.2, p. 324). These
+functions apply no scale-up factor: they take plant values.
 
-Model card: ``docs/models/flotation.first_order.md``.
+No registered source gives a validity range for these models, so none is declared: the
+reports of these calculations are always empty.
+
+Model cards: ``docs/models/flotation.first_order.md``, ``docs/models/flotation.bank.md``
+and ``docs/models/flotation.cell_volume.md``.
 """
 
 from __future__ import annotations
 
 import math
+import operator
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -48,13 +61,19 @@ from metalurgia.errors import ConvergenceError
 from metalurgia.units.base import ModelInfo, ValidityReport
 
 __all__ = [
+    "BANK_INFO",
+    "CELL_VOLUME_INFO",
     "FIRST_ORDER_INFO",
     "FlotationKineticsFit",
+    "bank_recovery_pct",
+    "bank_volume_m3",
     "first_order_recovery_pct",
     "fit_first_order",
 ]
 
 _MODEL_ID = "flotation.first_order"
+_BANK_MODEL_ID = "flotation.bank"
+_CELL_VOLUME_MODEL_ID = "flotation.cell_volume"
 _MODELS = ("first_order",)
 _PARAMETERS = ("max_recovery_pct", "rate_constant_per_min")
 # Rate constants of the starting grid of the fit (1/min), log-spaced.
@@ -75,6 +94,32 @@ FIRST_ORDER_INFO = ModelInfo(
         "metalurgia.calc.fit_first_order",
         "metalurgia.calc.FlotationKineticsFit",
     ),
+)
+
+#: Metadata of ``flotation.bank`` (model card ``docs/models/flotation.bank.md``).
+#: No registered source gives a validity range, so none is declared.
+BANK_INFO = ModelInfo(
+    model_id=_BANK_MODEL_ID,
+    name="Recovery of a bank of perfectly mixed flotation cells",
+    family="flotation",
+    maturity="N1",
+    sources=("WILLS2016", "NAPIER2014"),
+    products=(),
+    ranges=(),
+    api=("metalurgia.calc.bank_recovery_pct",),
+)
+
+#: Metadata of ``flotation.cell_volume`` (model card ``docs/models/flotation.cell_volume.md``).
+#: No registered source gives a validity range, so none is declared.
+CELL_VOLUME_INFO = ModelInfo(
+    model_id=_CELL_VOLUME_MODEL_ID,
+    name="Effective volume of a flotation bank",
+    family="flotation",
+    maturity="N1",
+    sources=("WILLS2016", "NAPIER2014"),
+    products=(),
+    ranges=(),
+    api=("metalurgia.calc.bank_volume_m3",),
 )
 
 
@@ -151,6 +196,203 @@ def first_order_recovery_pct(
         model_id=_MODEL_ID,
         quantity="recovery_pct",
         value=r_inf * derivatives["max_recovery_pct"],
+        derivatives=derivatives,
+        sds=sds,
+        validity=ValidityReport(),
+    )
+
+
+def _n_cells(value: Any) -> int:
+    if isinstance(value, bool):
+        raise ValueError(f"n_cells must be an integer, got {value!r}")
+    try:
+        n = operator.index(value)
+    except TypeError:
+        raise ValueError(f"n_cells must be an integer, got {value!r}") from None
+    if n < 1:
+        raise ValueError(f"n_cells must be >= 1, got {value!r}")
+    return n
+
+
+def bank_recovery_pct(
+    *,
+    rate_constant_per_min: float,
+    residence_time_min: float,
+    n_cells: int = 1,
+    sd_rate_constant_per_min: float = 0.0,
+    sd_residence_time_min: float = 0.0,
+    warn: bool = True,
+) -> CalcResult:
+    """Recovery of a bank of perfectly mixed cells in series, ``R = 1 − (N / (N + k T))^N``.
+
+    ``T`` is the residence time of the whole bank, split equally among its ``N`` cells,
+    each perfectly mixed and with the same first-order rate constant ``k`` (so every
+    cell recovers the same fraction of its feed). With one cell it is
+    ``R = k T / (1 + k T)``; as ``N`` grows it approaches plug flow,
+    ``R = 1 − exp(−k T)`` (:func:`first_order_recovery_pct`). The maximum recovery is
+    100 %: a mineral that does not float completely is not described.
+
+    ``k`` and ``T`` are plant values. A rate constant fitted to a laboratory batch test
+    (:func:`fit_first_order`) is not the plant one: WILLS2016 scales the laboratory time
+    up by a factor 2.5 to estimate the plant time (p. 306 and Example 12.2, p. 324),
+    which is the same as dividing the laboratory ``k`` by 2.5 at equal time (only the
+    product ``k T`` enters the equation). No factor is applied here.
+
+    The model declares no range: ``validity`` is always empty and ``warn`` never emits
+    a warning (it is accepted like in every function of :mod:`metalurgia.calc`).
+
+    Args:
+        rate_constant_per_min: First-order rate constant ``k`` (1/min, > 0).
+        residence_time_min: Residence time of the whole bank ``T`` (min, >= 0).
+        n_cells: Number of cells in series ``N`` (an integer >= 1; default 1).
+        sd_rate_constant_per_min, sd_residence_time_min: Their standard deviations
+            (>= 0, default 0), taken as independent.
+        warn: Accepted for a uniform signature; no range applies.
+
+    Returns:
+        A :class:`~metalurgia.calc.CalcResult` with ``model_id`` ``"flotation.bank"``
+        and ``quantity`` ``"recovery_pct"`` (%).
+
+    Raises:
+        ValueError: If a value is not finite, ``rate_constant_per_min`` is not positive,
+            ``residence_time_min`` is negative, ``n_cells`` is not an integer >= 1, an
+            sd is negative or ``warn`` is not a bool.
+
+    References:
+        WILLS2016 Eqs 12.45–12.46 (p. 308), Eq. 12.28 (p. 298) and Table 12.6 (p. 307).
+
+    Examples:
+        >>> r = bank_recovery_pct(rate_constant_per_min=1.0, residence_time_min=9.0)
+        >>> r.quantity, round(r.value, 1), r.validity.ok
+        ('recovery_pct', 90.0, True)
+        >>> round(bank_recovery_pct(rate_constant_per_min=1.0, residence_time_min=4.0,
+        ...                         n_cells=4).value, 2)
+        93.75
+    """
+    _check_warn(warn)
+    k = positive(rate_constant_per_min, "rate_constant_per_min")
+    t = non_negative(residence_time_min, "residence_time_min")
+    n = _n_cells(n_cells)
+    sds = _sds(
+        sd_rate_constant_per_min=sd_rate_constant_per_min,
+        sd_residence_time_min=sd_residence_time_min,
+    )
+    kt = k * t
+    # (N / (N + kT))^N, the fraction of the floatable feed left in the bank tail.
+    log_remaining = -n * math.log1p(kt / n)
+    remaining = math.exp(log_remaining)
+    # dR/d(kT) = 100 N (N / (N + kT))^N / (N + kT), times T for k and k for T.
+    slope = 100.0 * n * remaining / (n + kt)
+    derivatives = {
+        "rate_constant_per_min": slope * t,
+        "residence_time_min": slope * k,
+    }
+    return _calc_result(
+        model_id=_BANK_MODEL_ID,
+        quantity="recovery_pct",
+        value=-100.0 * math.expm1(log_remaining),
+        derivatives=derivatives,
+        sds=sds,
+        validity=ValidityReport(),
+    )
+
+
+def bank_volume_m3(
+    *,
+    throughput_tph: float,
+    residence_time_min: float,
+    gas_holdup_pct: float,
+    solids_pct: float,
+    solids_density_tm3: float,
+    sd_throughput_tph: float = 0.0,
+    sd_residence_time_min: float = 0.0,
+    sd_gas_holdup_pct: float = 0.0,
+    sd_solids_pct: float = 0.0,
+    sd_solids_density_tm3: float = 0.0,
+    warn: bool = True,
+) -> CalcResult:
+    """Effective volume of a flotation bank, ``N Veff = F T E P / 60``.
+
+    The volume of pulp and air the cells of a bank must hold so that the pulp stays a
+    residence time ``T`` in the bank: ``F`` is the throughput of dry solids,
+    ``E = 100 / (100 − GH)`` expands the pulp volume by the gas holdup ``GH`` and
+    ``P = 1 / ρs + 100 / Cw − 1`` is the pulp volume per tonne of solids (``ρs`` the
+    solids density, ``Cw`` the percent solids). Dividing by the number of cells gives
+    the effective volume of one cell (without the impeller, launders and other
+    internals; WILLS2016 takes it as the total volume of the cell when it is not known).
+
+    ``T`` is the plant residence time. WILLS2016 obtains it from the laboratory
+    flotation time times a scale-up factor, 2.5 in its example (p. 306 and
+    Example 12.2, p. 324); no factor is applied here. WILLS2016 takes a gas holdup of
+    15 % when it is not known (p. 324); here it must be given.
+
+    The model declares no range: ``validity`` is always empty and ``warn`` never emits
+    a warning (it is accepted like in every function of :mod:`metalurgia.calc`).
+
+    Args:
+        throughput_tph: Dry solids throughput of the bank ``F`` (t/h, > 0).
+        residence_time_min: Plant residence time of the bank ``T`` (min, > 0).
+        gas_holdup_pct: Gas holdup ``GH``, the volume of air in the aerated pulp
+            (%, in [0, 100)).
+        solids_pct: Percent solids of the bank feed ``Cw`` (%, in (0, 100]).
+        solids_density_tm3: Solids density ``ρs`` (t/m³, > 0).
+        sd_throughput_tph, sd_residence_time_min, sd_gas_holdup_pct: Their standard
+            deviations (>= 0, default 0), taken as independent.
+        sd_solids_pct, sd_solids_density_tm3: The same for the pulp arguments.
+        warn: Accepted for a uniform signature; no range applies.
+
+    Returns:
+        A :class:`~metalurgia.calc.CalcResult` with ``model_id``
+        ``"flotation.cell_volume"`` and ``quantity`` ``"bank_volume_m3"`` (m³), the
+        effective volume of all the cells of the bank.
+
+    Raises:
+        ValueError: If a value is not finite, ``throughput_tph``,
+            ``residence_time_min`` or ``solids_density_tm3`` is not positive,
+            ``gas_holdup_pct`` is outside [0, 100), ``solids_pct`` is outside (0, 100],
+            an sd is negative or ``warn`` is not a bool.
+
+    References:
+        WILLS2016 Eq. 12.54 and Example 12.2 (p. 324).
+
+    Examples:
+        >>> v = bank_volume_m3(throughput_tph=1000, residence_time_min=12.5,
+        ...                    gas_holdup_pct=15, solids_pct=35, solids_density_tm3=3)
+        >>> v.quantity, round(v.value), round(v.value / 7)
+        ('bank_volume_m3', 537, 77)
+    """
+    _check_warn(warn)
+    f = positive(throughput_tph, "throughput_tph")
+    t = positive(residence_time_min, "residence_time_min")
+    gh = finite_float(gas_holdup_pct, "gas_holdup_pct")
+    if not 0.0 <= gh < 100.0:
+        raise ValueError(f"gas_holdup_pct must be in [0, 100), got {gas_holdup_pct!r}")
+    cw = finite_float(solids_pct, "solids_pct")
+    if not 0.0 < cw <= 100.0:
+        raise ValueError(f"solids_pct must be in (0, 100], got {solids_pct!r}")
+    rho = positive(solids_density_tm3, "solids_density_tm3")
+    sds = _sds(
+        sd_throughput_tph=sd_throughput_tph,
+        sd_residence_time_min=sd_residence_time_min,
+        sd_gas_holdup_pct=sd_gas_holdup_pct,
+        sd_solids_pct=sd_solids_pct,
+        sd_solids_density_tm3=sd_solids_density_tm3,
+    )
+    expansion = 100.0 / (100.0 - gh)
+    pulp_m3_per_t = 1.0 / rho + 100.0 / cw - 1.0
+    volume = f * t * expansion * pulp_m3_per_t / 60.0
+    # dE/dGH = 100 / (100 − GH)², dP/dCw = −100 / Cw², dP/dρs = −1 / ρs².
+    derivatives = {
+        "throughput_tph": t * expansion * pulp_m3_per_t / 60.0,
+        "residence_time_min": f * expansion * pulp_m3_per_t / 60.0,
+        "gas_holdup_pct": f * t * pulp_m3_per_t / 60.0 * 100.0 / (100.0 - gh) ** 2,
+        "solids_pct": -f * t * expansion / 60.0 * 100.0 / cw**2,
+        "solids_density_tm3": -f * t * expansion / 60.0 / rho**2,
+    }
+    return _calc_result(
+        model_id=_CELL_VOLUME_MODEL_ID,
+        quantity="bank_volume_m3",
+        value=volume,
         derivatives=derivatives,
         sds=sds,
         validity=ValidityReport(),
