@@ -31,4 +31,5 @@ manuales (ROADMAP 4.2). El repositorio podría hacerse público más adelante.
 - La herramienta de extracción (`tools/oracle/extract_molycop.py`) lee solo valores
   numéricos de las celdas indicadas en el spec. Una celda con texto o sin valor cacheado
   detiene la extracción.
-- Queda pendiente la revisión previa a la publicación del repositorio.
+- La revisión previa a la publicación del repositorio está en el
+  [registro 025](025-lanzamiento-alfa.md): los casos de Moly-Cop se publican tal cual.

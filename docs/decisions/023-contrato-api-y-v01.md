@@ -1,6 +1,8 @@
 # 023 — La API Python es el contrato; política de las funciones v0.1
 
 - Estado: aceptada (responsable, 2026-11-20)
+- Nota: el [registro 025](025-lanzamiento-alfa.md) cambia el punto 1 para la skill, que
+  deja de estar congelada; el servidor MCP sigue como en MCP-2.
 - Fecha: 2026-11-20
 - Modifica el orden de los registros 018 y 022 (MCP-3 pasa después de la promoción P1 a P3)
 
