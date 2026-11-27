@@ -24,7 +24,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | En curso: L1, L2, L2-fix y L2-fix2 aprobados (alfa `0.2.0a1` publicada); L3 aprobado; L3-fix construido (en revisión) |
+| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | Completado (2026-11-27; L1, L2, L2-fix, L2-fix2, L3 y L3-fix aprobados; alfas `0.2.0a1` y `0.2.0a2` publicadas) |
 | A | Agente: skill para la API Python (registro 025) | A | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 completado (2026-11-27; P2a, P2b y P2c aprobados, revisión del responsable); P3 pendiente, el siguiente de la línea P |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
@@ -62,6 +62,9 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
   (`comminution.bond`); P2b, Wi del ensayo de laboratorio de molino de bolas
   (`comminution.bond_test`; el de barras queda en la v0.1); P2c, velocidad crítica de un
   molino (`comminution.critical_speed`). Las funciones v0.1 que reemplazan quedan obsoletas.
+- L, completado el 2026-11-27: alfa pública `0.2.0a1` (L1 y L2, con L2-fix y L2-fix2) y
+  demostración del muestreo de un ciclón con la alfa `0.2.0a2` (L3, con L3-fix);
+  [registro 025](docs/decisions/025-lanzamiento-alfa.md).
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
