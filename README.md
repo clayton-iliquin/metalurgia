@@ -63,7 +63,8 @@ d50c 108 um, sharpness 2.26
 ```
 
 The chi-square test fails and flags the 104 um class: the example carries a planted gross
-error, which the demo treats before the fit, and it prints the chain of models above.
+error. The fit above still includes it, hence a d50c different from the demo, which treats
+the error before the fit and prints the chain of models above.
 
 ## What to expect
 

@@ -61,9 +61,10 @@ d50c 108 um, sharpness 2.26
 
 ```
 
-La prueba chi cuadrado falla y señala la clase de 104 um: el ejemplo trae un error grueso
-puesto a propósito, que la demostración trata antes del ajuste; también imprime la cadena
-de modelos de arriba.
+La prueba chi-cuadrado falla y señala la clase de 104 um: el ejemplo trae un error grueso
+puesto a propósito. El ajuste de arriba todavía lo incluye, por eso su d50c difiere del de
+la demostración, que trata el error antes del ajuste y también imprime la cadena de modelos
+de arriba.
 
 ## Qué esperar
 
