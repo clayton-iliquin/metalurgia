@@ -17,7 +17,7 @@ body:
       label: Versión de metalurgia / metalurgia version
       description: >-
         La salida de / The output of `python -c "import metalurgia; print(metalurgia.__version__)"`
-      placeholder: 0.2.0a1
+      placeholder: 0.2.0a2
     validations:
       required: true
   - type: input

@@ -6,9 +6,9 @@
 
 Metallurgical engineering and mineral processing calculations library for Python.
 
-## Alpha 0.2.0a1: what you can try
+## Alpha 0.2.0a2: what you can try
 
-Version 0.2.0a1 is a test release: the API may still change before 0.2.0. With models of
+Version 0.2.0a2 is a test release: the API may still change before 0.2.0. With models of
 the catalog you can already compute:
 
 - pulp properties and P80 (`core.pulp`, `core.psd.interpolation`);
@@ -45,7 +45,7 @@ Please report what fails, or what surprises you, in
 [GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), with the version
 (`metalurgia.__version__`) and the model id from the catalog.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a1/examples/demo_en.ipynb)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a2/examples/demo_en.ipynb)
 
 The demo notebook runs in the browser on Colab, with nothing to install. In a few lines it
 takes the example survey from Excel to a fitted partition curve of the cyclone (here from
@@ -102,7 +102,7 @@ metalurgia is not on PyPI yet; it will be published there later. Install the alp
 from its tag on GitHub (Python 3.10 or newer):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 The optional extras use the same form:
@@ -113,8 +113,8 @@ The optional extras use the same form:
 - `mcp`: the MCP server for AI agents (command `metalurgia-mcp`).
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 To contribute, clone the repository and install it in editable mode with the development
