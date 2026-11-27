@@ -14,35 +14,59 @@ instalar nada:
 
 [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/main/examples/demo_es.ipynb)
 
-## Alfa 0.2.0a2: qué se puede probar
+## Alfa 0.2.0a3: qué se puede probar
 
-La versión 0.2.0a2 es una versión de prueba: la API todavía puede cambiar antes de 0.2.0.
-Con modelos del catálogo ya se puede calcular:
+La versión 0.2.0a3 es una versión de prueba: la API todavía puede cambiar antes de 0.2.0.
+Con modelos del catálogo ya se pueden hacer las siete tareas de ingeniería previstas para
+0.2.0:
 
 - propiedades de pulpa y P80 (`core.pulp`, `core.psd.interpolation`);
 - el balance de 2 a 4 productos (`balance.two_product`, `balance.n_product`);
 - la reconciliación de un muestreo de planta (`balance.reconcile.wls`);
 - la carga circulante (`balance.two_product`, `balance.reconcile.wls`);
-- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo).
+- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo);
+- la energía, la potencia y el índice de trabajo operacional de Bond (`comminution.bond`);
+- la cinética de flotación batch y la recuperación de un banco de celdas
+  (`flotation.first_order`, `flotation.bank`).
 
-La energía, la potencia y el índice de trabajo operacional de Bond, el índice de trabajo del
-ensayo de laboratorio de molino de bolas de Bond y la velocidad crítica de un molino
-(`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`), y la cinética
-de flotación: las cinéticas batch de primer orden y de Klimpel con sus ajustes, y la
-recuperación y el volumen de un banco de celdas (`flotation.first_order`,
-`flotation.klimpel` en N0, `flotation.bank`, `flotation.cell_volume`), todo en
-`metalurgia.calc`, están en la rama principal y llegan en la próxima alfa, 0.2.0a3.
+También están el índice de trabajo del ensayo de laboratorio de molino de bolas de Bond, la
+velocidad crítica de un molino, la cinética batch de Klimpel y el volumen de un banco de
+celdas (`comminution.bond_test`, `comminution.critical_speed`, `flotation.klimpel`,
+`flotation.cell_volume`); Bond y flotación están en `metalurgia.calc`. Los niveles de
+verificación N0 a N2 se explican más abajo, y el catálogo da cada uno:
 
-Una skill para que un agente de IA use la librería a través de su API Python también está
-en la rama principal ([Uso con un agente](#uso-con-un-agente)), para la misma alfa.
-Después viene una iteración que alinea los nombres públicos con el glosario, y luego 0.2.0.
+```pycon
+>>> from metalurgia import catalog
+>>> models = ["core.pulp", "core.psd.interpolation", "balance.two_product",
+...           "balance.n_product", "comminution.bond", "comminution.bond_test",
+...           "comminution.critical_speed", "flotation.first_order", "flotation.klimpel",
+...           "flotation.bank", "flotation.cell_volume"]
+>>> for model_id in models:
+...     print(model_id, catalog.get(model_id).maturity)
+core.pulp N2
+core.psd.interpolation N2
+balance.two_product N2
+balance.n_product N1
+comminution.bond N2
+comminution.bond_test N1
+comminution.critical_speed N2
+flotation.first_order N1
+flotation.klimpel N0
+flotation.bank N1
+flotation.cell_volume N1
+
+```
+
+Esta alfa incluye además una skill para que un agente de programación use la librería a
+través de su API Python ([Uso con un agente](#uso-con-un-agente)). Después viene una
+iteración que alinea los nombres públicos con el glosario, y luego 0.2.0.
 
 El camino de un muestreo en Excel a la curva de partición de un ciclón es una cadena de
 modelos, y el resultado vale lo que su eslabón más débil: el muestreo se reconcilia
 (`balance.reconcile.wls`, N2), luego se ajusta una curva al nodo reconciliado
 (`balance.compare`, N0, el eslabón más débil), la curva de partición de Plitt
 (`classification.partition.plitt`, N2) o la de Whiten (`classification.partition.whiten`,
-N1). Los niveles de verificación N0 a N2 se explican más abajo, y el catálogo da cada uno:
+N1). El catálogo da cada nivel:
 
 ```pycon
 >>> from metalurgia import catalog
@@ -126,7 +150,7 @@ metalurgia todavía no está en PyPI; se publicará allí más adelante. Instale
 su etiqueta en GitHub (Python 3.10 o posterior):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 Los extras opcionales usan la misma forma:
@@ -137,8 +161,8 @@ Los extras opcionales usan la misma forma:
 - `mcp`: el servidor MCP para agentes de IA (comando `metalurgia-mcp`).
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 Para contribuir, clone el repositorio e instálelo en modo editable con las herramientas de
@@ -165,7 +189,7 @@ archivo de instrucciones.
    de muestreo):
 
    ```bash
-   pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+   pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
    ```
 
 2. Copie la carpeta `skills/metalurgia` a la carpeta donde su agente carga sus skills, o
@@ -174,7 +198,7 @@ archivo de instrucciones.
    proyecto). En macOS y Linux:
 
    ```bash
-   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   git clone --depth 1 --branch v0.2.0a3 https://github.com/clayton-iliquin/metalurgia.git
    mkdir -p ~/.claude/skills
    cp -r metalurgia/skills/metalurgia ~/.claude/skills/
    ```
@@ -182,7 +206,7 @@ archivo de instrucciones.
    En Windows (PowerShell):
 
    ```powershell
-   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   git clone --depth 1 --branch v0.2.0a3 https://github.com/clayton-iliquin/metalurgia.git
    New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
    Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"
    ```

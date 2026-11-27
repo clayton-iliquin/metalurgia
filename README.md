@@ -16,35 +16,57 @@ install:
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/main/examples/demo_en.ipynb)
 
-## Alpha 0.2.0a2: what you can try
+## Alpha 0.2.0a3: what you can try
 
-Version 0.2.0a2 is a test release: the API may still change before 0.2.0. With models of
-the catalog you can already compute:
+Version 0.2.0a3 is a test release: the API may still change before 0.2.0. With models of
+the catalog you can already do the seven engineering tasks planned for 0.2.0:
 
 - pulp properties and P80 (`core.pulp`, `core.psd.interpolation`);
 - the balance of 2 to 4 products (`balance.two_product`, `balance.n_product`);
 - the reconciliation of a plant survey (`balance.reconcile.wls`);
 - the circulating load (`balance.two_product`, `balance.reconcile.wls`);
-- the partition curve of a cyclone from a survey (see the chain below).
+- the partition curve of a cyclone from a survey (see the chain below);
+- Bond energy, power and operating work index (`comminution.bond`);
+- batch flotation kinetics and the recovery of a bank of cells (`flotation.first_order`,
+  `flotation.bank`).
 
-Bond energy, power and operating work index, the work index of Bond's laboratory ball mill
-test and the critical speed of a mill (`comminution.bond`, `comminution.bond_test`,
-`comminution.critical_speed`), and flotation kinetics: first-order and Klimpel batch
-kinetics and their fits, and the recovery and volume of a bank of cells
-(`flotation.first_order`, `flotation.klimpel` at N0, `flotation.bank`,
-`flotation.cell_volume`), all in `metalurgia.calc`, are on the main branch and arrive in
-the next alpha, 0.2.0a3.
+The work index of Bond's laboratory ball mill test, the critical speed of a mill, Klimpel's
+batch kinetics and the volume of a bank of cells are there too (`comminution.bond_test`,
+`comminution.critical_speed`, `flotation.klimpel`, `flotation.cell_volume`); Bond and
+flotation live in `metalurgia.calc`. The verification levels N0 to N2 are explained below,
+and the catalog gives each one:
 
-A skill so that an AI agent uses the library through its Python API is also on the main
-branch ([Use with an agent](#use-with-an-agent)), for the same alpha. Next comes an
-iteration that aligns the public names with the glossary, then 0.2.0.
+```pycon
+>>> from metalurgia import catalog
+>>> models = ["core.pulp", "core.psd.interpolation", "balance.two_product",
+...           "balance.n_product", "comminution.bond", "comminution.bond_test",
+...           "comminution.critical_speed", "flotation.first_order", "flotation.klimpel",
+...           "flotation.bank", "flotation.cell_volume"]
+>>> for model_id in models:
+...     print(model_id, catalog.get(model_id).maturity)
+core.pulp N2
+core.psd.interpolation N2
+balance.two_product N2
+balance.n_product N1
+comminution.bond N2
+comminution.bond_test N1
+comminution.critical_speed N2
+flotation.first_order N1
+flotation.klimpel N0
+flotation.bank N1
+flotation.cell_volume N1
+
+```
+
+This alpha also ships a skill so that a coding agent uses the library through its Python
+API ([Use with an agent](#use-with-an-agent)). Next comes an iteration that aligns the
+public names with the glossary, then 0.2.0.
 
 The path from an Excel survey to a cyclone partition curve is a chain of models, and the
 result is only worth its weakest link: the survey is reconciled (`balance.reconcile.wls`,
 N2), then a curve is fitted to the reconciled node (`balance.compare`, N0, the weakest
 link), the Plitt partition curve (`classification.partition.plitt`, N2) or Whiten's
-(`classification.partition.whiten`, N1). The verification levels N0 to N2 are explained
-below, and the catalog gives each one:
+(`classification.partition.whiten`, N1). The catalog gives each level:
 
 ```pycon
 >>> from metalurgia import catalog
@@ -120,7 +142,7 @@ metalurgia is not on PyPI yet; it will be published there later. Install the alp
 from its tag on GitHub (Python 3.10 or newer):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 The optional extras use the same form:
@@ -131,8 +153,8 @@ The optional extras use the same form:
 - `mcp`: the MCP server for AI agents (command `metalurgia-mcp`).
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 To contribute, clone the repository and install it in editable mode with the development
@@ -158,7 +180,7 @@ Python and read a skill or an instructions file can use it.
    template):
 
    ```bash
-   pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+   pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
    ```
 
 2. Copy the folder `skills/metalurgia` to the folder where your agent loads its skills, or
@@ -167,7 +189,7 @@ Python and read a skill or an instructions file can use it.
    project). On macOS and Linux:
 
    ```bash
-   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   git clone --depth 1 --branch v0.2.0a3 https://github.com/clayton-iliquin/metalurgia.git
    mkdir -p ~/.claude/skills
    cp -r metalurgia/skills/metalurgia ~/.claude/skills/
    ```
@@ -175,7 +197,7 @@ Python and read a skill or an instructions file can use it.
    On Windows (PowerShell):
 
    ```powershell
-   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   git clone --depth 1 --branch v0.2.0a3 https://github.com/clayton-iliquin/metalurgia.git
    New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
    Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"
    ```
