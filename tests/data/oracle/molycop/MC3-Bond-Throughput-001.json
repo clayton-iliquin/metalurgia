@@ -1,0 +1,36 @@
+{
+  "id": "MC3-Bond-Throughput-001",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Bond_s Law/Bond_Mill Throughput.xlsx",
+  "extracted_on": "2026-11-27",
+  "extraction": "openpyxl data_only (valores cacheados de la planilla)",
+  "model_id": "comminution.bond",
+  "description": "Bond_Mill Throughput base case: throughput a mill power allows at the specific energy of Bond's equation",
+  "inputs": {
+    "work_index_kwht": 11.099496657240344,
+    "f80_um": 2500.0,
+    "p80_um": 240.0,
+    "power_kw": 15674.999999999998
+  },
+  "expected": {
+    "specific_energy_kwht": 4.944794952681388,
+    "throughput_tph": 3169.9999999999995
+  },
+  "tolerances": {
+    "rel": 1e-09
+  },
+  "notes": "The workbook divides the gross power of the mill (J22, net power plus losses) by the specific energy to get the throughput; power_kw is that gross power. The mill power model of the sheet is not part of this entry.",
+  "source_cells": {
+    "inputs": {
+      "work_index_kwht": "Data_File!F10",
+      "f80_um": "Data_File!F11",
+      "p80_um": "Data_File!F12",
+      "power_kw": "Data_File!J22"
+    },
+    "expected": {
+      "specific_energy_kwht": "Data_File!J10",
+      "throughput_tph": "Data_File!F13"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "id": "MC3-Bond-Sizing-002",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Bond_s Law/Bond_Mill Sizing.xlsx",
+  "extracted_on": "2026-11-27",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
+  "model_id": "comminution.bond",
+  "description": "Bond_Mill Sizing, edited copy near the edge of the range: F80 4700 um, just below the optimum ball-mill feed size at the work index of the sheet",
+  "inputs": {
+    "work_index_kwht": 10.286427631321198,
+    "f80_um": 4700.0,
+    "p80_um": 178.9,
+    "throughput_tph": 2339.9
+  },
+  "expected": {
+    "specific_energy_kwht": 6.19015582006914,
+    "power_kw": 14484.345603379781
+  },
+  "tolerances": {
+    "rel": 1e-09
+  },
+  "notes": "power_kw is the net power requirement of the task. The mill dimensions and power model of the sheet are not part of this entry. Edited cells: Data_File!F11=4700.",
+  "source_cells": {
+    "inputs": {
+      "work_index_kwht": "Data_File!F10",
+      "f80_um": "Data_File!F11",
+      "p80_um": "Data_File!F12",
+      "throughput_tph": "Data_File!F13"
+    },
+    "expected": {
+      "specific_energy_kwht": "Data_File!J10",
+      "power_kw": "Data_File!J11"
+    }
+  }
+}

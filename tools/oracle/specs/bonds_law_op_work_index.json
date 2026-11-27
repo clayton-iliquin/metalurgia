@@ -1,0 +1,38 @@
+{
+  "id": "MC3-Bond-OpWI-001",
+  "source_file": "Bond_s Law/Bond_Op. Work Index.xlsx",
+  "model_id": "comminution.bond",
+  "description": "Bond_Op. Work Index base case: operating work index of a ball mill from its net power, throughput, F80 and P80",
+  "inputs": {
+    "power_kw": {
+      "sheet": "Data_File",
+      "cell": "J11"
+    },
+    "throughput_tph": {
+      "sheet": "Data_File",
+      "cell": "F13"
+    },
+    "f80_um": {
+      "sheet": "Data_File",
+      "cell": "F11"
+    },
+    "p80_um": {
+      "sheet": "Data_File",
+      "cell": "F12"
+    }
+  },
+  "expected": {
+    "specific_energy_kwht": {
+      "sheet": "Data_File",
+      "cell": "J10"
+    },
+    "operating_work_index_kwht": {
+      "sheet": "Data_File",
+      "cell": "F10"
+    }
+  },
+  "tolerances": {
+    "rel": 1e-09
+  },
+  "notes": "power_kw is the net power available for the task (net kW per mill times the number of mills), the power the workbook divides by the throughput. The mill power model of the sheet (gross power and losses) is not part of this entry."
+}

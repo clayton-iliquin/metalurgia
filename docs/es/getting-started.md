@@ -443,17 +443,27 @@ Cyclone Overflow: 190.0 tph mineral, 443.3 m3/h agua
 ### Energía de Bond y potencia de molinos
 
 Tamaños en um, energía en kWh por tonelada métrica, potencia en kW, tonelaje en t/h y
-dimensiones del molino en m. Las ecuaciones siguen la guía GMG *Determining the Bond
-Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
+dimensiones del molino en m. La energía, la potencia y el índice de trabajo operacional
+de Bond son la entrada `comminution.bond` del catálogo, en `metalurgia.calc`: cada
+función devuelve un `CalcResult` con el valor, su desviación estándar de primer orden (a
+partir de los argumentos opcionales `sd_*`) y un informe de validez, y emite un aviso
+fuera de los rangos del modelo. `bond_specific_energy`, `bond_mill_power`,
+`specific_energy_from_power`, `operating_work_index` y `wi_efficiency_ratio` de la v0.1
+son obsoletas. Los ensayos de índice de trabajo y la velocidad crítica siguen siendo
+funciones de la v0.1; siguen la guía GMG *Determining the Bond Efficiency of Industrial
+Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
 
 ```pycon
->>> from metalurgia import (bond_ball_mill_work_index, bond_specific_energy,
-...     mill_critical_speed, operating_work_index)
->>> # Energía de F80 a P80 (tercera teoría de Bond)
->>> print(f"{bond_specific_energy(work_index=16.1, f80=1000, p80=212):.2f} kWh/t")
-5.97 kWh/t
+>>> from metalurgia import bond_ball_mill_work_index, mill_critical_speed
+>>> from metalurgia.calc import bond_specific_energy, operating_work_index
+>>> # Energía de F80 a P80 (tercera teoría de Bond), con la desviación estándar de Wi
+>>> w = bond_specific_energy(work_index_kwht=16.1, f80_um=1000, p80_um=212,
+...                          sd_work_index_kwht=0.5)
+>>> print(f"{w.value:.2f} ± {w.sd:.2f} kWh/t")
+5.97 ± 0.19 kWh/t
 >>> # Índice de trabajo operacional de un circuito: potencia, tonelaje, F80 y P80
->>> print(f"{operating_work_index(3150, 450, f80=2500, p80=212):.1f} kWh/t")
+>>> wio = operating_work_index(power_kw=3150, throughput_tph=450, f80_um=2500, p80_um=212)
+>>> print(f"{wio.value:.1f} kWh/t")
 14.4 kWh/t
 >>> # Índice de trabajo de molino de bolas del ensayo estándar (toneladas métricas)
 >>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")

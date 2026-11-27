@@ -26,6 +26,12 @@ from metalurgia.comminution import (
     wi_efficiency_ratio,
 )
 
+# Deprecated in P2a (replacements in metalurgia.calc, catalog entry comminution.bond).
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:metalurgia\.(bond_specific_energy|bond_mill_power|specific_energy_from_power"
+    r"|operating_work_index|wi_efficiency_ratio) is deprecated:DeprecationWarning"
+)
+
 
 class TestBondSpecificEnergy:
     """GMG seccion 4.2: cada W parcial del circuito estandar de Bond."""

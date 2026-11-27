@@ -130,6 +130,9 @@ vienen de copias editadas (las celdas cambiadas están en las notas de cada caso
 | `MC3-CycloSim-Bypass-001` … `-003` | `Hydrocyclones/CycloSim_Single.xlsx` | Data_File, Cyclone_Model, Reports | `classification.hydrocyclone.plitt` | `tests/units/classification/test_hydrocyclone_plitt.py` |
 | `MC3-CycloBal-001` … `-003` | `Hydrocyclones/CycloBal_Single.xlsx` | Data_File, Control_Panel | `balance.reconcile.wls` (también `balance.two_product`) | `tests/balance/test_oracle_molycop.py` |
 | `MC3-BallBal-Reverse-001` | `Ball Mills/BallBal_Reverse.xlsx` | Data_File | `balance.reconcile.wls` | `tests/balance/test_oracle_molycop.py` |
+| `MC3-Bond-OpWI-001` … `-003` | `Bond_s Law/Bond_Op. Work Index.xlsx` | Data_File | `comminution.bond` | `tests/calc/test_comminution.py` |
+| `MC3-Bond-Sizing-001`, `-002` | `Bond_s Law/Bond_Mill Sizing.xlsx` | Data_File | `comminution.bond` | `tests/calc/test_comminution.py` |
+| `MC3-Bond-Throughput-001` | `Bond_s Law/Bond_Mill Throughput.xlsx` | Data_File | `comminution.bond` | `tests/calc/test_comminution.py` |
 
 ## JKSimMet 6.2
 

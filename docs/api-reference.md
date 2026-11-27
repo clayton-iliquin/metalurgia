@@ -18,6 +18,7 @@ verification and the sources.
 - [`metalurgia.units`: Equipment unit interface](#metalurgiaunits-equipment-unit-interface)
 - [`metalurgia.units.classification`: Classification units and partition curves](#metalurgiaunitsclassification-classification-units-and-partition-curves)
 - [`metalurgia.balance`: Mass balance of plant surveys](#metalurgiabalance-mass-balance-of-plant-surveys)
+- [`metalurgia.calc`: Scalar calculation models](#metalurgiacalc-scalar-calculation-models)
 - [`metalurgia.conversions`: Unit conversions](#metalurgiaconversions-unit-conversions)
 - [`metalurgia.catalog`: Model catalog](#metalurgiacatalog-model-catalog)
 - [`metalurgia.errors`: Warnings and exceptions](#metalurgiaerrors-warnings-and-exceptions)
@@ -36,6 +37,7 @@ verification and the sources.
 | [`classification.hydrocyclone.plitt`](models/classification.hydrocyclone.plitt.md) | Plitt hydrocyclone model (Flintoff et al. 1987 form) | classification | N0 | 2 statements |
 | [`classification.partition.plitt`](models/classification.partition.plitt.md) | Plitt (Rosin-Rammler) partition curve with bypass | classification | N2 | none reported |
 | [`classification.partition.whiten`](models/classification.partition.whiten.md) | Whiten efficiency curve with bypass (JK 210/211) | classification | N1 | none reported |
+| [`comminution.bond`](models/comminution.bond.md) | Bond energy, power and operating work index | comminution | N2 | none reported |
 | [`conversions.units`](models/conversions.units.md) | Explicit unit conversions | conversions | N2 | none reported |
 | [`core.psd.gaudin_schuhmann`](models/core.psd.gaudin_schuhmann.md) | Gates-Gaudin-Schuhmann size distribution and fit | core | N2 | none reported |
 | [`core.psd.interpolation`](models/core.psd.interpolation.md) | Passing-size interpolation between sieves (P80, P50, Pxx) | core | N2 | none reported |
@@ -899,7 +901,7 @@ Declared validity range of one model variable (ROADMAP 3.4, P4).
 
 | Argument | Description |
 |---|---|
-| `variable` | Name with its unit suffix, as in the parameters or the quantities. |
+| `variable` | Name with its unit suffix, as in the parameters or the quantities, or a derived variable (such as a ratio of two arguments) that the model card defines. |
 | `low` | Lower bound (inclusive), or `None` if unbounded below. |
 | `high` | Upper bound (inclusive), or `None` if unbounded above. |
 | `unit` | Unit label for messages (`"µm"`, `"-"`…). |
@@ -2803,6 +2805,305 @@ WILLS2016 Ex. 3.8 (p. 70) and Table 3.2 (p. 72); NAPIER2014 Eq. 3.42, Ex. 3.13
 | `QUANTITIES` | `('solids_tph', 'water_m3h', 'solids_pct', 'retained_pct', 'assays')` | Measured quantities of a stream, in the order the variables are built. |
 | `SCHEMA_VERSION` | `1` |  |
 
+## `metalurgia.calc`: Scalar calculation models
+
+Scalar calculation models: keyword-only functions of numbers, no streams.
+
+Iteration P2a: Bond energy, power and operating work index
+(`metalurgia.calc.comminution`, catalog entry `comminution.bond`):
+
+- `bond_specific_energy` and `bond_power_kw`: the specific energy and the
+  power Bond's equation requires to grind from `F80` to `P80`;
+- `specific_energy_kwht`, `operating_work_index` and
+  `work_index_efficiency_ratio`: the specific energy, operating work index and
+  efficiency ratio of an operating circuit.
+
+The pattern every function of this package follows:
+
+- Keyword-only arguments with unit suffixes (`f80_um`, `throughput_tph`,
+  `work_index_kwht`); an input that is physically impossible (a size or a throughput
+  that is not positive, `P80 >= F80`) raises `ValueError` with a message that
+  starts with the argument name.
+- Each argument `x` that is a measured number takes an optional standard deviation
+  `sd_x` (default 0).
+- The result is a `CalcResult`: the `value`, its first-order `sd`, the
+  `derivatives` and `variance_terms` keyed by argument name (every argument that
+  accepts an sd, also when its sd is 0), the `model_id` of its catalog entry, the
+  `quantity` it is (named with its unit suffix) and a `validity` report. It
+  round-trips through JSON (`to_dict`/`from_dict`).
+- The validity ranges are declared in the catalog entry (`ModelInfo.ranges`), also on
+  derived variables such as a ratio of two arguments; the model card defines each one.
+  Outside them the value is still computed, the report lists the issues, and the
+  function emits one `ModelRangeWarning` that gathers them,
+  pointing at the caller; with `warn=False` nothing is emitted and the report is the
+  same (as `metalurgia.units.Unit.run`, decision record 016). Every function takes
+  `warn`, also those whose quantity has no declared range.
+
+`MODELS` holds the metadata (`ModelInfo`) of these models;
+each one has a model card in `docs/models/`.
+
+### `CalcResult`
+
+*class* `metalurgia.calc._result.CalcResult`
+
+Catalog: shared interface (not a model)
+
+```python
+CalcResult(
+    *,
+    model_id: str,
+    quantity: str,
+    value: float,
+    sd: float,
+    derivatives: Mapping[str, float],
+    variance_terms: Mapping[str, float],
+    validity: ValidityReport,
+)
+```
+
+One quantity computed by a scalar model, with its first-order sd and validity.
+
+Every function of `metalurgia.calc` returns one. The standard deviation comes
+from first-order propagation of independent errors in the arguments that accept one
+(an argument `x` has its sd in `sd_x`, default 0):
+`sd = √Σ (∂value/∂x * sd_x)²`. `derivatives` and `variance_terms` are keyed
+by the argument name (`"f80_um"`, not `"sd_f80_um"`) and list every argument
+that accepts an sd, also when its sd is 0.
+
+| Attribute | Description |
+|---|---|
+| `model_id` | The catalog entry of the model (`"comminution.bond"`). |
+| `quantity` | What `value` is, with its unit suffix (`"specific_energy_kwht"`). |
+| `value` | The computed quantity. |
+| `sd` | Its first-order standard deviation (0 when every input sd is 0). |
+| `derivatives` | `∂value/∂x` for each argument `x` that accepts an sd. |
+| `variance_terms` | `(∂value/∂x * sd_x)²` for the same arguments; they add up to `sd²`. |
+| `validity` | The validity report: an issue for each declared range the evaluation is outside of (the value is still computed: an extrapolation). |
+
+**Raises:**
+- `ValueError`: If a name is empty, a number is not finite, `sd` or a variance term is negative, `derivatives` and `variance_terms` name different arguments, or `validity` is not a `ValidityReport`.
+
+**Methods:**
+
+- `to_dict() -> dict[str, Any]`: JSON-ready representation.
+- classmethod `from_dict(data: Mapping[str, Any]) -> CalcResult`: Inverse of `to_dict`.
+
+### `bond_power_kw`
+
+*function* `metalurgia.calc.comminution.bond_power_kw`
+
+Model: [`comminution.bond`](models/comminution.bond.md), verification level N2, expected accuracy: none reported
+
+```python
+bond_power_kw(
+    *,
+    work_index_kwht: float,
+    f80_um: float,
+    p80_um: float,
+    throughput_tph: float,
+    sd_work_index_kwht: float = 0.0,
+    sd_f80_um: float = 0.0,
+    sd_p80_um: float = 0.0,
+    sd_throughput_tph: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Power that Bond's equation requires for a throughput, `P = W T`.
+
+`W` is `bond_specific_energy`. No efficiency factor is applied: `P` is the
+power at the mill pinion of the Bond standard circuit.
+
+| Argument | Description |
+|---|---|
+| `work_index_kwht` | Bond work index `Wi` (kWh per metric tonne, > 0). |
+| `f80_um` | 80 % passing size of the feed (µm, > 0). |
+| `p80_um` | 80 % passing size of the product (µm, smaller than `f80_um`). |
+| `throughput_tph` | Dry solids throughput `T` (t/h, > 0). |
+| `sd_work_index_kwht`, `sd_f80_um`, `sd_p80_um`, `sd_throughput_tph` | Their standard deviations (>= 0, default 0). |
+| `warn` | As in `bond_specific_energy`. |
+
+**Returns:** A `CalcResult` with `quantity` `"power_kw"` (kW).
+
+**Raises:**
+- `ValueError`: As `bond_specific_energy`, or if `throughput_tph` is not positive.
+
+**References:**
+
+WILLS2016 Eq. 7.11 and Ex. 7.2 (p. 163); KING2001 Eq. 5.174 (p. 204).
+
+### `bond_specific_energy`
+
+*function* `metalurgia.calc.comminution.bond_specific_energy`
+
+Model: [`comminution.bond`](models/comminution.bond.md), verification level N2, expected accuracy: none reported
+
+```python
+bond_specific_energy(
+    *,
+    work_index_kwht: float,
+    f80_um: float,
+    p80_um: float,
+    sd_work_index_kwht: float = 0.0,
+    sd_f80_um: float = 0.0,
+    sd_p80_um: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Specific energy to grind from `F80` to `P80`, `W = 10 Wi (1/√P80 − 1/√F80)`.
+
+| Argument | Description |
+|---|---|
+| `work_index_kwht` | Bond work index `Wi` (kWh per metric tonne, > 0). |
+| `f80_um` | 80 % passing size of the feed (µm, > 0). |
+| `p80_um` | 80 % passing size of the product (µm, smaller than `f80_um`). |
+| `sd_work_index_kwht`, `sd_f80_um`, `sd_p80_um` | Their standard deviations (>= 0, default 0). |
+| `warn` | Emit a `ModelRangeWarning` when the evaluation is outside the ranges of the model (default `True`); the report is in `validity` either way. |
+
+**Returns:** A `CalcResult` with `quantity` `"specific_energy_kwht"`
+(kWh/t).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `Wi` or a size is not positive, `p80_um >= f80_um`, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 Eq. 5.4 (p. 112) and Ex. 7.2 (p. 163); KING2001 Eq. 5.167 (p. 202).
+
+### `operating_work_index`
+
+*function* `metalurgia.calc.comminution.operating_work_index`
+
+Model: [`comminution.bond`](models/comminution.bond.md), verification level N2, expected accuracy: none reported
+
+```python
+operating_work_index(
+    *,
+    power_kw: float,
+    throughput_tph: float,
+    f80_um: float,
+    p80_um: float,
+    sd_power_kw: float = 0.0,
+    sd_throughput_tph: float = 0.0,
+    sd_f80_um: float = 0.0,
+    sd_p80_um: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Operating work index of a circuit, `Wio = (P/T) / (10 (1/√P80 − 1/√F80))`.
+
+Bond's equation solved for the work index with the specific energy `P/T` the
+circuit consumes. The optimum feed size of the range `f80_to_optimum_ratio` is
+taken at `Wio`.
+
+| Argument | Description |
+|---|---|
+| `power_kw` | Power drawn `P` (kW, > 0). |
+| `throughput_tph` | Dry solids throughput `T` (t/h, > 0). |
+| `f80_um` | 80 % passing size of the circuit feed (µm, > 0). |
+| `p80_um` | 80 % passing size of the circuit product (µm, smaller than `f80_um`). |
+| `sd_power_kw`, `sd_throughput_tph`, `sd_f80_um`, `sd_p80_um` | Their standard deviations (>= 0, default 0). |
+| `warn` | As in `bond_specific_energy`. |
+
+**Returns:** A `CalcResult` with `quantity`
+`"operating_work_index_kwht"` (kWh/t).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `P`, `T` or a size is not positive, `p80_um >= f80_um`, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 p. 119 and Ex. 5.2 (p. 119).
+
+### `specific_energy_kwht`
+
+*function* `metalurgia.calc.comminution.specific_energy_kwht`
+
+Model: [`comminution.bond`](models/comminution.bond.md), verification level N2, expected accuracy: none reported
+
+```python
+specific_energy_kwht(
+    *,
+    power_kw: float,
+    throughput_tph: float,
+    sd_power_kw: float = 0.0,
+    sd_throughput_tph: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Specific energy of an operating circuit, `W = P / T`.
+
+The model declares no range on this quantity: `validity` is always empty and
+`warn` never emits a warning (it is accepted like in every function of
+`metalurgia.calc`).
+
+| Argument | Description |
+|---|---|
+| `power_kw` | Power drawn `P` (kW, > 0), on the basis the user chooses (net at the pinion, or gross). |
+| `throughput_tph` | Dry solids throughput `T` (t/h, > 0). |
+| `sd_power_kw`, `sd_throughput_tph` | Their standard deviations (>= 0, default 0). |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `quantity` `"specific_energy_kwht"`
+(kWh/t).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `P` or `T` is not positive, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 Eq. 7.11 (p. 163) and p. 119.
+
+### `work_index_efficiency_ratio`
+
+*function* `metalurgia.calc.comminution.work_index_efficiency_ratio`
+
+Model: [`comminution.bond`](models/comminution.bond.md), verification level N2, expected accuracy: none reported
+
+```python
+work_index_efficiency_ratio(
+    *,
+    work_index_kwht: float,
+    operating_work_index_kwht: float,
+    sd_work_index_kwht: float = 0.0,
+    sd_operating_work_index_kwht: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Efficiency ratio of a circuit, `Wi / Wio`.
+
+The laboratory (or standard) work index over the operating work index: below 1 the
+circuit uses more energy per tonne than Bond's equation predicts. The model declares
+no range on it: `validity` is always empty and `warn` never emits a warning.
+
+| Argument | Description |
+|---|---|
+| `work_index_kwht` | Laboratory or standard work index `Wi` (kWh/t, > 0). |
+| `operating_work_index_kwht` | Operating work index `Wio` (kWh/t, > 0), for example from `operating_work_index`. |
+| `sd_work_index_kwht`, `sd_operating_work_index_kwht` | Their standard deviations (>= 0, default 0). |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `quantity`
+`"work_index_efficiency_ratio"` (dimensionless; 0.83 is 83 %).
+
+**Raises:**
+- `ValueError`: If a value is not finite, a work index is not positive, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 p. 119 and Ex. 5.2 (p. 119).
+
+### Constants
+
+| Name | Value | Description |
+|---|---|---|
+| `BOND_INFO` | ModelInfo | Metadata of `comminution.bond` (model card `docs/models/comminution.bond.md`). |
+| `MODELS` | dict of 1 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
+
 ## `metalurgia.conversions`: Unit conversions
 
 Explicit unit conversions (ROADMAP 3.1, decision 005) and the v0.1 slurry API.
@@ -3184,11 +3485,12 @@ models are defined, so there is one source of truth:
 - equipment units: the `info` of each library `Unit`
   (`metalurgia.units.registered_units`);
 - balance models: `metalurgia.balance.MODELS`;
+- scalar calculation models: `metalurgia.calc.MODELS`;
 - the stream core and the unit conversions: `CORE_MODELS`, below (the core
   cannot import `ModelInfo`, which is built on it).
 
 Each public function or class of the v2 modules (`core`, `units`, `balance`,
-`conversions`) belongs to exactly one entry, except the shared interfaces listed in
+`calc`, `conversions`) belongs to exactly one entry, except the shared interfaces listed in
 `INFRASTRUCTURE`, the v0.1 functions not yet promoted, listed in
 `LEGACY_UNCATALOGUED`, and the v0.1 functions already replaced, listed in
 `DEPRECATED`; a test enforces it. Likewise, each public method of
@@ -3236,9 +3538,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mapping of 5 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
-| `INFRASTRUCTURE` | tuple of 15 (str) | Public classes and functions that are not models: the stream container, the unit interface, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 23 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `DEPRECATED` | mapping of 10 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `INFRASTRUCTURE` | tuple of 16 (str) | Public classes and functions that are not models: the stream container, the unit interface, the result of the scalar models, the model metadata and the errors. They are not catalogued. |
+| `LEGACY_UNCATALOGUED` | tuple of 18 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -3799,17 +4101,25 @@ University of Alaska Fairbanks).
 All sizes are in microns, energies in kWh per metric tonne, power in kW,
 throughput in metric t/h, and mill dimensions in meters.
 
+Deprecated (decision record 023): `bond_specific_energy`, `bond_mill_power`,
+`specific_energy_from_power`, `operating_work_index` and `wi_efficiency_ratio`
+are replaced by the functions of `metalurgia.calc` (catalog entry
+`comminution.bond`) and emit a `DeprecationWarning` that names the replacement.
+
 #### `bond_specific_energy`
 
 *function* `metalurgia.comminution.bond_specific_energy`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.bond_specific_energy`
 
 ```python
 bond_specific_energy(work_index: float, f80: float, p80: float) -> float
 ```
 
 Specific energy to grind from F80 to P80 (Bond's third theory).
+
+Deprecated: use `metalurgia.calc.bond_specific_energy` (decision record 023).
+This function emits a `DeprecationWarning`.
 
 W = Wi * (10/sqrt(P80) - 10/sqrt(F80))
 
@@ -3825,7 +4135,7 @@ W = Wi * (10/sqrt(P80) - 10/sqrt(F80))
 
 *function* `metalurgia.comminution.bond_mill_power`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.bond_power_kw`
 
 ```python
 bond_mill_power(
@@ -3837,6 +4147,9 @@ bond_mill_power(
 ```
 
 Grinding power required for a given throughput (Bond's law).
+
+Deprecated: use `metalurgia.calc.bond_power_kw` (decision record 023). This
+function emits a `DeprecationWarning`.
 
 P (kW) = W (kWh/t) * T (t/h), with W from bond_specific_energy.
 
@@ -3853,13 +4166,16 @@ P (kW) = W (kWh/t) * T (t/h), with W from bond_specific_energy.
 
 *function* `metalurgia.comminution.specific_energy_from_power`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.specific_energy_kwht`
 
 ```python
 specific_energy_from_power(power_kw: float, throughput_tph: float) -> float
 ```
 
 Specific energy input of an operating circuit (GMG eq. 1).
+
+Deprecated: use `metalurgia.calc.specific_energy_kwht` (decision record 023).
+This function emits a `DeprecationWarning`.
 
 W = P / T
 
@@ -3874,7 +4190,7 @@ W = P / T
 
 *function* `metalurgia.comminution.operating_work_index`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.operating_work_index`
 
 ```python
 operating_work_index(
@@ -3886,6 +4202,9 @@ operating_work_index(
 ```
 
 Actual operating Bond work index of a circuit (GMG eq. 2).
+
+Deprecated: use `metalurgia.calc.operating_work_index` (decision record 023).
+This function emits a `DeprecationWarning`.
 
 Wio = W / (10/sqrt(P80) - 10/sqrt(F80))
 
@@ -3902,13 +4221,16 @@ Wio = W / (10/sqrt(P80) - 10/sqrt(F80))
 
 *function* `metalurgia.comminution.wi_efficiency_ratio`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.work_index_efficiency_ratio`
 
 ```python
 wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float
 ```
 
 Bond work index efficiency ratio of a circuit (GMG eq. 4).
+
+Deprecated: use `metalurgia.calc.work_index_efficiency_ratio` (decision record
+023). This function emits a `DeprecationWarning`.
 
 Wi Efficiency Ratio = WiSTD / WioACT
 

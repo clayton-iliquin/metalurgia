@@ -39,6 +39,7 @@ V2_SECTIONS: tuple[tuple[str, str], ...] = (
     ("metalurgia.units", "Equipment unit interface"),
     ("metalurgia.units.classification", "Classification units and partition curves"),
     ("metalurgia.balance", "Mass balance of plant surveys"),
+    ("metalurgia.calc", "Scalar calculation models"),
     ("metalurgia.conversions", "Unit conversions"),
     ("metalurgia.catalog", "Model catalog"),
     ("metalurgia.errors", "Warnings and exceptions"),

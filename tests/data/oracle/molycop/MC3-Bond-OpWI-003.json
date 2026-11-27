@@ -1,0 +1,36 @@
+{
+  "id": "MC3-Bond-OpWI-003",
+  "tool": "Moly-Cop Tools",
+  "tool_version": "3.0",
+  "source_file": "Bond_s Law/Bond_Op. Work Index.xlsx",
+  "extracted_on": "2026-11-27",
+  "extraction": "Excel recalculation (COM) of an edited copy, then openpyxl data_only",
+  "model_id": "comminution.bond",
+  "description": "Bond_Op. Work Index, edited copy at the edge of the range: reduction ratio 3 (F80 600 um, P80 200 um)",
+  "inputs": {
+    "power_kw": 11179.125,
+    "throughput_tph": 1530.0,
+    "f80_um": 600.0,
+    "p80_um": 200.0
+  },
+  "expected": {
+    "specific_energy_kwht": 7.3066176470588236,
+    "operating_work_index_kwht": 24.44841914777235
+  },
+  "tolerances": {
+    "rel": 1e-09
+  },
+  "notes": "power_kw is the net power available for the task (net kW per mill times the number of mills), the power the workbook divides by the throughput. The mill power model of the sheet (gross power and losses) is not part of this entry. Edited cells: Data_File!F11=600, F12=200.",
+  "source_cells": {
+    "inputs": {
+      "power_kw": "Data_File!J11",
+      "throughput_tph": "Data_File!F13",
+      "f80_um": "Data_File!F11",
+      "p80_um": "Data_File!F12"
+    },
+    "expected": {
+      "specific_energy_kwht": "Data_File!J10",
+      "operating_work_index_kwht": "Data_File!F10"
+    }
+  }
+}

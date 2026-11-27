@@ -214,13 +214,17 @@ D50 = 711 um
 
 ### Bond energy and mill power
 
+The Bond functions of the catalog (`comminution.bond`, in `metalurgia.calc`) return the
+value with its standard deviation and validity report:
+
 ```pycon
->>> from metalurgia import bond_specific_energy, bond_mill_power, mill_critical_speed
+>>> from metalurgia import mill_critical_speed
+>>> from metalurgia.calc import bond_power_kw, bond_specific_energy
 >>> # Energy to grind from F80 = 2500 um to P80 = 212 um with Wi = 14.4 kWh/t
->>> energy = bond_specific_energy(work_index=14.4, f80=2500, p80=212)   # kWh/t
->>> power = bond_mill_power(14.4, 2500, 212, throughput_tph=450)        # kW
+>>> energy = bond_specific_energy(work_index_kwht=14.4, f80_um=2500, p80_um=212)
+>>> power = bond_power_kw(work_index_kwht=14.4, f80_um=2500, p80_um=212, throughput_tph=450)
 >>> nc = mill_critical_speed(diameter=4.5)  # rpm
->>> print(f"W = {energy:.1f} kWh/t, P = {power:.0f} kW, Nc = {nc:.1f} rpm")
+>>> print(f"W = {energy.value:.1f} kWh/t, P = {power.value:.0f} kW, Nc = {nc:.1f} rpm")
 W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 
 ```
@@ -254,6 +258,7 @@ The v2 modules, built around process streams and the model catalog:
 | `units` | The common equipment interface: a unit takes a `Stream` and returns the products, the partition and a validity report | `Unit`, `UnitResult`, `ValidityReport`, `ModelInfo`, `unit_from_dict` |
 | `units.classification` | Partition curves and hydrocyclones: Whiten and Plitt classifiers, the Plitt hydrocyclone, measured partition and curve fits | `WhitenClassifier`, `PlittClassifier`, `PlittHydrocyclone`, `partition_from_streams`, `fit_whiten`, `fit_plitt` |
 | `balance` | Mass balance of plant surveys: survey model and templates, weighted least-squares reconciliation, circulating load, partition fits and model comparison on balanced nodes, two-product and N-product formulas | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery`, `n_product_balance` |
+| `calc` | Scalar calculation models, each result with its first-order sd and validity report: Bond energy, power and operating work index | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `CalcResult` |
 | `mcp` | MCP server with survey, catalog and partition-fit tools, JSON in and out (extra `metalurgia[mcp]`, command `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp); it also holds the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `errors` | Warnings and exceptions shared by the whole library: a model evaluated outside its validity range still returns a result and warns; an iterative solver or fit that does not converge (for example `reconcile` or `fit_rosin_rammler`) raises | `ModelRangeWarning`, `ConvergenceError` |
@@ -265,7 +270,7 @@ The v0.1 modules, which keep working until each family is promoted to the catalo
 |--------|-------------|---------------|
 | `recovery` | Metallurgical recovery (deprecated: use `balance.two_product_recovery`) | `metal_recovery` |
 | `hydrocyclone` | Hydrocyclone mass balance; its `circulating_load` is deprecated (use `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
-| `comminution` | Bond work index, grinding energy, and mill power | `bond_specific_energy`, `bond_mill_power`, `operating_work_index`, `bond_ball_mill_work_index`, `mill_critical_speed` |
+| `comminution` | Bond work index tests, critical speed and mill power per tonne of media; its Bond energy functions are deprecated (use `calc`) | `bond_ball_mill_work_index`, `bond_rod_mill_work_index`, `mill_critical_speed`, `ball_mill_power_per_tonne_balls` |
 | `concentration` | Concentrate mass balance for single and multi-product circuits (deprecated: use `balance.n_product_balance`) | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
 | `flotation` | Batch flotation kinetics and bank recovery | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |

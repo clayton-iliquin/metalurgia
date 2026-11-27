@@ -28,7 +28,13 @@ class TestListModels:
     def test_every_entry_with_its_level_and_accuracy_count(self) -> None:
         out = tools.list_models()
         json.dumps(out, allow_nan=False)
-        assert out["families"] == ["balance", "classification", "conversions", "core"]
+        assert out["families"] == [
+            "balance",
+            "classification",
+            "comminution",
+            "conversions",
+            "core",
+        ]
         assert [m["model_id"] for m in out["models"]] == [m.model_id for m in catalog.models()]
         rows = {m["model_id"]: m for m in out["models"]}
         plitt = rows["classification.hydrocyclone.plitt"]

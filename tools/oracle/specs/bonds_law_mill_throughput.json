@@ -1,0 +1,38 @@
+{
+  "id": "MC3-Bond-Throughput-001",
+  "source_file": "Bond_s Law/Bond_Mill Throughput.xlsx",
+  "model_id": "comminution.bond",
+  "description": "Bond_Mill Throughput base case: throughput a mill power allows at the specific energy of Bond's equation",
+  "inputs": {
+    "work_index_kwht": {
+      "sheet": "Data_File",
+      "cell": "F10"
+    },
+    "f80_um": {
+      "sheet": "Data_File",
+      "cell": "F11"
+    },
+    "p80_um": {
+      "sheet": "Data_File",
+      "cell": "F12"
+    },
+    "power_kw": {
+      "sheet": "Data_File",
+      "cell": "J22"
+    }
+  },
+  "expected": {
+    "specific_energy_kwht": {
+      "sheet": "Data_File",
+      "cell": "J10"
+    },
+    "throughput_tph": {
+      "sheet": "Data_File",
+      "cell": "F13"
+    }
+  },
+  "tolerances": {
+    "rel": 1e-09
+  },
+  "notes": "The workbook divides the gross power of the mill (J22, net power plus losses) by the specific energy to get the throughput; power_kw is that gross power. The mill power model of the sheet is not part of this entry."
+}

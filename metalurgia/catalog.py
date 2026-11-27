@@ -10,11 +10,12 @@ models are defined, so there is one source of truth:
 - equipment units: the ``info`` of each library :class:`~metalurgia.units.Unit`
   (:func:`metalurgia.units.registered_units`);
 - balance models: :data:`metalurgia.balance.MODELS`;
+- scalar calculation models: :data:`metalurgia.calc.MODELS`;
 - the stream core and the unit conversions: :data:`CORE_MODELS`, below (the core
   cannot import :class:`~metalurgia.units.ModelInfo`, which is built on it).
 
 Each public function or class of the v2 modules (``core``, ``units``, ``balance``,
-``conversions``) belongs to exactly one entry, except the shared interfaces listed in
+``calc``, ``conversions``) belongs to exactly one entry, except the shared interfaces listed in
 :data:`INFRASTRUCTURE`, the v0.1 functions not yet promoted, listed in
 :data:`LEGACY_UNCATALOGUED`, and the v0.1 functions already replaced, listed in
 :data:`DEPRECATED`; a test enforces it. Likewise, each public method of
@@ -38,6 +39,7 @@ from typing import Any
 
 import metalurgia.units.classification  # noqa: F401  (registers the library units)
 from metalurgia.balance import MODELS as BALANCE_MODELS
+from metalurgia.calc import MODELS as CALC_MODELS
 from metalurgia.units import ModelInfo, registered_units
 
 __all__ = [
@@ -199,10 +201,12 @@ CORE_MODELS: tuple[ModelInfo, ...] = (
 )
 
 #: Public classes and functions that are not models: the stream container, the unit
-#: interface, the model metadata and the errors. They are not catalogued.
+#: interface, the result of the scalar models, the model metadata and the errors. They are
+#: not catalogued.
 INFRASTRUCTURE: tuple[str, ...] = (
     "metalurgia.ConvergenceError",
     "metalurgia.ModelRangeWarning",
+    "metalurgia.calc.CalcResult",
     "metalurgia.core.Assay",
     "metalurgia.core.Stream",
     "metalurgia.units.AccuracyStatement",
@@ -247,17 +251,12 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
     "metalurgia.direct_circuit_balance",
     "metalurgia.reverse_circuit_balance",
     "metalurgia.sag_circuit_balance",
-    # Bond energy and mill power.
+    # Bond work index tests, critical speed and mill power.
     "metalurgia.ball_mill_power_per_tonne_balls",
     "metalurgia.bond_ball_mill_work_index",
-    "metalurgia.bond_mill_power",
     "metalurgia.bond_rod_mill_work_index",
-    "metalurgia.bond_specific_energy",
     "metalurgia.mill_critical_speed",
-    "metalurgia.operating_work_index",
     "metalurgia.rod_mill_power_per_tonne_rods",
-    "metalurgia.specific_energy_from_power",
-    "metalurgia.wi_efficiency_ratio",
     # Flotation kinetics.
     "metalurgia.bank_recovery",
     "metalurgia.fit_garcia_zuniga",
@@ -280,8 +279,13 @@ DEPRECATED: Mapping[str, str] = MappingProxyType(
         "metalurgia.balance_1_concentrate": "metalurgia.balance.n_product_balance",
         "metalurgia.balance_2_concentrates": "metalurgia.balance.n_product_balance",
         "metalurgia.balance_3_concentrates": "metalurgia.balance.n_product_balance",
+        "metalurgia.bond_mill_power": "metalurgia.calc.bond_power_kw",
+        "metalurgia.bond_specific_energy": "metalurgia.calc.bond_specific_energy",
         "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
         "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
+        "metalurgia.operating_work_index": "metalurgia.calc.operating_work_index",
+        "metalurgia.specific_energy_from_power": "metalurgia.calc.specific_energy_kwht",
+        "metalurgia.wi_efficiency_ratio": "metalurgia.calc.work_index_efficiency_ratio",
     }
 )
 
@@ -293,6 +297,7 @@ def _entries() -> dict[str, ModelInfo]:
         cls.info for cls in registered_units().values() if cls.__module__.startswith("metalurgia.")
     ]
     found += list(BALANCE_MODELS.values())
+    found += list(CALC_MODELS.values())
     entries: dict[str, ModelInfo] = {}
     for info in found:
         if info.model_id in entries:  # pragma: no cover - guarded by the catalog tests

@@ -8,6 +8,44 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased]
 
+### Added
+
+- P2a: the new package `metalurgia.calc` of scalar calculation models, and its first
+  catalog entry and card `comminution.bond` (family `comminution`) at N2:
+  `bond_specific_energy(work_index_kwht, f80_um, p80_um)`, `bond_power_kw(...,
+  throughput_tph)`, `specific_energy_kwht(power_kw, throughput_tph)`,
+  `operating_work_index(power_kw, throughput_tph, f80_um, p80_um)` and
+  `work_index_efficiency_ratio(work_index_kwht, operating_work_index_kwht)`, all
+  keyword-only (WILLS2016 Eq. 5.4 and Eq. 7.11; KING2001 Eqs 5.167 and 5.174). Each takes
+  an optional `sd_<argument>` for every measured argument (default 0) and `warn=True`,
+  and returns a new frozen `CalcResult` (`model_id`, `quantity` named with its unit
+  suffix, `value`, first-order `sd`, `derivatives` and `variance_terms` keyed by argument
+  name, `validity`; `to_dict`/`from_dict`), the pattern of every function of
+  `metalurgia.calc` (in `INFRASTRUCTURE`). The ranges are declared on derived variables:
+  `p80_um` at least 75 µm (NAPIER1996 p. 61), `reduction_ratio` `F80/P80` at least 3
+  (KING2001 Eq. 5.173) and `f80_to_optimum_ratio` `F80/F0` at most 1, with the optimum
+  ball-mill feed `F0 = 4000 √(14.3/Wi)` µm (KING2001 Eq. 5.171; at the computed `Wio`
+  for the operating work index). Outside them the value is computed, the report lists
+  the issues and one `ModelRangeWarning` gathers them; impossible inputs raise
+  `ValueError`. The docstring of `ValidityRange.variable` now allows derived variables.
+  Reference tests: WILLS2016 Ex. 7.2 (p. 163) and Ex. 5.2 (p. 119, which warns: its
+  165 mm feed is far above `F0`). Oracle: six Moly-Cop `Bond_s Law` cases
+  (`Bond_Op. Work Index`, `Bond_Mill Sizing`, `Bond_Mill Throughput`; three at or near
+  the edges of the range, from edited copies). The family `comminution` also appears in
+  the `list_models` tool of the MCP server.
+
+### Deprecated
+
+- P2a: `metalurgia.bond_specific_energy`, `bond_mill_power`,
+  `specific_energy_from_power`, `operating_work_index` and `wi_efficiency_ratio` emit a
+  `DeprecationWarning` that names their replacements in `metalurgia.calc`
+  (`bond_specific_energy`, `bond_power_kw`, `specific_energy_kwht`,
+  `operating_work_index`, `work_index_efficiency_ratio`); they give the same values
+  (tested with hypothesis) and leave `LEGACY_UNCATALOGUED` for `catalog.DEPRECATED`. The
+  card records their provenance audit. The work index tests, the critical speed and the
+  mill power per tonne of media stay in `metalurgia` and are not deprecated. The READMEs
+  and the guides use the replacements.
+
 ## [0.2.0a1] - 2026-11-27
 
 Milestones H0 (foundations), H1 (stream core) and H2 (classification) of the v2

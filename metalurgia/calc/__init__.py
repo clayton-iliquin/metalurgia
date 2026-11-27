@@ -1,0 +1,67 @@
+"""Scalar calculation models: keyword-only functions of numbers, no streams.
+
+Iteration P2a: Bond energy, power and operating work index
+(:mod:`metalurgia.calc.comminution`, catalog entry ``comminution.bond``):
+
+- :func:`bond_specific_energy` and :func:`bond_power_kw`: the specific energy and the
+  power Bond's equation requires to grind from ``F80`` to ``P80``;
+- :func:`specific_energy_kwht`, :func:`operating_work_index` and
+  :func:`work_index_efficiency_ratio`: the specific energy, operating work index and
+  efficiency ratio of an operating circuit.
+
+The pattern every function of this package follows:
+
+- Keyword-only arguments with unit suffixes (``f80_um``, ``throughput_tph``,
+  ``work_index_kwht``); an input that is physically impossible (a size or a throughput
+  that is not positive, ``P80 >= F80``) raises :class:`ValueError` with a message that
+  starts with the argument name.
+- Each argument ``x`` that is a measured number takes an optional standard deviation
+  ``sd_x`` (default 0).
+- The result is a :class:`CalcResult`: the ``value``, its first-order ``sd``, the
+  ``derivatives`` and ``variance_terms`` keyed by argument name (every argument that
+  accepts an sd, also when its sd is 0), the ``model_id`` of its catalog entry, the
+  ``quantity`` it is (named with its unit suffix) and a ``validity`` report. It
+  round-trips through JSON (``to_dict``/``from_dict``).
+- The validity ranges are declared in the catalog entry (``ModelInfo.ranges``), also on
+  derived variables such as a ratio of two arguments; the model card defines each one.
+  Outside them the value is still computed, the report lists the issues, and the
+  function emits one :class:`~metalurgia.errors.ModelRangeWarning` that gathers them,
+  pointing at the caller; with ``warn=False`` nothing is emitted and the report is the
+  same (as :meth:`metalurgia.units.Unit.run`, decision record 016). Every function takes
+  ``warn``, also those whose quantity has no declared range.
+
+``MODELS`` holds the metadata (:class:`~metalurgia.units.ModelInfo`) of these models;
+each one has a model card in ``docs/models/``.
+
+Examples:
+    >>> from metalurgia.calc import bond_power_kw
+    >>> p = bond_power_kw(work_index_kwht=10.5, f80_um=600, p80_um=110,
+    ...                   throughput_tph=150, sd_work_index_kwht=0.5)
+    >>> p.quantity, round(p.value), round(p.sd), p.validity.ok
+    ('power_kw', 859, 41, True)
+"""
+
+from metalurgia.calc._result import CalcResult
+from metalurgia.calc.comminution import (
+    BOND_INFO,
+    bond_power_kw,
+    bond_specific_energy,
+    operating_work_index,
+    specific_energy_kwht,
+    work_index_efficiency_ratio,
+)
+
+#: Metadata of the scalar calculation models, by ``model_id`` (each has a card in
+#: docs/models).
+MODELS = {info.model_id: info for info in (BOND_INFO,)}
+
+__all__ = [
+    "BOND_INFO",
+    "MODELS",
+    "CalcResult",
+    "bond_power_kw",
+    "bond_specific_energy",
+    "operating_work_index",
+    "specific_energy_kwht",
+    "work_index_efficiency_ratio",
+]

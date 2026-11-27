@@ -94,7 +94,9 @@ class ValidityRange:
     """Declared validity range of one model variable (ROADMAP 3.4, P4).
 
     Args:
-        variable: Name with its unit suffix, as in the parameters or the quantities.
+        variable: Name with its unit suffix, as in the parameters or the quantities, or
+            a derived variable (such as a ratio of two arguments) that the model card
+            defines.
         low: Lower bound (inclusive), or ``None`` if unbounded below.
         high: Upper bound (inclusive), or ``None`` if unbounded above.
         unit: Unit label for messages (``"µm"``, ``"-"``…).

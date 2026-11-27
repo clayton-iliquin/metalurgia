@@ -28,7 +28,7 @@ from metalurgia.units import AccuracyStatement, ModelInfo, registered_units
 MODELS_DIR = Path(__file__).resolve().parents[1] / "docs" / "models"
 #: Packages whose public functions and classes are covered by the catalog. The MCP server
 #: is an interface over catalogued models and is not covered.
-V2_PACKAGES = ("metalurgia.core", "metalurgia.units", "metalurgia.balance")
+V2_PACKAGES = ("metalurgia.core", "metalurgia.units", "metalurgia.balance", "metalurgia.calc")
 V2_MODULES = ("metalurgia.conversions",)
 #: ``LEGACY_UNCATALOGUED`` when the catalog was created (record 019). The list may only
 #: shrink: a name promoted to an entry leaves it, and no name is ever added.
@@ -228,6 +228,11 @@ class TestCoverage:
             "metalurgia.balance_3_concentrates": ((1000,), {"feed_humidity": 8, **three}),
             "metalurgia.circulating_load": ((40, 76, 55), {}),
             "metalurgia.metal_recovery": ((1.0, 0.1, 25.0), {}),
+            "metalurgia.bond_specific_energy": ((14.4, 2500, 212), {}),
+            "metalurgia.bond_mill_power": ((14.4, 2500, 212, 450), {}),
+            "metalurgia.specific_energy_from_power": ((3150, 450), {}),
+            "metalurgia.operating_work_index": ((3150, 450, 2500, 212), {}),
+            "metalurgia.wi_efficiency_ratio": ((14.0, 16.8), {}),
         }[path]
         with pytest.warns(DeprecationWarning, match=re.escape(catalog.DEPRECATED[path])):
             function(*args, **kwargs)

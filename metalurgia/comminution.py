@@ -8,9 +8,15 @@ University of Alaska Fairbanks).
 
 All sizes are in microns, energies in kWh per metric tonne, power in kW,
 throughput in metric t/h, and mill dimensions in meters.
+
+Deprecated (decision record 023): ``bond_specific_energy``, ``bond_mill_power``,
+``specific_energy_from_power``, ``operating_work_index`` and ``wi_efficiency_ratio``
+are replaced by the functions of :mod:`metalurgia.calc` (catalog entry
+``comminution.bond``) and emit a ``DeprecationWarning`` that names the replacement.
 """
 
 import math
+import warnings
 
 
 def _validate_sizes(f80: float, p80: float) -> None:
@@ -22,8 +28,35 @@ def _validate_sizes(f80: float, p80: float) -> None:
         )
 
 
+def _warn(name: str, replacement: str) -> None:
+    warnings.warn(
+        f"metalurgia.{name} is deprecated; use metalurgia.calc.{replacement}, which "
+        "returns a CalcResult (value, first-order sd and validity report)",
+        DeprecationWarning,
+        stacklevel=3,
+    )
+
+
+def _bond_energy(work_index: float, f80: float, p80: float) -> float:
+    if work_index <= 0:
+        raise ValueError(f"work_index must be > 0, got {work_index}")
+    _validate_sizes(f80, p80)
+    return work_index * (10.0 / math.sqrt(p80) - 10.0 / math.sqrt(f80))
+
+
+def _energy_from_power(power_kw: float, throughput_tph: float) -> float:
+    if power_kw <= 0:
+        raise ValueError(f"power_kw must be > 0, got {power_kw}")
+    if throughput_tph <= 0:
+        raise ValueError(f"throughput_tph must be > 0, got {throughput_tph}")
+    return power_kw / throughput_tph
+
+
 def bond_specific_energy(work_index: float, f80: float, p80: float) -> float:
     """Specific energy to grind from F80 to P80 (Bond's third theory).
+
+    Deprecated: use :func:`metalurgia.calc.bond_specific_energy` (decision record 023).
+    This function emits a ``DeprecationWarning``.
 
     W = Wi * (10/sqrt(P80) - 10/sqrt(F80))
 
@@ -35,14 +68,18 @@ def bond_specific_energy(work_index: float, f80: float, p80: float) -> float:
     Returns:
         Specific energy W (kWh/t).
     """
-    if work_index <= 0:
-        raise ValueError(f"work_index must be > 0, got {work_index}")
-    _validate_sizes(f80, p80)
-    return work_index * (10.0 / math.sqrt(p80) - 10.0 / math.sqrt(f80))
+    _warn(
+        "bond_specific_energy",
+        "bond_specific_energy(work_index_kwht=..., f80_um=..., p80_um=...)",
+    )
+    return _bond_energy(work_index, f80, p80)
 
 
 def bond_mill_power(work_index: float, f80: float, p80: float, throughput_tph: float) -> float:
     """Grinding power required for a given throughput (Bond's law).
+
+    Deprecated: use :func:`metalurgia.calc.bond_power_kw` (decision record 023). This
+    function emits a ``DeprecationWarning``.
 
     P (kW) = W (kWh/t) * T (t/h), with W from bond_specific_energy.
 
@@ -55,13 +92,20 @@ def bond_mill_power(work_index: float, f80: float, p80: float, throughput_tph: f
     Returns:
         Power at the mill pinion (kW).
     """
+    _warn(
+        "bond_mill_power",
+        "bond_power_kw(work_index_kwht=..., f80_um=..., p80_um=..., throughput_tph=...)",
+    )
     if throughput_tph <= 0:
         raise ValueError(f"throughput_tph must be > 0, got {throughput_tph}")
-    return bond_specific_energy(work_index, f80, p80) * throughput_tph
+    return _bond_energy(work_index, f80, p80) * throughput_tph
 
 
 def specific_energy_from_power(power_kw: float, throughput_tph: float) -> float:
     """Specific energy input of an operating circuit (GMG eq. 1).
+
+    Deprecated: use :func:`metalurgia.calc.specific_energy_kwht` (decision record 023).
+    This function emits a ``DeprecationWarning``.
 
     W = P / T
 
@@ -72,15 +116,15 @@ def specific_energy_from_power(power_kw: float, throughput_tph: float) -> float:
     Returns:
         Specific energy W (kWh/t).
     """
-    if power_kw <= 0:
-        raise ValueError(f"power_kw must be > 0, got {power_kw}")
-    if throughput_tph <= 0:
-        raise ValueError(f"throughput_tph must be > 0, got {throughput_tph}")
-    return power_kw / throughput_tph
+    _warn("specific_energy_from_power", "specific_energy_kwht(power_kw=..., throughput_tph=...)")
+    return _energy_from_power(power_kw, throughput_tph)
 
 
 def operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80: float) -> float:
     """Actual operating Bond work index of a circuit (GMG eq. 2).
+
+    Deprecated: use :func:`metalurgia.calc.operating_work_index` (decision record 023).
+    This function emits a ``DeprecationWarning``.
 
     Wio = W / (10/sqrt(P80) - 10/sqrt(F80))
 
@@ -93,13 +137,20 @@ def operating_work_index(power_kw: float, throughput_tph: float, f80: float, p80
     Returns:
         Operating work index Wio (kWh/t).
     """
+    _warn(
+        "operating_work_index",
+        "operating_work_index(power_kw=..., throughput_tph=..., f80_um=..., p80_um=...)",
+    )
     _validate_sizes(f80, p80)
-    w = specific_energy_from_power(power_kw, throughput_tph)
+    w = _energy_from_power(power_kw, throughput_tph)
     return w / (10.0 / math.sqrt(p80) - 10.0 / math.sqrt(f80))
 
 
 def wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float:
     """Bond work index efficiency ratio of a circuit (GMG eq. 4).
+
+    Deprecated: use :func:`metalurgia.calc.work_index_efficiency_ratio` (decision record
+    023). This function emits a ``DeprecationWarning``.
 
     Wi Efficiency Ratio = WiSTD / WioACT
 
@@ -114,6 +165,10 @@ def wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float:
     Returns:
         Efficiency ratio (dimensionless; multiply by 100 for percent).
     """
+    _warn(
+        "wi_efficiency_ratio",
+        "work_index_efficiency_ratio(work_index_kwht=..., operating_work_index_kwht=...)",
+    )
     if wi_standard <= 0:
         raise ValueError(f"wi_standard must be > 0, got {wi_standard}")
     if wi_operating <= 0:

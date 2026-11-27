@@ -416,17 +416,27 @@ Circulating load: 1.40
 ### Bond energy and mill power
 
 Sizes in µm, energy in kWh per metric tonne, power in kW, throughput in t/h, mill
-dimensions in m. The equations follow the GMG guideline *Determining the Bond
-Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) and Rowland and Kjos.
+dimensions in m. The Bond energy, power and operating work index are the catalog entry
+`comminution.bond`, in `metalurgia.calc`: each function returns a `CalcResult` with the
+value, its first-order standard deviation (from the optional `sd_*` arguments) and a
+validity report, and warns outside the ranges of the model. The v0.1
+`bond_specific_energy`, `bond_mill_power`, `specific_energy_from_power`,
+`operating_work_index` and `wi_efficiency_ratio` are deprecated. The work index tests and
+the critical speed are still v0.1 functions; they follow the GMG guideline *Determining
+the Bond Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) and Rowland and
+Kjos.
 
 ```pycon
->>> from metalurgia import (bond_ball_mill_work_index, bond_specific_energy,
-...     mill_critical_speed, operating_work_index)
->>> # Energy from F80 to P80 (Bond's third theory)
->>> print(f"{bond_specific_energy(work_index=16.1, f80=1000, p80=212):.2f} kWh/t")
-5.97 kWh/t
+>>> from metalurgia import bond_ball_mill_work_index, mill_critical_speed
+>>> from metalurgia.calc import bond_specific_energy, operating_work_index
+>>> # Energy from F80 to P80 (Bond's third theory), with the sd from that of Wi
+>>> w = bond_specific_energy(work_index_kwht=16.1, f80_um=1000, p80_um=212,
+...                          sd_work_index_kwht=0.5)
+>>> print(f"{w.value:.2f} ± {w.sd:.2f} kWh/t")
+5.97 ± 0.19 kWh/t
 >>> # Operating work index of a circuit from its power, throughput, F80 and P80
->>> print(f"{operating_work_index(3150, 450, f80=2500, p80=212):.1f} kWh/t")
+>>> wio = operating_work_index(power_kw=3150, throughput_tph=450, f80_um=2500, p80_um=212)
+>>> print(f"{wio.value:.1f} kWh/t")
 14.4 kWh/t
 >>> # Ball mill work index from the standard grindability test (metric tonnes)
 >>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")
