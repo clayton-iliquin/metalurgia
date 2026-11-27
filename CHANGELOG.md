@@ -12,6 +12,9 @@ The P2 family (promotion of the v0.1 Bond functions and the critical speed to th
 package `metalurgia.calc`, iterations P2a, P2b and P2c) was completed on 2026-11-27 after
 the owner's review. The READMEs list its catalog entries in the alpha notice.
 
+Iteration A rewrote the agent skill for the Python API (decision record 025); it is
+published with the Bond models in the next alpha, 0.2.0a3.
+
 ### Added
 
 - P2a: the new package `metalurgia.calc` of scalar calculation models, and its first
@@ -59,6 +62,35 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   Moly-Cop cases (`Bond_Mill Sizing`, `Bond_Op. Work Index`, `Mill Power_Ball Mills`,
   `BallParam_Batch`; 0.46 to 7.9 m), 0.024 % apart from the library because the sheets
   round the constant to 76.6 rpm ft^0.5.
+- A: a "Use with an agent" section in the READMEs and in the getting-started guides (en,
+  es): install the library from its GitHub tag, copy `skills/metalurgia` to
+  `~/.claude/skills/` (every project) or `<project>/.claude/skills/` (one project), with
+  commands for macOS, Linux and Windows, and check it by asking whether the example survey
+  can be trusted. The skill is plain Markdown, usable by any agent that runs Python.
+
+### Changed
+
+- A: the agent skill `skills/metalurgia/SKILL.md` is rewritten for the Python API
+  (decision record 025); the MCP server stays optional and frozen at its six tools. The
+  agent computes only with the functions in the `api` of a catalog entry, never with
+  `catalog.LEGACY_UNCATALOGUED` or `catalog.DEPRECATED` names (for these, the
+  replacement); reports the model id, verification level and expected accuracy read at
+  run time with `catalog.get` ("none reported" for an empty list, not zero error) and the
+  weakest link of a chain; asks for every missing sd (the only preset is
+  `napier1996_sizing`, for sizing data); says when an input is outside a validity range;
+  and reads the model card on GitHub, at the tag of the installed version, when a case
+  touches a model's limits (such as `balance.n_product` with three or more products). The
+  skill writes no verification level or accuracy figure, so it never disagrees with the
+  catalog. Its recipes (pulp properties and P80, 2- and N-product balances, survey
+  reconciliation, circulating load, partition fit, Bond energy, power and operating work
+  index) are doctests: `skills` joins the pytest `testpaths`. Its install lines use the
+  GitHub form; the PyPI form `pip install "metalurgia[mcp]"` of the old skill failed.
+- A: `tests/test_skill.py` replaces `tests/mcp_server/test_skill.py` and needs no extra.
+  It fails when the skill names a model id outside the catalog, a function outside every
+  `api` (or a legacy or deprecated one) in its prose or its code, a verification level or
+  an accuracy figure next to a model id, or a PyPI install form; it still checks that the
+  MCP section names the six tools.
+- A: the getting-started guides present the MCP server as optional.
 
 ### Deprecated
 
