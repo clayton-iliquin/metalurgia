@@ -657,6 +657,32 @@ class TestValidity:
         whiten = fit_whiten(size_um=sizes, partition_frac=s)
         assert 0.0 < whiten.bypass_frac < 1.0 and whiten.at_bound == ()
 
+    @pytest.mark.filterwarnings("error::RuntimeWarning")
+    def test_whiten_fit_to_a_falling_partition_does_not_warn(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The partition of a cyclone overflow (the fine output given as the product)
+        falls with size, so the fit drives the sharpness toward 0, where Eq. 12.11 is 0/0
+        in floating point. The optimiser rejects those trial steps (their residuals are
+        nan) and NumPy does not warn about them."""
+        from metalurgia.units.classification import partition as module
+
+        sizes = [1403.3, 992.0, 701.5, 496.0, 350.7, 248.3, 175.3, 123.6, 87.7, 62.0, 43.9, 18.5]
+        p = [0, 0.001, 0, 0, 0, 0.007, 0.114, 0.214, 0.463, 0.558, 0.59, 0.659]
+        real = module.least_squares
+        captured: dict[str, Any] = {}
+
+        def spy(fun: Any, x0: Any, **kwargs: Any) -> Any:
+            captured["residuals"] = fun
+            return real(fun, x0, **kwargs)
+
+        monkeypatch.setattr(module, "least_squares", spy)
+        fit = fit_whiten(size_um=sizes, partition_frac=p)
+        assert fit.sharpness < 1e-3
+        # Sharpness e^-41 (about 1.6e-18): every residual is nan, without a warning.
+        residuals = captured["residuals"](np.array([math.log(100.0), -41.0, 0.2]))
+        assert np.all(np.isnan(residuals))
+
     def test_fit_convergence_failure_raises(self, monkeypatch: pytest.MonkeyPatch) -> None:
         from types import SimpleNamespace
 

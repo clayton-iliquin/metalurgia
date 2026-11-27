@@ -519,7 +519,12 @@ def _nonlinear_fit(
 
     def residuals(q: FloatArray) -> FloatArray:
         d50, s, b = unpack(q)
-        return np.asarray(b + (1.0 - b) * curve(sizes, d50, s) - p, dtype=float)
+        # A trial step can take the sharpness so close to 0 (a partition that falls with
+        # size, e.g. the fine output given as the product) that the Whiten curve is 0/0 in
+        # floating point. The resulting nan is expected: least_squares (trf) rejects a
+        # trial step whose residuals are not finite and shrinks its trust region.
+        with np.errstate(invalid="ignore"):
+            return np.asarray(b + (1.0 - b) * curve(sizes, d50, s) - p, dtype=float)
 
     start = [math.log(d0), math.log(2.0)] + ([b0] if fit_bypass else [])
     # d50c and the sharpness are fitted as logarithms, so they stay > 0; the bypass is

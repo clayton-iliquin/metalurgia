@@ -143,6 +143,9 @@ class TestFitCyclonePartition:
 
 @pytest.mark.validity
 class TestFineProductWarning:
+    # The Whiten fit of a falling partition passes through nan trial steps, which must not
+    # leak a NumPy RuntimeWarning.
+    @pytest.mark.filterwarnings("error::RuntimeWarning")
     @pytest.mark.parametrize("model", ["plitt", "whiten"])
     def test_overflow_as_product(self, model: str) -> None:
         out = tools.fit_cyclone_partition(path=str(JSON), node="cyclone", product="co", model=model)
