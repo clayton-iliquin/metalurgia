@@ -122,8 +122,8 @@ The P80 is the standard size descriptor in comminution: Bond's energy equations 
 
 Recovery is not instantaneous — it builds up over time, fast at first and then leveling off. Batch laboratory tests measure cumulative recovery at increasing flotation times, and **kinetics models** are fitted to that data:
 
-- **Garcia-Zuniga (1935), classical first-order:** R(t) = Rmax×(1 − e^(−kt)). The oldest and simplest model, proposed in Chile.
-- **Klimpel (1980), rectangular distribution:** R(t) = Rmax×[1 − (1 − e^(−Kt))/(Kt)]. Assumes particles have a spread of floatabilities instead of a single rate constant: rate constants spread evenly from 0 to a maximum K (WILLS2016 Eq. 12.53, p. 323) — see `metalurgia.calc.fit_klimpel()`.
+- **Garcia-Zuniga (1935), classical first-order:** R(t) = R∞×(1 − e^(−kt)). The oldest and simplest model, proposed in Chile.
+- **Klimpel (1980), rectangular distribution:** R(t) = R∞×[1 − (1 − e^(−Kt))/(Kt)]. Assumes particles have a spread of floatabilities instead of a single rate constant: rate constants spread evenly from 0 to a maximum K (WILLS2016 Eq. 12.53, p. 323) — see `metalurgia.calc.fit_klimpel()`.
 
 The two fitted parameters are what metallurgists compare between reagent schemes, grinds, and ore types: **Rmax** (ultimate recovery, %) tells *how much* can be recovered, and **k** (rate constant, 1/min) tells *how fast*.
 

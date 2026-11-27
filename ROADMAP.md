@@ -281,8 +281,11 @@ publicada verificada cuenta como el ejemplo resuelto de N1
 resuelto publicado cuya tabla de datos y resultados liga los valores solo a través de la
 ecuación del modelo (decisión del responsable 2026-11-27, ficha `comminution.critical_speed`).
 
-Regla de publicación: un modelo entra a `main` con **N1 como mínimo**. La capa agéntica (H6)
-expone por defecto modelos N1+ e informa el nivel en cada respuesta.
+Regla de publicación: un modelo entra a `main` con **N1 como mínimo**. Excepción:
+`flotation.klimpel` entra en N0 (decisión del responsable 2026-11-27, ficha
+`flotation.klimpel`): ecuación publicada sin ejemplo resuelto; fuera del conjunto por defecto
+de la capa agéntica. La capa agéntica (H6) expone por defecto modelos N1+ e informa el nivel
+en cada respuesta.
 
 ---
 
