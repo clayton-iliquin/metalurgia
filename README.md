@@ -6,6 +6,45 @@
 
 Metallurgical engineering and mineral processing calculations library for Python.
 
+## Alpha 0.2.0a1: what you can try
+
+Version 0.2.0a1 is a test release: the API may still change before 0.2.0. With models of
+the catalog you can already compute:
+
+- pulp properties and P80 (`core.pulp`, `core.psd.interpolation`);
+- the balance of 2 to 4 products (`balance.two_product`, `balance.n_product`);
+- the reconciliation of a plant survey (`balance.reconcile.wls`);
+- the circulating load (`balance.two_product`, `balance.reconcile.wls`);
+- the partition curve of a cyclone from a survey (see the chain below).
+
+Next come Bond energy and mill power, flotation kinetics, and a skill so that an AI agent
+uses the library through its Python API.
+
+The path from an Excel survey to a cyclone partition curve is a chain of models, and the
+result is only worth its weakest link: the survey is reconciled (`balance.reconcile.wls`,
+N2), then a curve is fitted to the reconciled node (`balance.compare`, N0, the weakest
+link), the Plitt partition curve (`classification.partition.plitt`, N2) or Whiten's
+(`classification.partition.whiten`, N1). The verification levels N0 to N2 are explained
+below, and the catalog gives each one:
+
+```pycon
+>>> from metalurgia import catalog
+>>> chain = ["balance.reconcile.wls", "balance.compare", "classification.partition.plitt"]
+>>> for model_id in chain:
+...     print(model_id, catalog.get(model_id).maturity)
+balance.reconcile.wls N2
+balance.compare N0
+classification.partition.plitt N2
+
+```
+
+The v0.1 functions outside the catalog (`catalog.LEGACY_UNCATALOGUED`) keep working, but
+they are not a source of truth: they have no model card or verification level yet.
+
+Please report what fails, or what surprises you, in
+[GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), with the version
+(`metalurgia.__version__`) and the model id from the catalog.
+
 ## What to expect
 
 Each v2 model is **faithful to its published source and verified**: its equations are

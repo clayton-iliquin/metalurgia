@@ -4,6 +4,46 @@
 
 Librería de cálculos para ingeniería metalúrgica y procesamiento de minerales en Python.
 
+## Alfa 0.2.0a1: qué se puede probar
+
+La versión 0.2.0a1 es una versión de prueba: la API todavía puede cambiar antes de 0.2.0.
+Con modelos del catálogo ya se puede calcular:
+
+- propiedades de pulpa y P80 (`core.pulp`, `core.psd.interpolation`);
+- el balance de 2 a 4 productos (`balance.two_product`, `balance.n_product`);
+- la reconciliación de un muestreo de planta (`balance.reconcile.wls`);
+- la carga circulante (`balance.two_product`, `balance.reconcile.wls`);
+- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo).
+
+Después vienen la energía de Bond y la potencia del molino, la cinética de flotación, y una
+skill para que un agente de IA use la librería a través de su API Python.
+
+El camino de un muestreo en Excel a la curva de partición de un ciclón es una cadena de
+modelos, y el resultado vale lo que su eslabón más débil: el muestreo se reconcilia
+(`balance.reconcile.wls`, N2), luego se ajusta una curva al nodo reconciliado
+(`balance.compare`, N0, el eslabón más débil), la curva de partición de Plitt
+(`classification.partition.plitt`, N2) o la de Whiten (`classification.partition.whiten`,
+N1). Los niveles de verificación N0 a N2 se explican más abajo, y el catálogo da cada uno:
+
+```pycon
+>>> from metalurgia import catalog
+>>> chain = ["balance.reconcile.wls", "balance.compare", "classification.partition.plitt"]
+>>> for model_id in chain:
+...     print(model_id, catalog.get(model_id).maturity)
+balance.reconcile.wls N2
+balance.compare N0
+classification.partition.plitt N2
+
+```
+
+Las funciones de la v0.1 fuera del catálogo (`catalog.LEGACY_UNCATALOGUED`) siguen
+funcionando, pero no son fuente de verdad: todavía no tienen ficha ni nivel de
+verificación.
+
+Informe lo que falle, o lo que le sorprenda, en
+[GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), con la versión
+(`metalurgia.__version__`) y el id del modelo en el catálogo.
+
 ## Qué esperar
 
 Cada modelo v2 es **fiel a su fuente publicada y verificado**: sus ecuaciones se citan
