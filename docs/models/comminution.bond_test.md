@@ -62,7 +62,7 @@ The ranges are the conditions of the standard test.
 
 | Variable | Min | Max | Source |
 |---|---|---|---|
-| `closing_screen_um` | 45 µm | — | WILLS2016 p. 113 (closing screens from 325 to 100 mesh, 45 to 150 µm) |
+| `closing_screen_um` | 45 µm | — | WILLS2016 p. 113 (closing screens from 325 to 100 mesh, 45 to 150 µm); NAPIER1996 p. 61 (typical `P80` of closing sieves from 150 down to 45 µm) |
 | `closing_screen_um` | — | 600 µm | NAPIER1996 p. 60 (the test is run at sieve sizes below 600 µm) |
 | `f80_um` | — | 3350 µm | NAPIER1996 p. 60 (standard feed crushed to pass 3.35 mm; WILLS2016 p. 113 gives 3.36 mm, 6 mesh) |
 | `P1`, `Gbp`, `F80`, `P80` | > 0 | — | Physical; `P80 < F80` and `P80 < P1` |
@@ -128,7 +128,8 @@ faithfully the code reproduces its sources, not how close the model is to a real
 ## References
 
 - `NAPIER1996`: p. 59 (work indices per metric tonne; Eq. 4.5, rod mill test, cited in
-  the audit only); p. 60 (feed and closing screens of the ball mill test); Eq. 4.6 and
-  the grindability `Gbp` (p. 61); Table 4.1 (p. 62, worked Bond ball mill test).
+  the audit only); p. 60 (feed and closing screens of the ball mill test); Eq. 4.6, the
+  grindability `Gbp` and the closing sieves down to 45 µm (p. 61); Table 4.1 (p. 62,
+  worked Bond ball mill test).
 - `WILLS2016`: p. 113 (feed and closing screens of the ball mill test).
 - `NAPIER2014`: Eq. 3.31 (p. 95, first-order propagation of independent errors).
