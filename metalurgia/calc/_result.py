@@ -14,6 +14,9 @@ from metalurgia.units.base import ValidityReport
 __all__ = ["CalcResult"]
 
 _KEYS = {"model_id", "quantity", "value", "sd", "derivatives", "variance_terms", "validity"}
+# Tolerance of the check that the variance terms add up to sd² (rounding only).
+_REL_TOL = 1e-9
+_ABS_TOL = 1e-300
 
 
 def _name(value: Any, name: str) -> str:
@@ -57,7 +60,8 @@ class CalcResult:
     Raises:
         ValueError: If a name is empty, a number is not finite, ``sd`` or a variance
             term is negative, ``derivatives`` and ``variance_terms`` name different
-            arguments, or ``validity`` is not a
+            arguments, the variance terms do not add up to ``sd²`` (relative
+            tolerance 1e-9), or ``validity`` is not a
             :class:`~metalurgia.units.ValidityReport`.
 
     Examples:
@@ -90,6 +94,11 @@ class CalcResult:
             raise ValueError(
                 f"variance_terms must name the arguments of derivatives {list(derivatives)}, "
                 f"got {list(terms)}"
+            )
+        total = math.fsum(terms.values())
+        if not math.isclose(total, self.sd**2, rel_tol=_REL_TOL, abs_tol=_ABS_TOL):
+            raise ValueError(
+                f"variance_terms must add up to sd² ({self.sd**2:.12g}), got {total:.12g}"
             )
         object.__setattr__(self, "derivatives", derivatives)
         object.__setattr__(self, "variance_terms", terms)

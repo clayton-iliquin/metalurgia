@@ -346,6 +346,18 @@ class TestCalcResult:
         with pytest.raises(ValueError, match="validity must be a ValidityReport"):
             dataclasses.replace(clean, validity=None)
 
+    def test_variance_terms_must_add_up_to_sd_squared(self) -> None:
+        data = self._data()
+        assert data["sd"] > 0
+        for sd in (0.0, data["sd"] * (1 + 1e-6)):
+            with pytest.raises(ValueError, match="variance_terms must add up to sd²"):
+                CalcResult.from_dict({**data, "sd": sd})
+        # The rounding of the square root is inside the tolerance.
+        rebuilt = CalcResult.from_dict({**data, "sd": data["sd"] * (1 + 1e-12)})
+        assert rebuilt.sd == pytest.approx(data["sd"], rel=1e-12)
+        zero = {name: 0.0 for name in data["variance_terms"]}
+        assert CalcResult.from_dict({**data, "sd": 0.0, "variance_terms": zero}).sd == 0.0
+
 
 # --------------------------------------------------------------------------------- oracle
 @pytest.mark.oracle(tool="molycop", model_id="comminution.bond")

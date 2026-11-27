@@ -389,9 +389,18 @@ def _render_doc(parsed: dict[str, Any], lines: list[str], *, args_title: str) ->
     after("Examples")
 
 
-def _entry(name: str, obj: Any, cat: _Catalog, lines: list[str]) -> None:
+def _public_path(obj: Any, module: ModuleType) -> str:
+    """Where to import ``obj`` from: its defining module, or ``module`` (the section that
+    exports it) when the defining module has a private segment (``calc._result``)."""
+    owner = obj.__module__
+    if any(part.startswith("_") for part in owner.split(".")):
+        owner = module.__name__
+    return f"{owner}.{obj.__qualname__}"
+
+
+def _entry(name: str, obj: Any, module: ModuleType, cat: _Catalog, lines: list[str]) -> None:
     kind = "class" if inspect.isclass(obj) else "function"
-    lines += [f"### `{name}`", "", f"*{kind}* `{obj.__module__}.{obj.__qualname__}`", ""]
+    lines += [f"### `{name}`", "", f"*{kind}* `{_public_path(obj, module)}`", ""]
     note = cat.note(obj)
     if note:
         lines += [note, ""]
@@ -484,7 +493,7 @@ def _module_section(
         else:
             constants.append((name, obj))
     for name, obj in classes + functions:
-        _entry(name, obj, cat, lines)
+        _entry(name, obj, module, cat, lines)
     if constants:
         lines += ["### Constants", "", "| Name | Value | Description |", "|---|---|---|"]
         lines += [_constant(module, name, value) for name, value in constants]

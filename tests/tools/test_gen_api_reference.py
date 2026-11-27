@@ -178,3 +178,17 @@ def test_a_read_only_mapping_never_shows_mappingproxy() -> None:
     long = tool._constant(metalurgia, "X", MappingProxyType({f"k{i}": "v" * 9 for i in range(9)}))
     assert "| mapping of 9 (str) |" in long
     assert "mappingproxy" not in short + long
+
+
+@pytest.mark.docs
+def test_a_private_defining_module_shows_the_public_import_path() -> None:
+    import metalurgia.calc
+    from metalurgia.calc import CalcResult, bond_power_kw
+
+    assert CalcResult.__module__ == "metalurgia.calc._result"
+    assert tool._public_path(CalcResult, metalurgia.calc) == "metalurgia.calc.CalcResult"
+    public = "metalurgia.calc.comminution.bond_power_kw"
+    assert tool._public_path(bond_power_kw, metalurgia.calc) == public
+    text = tool.generate()
+    assert "*class* `metalurgia.calc.CalcResult`" in text
+    assert "._result." not in text

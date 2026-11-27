@@ -2844,7 +2844,7 @@ each one has a model card in `docs/models/`.
 
 ### `CalcResult`
 
-*class* `metalurgia.calc._result.CalcResult`
+*class* `metalurgia.calc.CalcResult`
 
 Catalog: shared interface (not a model)
 
@@ -2881,7 +2881,7 @@ that accepts an sd, also when its sd is 0.
 | `validity` | The validity report: an issue for each declared range the evaluation is outside of (the value is still computed: an extrapolation). |
 
 **Raises:**
-- `ValueError`: If a name is empty, a number is not finite, `sd` or a variance term is negative, `derivatives` and `variance_terms` name different arguments, or `validity` is not a `ValidityReport`.
+- `ValueError`: If a name is empty, a number is not finite, `sd` or a variance term is negative, `derivatives` and `variance_terms` name different arguments, the variance terms do not add up to `sd²` (relative tolerance 1e-9), or `validity` is not a `ValidityReport`.
 
 **Methods:**
 
@@ -2995,12 +2995,15 @@ operating_work_index(
 Operating work index of a circuit, `Wio = (P/T) / (10 (1/√P80 − 1/√F80))`.
 
 Bond's equation solved for the work index with the specific energy `P/T` the
-circuit consumes. The optimum feed size of the range `f80_to_optimum_ratio` is
-taken at `Wio`.
+circuit consumes. `P` is the power at the mill pinion: the motor input power less
+the electrical and mechanical losses up to the pinion shaft (WILLS2016 p. 119). The
+gross (motor input) power overstates `Wio` and understates the efficiency ratio
+`Wi / Wio`. The optimum feed size of the range `f80_to_optimum_ratio` is taken
+at `Wio`.
 
 | Argument | Description |
 |---|---|
-| `power_kw` | Power drawn `P` (kW, > 0). |
+| `power_kw` | Power at the mill pinion `P` (kW, > 0), not the motor input power. |
 | `throughput_tph` | Dry solids throughput `T` (t/h, > 0). |
 | `f80_um` | 80 % passing size of the circuit feed (µm, > 0). |
 | `p80_um` | 80 % passing size of the circuit product (µm, smaller than `f80_um`). |

@@ -249,6 +249,9 @@ def test_descriptions_explain_level_and_accuracy() -> None:
         assert "not that the error is zero" in text
         assert "No model of the library is validated on plant data" in text
         assert "Use it" in text
+    families = sorted({info.family for info in catalog.models()})
+    assert f"keeps one family ({', '.join(families)})" in tools.LIST_MODELS_DESCRIPTION
+    assert "comminution" in families
     assert "standard deviation" in tools.FIT_PARTITION_DESCRIPTION
     assert "underflow" in tools.FIT_PARTITION_DESCRIPTION
     assert "balance.reconcile.wls" in tools.FIT_PARTITION_DESCRIPTION

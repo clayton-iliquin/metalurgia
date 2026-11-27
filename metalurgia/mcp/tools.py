@@ -114,8 +114,9 @@ LIST_MODELS_DESCRIPTION = (
     "List the models of the metalurgia library (the model catalog). Use it to find "
     "which model computes something before calling another tool, or when the user asks "
     "what the library can do or how far a model can be trusted. `family` (optional) "
-    "keeps one family (balance, classification, comminution, conversions, core); an "
-    "unknown family returns a tool error listing the families. Each entry has "
+    "keeps one family ("
+    + ", ".join(sorted({info.family for info in catalog.models()}))
+    + "); an unknown family returns a tool error listing the families. Each entry has "
     "`model_id`, `name`, `family`, `verification_level`, `n_expected_accuracy` "
     "(number of reported error statements), `sources` (keys of the library's reference "
     "list) and `card` (path of the model card in the repository); `families` lists every "

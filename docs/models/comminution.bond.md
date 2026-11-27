@@ -45,6 +45,10 @@ p. 119 and Ex. 5.2 (a)):
 
 `Wio = W / (10 (1/√P80 − 1/√F80))` (4)
 
+In (4), `W` is (3) with `P` the power at the mill pinion: the motor input power less the
+electrical and mechanical losses up to the pinion shaft (WILLS2016 p. 119). The gross
+power overstates `Wio` and understates the ratio (5).
+
 Efficiency ratio of the circuit (WILLS2016 p. 119, `Wilab:Wio`, and Ex. 5.2 (c)):
 
 `Wi / Wio` (5)
@@ -67,7 +71,7 @@ example `∂W/∂F80 = 5 Wi F80^−1.5` and `∂W/∂P80 = −5 Wi P80^−1.5`.
 | `F80` | `f80_um` | µm | 80 % passing size of the feed |
 | `P80` | `p80_um` | µm | 80 % passing size of the product |
 | `T` | `throughput_tph` | t/h | Dry solids throughput |
-| `P` | `power_kw` | kW | Power drawn (net at the pinion, or gross: the basis the user chooses) |
+| `P` | `power_kw` | kW | Power drawn; at the mill pinion for `operating_work_index` (4). `specific_energy_kwht` takes any basis (net at the pinion, or gross) |
 | `Wio` | `operating_work_index_kwht`; `operating_work_index(...).value` | kWh/t | Operating work index |
 | `W` | `bond_specific_energy(...).value`, `specific_energy_kwht(...).value` | kWh/t | Specific energy |
 | `F0` | — | µm | Optimum feed size of a ball mill, (6) |
