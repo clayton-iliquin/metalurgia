@@ -88,7 +88,7 @@ docstring (`help(...)`) for arguments, units and references.
 
 ```pycon
 >>> sorted({entry.family for entry in catalog.models()})
-['balance', 'classification', 'comminution', 'conversions', 'core']
+['balance', 'classification', 'comminution', 'conversions', 'core', 'flotation']
 >>> "metalurgia.balance.reconcile" in catalog.get("balance.reconcile.wls").api
 True
 
