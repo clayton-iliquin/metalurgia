@@ -25,7 +25,7 @@
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
 | L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | Completado (2026-11-27; L1, L2, L2-fix, L2-fix2, L3 y L3-fix aprobados; alfas `0.2.0a1` y `0.2.0a2` publicadas) |
-| A | Agente: skill para la API Python (registro 025) | A | En curso: A y A-fix aprobados |
+| A | Agente: skill para la API Python (registro 025) | A | Completado (2026-11-27; A y A-fix aprobados; A-fix2, receta de flotación y preparación de `0.2.0a3`, construido, en revisión) |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Completado (2026-11-27; P1, P2 y P3 aprobados por el responsable); siguen, según el orden, la iteración de renombres y la etiqueta 0.2.0 |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
@@ -70,6 +70,10 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
 - L, completado el 2026-11-27: alfa pública `0.2.0a1` (L1 y L2, con L2-fix y L2-fix2) y
   demostración del muestreo de un ciclón con la alfa `0.2.0a2` (L3, con L3-fix);
   [registro 025](docs/decisions/025-lanzamiento-alfa.md).
+- A, completado el 2026-11-27: skill para que un agente use la API Python (A, con A-fix y
+  A-fix2), [registro 025](docs/decisions/025-lanzamiento-alfa.md).
+
+La alfa `0.2.0a3` (skill, P2 y P3) está preparada en `v2`, sin etiqueta todavía.
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
