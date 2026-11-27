@@ -24,7 +24,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025); cuadernos de ejemplo | L1, L2, L3, L4 | L1 a L3 completados (2026-11-27; L1, L2, L2-fix, L2-fix2, L3 y L3-fix aprobados; alfas `0.2.0a1` y `0.2.0a2` publicadas); L4, cuadernos de ejemplo con funciones del catálogo y guardados ejecutados, en curso |
+| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025); cuadernos de ejemplo | L1, L2, L3, L4 | L1 a L3 completados (2026-11-27; L1, L2, L2-fix, L2-fix2, L3 y L3-fix aprobados; alfas `0.2.0a1` y `0.2.0a2` publicadas); L4, cuadernos de ejemplo con funciones del catálogo y guardados ejecutados, construido, en revisión |
 | A | Agente: skill para la API Python (registro 025) | A | Completado (2026-11-27; A, A-fix y A-fix2 aprobados) |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | Completado (2026-11-27; P1, P2 y P3 aprobados por el responsable); siguen, según el orden, la iteración de renombres y la etiqueta 0.2.0 |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
