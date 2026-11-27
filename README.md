@@ -17,7 +17,7 @@ the catalog you can already compute:
 - the circulating load (`balance.two_product`, `balance.reconcile.wls`);
 - the partition curve of a cyclone from a survey (see the chain below).
 
-Next come Bond energy and mill power, flotation kinetics, and a skill so that an AI agent
+Next come Bond energy and power, flotation kinetics, and a skill so that an AI agent
 uses the library through its Python API.
 
 The path from an Excel survey to a cyclone partition curve is a chain of models, and the

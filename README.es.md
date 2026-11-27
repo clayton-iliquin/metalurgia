@@ -15,8 +15,8 @@ Con modelos del catálogo ya se puede calcular:
 - la carga circulante (`balance.two_product`, `balance.reconcile.wls`);
 - la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo).
 
-Después vienen la energía de Bond y la potencia del molino, la cinética de flotación, y una
-skill para que un agente de IA use la librería a través de su API Python.
+Después vienen la energía y la potencia de Bond, la cinética de flotación, y una skill para
+que un agente de IA use la librería a través de su API Python.
 
 El camino de un muestreo en Excel a la curva de partición de un ciclón es una cadena de
 modelos, y el resultado vale lo que su eslabón más débil: el muestreo se reconcilia
