@@ -7,11 +7,16 @@ backend. Their comparisons with the books are printed, not asserted: the referen
 of each model assert them. The first cell of a demo installs the library only on Colab,
 so here it does nothing and nothing is downloaded; the demos plot only when matplotlib is
 installed. The v0.1 notebooks are not executed here.
+
+The demos are stored with their outputs, so that GitHub shows the results without running
+anything; the other notebooks are stored without outputs. The stored outputs of a demo
+must hold no error, no warning and no path of the machine that executed it.
 """
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -51,11 +56,48 @@ def test_notebook_runs_top_to_bottom(name: str) -> None:
 
 
 @pytest.mark.docs
-@pytest.mark.parametrize("name", V2_NOTEBOOKS)
+@pytest.mark.parametrize("name", [n for n in V2_NOTEBOOKS if n not in DEMO_NOTEBOOKS])
 def test_notebook_is_stored_without_outputs(name: str) -> None:
-    # The examples are versioned without outputs, like the v0.1 notebooks.
+    # The examples are versioned without outputs, like the v0.1 notebooks; not the demos.
     for cell in _code_cells(EXAMPLES_DIR / name):
         assert cell["outputs"] == [] and cell["execution_count"] is None
+
+
+# A Windows drive path (C:\ or C:/) or a Unix home or temp folder.
+_ABSOLUTE_PATH = re.compile(r"\b[A-Za-z]:[\\/]|/home/|/Users/|/tmp/")
+
+
+def _text(value: Any) -> str:
+    # A notebook stores a multiline string as a list of lines, or as one string.
+    if isinstance(value, str):
+        return value
+    if isinstance(value, list) and all(isinstance(line, str) for line in value):
+        return "".join(value)
+    return json.dumps(value)
+
+
+@pytest.mark.docs
+@pytest.mark.parametrize("name", DEMO_NOTEBOOKS)
+def test_demo_is_stored_with_clean_outputs(name: str) -> None:
+    notebook = json.loads((EXAMPLES_DIR / name).read_text(encoding="utf-8"))
+    cells = _code_cells(EXAMPLES_DIR / name)
+    # Executed once, top to bottom, in a fresh kernel.
+    assert [cell["execution_count"] for cell in cells] == list(range(1, len(cells) + 1))
+    assert any(cell["outputs"] for cell in cells)
+    texts = [json.dumps(notebook["metadata"])]
+    for cell in cells:
+        assert "execution" not in cell["metadata"]  # no timestamps of the run
+        for output in cell["outputs"]:
+            assert output["output_type"] != "error"
+            assert not (output["output_type"] == "stream" and output["name"] == "stderr")
+            texts.append(_text(output.get("text", [])))
+            texts.append(_text(output.get("metadata", {})))
+            for kind, value in output.get("data", {}).items():
+                if not kind.startswith("image/"):  # base64, not text
+                    texts.append(_text(value))
+    for text in texts:
+        assert not _ABSOLUTE_PATH.search(text), _ABSOLUTE_PATH.search(text)
+        assert "Warning" not in text
 
 
 @pytest.mark.docs

@@ -28,6 +28,12 @@ Version `0.2.0a1`.
 
 ### Added
 
+- L2-fix: the two demo notebooks ship with their executed outputs, so that GitHub shows
+  the results without running anything; they were executed in a clean environment with
+  the package installed from its wheel. The other example notebooks are still stored
+  without outputs. A docs test checks that the stored outputs of the demos were executed
+  top to bottom and hold no error, no warning and no absolute path; the docs layer still
+  runs their code cells from source.
 - L2: demo notebooks `examples/demo_en.ipynb` and `examples/demo_es.ipynb` (same code,
   text in English and in Spanish), runnable on Colab from the Open in Colab badges of the
   READMEs: from the Excel survey template to a reconciled balance (chi-square test, the
