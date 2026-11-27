@@ -24,14 +24,14 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| L | Lanzamiento de la alfa pública `0.2.0a1` (registro 025) | L1, L2 | En curso: L1, L2 y L2-fix aprobados; L2-fix2 construido (en revisión) |
+| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | En curso: L1, L2, L2-fix y L2-fix2 aprobados (alfa `0.2.0a1` publicada); L3 en curso |
 | A | Agente: skill para la API Python (registro 025) | A | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 y P3 pendientes |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
 
-H0: pendiente la primera ejecución de CI en GitHub (3.10–3.13).
+H0: la CI de GitHub (3.10–3.13 y sin pandas) corre desde el 2026-11-27, en verde.
 
 Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
 [CHANGELOG](CHANGELOG.md) y en los registros de decisión:
@@ -65,8 +65,8 @@ hay modelos validados con datos de planta (ninguna declaración de exactitud de 
 Orden actualizado por el responsable el 2026-11-27
 ([registro 025](docs/decisions/025-lanzamiento-alfa.md)), que reemplaza el del 2026-11-20
 ([registro 023](docs/decisions/023-contrato-api-y-v01.md), cuyo paso P1 ya se cumplió):
-L1 y L2 (alfa pública); publicación del repositorio y etiqueta `v0.2.0a1`; A (skill para la
-API Python); P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea la API
+L1 y L2 (alfa pública); publicación del repositorio y etiqueta `v0.2.0a1`; L3 (nueva
+demostración y alfa `0.2.0a2`, que espera la campaña); A (skill para la API Python); P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea la API
 pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP queda
 como en MCP-2 hasta MCP-3; la skill se reescribe en A.
 
@@ -508,7 +508,10 @@ la cadena de modelos del camino Excel → partición con su eslabón más débil
 una plantilla de GitHub Issues, la eliminación de los subpaquetes vacíos y una advertencia
 de NumPy en la curva de partición. L2: cuadernos de demostración del camino Excel →
 partición que imprimen la cadena de modelos desde el catálogo, y la versión `0.2.0a1`.
-Después, el responsable publica el repositorio y la etiqueta `v0.2.0a1`.
+Después, el responsable publica el repositorio y la etiqueta `v0.2.0a1`. L3: los cuadernos
+de demostración pasan a responder «¿es confiable mi muestreo?» con un muestreo real
+publicado (el ciclón de las tablas 5.4 a 5.6 de NAPIER1996), y la versión `0.2.0a2`, que
+espera la campaña; la insignia de Colab y la instalación del cuaderno apuntan a `main`.
 
 ### A — Agente
 
