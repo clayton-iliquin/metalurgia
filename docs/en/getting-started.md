@@ -173,18 +173,21 @@ walkthrough is the notebook `examples/mass_balance.ipynb`.
 
 ### Use with an agent
 
-An AI agent that runs Python, such as Claude Code, uses the library through its Python API,
-guided by the skill in `skills/metalurgia/SKILL.md` (decision record 025). The skill tells
-the agent to compute only with the functions in the `api` of a catalog entry, to report
-the model id, verification level and expected accuracy of each result, read at run time
-with `catalog.get` (and the weakest link of a chain), to ask for missing standard
-deviations instead of inventing them, to say when an input is outside a validity range,
-and never to call the v0.1 functions in `catalog.LEGACY_UNCATALOGUED` or
+A coding agent that can run Python uses the library through its Python API, guided by the
+skill in `skills/metalurgia/SKILL.md` (decision record 025). The skill tells the agent to
+compute only with the functions in the `api` of a catalog entry, to report the model id,
+verification level and expected accuracy of each result, read at run time with
+`catalog.get` (and the weakest link of a chain), to ask for missing standard deviations
+instead of inventing them, to say when an input is outside a validity range, and never
+to call the v0.1 functions in `catalog.LEGACY_UNCATALOGUED` or
 `catalog.DEPRECATED`. Its recipes (pulp and P80, 2- and N-product balances, survey
 reconciliation, circulating load, partition fit, Bond) are executed by the test suite.
+The skill is plain Markdown instructions, so any agent that can run Python and read a
+skill or an instructions file can use it.
 
 Install the library in the environment the agent uses, then copy the folder
-`skills/metalurgia` to `~/.claude/skills/` (every project) or to
+`skills/metalurgia` to the folder where the agent loads its skills, or point the agent to
+its `SKILL.md`. For example, in Claude Code: `~/.claude/skills/` (every project) or
 `<project>/.claude/skills/` (one project):
 
 ```bash
@@ -195,18 +198,16 @@ mkdir -p ~/.claude/skills && cp -r metalurgia/skills/metalurgia ~/.claude/skills
 
 On Windows (PowerShell) the last line is
 `Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"`, after
-`New-Item -ItemType Directory -Force "$HOME\.claude\skills"`. To check it, start Claude
-Code in a folder with `examples/surveys/cyclone_survey.xlsx` and ask "Can I trust my
+`New-Item -ItemType Directory -Force "$HOME\.claude\skills"`. To check it, start the
+agent in a folder with `examples/surveys/cyclone_survey.xlsx` and ask "Can I trust my
 survey in cyclone_survey.xlsx?": the agent reconciles it, reports the chi-square test and
 the flagged measurements, and names `balance.reconcile.wls` with its verification level.
-The skill is plain Markdown instructions, so it works with any agent that can run Python.
 
 ### Use from an agent through MCP (optional)
 
-An MCP client (Claude Code, Claude Desktop or another) can also balance surveys, fit
-cyclone partition curves and read the model catalog through the MCP server of the
-library, an optional extra that stays as it is (six tools; decision records 018, 022 and
-025):
+An agent with an MCP client can also balance surveys, fit cyclone partition curves and
+read the model catalog through the MCP server of the library, an optional extra that stays
+as it is (six tools; decision records 018, 022 and 025):
 
 ```bash
 pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
@@ -232,15 +233,15 @@ A survey is given inline as JSON or as a path to a `.xlsx` template, a directory
 files or a `.json` file (an absolute path is safest). An invalid survey comes back as a
 tool error with the library's message, which names the field, or the sheet and cell.
 
-Register it in Claude Code at user scope (available in every project) with the full path
-of the command in the environment where the extra is installed (`Scripts` on Windows,
-`bin` on Linux and macOS):
+Register it in the agent's MCP client with the full path of the command in the
+environment where the extra is installed (`Scripts` on Windows, `bin` on Linux and
+macOS). For example, in Claude Code at user scope (available in every project):
 
 ```bash
 claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp
 ```
 
-For Claude Desktop, add it to `claude_desktop_config.json`:
+Or, in Claude Desktop, add it to `claude_desktop_config.json`:
 
 ```json
 {
@@ -252,9 +253,9 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 }
 ```
 
-The skill above applies the same rules to the tools; a new Claude Code session loads the
-server. If the server was registered before, with an earlier version or at the default
-local scope (one project only), remove it (`claude mcp remove metalurgia`, with
+The skill above applies the same rules to the tools; a new agent session loads the server.
+In Claude Code, if the server was registered before, with an earlier version or at the
+default local scope (one project only), remove it (`claude mcp remove metalurgia`, with
 `--scope local` or `--scope user` to pick one) and add it again with the command above,
 so the tools are listed in every project.
 
