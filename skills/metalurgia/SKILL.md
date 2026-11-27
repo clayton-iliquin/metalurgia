@@ -1,6 +1,6 @@
 ---
 name: metalurgia
-description: "Mineral processing calculations with the metalurgia Python library, each result traced to a catalogued model with its verification level and expected accuracy: pulp properties and P80, 2-product and N-product mass balances, plant survey reconciliation and gross error detection, circulating load, cyclone and classifier partition curves, Bond specific energy, mill power and operating work index. Use it whenever the user asks for one of these, asks whether a survey or sampling data can be trusted, or which model to trust. Spanish triggers: 'balance de masa', 'balance metalúrgico', 'reconciliar muestreo', 'reconciliación de datos', '¿es confiable mi muestreo?', 'muestreo de planta', 'carga circulante', 'ciclón', 'hidrociclón', 'curva de partición', 'd50', 'densidad de pulpa', 'porcentaje de sólidos', 'P80', 'Bond', 'índice de trabajo', 'Wi operativo', 'potencia del molino', 'energía específica', 'catálogo de modelos', 'nivel de verificación'."
+description: "Mineral processing calculations with the metalurgia Python library, each result traced to a catalogued model with its verification level and expected accuracy: pulp properties and P80, 2-product and N-product mass balances, plant survey reconciliation and gross error detection, circulating load, cyclone and classifier partition curves, Bond specific energy, mill power and operating work index, flotation kinetics (batch test fit, bank of cells). Use it when the user asks for one of these, whether a survey can be trusted, or which model to trust. Spanish triggers: 'balance de masa', 'balance metalúrgico', 'reconciliar muestreo', '¿es confiable mi muestreo?', 'muestreo de planta', 'carga circulante', 'ciclón', 'hidrociclón', 'curva de partición', 'd50', 'densidad de pulpa', 'porcentaje de sólidos', 'P80', 'Bond', 'índice de trabajo', 'Wi operativo', 'potencia del molino', 'energía específica', 'flotación', 'cinética de flotación', 'banco de celdas', 'catálogo de modelos', 'nivel de verificación'."
 ---
 
 # metalurgia: mineral processing calculations you can trace
@@ -222,6 +222,32 @@ comminution.bond operating_work_index_kwht 15.4 +- 0.3 True
 >>> fine = bond_specific_energy(work_index_kwht=12.0, f80_um=2500, p80_um=40, warn=False)
 >>> [(issue.kind, issue.variable) for issue in fine.validity.issues]
 [('range', 'p80_um')]
+
+```
+
+**Flotation kinetics** (`flotation.first_order`, or `flotation.klimpel` with `fit_klimpel`):
+fit the cumulative recoveries of a batch test; the fit gives standard errors. A bank of
+cells in series (`flotation.bank`) takes plant values of `k` and of the residence time: a
+laboratory `k` is not the plant one (read the card, rule 5).
+
+```pycon
+>>> from metalurgia.calc import bank_recovery_pct, fit_first_order
+>>> fit = fit_first_order(time_min=[0.5, 1, 2, 4, 8, 12],
+...                       recovery_pct=[28, 45, 65, 80, 86, 87.5])
+>>> errors = fit.std_errors
+>>> print(f"max_recovery_pct {fit.max_recovery_pct:.1f} +- {errors['max_recovery_pct']:.1f}, "
+...       f"k {fit.rate_constant_per_min:.2f} +- {errors['rate_constant_per_min']:.2f} 1/min, "
+...       f"{fit.at_bound}")
+max_recovery_pct 86.2 +- 0.9, k 0.73 +- 0.03 1/min, ()
+>>> # sd_* default to 0 (exact values): ask the user for the sd of k and time (rule 3).
+>>> bank = bank_recovery_pct(rate_constant_per_min=0.4, residence_time_min=12, n_cells=8,
+...                          sd_rate_constant_per_min=0.04, sd_residence_time_min=1)
+>>> print(f"{bank.quantity} {bank.value:.1f} +- {bank.sd:.1f}")
+recovery_pct 97.7 +- 0.9
+>>> report(["flotation.first_order", "flotation.bank"])  # doctest: +ELLIPSIS
+flotation.first_order: level ..., accuracy: ...
+flotation.bank: level ..., accuracy: ...
+weakest link: ...
 
 ```
 

@@ -233,6 +233,8 @@ def test_skill_front_matter_and_triggers() -> None:
         "carga circulante",
         "curva de partición",
         "índice de trabajo",
+        "flotation kinetics",
+        "cinética de flotación",
     ):
         assert trigger in fields["description"], trigger
 
