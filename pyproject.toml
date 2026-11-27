@@ -40,6 +40,12 @@ dependencies = [
     "scipy>=1.10",
 ]
 
+[project.urls]
+Homepage = "https://github.com/clayton-iliquin/metalurgia"
+Repository = "https://github.com/clayton-iliquin/metalurgia"
+Issues = "https://github.com/clayton-iliquin/metalurgia/issues"
+Changelog = "https://github.com/clayton-iliquin/metalurgia/blob/main/CHANGELOG.md"
+
 [project.optional-dependencies]
 # DataFrame export (`to_dataframe()`, `to_series()`); see docs/decisions/001.
 pandas = [

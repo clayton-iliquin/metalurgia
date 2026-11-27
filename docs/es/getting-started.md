@@ -4,26 +4,31 @@ Bienvenido a **metalurgia**, una biblioteca de Python para cálculos de ingenier
 
 ## Instalación
 
-### Desde PyPI
+metalurgia todavía no está en PyPI; se publicará allí más adelante. Instale la alfa desde
+su etiqueta en GitHub (Python 3.10 o posterior):
 
 ```bash
-pip install metalurgia
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-La exportación a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional:
+Los extras opcionales usan la misma forma: `pandas` exporta resultados a pandas
+(`to_dataframe()`, `to_series()`), `excel` lee la plantilla Excel de muestreo (openpyxl) y
+`mcp` instala el servidor MCP para agentes de IA:
 
 ```bash
-pip install "metalurgia[pandas]"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
 ### Instalación en modo desarrollo
 
-Si desea contribuir o modificar el código fuente, clone el repositorio e instale en modo editable con las dependencias de desarrollo:
+Si desea contribuir o modificar el código fuente, clone el repositorio e instale en modo
+editable con las dependencias de desarrollo:
 
 ```bash
-git clone https://github.com/tu-usuario/metalurgia.git
+git clone https://github.com/clayton-iliquin/metalurgia.git
 cd metalurgia
-pip install -e .[dev]
+pip install -e ".[dev]"
 ```
 
 ---
@@ -135,7 +140,7 @@ recuperación de agua de las corrientes:
 
 Un muestreo (corrientes, mediciones con su desviación estándar, nodos de balance) se
 llena en la plantilla `examples/surveys/cyclone_survey.xlsx` (una hoja por tabla;
-`pip install "metalurgia[excel]"`), en archivos CSV, o se escribe en JSON. `reconcile`
+extra `excel`, ver Instalación), en archivos CSV, o se escribe en JSON. `reconcile`
 ajusta las mediciones lo mínimo que permiten sus errores para que cierren todos los
 balances, estima lo que no se midió e informa lo que no cuadra:
 
@@ -183,7 +188,7 @@ muestreos, ajustar curvas de partición de ciclones y leer el catálogo de model
 servidor MCP de la librería, un extra opcional (registros de decisión 018 y 022):
 
 ```bash
-pip install "metalurgia[mcp]"
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
 Funciona por stdio con el comando `metalurgia-mcp` (o `python -m metalurgia.mcp`) y tiene

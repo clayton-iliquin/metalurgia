@@ -4,22 +4,29 @@ Metalurgia is a Python library for metallurgical engineering and mineral process
 
 ## Installation
 
-Install the latest release from PyPI:
+metalurgia is not on PyPI yet; it will be published there later. Install the alpha
+from its tag on GitHub (Python 3.10 or newer):
 
 ```bash
-pip install metalurgia
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-Exporting results to pandas (`to_dataframe()`, `to_series()`) needs pandas, which is an optional dependency:
+The optional extras use the same form: `pandas` exports results to pandas
+(`to_dataframe()`, `to_series()`), `excel` reads the Excel survey template (openpyxl) and
+`mcp` installs the MCP server for AI agents:
 
 ```bash
-pip install "metalurgia[pandas]"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-For development (includes testing and linting dependencies):
+To contribute, clone the repository and install it in editable mode with the testing and
+linting dependencies:
 
 ```bash
-pip install -e .[dev]
+git clone https://github.com/clayton-iliquin/metalurgia.git
+cd metalurgia
+pip install -e ".[dev]"
 ```
 
 ## Process streams (v2 core)
@@ -124,7 +131,7 @@ the parameters of the unit, with the water recovery of the streams:
 
 A survey (streams, measurements with their standard deviations, balance nodes) is
 filled in the template `examples/surveys/cyclone_survey.xlsx` (one sheet per table;
-`pip install "metalurgia[excel]"`) or as CSV files, or written as JSON.
+extra `excel`, see Installation) or as CSV files, or written as JSON.
 `reconcile` adjusts the measurements as little as their errors allow so that every
 balance closes, estimates what was not measured, and reports what does not fit:
 
@@ -171,7 +178,7 @@ cyclone partition curves and read the model catalog through the MCP server of th
 library, an optional extra (decision records 018 and 022):
 
 ```bash
-pip install "metalurgia[mcp]"
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
 It runs over stdio with the command `metalurgia-mcp` (or `python -m metalurgia.mcp`) and

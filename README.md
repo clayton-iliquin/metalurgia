@@ -38,27 +38,31 @@ replacement (decision record 023).
 
 ## Installation
 
-Install from PyPI:
+metalurgia is not on PyPI yet; it will be published there later. Install the alpha
+from its tag on GitHub (Python 3.10 or newer):
 
 ```bash
-pip install metalurgia
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-Exporting results to pandas (`to_dataframe()`, `to_series()`) needs pandas, which is an optional dependency. To include it:
+The optional extras use the same form:
+
+- `pandas`: export results to pandas (`to_dataframe()`, `to_series()`);
+- `excel`: read the Excel survey template of the mass balance
+  (`metalurgia.balance.read_survey_xlsx`, with openpyxl);
+- `mcp`: the MCP server for AI agents (command `metalurgia-mcp`).
 
 ```bash
-pip install "metalurgia[pandas]"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-Reading the Excel survey template of the mass balance (`metalurgia.balance.read_survey_xlsx`) needs openpyxl, also optional:
+To contribute, clone the repository and install it in editable mode with the development
+tools:
 
 ```bash
-pip install "metalurgia[excel]"
-```
-
-For development (editable install):
-
-```bash
+git clone https://github.com/clayton-iliquin/metalurgia.git
+cd metalurgia
 pip install -e ".[dev]"
 ```
 

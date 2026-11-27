@@ -42,26 +42,30 @@ Todos los resultados se devuelven como dataclasses tipadas que incluyen un méto
 
 ## Instalación
 
+metalurgia todavía no está en PyPI; se publicará allí más adelante. Instale la alfa desde
+su etiqueta en GitHub (Python 3.10 o posterior):
+
 ```bash
-pip install metalurgia
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-La exportación a pandas (`to_dataframe()`, `to_series()`) requiere pandas, que es una dependencia opcional. Para incluirla:
+Los extras opcionales usan la misma forma:
+
+- `pandas`: exportar resultados a pandas (`to_dataframe()`, `to_series()`);
+- `excel`: leer la plantilla Excel de muestreo del balance de masa
+  (`metalurgia.balance.read_survey_xlsx`, con openpyxl);
+- `mcp`: el servidor MCP para agentes de IA (comando `metalurgia-mcp`).
 
 ```bash
-pip install "metalurgia[pandas]"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
 ```
 
-Leer la plantilla Excel de muestreo del balance de masa (`metalurgia.balance.read_survey_xlsx`) necesita openpyxl, también opcional:
+Para contribuir, clone el repositorio e instálelo en modo editable con las herramientas de
+desarrollo:
 
 ```bash
-pip install "metalurgia[excel]"
-```
-
-Para desarrollo local:
-
-```bash
-git clone <repo-url>
+git clone https://github.com/clayton-iliquin/metalurgia.git
 cd metalurgia
 pip install -e ".[dev]"
 ```
