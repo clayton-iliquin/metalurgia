@@ -27,12 +27,15 @@ Con modelos del catálogo ya se puede calcular:
 
 La energía, la potencia y el índice de trabajo operacional de Bond, el índice de trabajo del
 ensayo de laboratorio de molino de bolas de Bond y la velocidad crítica de un molino
-(`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`, en
-`metalurgia.calc`) están en la rama principal y llegan en la próxima alfa, 0.2.0a3.
+(`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`), y la cinética
+de flotación: las cinéticas batch de primer orden y de Klimpel con sus ajustes, y la
+recuperación y el volumen de un banco de celdas (`flotation.first_order`,
+`flotation.klimpel` en N0, `flotation.bank`, `flotation.cell_volume`), todo en
+`metalurgia.calc`, están en la rama principal y llegan en la próxima alfa, 0.2.0a3.
 
 Una skill para que un agente de IA use la librería a través de su API Python también está
 en la rama principal ([Uso con un agente](#uso-con-un-agente)), para la misma alfa.
-Después viene la cinética de flotación.
+Después viene una iteración que alinea los nombres públicos con el glosario, y luego 0.2.0.
 
 El camino de un muestreo en Excel a la curva de partición de un ciclón es una cadena de
 modelos, y el resultado vale lo que su eslabón más débil: el muestreo se reconcilia

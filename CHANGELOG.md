@@ -12,6 +12,10 @@ The P2 family (promotion of the v0.1 Bond functions and the critical speed to th
 package `metalurgia.calc`, iterations P2a, P2b and P2c) was completed on 2026-11-27 after
 the owner's review. The READMEs list its catalog entries in the alpha notice.
 
+The P3 family (promotion of the v0.1 flotation functions to `metalurgia.calc`,
+iterations P3a, P3b and P3c) was completed on 2026-11-27 after the owner's review. The
+READMEs list its catalog entries in the alpha notice.
+
 Iteration A rewrote the agent skill for the Python API (decision record 025); it is
 published with the Bond models in the next alpha, 0.2.0a3.
 

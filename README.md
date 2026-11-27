@@ -29,12 +29,15 @@ the catalog you can already compute:
 
 Bond energy, power and operating work index, the work index of Bond's laboratory ball mill
 test and the critical speed of a mill (`comminution.bond`, `comminution.bond_test`,
-`comminution.critical_speed`, in `metalurgia.calc`) are on the main branch and arrive in the
-next alpha, 0.2.0a3.
+`comminution.critical_speed`), and flotation kinetics: first-order and Klimpel batch
+kinetics and their fits, and the recovery and volume of a bank of cells
+(`flotation.first_order`, `flotation.klimpel` at N0, `flotation.bank`,
+`flotation.cell_volume`), all in `metalurgia.calc`, are on the main branch and arrive in
+the next alpha, 0.2.0a3.
 
 A skill so that an AI agent uses the library through its Python API is also on the main
-branch ([Use with an agent](#use-with-an-agent)), for the same alpha. Next come flotation
-kinetics.
+branch ([Use with an agent](#use-with-an-agent)), for the same alpha. Next comes an
+iteration that aligns the public names with the glossary, then 0.2.0.
 
 The path from an Excel survey to a cyclone partition curve is a chain of models, and the
 result is only worth its weakest link: the survey is reconciled (`balance.reconcile.wls`,
