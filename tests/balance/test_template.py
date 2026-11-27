@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
 
 import pytest
 
+from metalurgia._optional import install_hint
 from metalurgia.balance import Survey, read_survey_csv, read_survey_xlsx
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "examples" / "surveys"
@@ -347,5 +349,5 @@ class TestValidity:
 
     def test_xlsx_needs_the_excel_extra(self, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setitem(sys.modules, "openpyxl", None)
-        with pytest.raises(ImportError, match=r"metalurgia\[excel\]"):
+        with pytest.raises(ImportError, match=re.escape(install_hint("excel"))):
             read_survey_xlsx(XLSX)

@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 
 import pytest
 
 from metalurgia import GranulometricCurve, hydrocyclone_balance
-from metalurgia._optional import import_pandas
+from metalurgia._optional import import_pandas, install_hint
 
 
 @pytest.fixture
@@ -27,7 +28,7 @@ class TestPandasIsOptional:
         assert out.stdout.strip() == "False"
 
     def test_missing_pandas_names_the_extra(self, without_pandas: None) -> None:
-        with pytest.raises(ImportError, match=r"metalurgia\[pandas\]"):
+        with pytest.raises(ImportError, match=re.escape(install_hint("pandas"))):
             import_pandas()
 
     def test_to_dataframe_without_pandas(self, without_pandas: None) -> None:
@@ -45,3 +46,13 @@ class TestPandasIsOptional:
         assert curve.d50(method="linear") == pytest.approx(75.0)
         with pytest.raises(ImportError, match=r"metalurgia\[pandas\]"):
             curve.to_dataframe()
+
+
+def test_install_hints_use_the_github_form() -> None:
+    # metalurgia is not on PyPI yet (decision record 025), so `pip install
+    # "metalurgia[excel]"` would fail. No tag either, so that a hint never names an old
+    # release.
+    for extra in ("pandas", "excel", "mcp"):
+        assert install_hint(extra) == (
+            f'pip install "metalurgia[{extra}] @ git+https://github.com/clayton-iliquin/metalurgia"'
+        )

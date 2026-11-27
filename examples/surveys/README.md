@@ -10,12 +10,17 @@ distribution is part of the reconciliation.
 
 To balance your own survey, copy the workbook, keep the sheet names and the first three
 columns of `measured` and `sd`, and replace the stream columns, sieves and values.
-Errors name the sheet and cell (or the CSV file, row and column) to fix.
+Errors name the sheet and cell (or the CSV file, row and column) to fix. Reading the
+workbook needs the optional extra `excel` (the CSV and JSON readers do not):
+
+```bash
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia"
+```
 
 ```python
 from metalurgia.balance import read_survey_xlsx, reconcile
 
-survey = read_survey_xlsx("examples/surveys/cyclone_survey.xlsx")  # pip install "metalurgia[excel]"
+survey = read_survey_xlsx("examples/surveys/cyclone_survey.xlsx")
 result = reconcile(survey)
 print(result.global_test.passed, [m.key for m in result.measurements if m.flagged])
 ```

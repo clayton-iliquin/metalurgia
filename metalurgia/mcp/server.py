@@ -12,6 +12,7 @@ import importlib
 from collections.abc import Callable
 from typing import Any, Literal
 
+from metalurgia._optional import install_hint
 from metalurgia.errors import ConvergenceError
 from metalurgia.mcp import tools
 
@@ -19,7 +20,7 @@ __all__ = ["build_server", "main"]
 
 _HINT = (
     "the MCP server needs the official mcp SDK, which is not installed. Install the "
-    'optional extra with: pip install "metalurgia[mcp]"'
+    f"optional extra with: {install_hint('mcp')}"
 )
 
 _INSTRUCTIONS = (

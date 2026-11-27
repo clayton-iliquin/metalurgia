@@ -10,9 +10,19 @@ from __future__ import annotations
 import importlib
 from types import ModuleType
 
+# Where pip installs metalurgia from until it is on PyPI (decision record 025). No tag,
+# so that a hint never names an old release: ``main`` is the published branch.
+_REPOSITORY = "git+https://github.com/clayton-iliquin/metalurgia"
+
+
+def install_hint(extra: str) -> str:
+    """The pip command that installs metalurgia with the optional ``extra``."""
+    return f'pip install "metalurgia[{extra}] @ {_REPOSITORY}"'
+
+
 _PANDAS_HINT = (
     "pandas is required for DataFrame export (to_dataframe / to_series) but is not "
-    'installed. Install the optional extra with: pip install "metalurgia[pandas]"'
+    f"installed. Install the optional extra with: {install_hint('pandas')}"
 )
 
 
@@ -34,8 +44,8 @@ def import_pandas() -> ModuleType:
 
 _OPENPYXL_HINT = (
     "openpyxl is required to read the Excel survey template (read_survey_xlsx) but is not "
-    'installed. Install the optional extra with: pip install "metalurgia[excel]", or use '
-    "the CSV template (read_survey_csv)"
+    f"installed. Install the optional extra with: {install_hint('excel')}, or use the "
+    "CSV template (read_survey_csv)"
 )
 
 

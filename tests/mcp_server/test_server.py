@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from metalurgia._optional import install_hint
 from metalurgia.mcp import server as mcp_server
 
 pytest.importorskip("mcp", reason="needs the optional extra metalurgia[mcp]")
@@ -133,5 +135,5 @@ def test_console_script_is_declared() -> None:
 @pytest.mark.validity
 def test_missing_sdk_names_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "mcp.server.mcpserver", None)
-    with pytest.raises(ImportError, match=r"metalurgia\[mcp\]"):
+    with pytest.raises(ImportError, match=re.escape(install_hint("mcp"))):
         mcp_server.build_server()
