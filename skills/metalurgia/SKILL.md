@@ -41,16 +41,17 @@ give the same command. Never compute by hand while the library is missing.
    default for measured data without saying so. The only preset is the error model
    `napier1996_sizing` (`balance.error_model.napier1996_sizing`), for % retained sizing
    data only; offer it, do not apply it silently.
-4. **Check validity ranges** (`entry.ranges`, and the `validity` of each result). Outside
-   a range the library still returns a value (an extrapolation) with an issue and a
-   `ModelRangeWarning`: say so, never extrapolate silently.
+4. **Check validity ranges** (the `ranges` of the entry, and the `validity` of each
+   result). Outside a range the library still returns a value (an extrapolation) with an
+   issue and a `ModelRangeWarning`: say so, never extrapolate silently.
 5. **Read the model card when a case touches a model's limits** (few products, a fitted
    value outside the measured sizes, a small sample). The catalog has no field for them.
-   The card is on GitHub at the tag of the installed version: `card_url(model_id)` below
-   (if the version is not a tag, as in a development install, use `blob/main/`). For
-   example, the card of `balance.n_product` states how far it is verified with three or
-   more products.
-6. Report the sd next to every computed value, with units (t/h, %, µm, kWh/t, kW).
+   The card is on GitHub: build the URL at the tag of the installed version with
+   `card_url(model_id)` below; if that page is not found (for example an unreleased or
+   editable install), use `blob/main/` instead and tell the user so. For example, the card
+   of `balance.n_product` states how far it is verified with three or more products.
+6. Report the sd next to every computed value where the result has one (a plain number,
+   such as a pulp density or a P80, has none), with units (t/h, %, µm, kWh/t, kW).
 
 ```pycon
 >>> import metalurgia
@@ -206,6 +207,7 @@ its `model_id`, `sd` and `validity`):
 
 ```pycon
 >>> from metalurgia.calc import bond_power_kw, bond_specific_energy, operating_work_index
+>>> # sd_f80_um and sd_p80_um default to 0 (exact sizes): ask the user for them (rule 3).
 >>> energy = bond_specific_energy(work_index_kwht=12.0, f80_um=2500, p80_um=150,
 ...                               sd_work_index_kwht=0.5)
 >>> power = bond_power_kw(work_index_kwht=12.0, f80_um=2500, p80_um=150,
@@ -225,13 +227,19 @@ comminution.bond operating_work_index_kwht 15.4 +- 0.3 True
 
 ## MCP server (optional)
 
-For MCP clients, the library also ships an MCP server, frozen at six read-only tools
-(`survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`,
-`list_models`, `get_model`); the Python API above covers more models. Install the extra
-and register the command of that environment (`Scripts` on Windows, `bin` elsewhere):
+For agents that use MCP, the library also ships an MCP server, frozen at six read-only
+tools (`survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`,
+`list_models`, `get_model`); the Python API above covers more models. Install the extra,
+then register the command `metalurgia-mcp` of that environment (`Scripts` on Windows,
+`bin` elsewhere) with the agent's MCP client:
 
 ```bash
 pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+```
+
+For example, in Claude Code:
+
+```bash
 claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp
 ```
 
