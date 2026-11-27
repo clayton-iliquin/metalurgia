@@ -483,18 +483,29 @@ y Bond (1961).
 
 ### Cinética de flotación
 
-Tiempos en minutos, recuperaciones en %, constantes cinéticas en 1/min. Ambos ajustes
-limitan Rmax a 100 %. `bank_recovery` trata un banco de celdas perfectamente mezcladas
-en serie; el tiempo de residencia es el del banco completo.
+Tiempos en minutos, recuperaciones en %, constantes cinéticas en 1/min. El modelo de
+primer orden del catálogo (`flotation.first_order`, en `metalurgia.calc`) ajusta la
+recuperación máxima y la constante cinética con sus errores estándar; una recuperación
+máxima que termina en su límite de 100 % aparece en `at_bound`. `fit_garcia_zuniga` de la
+v0.1 es obsoleta en su favor. `fit_klimpel` limita Rmax a 100 %. `bank_recovery` trata un
+banco de celdas perfectamente mezcladas en serie; el tiempo de residencia es el del banco
+completo.
 
 ```pycon
->>> from metalurgia import bank_recovery, fit_garcia_zuniga, fit_klimpel
+>>> from metalurgia import bank_recovery, fit_klimpel
+>>> from metalurgia.calc import first_order_recovery_pct, fit_first_order
 >>> tiempos, recuperaciones = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
->>> for ajuste in (fit_garcia_zuniga(tiempos, recuperaciones), fit_klimpel(tiempos, recuperaciones)):
-...     print(f"{ajuste.model}: Rmax={ajuste.r_max:.1f}%, k={ajuste.k:.2f} 1/min, R2={ajuste.r_squared:.4f}")
-...
-Garcia-Zuniga (first-order): Rmax=86.2%, k=0.73 1/min, R2=0.9972
-Klimpel: Rmax=93.7%, k=1.53 1/min, R2=0.9985
+>>> ajuste = fit_first_order(time_min=tiempos, recovery_pct=recuperaciones)
+>>> print(f"primer orden: Rinf={ajuste.max_recovery_pct:.1f}%, "
+...       f"k={ajuste.rate_constant_per_min:.2f} 1/min, at_bound={ajuste.at_bound}")
+primer orden: Rinf=86.2%, k=0.73 1/min, at_bound=()
+>>> r = first_order_recovery_pct(time_min=3, rate_constant_per_min=0.73,
+...                              max_recovery_pct=86.2, sd_rate_constant_per_min=0.03)
+>>> print(f"R(3 min) = {r.value:.1f} ± {r.sd:.1f} %")
+R(3 min) = 76.6 ± 0.9 %
+>>> klimpel = fit_klimpel(tiempos, recuperaciones)
+>>> print(f"{klimpel.model}: Rmax={klimpel.r_max:.1f}%, k={klimpel.k:.2f} 1/min")
+Klimpel: Rmax=93.7%, k=1.53 1/min
 >>> print(round(bank_recovery(k=1.0, residence_time=4.0), 2),
 ...       round(bank_recovery(k=1.0, residence_time=4.0, n_cells=4), 2))
 80.0 93.75

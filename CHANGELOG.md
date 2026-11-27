@@ -59,6 +59,25 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   Moly-Cop cases (`Bond_Mill Sizing`, `Bond_Op. Work Index`, `Mill Power_Ball Mills`,
   `BallParam_Batch`; 0.46 to 7.9 m), 0.024 % apart from the library because the sheets
   round the constant to 76.6 rpm ft^0.5.
+- P3a: catalog entry and card `flotation.first_order` (new family `flotation`) at N1,
+  first-order batch flotation kinetics `R = R∞ (1 − exp(−k t))` (WILLS2016 Eq. 12.51,
+  p. 323; Eq. 12.26, p. 297; NAPIER2014 Eq. 6.14, p. 267), in the new module
+  `metalurgia.calc.flotation`: `metalurgia.calc.first_order_recovery_pct(time_min,
+  rate_constant_per_min, max_recovery_pct=100.0)`, keyword-only, with optional
+  `sd_time_min`, `sd_rate_constant_per_min` and `sd_max_recovery_pct`, returning a
+  `CalcResult` with `quantity` `recovery_pct`; and `metalurgia.calc.fit_first_order(
+  time_min, recovery_pct)`, unweighted least squares with `R∞` bounded to [0, 100] %,
+  returning a new frozen `FlotationKineticsFit` (`model`, `max_recovery_pct`,
+  `rate_constant_per_min`, `sse`, `residual_std`, `std_errors` from `s² (JᵀJ)⁻¹`,
+  `n_points`, `at_bound`; `recovery_pct(time_min=)`; `to_dict`/`from_dict`). No source
+  gives a range: the report is always empty. Reference tests: WILLS2016 Table 12.6
+  (p. 307, plug flow at 2.3 min) and the fit of Appendix VI (pp. 487–488): `k` 0.95
+  1/min as printed on p. 323, `R∞` 97.70 % against the printed 97.62 % (the card
+  explains the difference). No oracle. The `metalurgia.calc` docstring states that
+  calculations return a `CalcResult` and fits return their Fit class. GLOSSARY gains a
+  Flotation section (rate constant, maximum recovery, residence time, cell and bank)
+  and ROADMAP 3.1 the suffixes `_min`, `_per_min` and `_m3`. The `list_models` tool of
+  the MCP server lists the new family.
 
 ### Deprecated
 
@@ -83,6 +102,13 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   `comminution.critical_speed` records its provenance audit. The mill power per tonne of
   media and `mill_charge_level` stay v0.1 functions until H3. The READMEs and the guides
   use the replacement.
+- P3a: `metalurgia.fit_garcia_zuniga` emits a `DeprecationWarning` that names
+  `metalurgia.calc.fit_first_order` and leaves `LEGACY_UNCATALOGUED` for
+  `catalog.DEPRECATED`; it gives the same `Rmax` and `k` (tested with hypothesis), but
+  clamps `Rmax` at 100 % silently where the replacement reports it in `at_bound`. The
+  card `flotation.first_order` records its provenance audit. `fit_klimpel` and
+  `bank_recovery` are not deprecated yet. The READMEs and the guides use the
+  replacement.
 
 ## [0.2.0a2] - 2026-11-27
 

@@ -257,14 +257,16 @@ W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 ### Cinética de flotación
 
 ```pycon
->>> from metalurgia import fit_garcia_zuniga, bank_recovery
+>>> from metalurgia import bank_recovery
+>>> from metalurgia.calc import fit_first_order
 >>> tiempos = [0.5, 1, 2, 4, 8, 12]              # min
 >>> recuperaciones = [28, 45, 65, 80, 86, 87.5]  # % acumulado
->>> ajuste = fit_garcia_zuniga(tiempos, recuperaciones)
->>> print(f"Rmax = {ajuste.r_max:.1f} %, k = {ajuste.k:.2f} 1/min, R2 = {ajuste.r_squared:.4f}")
-Rmax = 86.2 %, k = 0.73 1/min, R2 = 0.9972
+>>> ajuste = fit_first_order(time_min=tiempos, recovery_pct=recuperaciones)
+>>> k, sd_k = ajuste.rate_constant_per_min, ajuste.std_errors["rate_constant_per_min"]
+>>> print(f"Rinf = {ajuste.max_recovery_pct:.1f} %, k = {k:.2f} ± {sd_k:.2f} 1/min")
+Rinf = 86.2 %, k = 0.73 ± 0.03 1/min
 >>> # Recuperación de un banco de 6 celdas en serie, 10 min de residencia total
->>> planta = bank_recovery(ajuste.k, residence_time=10, n_cells=6)
+>>> planta = bank_recovery(k, residence_time=10, n_cells=6)
 >>> print(f"Recuperación del banco = {planta:.1f} %")
 Recuperación del banco = 99.1 %
 
@@ -281,7 +283,7 @@ Los módulos v2, construidos alrededor de las corrientes de proceso y del catál
 | `units` | La interfaz común de los equipos: un equipo recibe una `Stream` y devuelve los productos, la partición y un informe de validez | `Unit`, `UnitResult`, `ValidityReport`, `ModelInfo`, `unit_from_dict` |
 | `units.classification` | Curvas de partición e hidrociclones: clasificadores de Whiten y de Plitt, el hidrociclón de Plitt, partición medida y ajuste de curvas | `WhitenClassifier`, `PlittClassifier`, `PlittHydrocyclone`, `partition_from_streams`, `fit_whiten`, `fit_plitt` |
 | `balance` | Balance de masa de muestreos de planta: modelo del muestreo y plantillas, reconciliación por mínimos cuadrados ponderados, carga circulante, ajuste de partición y comparación con modelos en nodos balanceados, fórmulas de dos y de N productos | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery`, `n_product_balance` |
-| `calc` | Modelos de cálculo escalares, cada resultado con su desviación estándar de primer orden y su informe de validez: energía, potencia e índice de trabajo operacional de Bond, el índice de trabajo del ensayo de laboratorio de molino de bolas y la velocidad crítica de un molino | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `bond_ball_mill_work_index`, `critical_speed_rpm`, `CalcResult` |
+| `calc` | Modelos de cálculo escalares, cada resultado con su desviación estándar de primer orden y su informe de validez: energía, potencia e índice de trabajo operacional de Bond, el índice de trabajo del ensayo de laboratorio de molino de bolas, la velocidad crítica de un molino, y la cinética de flotación de primer orden y su ajuste | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `bond_ball_mill_work_index`, `critical_speed_rpm`, `first_order_recovery_pct`, `fit_first_order`, `CalcResult` |
 | `mcp` | Servidor MCP con herramientas de muestreo, catálogo y ajuste de partición, con JSON de entrada y de salida (extra `metalurgia[mcp]`, comando `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
 | `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp); también contiene las funciones de pulpa de la v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `errors` | Avisos y excepciones comunes a toda la librería: un modelo evaluado fuera de su rango de validez igual devuelve un resultado y emite un aviso; un solver o ajuste iterativo que no converge (por ejemplo `reconcile` o `fit_rosin_rammler`) lanza una excepción | `ModelRangeWarning`, `ConvergenceError` |
@@ -296,7 +298,7 @@ Los módulos de la v0.1, que siguen funcionando hasta que cada familia se promue
 | `comminution` | Ensayo de índice de trabajo de Bond en molino de barras y potencia por tonelada de medios; sus funciones de energía de Bond, su ensayo de molino de bolas y su velocidad crítica son obsoletos (usar `calc`) | `bond_rod_mill_work_index`, `ball_mill_power_per_tonne_balls`, `rod_mill_power_per_tonne_rods` |
 | `concentration` | Balances de concentración (obsoletos: usar `balance.n_product_balance`) | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
-| `flotation` | Cinética de flotación batch y recuperación de bancos | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |
+| `flotation` | Cinética de flotación batch y recuperación de bancos; su ajuste de primer orden es obsoleto (usar `calc.fit_first_order`) | `fit_klimpel`, `bank_recovery` |
 | `granulometry` | Curva granulométrica (P80, D50) y ajustes Rosin-Rammler y Gaudin-Schuhmann | `GranulometricCurve`, `fit_rosin_rammler`, `fit_gaudin_schumann` |
 
 ### Tipos de resultado

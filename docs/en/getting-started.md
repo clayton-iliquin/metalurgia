@@ -455,18 +455,28 @@ Circuits* (2021) and Bond (1961).
 
 ### Flotation kinetics
 
-Times in minutes, recoveries in %, rate constants in 1/min. Both fits clamp Rmax to
-100 %. `bank_recovery` treats a bank of perfectly mixed cells in series; the residence
-time is that of the whole bank.
+Times in minutes, recoveries in %, rate constants in 1/min. The first-order model of
+the catalog (`flotation.first_order`, in `metalurgia.calc`) fits the maximum recovery and
+the rate constant with their standard errors; a maximum recovery that ends on its 100 %
+bound is listed in `at_bound`. The v0.1 `fit_garcia_zuniga` is deprecated in its favour.
+`fit_klimpel` clamps Rmax to 100 %. `bank_recovery` treats a bank of perfectly mixed
+cells in series; the residence time is that of the whole bank.
 
 ```pycon
->>> from metalurgia import bank_recovery, fit_garcia_zuniga, fit_klimpel
+>>> from metalurgia import bank_recovery, fit_klimpel
+>>> from metalurgia.calc import first_order_recovery_pct, fit_first_order
 >>> times, recoveries = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
->>> for fit in (fit_garcia_zuniga(times, recoveries), fit_klimpel(times, recoveries)):
-...     print(f"{fit.model}: Rmax={fit.r_max:.1f}%, k={fit.k:.2f} 1/min, R2={fit.r_squared:.4f}")
-...
-Garcia-Zuniga (first-order): Rmax=86.2%, k=0.73 1/min, R2=0.9972
-Klimpel: Rmax=93.7%, k=1.53 1/min, R2=0.9985
+>>> fit = fit_first_order(time_min=times, recovery_pct=recoveries)
+>>> print(f"first order: Rinf={fit.max_recovery_pct:.1f}%, "
+...       f"k={fit.rate_constant_per_min:.2f} 1/min, at_bound={fit.at_bound}")
+first order: Rinf=86.2%, k=0.73 1/min, at_bound=()
+>>> r = first_order_recovery_pct(time_min=3, rate_constant_per_min=0.73,
+...                              max_recovery_pct=86.2, sd_rate_constant_per_min=0.03)
+>>> print(f"R(3 min) = {r.value:.1f} ± {r.sd:.1f} %")
+R(3 min) = 76.6 ± 0.9 %
+>>> klimpel = fit_klimpel(times, recoveries)
+>>> print(f"{klimpel.model}: Rmax={klimpel.r_max:.1f}%, k={klimpel.k:.2f} 1/min")
+Klimpel: Rmax=93.7%, k=1.53 1/min
 >>> print(round(bank_recovery(k=1.0, residence_time=4.0), 2),
 ...       round(bank_recovery(k=1.0, residence_time=4.0, n_cells=4), 2))
 80.0 93.75

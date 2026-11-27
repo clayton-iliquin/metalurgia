@@ -100,6 +100,27 @@ operating mill or circuit. The laboratory work index divided by it is the work i
 efficiency ratio (below 1, the circuit uses more energy than the Bond standard).
 _Avoid_: Wio without definition, field work index
 
+## Flotation
+
+**Rate constant** (Spanish: constante cinética):
+The constant k of first-order flotation kinetics, in 1/min: the rate at which the
+floatable mass leaves the pulp divided by that mass.
+_Avoid_: flotation rate, kinetic constant, k in 1/s or 1/h
+
+**Maximum recovery** (Spanish: recuperación máxima):
+The recovery R∞ that a first-order flotation test approaches after an infinite time, in %.
+_Avoid_: Rmax, ultimate recovery, equilibrium recovery
+
+**Residence time** (Spanish: tiempo de residencia):
+The mean time the pulp spends in a cell or a bank, in min: the pulp volume (without the
+air) divided by the volumetric flow of pulp. In a batch test, the flotation time.
+_Avoid_: retention time
+
+**Cell** / **Bank** (Spanish: celda / banco):
+A cell is one flotation tank with its mechanism; a bank is a series of cells in which the
+tail of each cell feeds the next one.
+_Avoid_: machine or tank for a cell; row or line for a bank
+
 ## Trust
 
 **Verification level**:
