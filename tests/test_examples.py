@@ -5,8 +5,9 @@ demo notebooks ``examples/demo_en.ipynb`` and ``examples/demo_es.ipynb`` are exe
 cell by cell in one namespace, as a kernel would, with a non-interactive matplotlib
 backend. Their comparisons with the books are printed, not asserted: the reference tests
 of each model assert them. The first cell of a demo installs the library only on Colab,
-so here it does nothing and nothing is downloaded; the demos plot only when matplotlib is
-installed. The v0.1 notebooks are not executed here.
+so here it does nothing and nothing is downloaded. The demos show their tables with
+pandas (an optional extra, decision record 001), so they are skipped without it; they
+plot only when matplotlib is installed. The v0.1 notebooks are not executed here.
 
 The demos are stored with their outputs, so that GitHub shows the results without running
 anything; the other notebooks are stored without outputs. The stored outputs of a demo
@@ -36,6 +37,7 @@ def _code_cells(path: Path) -> list[dict[str, Any]]:
 @pytest.mark.parametrize("name", V2_NOTEBOOKS)
 def test_notebook_runs_top_to_bottom(name: str) -> None:
     if name in DEMO_NOTEBOOKS:
+        pytest.importorskip("pandas")  # the demos show their tables as DataFrames
         try:  # the demos skip their figure without matplotlib
             import matplotlib
         except ImportError:
