@@ -85,8 +85,9 @@ published with the Bond models in the next alpha, 0.2.0a3.
   `blob/main/` and says so). The skill writes no verification level or accuracy figure,
   so it never disagrees with the catalog. Its recipes (pulp properties and P80, 2- and
   N-product balances, survey reconciliation, circulating load, partition fit, Bond
-  energy, power and operating work index) are doctests: `skills` joins the pytest `testpaths`. Its install lines use the
-  GitHub form; the PyPI form `pip install "metalurgia[mcp]"` of the old skill failed.
+  energy, power and operating work index) are doctests: `skills` joins the pytest
+  `testpaths`. Its install lines use the GitHub form; the PyPI form
+  `pip install "metalurgia[mcp]"` of the old skill failed.
 - A: `tests/test_skill.py` replaces `tests/mcp_server/test_skill.py` and needs no extra.
   It fails when the skill names a model id outside the catalog, a function outside every
   `api` (or a legacy or deprecated one) in its prose or its code, a verification level or
