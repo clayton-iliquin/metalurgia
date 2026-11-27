@@ -13,10 +13,14 @@ Con modelos del catálogo ya se puede calcular:
 - el balance de 2 a 4 productos (`balance.two_product`, `balance.n_product`);
 - la reconciliación de un muestreo de planta (`balance.reconcile.wls`);
 - la carga circulante (`balance.two_product`, `balance.reconcile.wls`);
-- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo).
+- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo);
+- la energía, la potencia y el índice de trabajo operacional de Bond, el índice de trabajo
+  del ensayo de laboratorio de molino de bolas de Bond y la velocidad crítica de un molino
+  (`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`, en
+  `metalurgia.calc`).
 
-Después vienen la energía y la potencia de Bond, la cinética de flotación, y una skill para
-que un agente de IA use la librería a través de su API Python.
+Después vienen la cinética de flotación y una skill para que un agente de IA use la
+librería a través de su API Python.
 
 El camino de un muestreo en Excel a la curva de partición de un ciclón es una cadena de
 modelos, y el resultado vale lo que su eslabón más débil: el muestreo se reconcilia
@@ -267,7 +271,7 @@ Los módulos v2, construidos alrededor de las corrientes de proceso y del catál
 | `units` | La interfaz común de los equipos: un equipo recibe una `Stream` y devuelve los productos, la partición y un informe de validez | `Unit`, `UnitResult`, `ValidityReport`, `ModelInfo`, `unit_from_dict` |
 | `units.classification` | Curvas de partición e hidrociclones: clasificadores de Whiten y de Plitt, el hidrociclón de Plitt, partición medida y ajuste de curvas | `WhitenClassifier`, `PlittClassifier`, `PlittHydrocyclone`, `partition_from_streams`, `fit_whiten`, `fit_plitt` |
 | `balance` | Balance de masa de muestreos de planta: modelo del muestreo y plantillas, reconciliación por mínimos cuadrados ponderados, carga circulante, ajuste de partición y comparación con modelos en nodos balanceados, fórmulas de dos y de N productos | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery`, `n_product_balance` |
-| `calc` | Modelos de cálculo escalares, cada resultado con su desviación estándar de primer orden y su informe de validez: energía, potencia e índice de trabajo operacional de Bond, e índice de trabajo del ensayo de laboratorio de molino de bolas | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `bond_ball_mill_work_index`, `CalcResult` |
+| `calc` | Modelos de cálculo escalares, cada resultado con su desviación estándar de primer orden y su informe de validez: energía, potencia e índice de trabajo operacional de Bond, el índice de trabajo del ensayo de laboratorio de molino de bolas y la velocidad crítica de un molino | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `bond_ball_mill_work_index`, `critical_speed_rpm`, `CalcResult` |
 | `mcp` | Servidor MCP con herramientas de muestreo, catálogo y ajuste de partición, con JSON de entrada y de salida (extra `metalurgia[mcp]`, comando `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
 | `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp); también contiene las funciones de pulpa de la v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `errors` | Avisos y excepciones comunes a toda la librería: un modelo evaluado fuera de su rango de validez igual devuelve un resultado y emite un aviso; un solver o ajuste iterativo que no converge (por ejemplo `reconcile` o `fit_rosin_rammler`) lanza una excepción | `ModelRangeWarning`, `ConvergenceError` |
