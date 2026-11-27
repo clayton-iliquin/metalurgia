@@ -441,9 +441,12 @@ class TestReferenceBilinear:
 @pytest.mark.reference
 class TestReferenceLoose:
     def test_napier1996_tables_5_4_to_5_6_cyclone_survey(self) -> None:
-        # NAPIER1996 Tables 5.4-5.5 (pp. 125-126), raw cyclone survey, balanced with the
-        # "Whiten" sizing errors of Table 5.6 (p. 127) and the feed (340 t/h) taken as
-        # exact. The sd of the % solids is not printed: 1 % absolute is assumed here.
+        # NAPIER1996 Table 5.4 (p. 125), raw cyclone survey, balanced with the "Whiten"
+        # sizing errors of Table 5.6 (p. 127) and the feed (340 t/h) taken as exact. The
+        # -38 um class reads 59.6 (overflow) and 21.9 (underflow) in Table 5.4 and 59.7
+        # and 22.0 in the experiment column of Table 5.5 (p. 126); the raw Table 5.4 is
+        # used, as in the demo notebooks. The sd of the % solids is not printed: 1 %
+        # absolute is assumed here.
         # Loose check, not counted for N1: the balanced U/F lands near JKMBal's 0.58
         # (198/340), not at the raw 0.30 (from % solids) or about 0.63 (from sizes).
         r = reconcile(
@@ -458,12 +461,12 @@ class TestReferenceLoose:
                     {
                         "id": "o",
                         "solids_pct": sd(44),
-                        "retained_pct": [1.8, 4.5, 11.0, 11.2, 3.9, 7.9, 59.7],
+                        "retained_pct": [1.8, 4.5, 11.0, 11.2, 3.9, 7.9, 59.6],
                     },
                     {
                         "id": "u",
                         "solids_pct": sd(67),
-                        "retained_pct": [21.7, 19.1, 16.8, 11.9, 4.8, 3.7, 22.0],
+                        "retained_pct": [21.7, 19.1, 16.8, 11.9, 4.8, 3.7, 21.9],
                     },
                 ],
                 [{"id": "cyc", "inputs": ["f"], "outputs": ["u", "o"]}],
