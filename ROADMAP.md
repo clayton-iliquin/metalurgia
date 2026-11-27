@@ -26,7 +26,7 @@
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
 | L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | En curso: L1, L2, L2-fix y L2-fix2 aprobados (alfa `0.2.0a1` publicada); L3 en curso |
 | A | Agente: skill para la API Python (registro 025) | A | Pendiente |
-| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 y P3 pendientes |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 completado (2026-11-27; P2a, P2b y P2c aprobados, revisión del responsable); P3 pendiente, el siguiente de la línea P |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -57,6 +57,11 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
   ([registro 024](docs/decisions/024-carga-circulante-y-p1a.md)); P1b (2026-11-26, con
   P1b-fix y P1b-fix2), balance de N productos (`balance.n_product`), que deja obsoletas
   `balance_1/2/3_concentrate(s)`.
+- P2, completado el 2026-11-27 (familia aprobada por el responsable), en el nuevo paquete
+  `metalurgia.calc`: P2a, energía específica, potencia y Wi operativo de Bond
+  (`comminution.bond`); P2b, Wi del ensayo de laboratorio de molino de bolas
+  (`comminution.bond_test`; el de barras queda en la v0.1); P2c, velocidad crítica de un
+  molino (`comminution.critical_speed`). Las funciones v0.1 que reemplazan quedan obsoletas.
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
@@ -66,9 +71,10 @@ Orden actualizado por el responsable el 2026-11-27
 ([registro 025](docs/decisions/025-lanzamiento-alfa.md)), que reemplaza el del 2026-11-20
 ([registro 023](docs/decisions/023-contrato-api-y-v01.md), cuyo paso P1 ya se cumplió):
 L1 y L2 (alfa pública); publicación del repositorio y etiqueta `v0.2.0a1`; L3 (nueva
-demostración y alfa `0.2.0a2`, que espera la campaña); A (skill para la API Python); P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea la API
-pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP queda
-como en MCP-2 hasta MCP-3; la skill se reescribe en A.
+demostración y alfa `0.2.0a2`, que espera la campaña); A (skill para la API Python); P2 y
+P3 (promoción de la v0.1; P2 se completó el 2026-11-27, en paralelo con L3); una iteración
+de renombres que alinea la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0;
+MCP-3; H3. El servidor MCP queda como en MCP-2 hasta MCP-3; la skill se reescribe en A.
 
 **V0** (versión 0.2.0): un ingeniero resuelve con modelos del catálogo en N1 o más esta
 lista cerrada de siete tareas:
