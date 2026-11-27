@@ -60,7 +60,8 @@ No registered source gives a range of mill diameters for (1), so the entry decla
 none: `validity` is always empty and the function never emits a `ModelRangeWarning`
 (`warn` is accepted for a uniform signature). The no-slip assumption is not checked:
 WILLS2006 p. 148 reports the practice of raising the calculated value by up to 20 % as a
-margin for slip, and KING2001 p. 166 notes that the liner profile and the stickiness of
+margin of error, and doubts that modern liners in reasonable condition need it; KING2001
+p. 166 notes that the liner profile and the stickiness of
 the pulp affect the actual critical speed; the library applies no such correction. A
 physically impossible input (`D` not positive, `d` negative, or `d >= D`) raises
 `ValueError`.

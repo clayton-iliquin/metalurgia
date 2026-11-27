@@ -526,7 +526,8 @@ Una iteración por familia, cada una con ficha, fuentes verificadas (auditoría 
 
 P2 porta a `calc.comminution` las funciones escalares de Bond de `comminution`: energía
 específica, potencia requerida y Wi operativo (P2a, `comminution.bond`), Wi de laboratorio
-de bolas y de barras (P2b) y velocidad crítica (P2c), con oráculo MC `Bond_*`. La potencia
+de molino de bolas (P2b; el de barras queda en la v0.1, decisión del responsable
+2026-11-27) y velocidad crítica (P2c), con oráculo MC `Bond_*` y `Ball Mills`. La potencia
 de un molino desde su geometría (`ball_mill_power_per_tonne_balls`,
 `rod_mill_power_per_tonne_rods`, `mill_charge_level`) no es parte de P2: queda en H3 3a.
 
