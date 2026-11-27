@@ -24,7 +24,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | En curso: L1, L2, L2-fix y L2-fix2 aprobados (alfa `0.2.0a1` publicada); L3 en curso |
+| L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | En curso: L1, L2, L2-fix y L2-fix2 aprobados (alfa `0.2.0a1` publicada); L3 construido (en revisión) |
 | A | Agente: skill para la API Python (registro 025) | A | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 y P3 pendientes |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
@@ -66,9 +66,10 @@ Orden actualizado por el responsable el 2026-11-27
 ([registro 025](docs/decisions/025-lanzamiento-alfa.md)), que reemplaza el del 2026-11-20
 ([registro 023](docs/decisions/023-contrato-api-y-v01.md), cuyo paso P1 ya se cumplió):
 L1 y L2 (alfa pública); publicación del repositorio y etiqueta `v0.2.0a1`; L3 (nueva
-demostración y alfa `0.2.0a2`, que espera la campaña); A (skill para la API Python); P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea la API
-pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP queda
-como en MCP-2 hasta MCP-3; la skill se reescribe en A.
+demostración y alfa `0.2.0a2`, que espera la campaña); A (skill para la API Python); P2 y
+P3 (promoción de la v0.1); una iteración de renombres que alinea la API pública con
+`GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP queda como en
+MCP-2 hasta MCP-3; la skill se reescribe en A.
 
 **V0** (versión 0.2.0): un ingeniero resuelve con modelos del catálogo en N1 o más esta
 lista cerrada de siete tareas:
