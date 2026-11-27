@@ -68,6 +68,9 @@ class TestReference:
         # VI (p. 488) are R∞ 97.62 % and k 0.95 1/min. The library fits by unweighted
         # least squares: k 0.95 as printed and R∞ 97.70 %, whose SSE is lower than that
         # of the printed pair (the objective of the book's Solver run is not stated).
+        # With k held at the printed 0.95, the least-squares R∞ is 97.64 %: the printed
+        # pair lies on the valley of the SSE (R∞-k correlation −0.55), so a rounded k or
+        # a Solver run stopped early explains 97.62.
         fit = fit_first_order(time_min=APPVI_TIME_MIN, recovery_pct=APPVI_RECOVERY_PCT)
         assert fit.rate_constant_per_min == pytest.approx(0.95, abs=0.005)
         assert fit.max_recovery_pct == pytest.approx(97.70, abs=0.005)
@@ -75,6 +78,9 @@ class TestReference:
         assert fit.at_bound == () and fit.n_points == 9
         printed = np.array(_model(97.62, 0.95, APPVI_TIME_MIN)) - APPVI_RECOVERY_PCT
         assert fit.sse < float(np.sum(printed**2))
+        shape = np.array(_model(1.0, 0.95, APPVI_TIME_MIN))
+        r_inf_at_printed_k = float(np.dot(APPVI_RECOVERY_PCT, shape) / np.dot(shape, shape))
+        assert r_inf_at_printed_k == pytest.approx(97.64, abs=0.005)
 
     def test_standard_errors_are_the_linearised_estimate(self) -> None:
         # s² (JᵀJ)⁻¹, the estimate of NAPIER2014 Ex. 6.10 and Excel Hint 6.4 (pp. 274-275),

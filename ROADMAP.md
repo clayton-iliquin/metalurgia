@@ -155,7 +155,7 @@ Una sola unidad por magnitud, indicada en el nombre del argumento o atributo.
 | Presión | kPa | `_kpa` | `pressure_kpa` |
 | Tiempo | min | `_min` | `time_min`, `residence_time_min` |
 | Constante cinética de primer orden | 1/min | `_per_min` | `rate_constant_per_min` |
-| Volumen | m³ | `_m3` | `cell_volume_m3` |
+| Volumen | m³ | `_m3` | `bank_volume_m3` |
 | Fracciones | adimensional 0–1 | `_frac` | `charge_frac` |
 | Porcentajes | 0–100 | `_pct` | `solids_pct` |
 

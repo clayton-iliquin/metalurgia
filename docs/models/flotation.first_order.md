@@ -129,7 +129,10 @@ the cumulative galena recoveries of Appendix VI (p. 488) as `R∞` 97.62 % and `
 0.95 1/min. The library fits `k` 0.95 1/min, as printed, and `R∞` 97.70 %; its sum of
 squares (1.440) is below that of the printed pair (1.492), so the printed pair is not
 the unweighted least-squares solution, and the objective of the book's Solver run is not
-stated. The test checks `k` to the printed digit and `R∞` within 0.1 %. The rate
+stated. With `k` held at the printed 0.95 1/min, the least-squares `R∞` is 97.64 %: the
+printed pair lies on the valley of the sum of squares, along which `R∞` and `k` trade off
+(their fitted correlation is −0.55), so a rounded `k` or a Solver run stopped early
+explains 97.62. The test checks `k` to the printed digit and `R∞` within 0.1 %. The rate
 constant 0.88 1/min of the disappearance plot (`ln(1 − R)` against `t`, WILLS2016
 p. 323 and Appendix VI, p. 488, from the points up to 2 min) is not uniquely
 reproducible: a straight line through those four points gives 0.868 with a free
