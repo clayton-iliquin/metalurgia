@@ -70,8 +70,8 @@ dev = [
     # tools/oracle (oracle-case extraction) and the tests of the Excel survey template
     # (metalurgia[excel], decision 017).
     "openpyxl>=3.1",
-    # Only for the figures of the example notebooks (tests/test_examples.py runs
-    # examples/streams_and_classification.ipynb); never imported by the package.
+    # Only for the figures of the example notebooks (tests/test_examples.py runs every
+    # notebook of examples/); never imported by the package.
     "matplotlib>=3.7",
 ]
 
