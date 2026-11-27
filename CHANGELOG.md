@@ -63,10 +63,11 @@ published with the Bond models in the next alpha, 0.2.0a3.
   `BallParam_Batch`; 0.46 to 7.9 m), 0.024 % apart from the library because the sheets
   round the constant to 76.6 rpm ft^0.5.
 - A: a "Use with an agent" section in the READMEs and in the getting-started guides (en,
-  es): install the library from its GitHub tag, copy `skills/metalurgia` to
-  `~/.claude/skills/` (every project) or `<project>/.claude/skills/` (one project), with
-  commands for macOS, Linux and Windows, and check it by asking whether the example survey
-  can be trusted. The skill is plain Markdown, usable by any agent that runs Python.
+  es): install the library from its GitHub tag, copy `skills/metalurgia` to the folder
+  where the agent loads its skills (one agent's folders as an example, with commands for
+  macOS, Linux and Windows), and check it by asking whether the example survey can be
+  trusted. The skill is plain Markdown, usable by any coding agent that runs Python
+  (A-fix: the sections speak of agents in general).
 
 ### Changed
 
@@ -79,9 +80,10 @@ published with the Bond models in the next alpha, 0.2.0a3.
   weakest link of a chain; asks for every missing sd (the only preset is
   `napier1996_sizing`, for sizing data); says when an input is outside a validity range;
   and reads the model card on GitHub, at the tag of the installed version, when a case
-  touches a model's limits (such as `balance.n_product` with three or more products). The
-  skill writes no verification level or accuracy figure, so it never disagrees with the
-  catalog. Its recipes (pulp properties and P80, 2- and N-product balances, survey
+  touches a model's limits (such as `balance.n_product` with three or more products;
+  A-fix: if the card is not found at the tag, as in an editable install, it uses
+  `blob/main/` and says so). The skill writes no verification level or accuracy figure,
+  so it never disagrees with the catalog. Its recipes (pulp properties and P80, 2- and N-product balances, survey
   reconciliation, circulating load, partition fit, Bond energy, power and operating work
   index) are doctests: `skills` joins the pytest `testpaths`. Its install lines use the
   GitHub form; the PyPI form `pip install "metalurgia[mcp]"` of the old skill failed.
@@ -89,7 +91,15 @@ published with the Bond models in the next alpha, 0.2.0a3.
   It fails when the skill names a model id outside the catalog, a function outside every
   `api` (or a legacy or deprecated one) in its prose or its code, a verification level or
   an accuracy figure next to a model id, or a PyPI install form; it still checks that the
-  MCP section names the six tools.
+  MCP section names the six tools. A-fix hardened it against seeded edits: it reads the
+  whole file, front matter included; code blocks are `pycon` or `bash` only; no legacy
+  or deprecated name appears anywhere, even unquoted; a backticked dotted name is a model
+  id or a catalogued path; a verification level (also "level 2") appears only in the
+  legend of the levels, an accuracy (also "5 percent") never in the paragraph of a model
+  id; every install command (`pip3`, `uv add`, `uv pip`) uses the GitHub form; the
+  description is at most 1024 characters.
+- A-fix: the Bond recipe of the skill says that `sd_f80_um` and `sd_p80_um` default to 0
+  and must be asked for; the sd is reported where the result has one.
 - A: the getting-started guides present the MCP server as optional.
 
 ### Deprecated
