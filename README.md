@@ -32,8 +32,9 @@ test and the critical speed of a mill (`comminution.bond`, `comminution.bond_tes
 `comminution.critical_speed`, in `metalurgia.calc`) are on the main branch and arrive in the
 next alpha, 0.2.0a3.
 
-Next come flotation kinetics and a skill so that an AI agent uses the library through its
-Python API.
+A skill so that an AI agent uses the library through its Python API is also on the main
+branch ([Use with an agent](#use-with-an-agent)), for the same alpha. Next come flotation
+kinetics.
 
 The path from an Excel survey to a cyclone partition curve is a chain of models, and the
 result is only worth its weakest link: the survey is reconciled (`balance.reconcile.wls`,
@@ -139,6 +140,49 @@ git clone https://github.com/clayton-iliquin/metalurgia.git
 cd metalurgia
 pip install -e ".[dev]"
 ```
+
+## Use with an agent
+
+An AI agent that runs Python, such as Claude Code, can do these calculations for you with
+the skill in [`skills/metalurgia/`](skills/metalurgia/SKILL.md). The skill tells it to
+compute only with catalogued models, to report each result with its model id, verification
+level and expected accuracy read from the catalog (and the weakest link of a chain), to
+ask for missing standard deviations instead of inventing them, and to refuse the v0.1
+functions outside the catalog.
+
+1. Install the library in the Python environment the agent uses (`excel` reads the survey
+   template):
+
+   ```bash
+   pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+   ```
+
+2. Copy the folder `skills/metalurgia` to your personal skills folder, `~/.claude/skills/`
+   (every project), or to `<project>/.claude/skills/` (one project). On macOS and Linux:
+
+   ```bash
+   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   mkdir -p ~/.claude/skills
+   cp -r metalurgia/skills/metalurgia ~/.claude/skills/
+   ```
+
+   On Windows (PowerShell):
+
+   ```powershell
+   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+   Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"
+   ```
+
+3. Check it: start Claude Code in a folder with the example survey
+   [`examples/surveys/cyclone_survey.xlsx`](examples/surveys/README.md) and ask "Can I
+   trust my survey in cyclone_survey.xlsx?". The agent should reconcile it with
+   `metalurgia.balance.reconcile`, report the failed chi-square test and the flagged
+   measurements, and name the model `balance.reconcile.wls` with its verification level.
+
+The skill is plain Markdown instructions, so it works with any agent that can run Python.
+The MCP server (extra `mcp`) stays available as an option; see the
+[getting-started guide](docs/en/getting-started.md).
 
 ## Quick Start
 

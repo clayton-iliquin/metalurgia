@@ -181,11 +181,44 @@ el muestreo); el único modelo predefinido es el de granulometría de Napier-Mun
 (1996, Tabla 5.6). El recorrido completo está en el notebook
 `examples/mass_balance.ipynb`.
 
-### Usar desde un agente (MCP)
+### Uso con un agente
 
-Un agente de IA (Claude Code, Claude Desktop o cualquier cliente MCP) puede balancear
-muestreos, ajustar curvas de partición de ciclones y leer el catálogo de modelos con el
-servidor MCP de la librería, un extra opcional (registros de decisión 018 y 022):
+Un agente de IA que ejecuta Python, como Claude Code, usa la librería a través de su API
+Python, guiado por la skill de `skills/metalurgia/SKILL.md` (registro de decisión 025). La
+skill le indica calcular solo con las funciones del `api` de una entrada del catálogo,
+informar el id de modelo, el nivel de verificación y la exactitud esperada de cada
+resultado, leídos al ejecutar con `catalog.get` (y el eslabón más débil de una cadena),
+pedir las desviaciones estándar que falten en vez de inventarlas, avisar cuando un dato
+está fuera de un rango de validez y no llamar nunca a las funciones v0.1 de
+`catalog.LEGACY_UNCATALOGUED` ni de `catalog.DEPRECATED`. Sus recetas (pulpa y P80,
+balances de 2 y de N productos, reconciliación de un muestreo, carga circulante, ajuste de
+partición, Bond) las ejecuta la suite de pruebas.
+
+Instale la librería en el entorno que usa el agente y copie la carpeta `skills/metalurgia`
+a `~/.claude/skills/` (todos los proyectos) o a `<proyecto>/.claude/skills/` (un
+proyecto):
+
+```bash
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+mkdir -p ~/.claude/skills && cp -r metalurgia/skills/metalurgia ~/.claude/skills/
+```
+
+En Windows (PowerShell) la última línea es
+`Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"`, después de
+`New-Item -ItemType Directory -Force "$HOME\.claude\skills"`. Para comprobarlo, abra
+Claude Code en una carpeta con `examples/surveys/cyclone_survey.xlsx` y pregunte "¿Es
+confiable mi muestreo de cyclone_survey.xlsx?": el agente lo reconcilia, informa la prueba
+chi-cuadrado y las mediciones marcadas, y nombra `balance.reconcile.wls` con su nivel de
+verificación. La skill son instrucciones en Markdown, así que sirve para cualquier agente
+que pueda ejecutar Python.
+
+### Usar desde un agente por MCP (opcional)
+
+Un cliente MCP (Claude Code, Claude Desktop u otro) también puede balancear muestreos,
+ajustar curvas de partición de ciclones y leer el catálogo de modelos con el servidor MCP
+de la librería, un extra opcional que queda como está (seis herramientas; registros de
+decisión 018, 022 y 025):
 
 ```bash
 pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
@@ -234,16 +267,11 @@ Para Claude Desktop, se agrega en `claude_desktop_config.json`:
 }
 ```
 
-La skill para Claude Code de `skills/metalurgia/SKILL.md` le dice al agente cuándo usar
-las herramientas y qué no hacer (calcular solo con ellas, citar el modelo y su nivel de
-verificación, pedir las desviaciones que falten, no afirmar validación en planta). Se
-instala copiando la carpeta a la carpeta de skills del usuario,
-`~/.claude/skills/metalurgia/`. Las skills se recargan en vivo (o con `/reload-skills`);
-solo el servidor MCP necesita una sesión nueva. Si el servidor ya estaba registrado, con
-una versión anterior o en el ámbito local por defecto (un solo proyecto), se quita
-(`claude mcp remove metalurgia`, con `--scope local` o `--scope user` para elegir uno) y
-se agrega de nuevo con el comando de arriba, para que las herramientas nuevas aparezcan
-en todos los proyectos.
+La skill de arriba aplica las mismas reglas a las herramientas; una sesión nueva de Claude
+Code carga el servidor. Si el servidor ya estaba registrado, con una versión anterior o en
+el ámbito local por defecto (un solo proyecto), se quita (`claude mcp remove metalurgia`,
+con `--scope local` o `--scope user` para elegir uno) y se agrega de nuevo con el comando
+de arriba, para que las herramientas aparezcan en todos los proyectos.
 
 Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx`, dime
 qué mediciones son sospechosas y ajusta una curva de Plitt al ciclón".

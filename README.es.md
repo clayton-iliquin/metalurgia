@@ -30,8 +30,9 @@ ensayo de laboratorio de molino de bolas de Bond y la velocidad crítica de un m
 (`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`, en
 `metalurgia.calc`) están en la rama principal y llegan en la próxima alfa, 0.2.0a3.
 
-Después vienen la cinética de flotación y una skill para que un agente de IA use la
-librería a través de su API Python.
+Una skill para que un agente de IA use la librería a través de su API Python también está
+en la rama principal ([Uso con un agente](#uso-con-un-agente)), para la misma alfa.
+Después viene la cinética de flotación.
 
 El camino de un muestreo en Excel a la curva de partición de un ciclón es una cadena de
 modelos, y el resultado vale lo que su eslabón más débil: el muestreo se reconcilia
@@ -145,6 +146,51 @@ git clone https://github.com/clayton-iliquin/metalurgia.git
 cd metalurgia
 pip install -e ".[dev]"
 ```
+
+## Uso con un agente
+
+Un agente de IA que ejecuta Python, como Claude Code, puede hacer estos cálculos por usted
+con la skill de [`skills/metalurgia/`](skills/metalurgia/SKILL.md). La skill le indica
+calcular solo con modelos del catálogo, informar cada resultado con su id de modelo, su
+nivel de verificación y su exactitud esperada leídos del catálogo (y el eslabón más débil
+de una cadena), pedir las desviaciones estándar que falten en vez de inventarlas y
+rechazar las funciones v0.1 que están fuera del catálogo.
+
+1. Instale la librería en el entorno de Python que usa el agente (`excel` lee la plantilla
+   de muestreo):
+
+   ```bash
+   pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+   ```
+
+2. Copie la carpeta `skills/metalurgia` a su carpeta personal de skills,
+   `~/.claude/skills/` (todos los proyectos), o a `<proyecto>/.claude/skills/` (un
+   proyecto). En macOS y Linux:
+
+   ```bash
+   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   mkdir -p ~/.claude/skills
+   cp -r metalurgia/skills/metalurgia ~/.claude/skills/
+   ```
+
+   En Windows (PowerShell):
+
+   ```powershell
+   git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+   New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
+   Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"
+   ```
+
+3. Compruébelo: abra Claude Code en una carpeta con el muestreo de ejemplo
+   [`examples/surveys/cyclone_survey.xlsx`](examples/surveys/README.md) y pregunte
+   "¿Es confiable mi muestreo de cyclone_survey.xlsx?". El agente debería reconciliarlo con
+   `metalurgia.balance.reconcile`, informar que la prueba chi-cuadrado falla y qué
+   mediciones quedan marcadas, y nombrar el modelo `balance.reconcile.wls` con su nivel de
+   verificación.
+
+La skill son instrucciones en Markdown, así que sirve para cualquier agente que pueda
+ejecutar Python. El servidor MCP (extra `mcp`) sigue disponible como opción; ver la
+[guía de inicio](docs/es/getting-started.md).
 
 ## Inicio rápido
 

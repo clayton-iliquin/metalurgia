@@ -171,11 +171,42 @@ Every measurement needs an sd (given, or from an error model written in the surv
 the only preset is the sizing model of Napier-Munn et al. (1996, Table 5.6). The full
 walkthrough is the notebook `examples/mass_balance.ipynb`.
 
-### Use from an agent (MCP)
+### Use with an agent
 
-An AI agent (Claude Code, Claude Desktop or any MCP client) can balance surveys, fit
+An AI agent that runs Python, such as Claude Code, uses the library through its Python API,
+guided by the skill in `skills/metalurgia/SKILL.md` (decision record 025). The skill tells
+the agent to compute only with the functions in the `api` of a catalog entry, to report
+the model id, verification level and expected accuracy of each result, read at run time
+with `catalog.get` (and the weakest link of a chain), to ask for missing standard
+deviations instead of inventing them, to say when an input is outside a validity range,
+and never to call the v0.1 functions in `catalog.LEGACY_UNCATALOGUED` or
+`catalog.DEPRECATED`. Its recipes (pulp and P80, 2- and N-product balances, survey
+reconciliation, circulating load, partition fit, Bond) are executed by the test suite.
+
+Install the library in the environment the agent uses, then copy the folder
+`skills/metalurgia` to `~/.claude/skills/` (every project) or to
+`<project>/.claude/skills/` (one project):
+
+```bash
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+mkdir -p ~/.claude/skills && cp -r metalurgia/skills/metalurgia ~/.claude/skills/
+```
+
+On Windows (PowerShell) the last line is
+`Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"`, after
+`New-Item -ItemType Directory -Force "$HOME\.claude\skills"`. To check it, start Claude
+Code in a folder with `examples/surveys/cyclone_survey.xlsx` and ask "Can I trust my
+survey in cyclone_survey.xlsx?": the agent reconciles it, reports the chi-square test and
+the flagged measurements, and names `balance.reconcile.wls` with its verification level.
+The skill is plain Markdown instructions, so it works with any agent that can run Python.
+
+### Use from an agent through MCP (optional)
+
+An MCP client (Claude Code, Claude Desktop or another) can also balance surveys, fit
 cyclone partition curves and read the model catalog through the MCP server of the
-library, an optional extra (decision records 018 and 022):
+library, an optional extra that stays as it is (six tools; decision records 018, 022 and
+025):
 
 ```bash
 pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
@@ -221,15 +252,11 @@ For Claude Desktop, add it to `claude_desktop_config.json`:
 }
 ```
 
-The Claude Code skill in `skills/metalurgia/SKILL.md` tells the agent when to use the
-tools and what not to do (compute only with the tools, quote the model and its
-verification level, ask for missing sd, never claim plant validation). Install it by
-copying the folder to your skills folder, `~/.claude/skills/metalurgia/`. Skills reload
-live (or with `/reload-skills`); only the MCP server needs a new session. If the server
-was registered before, with an earlier version or at the default local scope (one
-project only), remove it (`claude mcp remove metalurgia`, with `--scope local` or
-`--scope user` to pick one) and add it again with the command above, so the new tools
-are listed in every project.
+The skill above applies the same rules to the tools; a new Claude Code session loads the
+server. If the server was registered before, with an earlier version or at the default
+local scope (one project only), remove it (`claude mcp remove metalurgia`, with
+`--scope local` or `--scope user` to pick one) and add it again with the command above,
+so the tools are listed in every project.
 
 Then ask, for example: "Reconcile the survey in `<path>/cyclone_survey.xlsx`, tell me
 which measurements are suspect and fit a Plitt curve to the cyclone".

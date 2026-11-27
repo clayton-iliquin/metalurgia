@@ -1,98 +1,238 @@
 ---
 name: metalurgia
-description: "Mineral processing calculations with the metalurgia MCP server: mass balance and data reconciliation of plant surveys, checking a sampling plan, fitting the partition curve of a hydrocyclone or other classifier, and reading the model catalog (which models exist, their verification level and expected accuracy). Use it whenever the user asks for a mass balance, a reconciliation of sampling data, a cyclone cut size, sharpness or bypass, a partition curve, or which model to trust. Spanish triggers: 'balance de masa', 'balance metalúrgico', 'reconciliar muestreo', 'reconciliación de datos', 'muestreo de planta', 'plan de muestreo', 'ciclón', 'hidrociclón', 'curva de partición', 'curva de clasificación', 'd50', 'by-pass', 'catálogo de modelos', 'nivel de verificación'."
+description: "Mineral processing calculations with the metalurgia Python library, each result traced to a catalogued model with its verification level and expected accuracy: pulp properties and P80, 2-product and N-product mass balances, plant survey reconciliation and gross error detection, circulating load, cyclone and classifier partition curves, Bond specific energy, mill power and operating work index. Use it whenever the user asks for one of these, asks whether a survey or sampling data can be trusted, or which model to trust. Spanish triggers: 'balance de masa', 'balance metalúrgico', 'reconciliar muestreo', 'reconciliación de datos', '¿es confiable mi muestreo?', 'muestreo de planta', 'carga circulante', 'ciclón', 'hidrociclón', 'curva de partición', 'd50', 'densidad de pulpa', 'porcentaje de sólidos', 'P80', 'Bond', 'índice de trabajo', 'Wi operativo', 'potencia del molino', 'energía específica', 'catálogo de modelos', 'nivel de verificación'."
 ---
 
-# metalurgia: plant survey balance, cyclone partition and model catalog
+# metalurgia: mineral processing calculations you can trace
 
-The `metalurgia` MCP server exposes the library as six read-only tools. In Claude Code
-they appear as `mcp__metalurgia__<tool>`:
+Compute with the `metalurgia` Python library, run in the user's Python environment. Every
+model of the library is an entry of `metalurgia.catalog`; the entry is the only source of
+its verification level, expected accuracy, validity ranges and functions (`api`).
 
-| Tool | Use it to |
-|---|---|
-| `survey_format` | learn how to write a survey (JSON schema, Excel/CSV template layout, units) |
-| `analyze_survey` | check a sampling plan: degrees of freedom, redundancy, observability |
-| `reconcile_survey` | reconcile a survey by weighted least squares (mass balance) |
-| `fit_cyclone_partition` | fit a Plitt or Whiten partition curve to a classifier node of a reconciled survey |
-| `list_models` | list the model catalog, optionally by family |
-| `get_model` | read one catalog entry: validity ranges, expected accuracy, sources, api, card |
+## Setup check
 
-If the tools are not available, tell the user to register the server (see Install
-below) instead of computing by hand.
+Run `import metalurgia; print(metalurgia.__version__)`. If the import fails, ask the user
+to install it from GitHub (it is not on PyPI; the `excel` extra reads the survey template):
+
+```bash
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+```
+
+If a family you need is missing from `catalog.models()`, the installed version is older:
+give the same command. Never compute by hand while the library is missing.
 
 ## Hard rules
 
-1. **Compute only through the metalurgia tools.** Never improvise a formula, a balance,
-   a cut size or a partition by hand or in ad-hoc code. If no tool covers the request,
-   say so.
-2. **Always state the model behind a number**: its `model_id`, its verification level
-   and its expected accuracy, or "none reported" when `expected_accuracy` is empty.
-   `fit_cyclone_partition` returns them in `models`; for other results use `get_model`
-   (`balance.reconcile.wls` for `reconcile_survey` and `analyze_survey`).
-   - Verification level (N0, N1, N2) says how faithfully the code reproduces its
-     published source (N0: implemented and tested; N1: reproduces a worked example of a
-     paper or book; N2: also matches a reference software). It is not a measure of how
-     well the model predicts a plant.
-   - Expected accuracy lists the errors against measured data that a source reports,
-     with its conditions. An empty list means no published error, not zero error.
-3. **Every measurement needs a standard deviation (sd).** If the user gives values
-   without an sd or an error model, ask for it. Never invent one. The only built-in
-   preset is `napier1996_sizing` for % retained; offer it only for sizing data.
-4. **Pass absolute paths** to `path` (a `.xlsx` template, a directory of CSV files or a
-   `.json` file). A relative path is resolved from the server's working directory, not
-   the user's.
-5. **`validity.ok = false` is not a failure: read the issues** and explain each one:
-   - `inconsistent`: the global chi-square test fails; the data do not close within
-     their sd.
-   - `gross_error`: a suspect measurement (also listed as `flagged`); a gross error can
-     spread to its neighbours, so name it as a suspect, not as proven wrong.
-   - `poorly_determined`: an estimate, split or recovery whose sd exceeds its value; the
-     survey does not determine it usefully. Suggest adding or improving measurements.
-   - `unobservable` (and the `unobservable` list): quantities the data cannot
-     determine at all. Do not report a value for them.
-   - `clipped`: an estimate held at a physical bound (a flow at 0, a percentage at 0 or
-     100).
-   In `fit_cyclone_partition`, the same issues come in `reconciliation.validity` and
-   carry over to the fitted curve; also report `fit.at_bound` (a bypass held at 0 means
-   the curve does not describe the fines).
-6. **Never claim plant validation.** No model of the library is validated on plant
-   data. Say "faithful to the published source and verified" at most.
-7. Report sd next to every reconciled or fitted value (`sd`, `std_errors`,
-   `partition_sd`), and keep the units of the tools (t/h, m3/h, %, micrometres).
+1. **Compute only with functions listed in the `api` of a catalog entry.** Never improvise
+   a formula. Never call a name in `catalog.LEGACY_UNCATALOGUED` (v0.1 code with no card
+   or verification level) or in `catalog.DEPRECATED`; for a deprecated name use the
+   replacement it maps to. If no entry covers the request, say so.
+2. **State the model behind every number**: its `model_id`, verification level and
+   expected accuracy, read at run time with `catalog.get(model_id)` (never from memory or
+   from this file). Print "none reported" when `expected_accuracy` is empty: it means no
+   source reports an error, not zero error. A chain of models is worth its weakest link;
+   report it with the `report` helper below.
+   - Verification level (`maturity`): how faithfully the code reproduces its published
+     source. N0: implemented and tested; N1: reproduces a published worked example; N2:
+     also matches reference software. It is not a measure of how well a model predicts a
+     plant. No model is validated on plant data: never claim plant validation.
+3. **Every measurement needs a standard deviation (sd).** Ask for it; never invent one.
+   The `sd_*` arguments default to 0, which means an exact value: never leave them at the
+   default for measured data without saying so. The only preset is the error model
+   `napier1996_sizing` (`balance.error_model.napier1996_sizing`), for % retained sizing
+   data only; offer it, do not apply it silently.
+4. **Check validity ranges** (`entry.ranges`, and the `validity` of each result). Outside
+   a range the library still returns a value (an extrapolation) with an issue and a
+   `ModelRangeWarning`: say so, never extrapolate silently.
+5. **Read the model card when a case touches a model's limits** (few products, a fitted
+   value outside the measured sizes, a small sample). The catalog has no field for them.
+   The card is on GitHub at the tag of the installed version: `card_url(model_id)` below
+   (if the version is not a tag, as in a development install, use `blob/main/`). For
+   example, the card of `balance.n_product` states how far it is verified with three or
+   more products.
+6. Report the sd next to every computed value, with units (t/h, %, µm, kWh/t, kW).
 
-## Workflow
+```pycon
+>>> import metalurgia
+>>> from metalurgia import catalog
+>>> def report(model_ids):
+...     """Verification level and expected accuracy of each model, then the weakest link."""
+...     for model_id in model_ids:
+...         entry = catalog.get(model_id)
+...         accuracy = "; ".join(
+...             f"{a.value} ({a.metric}; {a.conditions}; {a.source}, {a.locator})"
+...             for a in entry.expected_accuracy
+...         )
+...         print(f"{model_id}: level {entry.maturity}, accuracy: {accuracy or 'none reported'}")
+...     weakest = min(model_ids, key=lambda model_id: catalog.get(model_id).maturity)
+...     print(f"weakest link: {weakest} ({catalog.get(weakest).maturity})")
+>>> def card_url(model_id):
+...     base = "https://github.com/clayton-iliquin/metalurgia/blob"
+...     return f"{base}/v{metalurgia.__version__}/{catalog.get(model_id).card}"
+>>> chain = ["balance.reconcile.wls", "balance.error_model.napier1996_sizing"]
+>>> report(chain)  # doctest: +ELLIPSIS
+balance.reconcile.wls: level ..., accuracy: ...
+balance.error_model.napier1996_sizing: level ..., accuracy: ...
+weakest link: ...
+>>> card_url("balance.n_product")  # doctest: +ELLIPSIS
+'https://github.com/clayton-iliquin/metalurgia/blob/v.../docs/models/balance.n_product.md'
 
-1. `survey_format`: when the user has to prepare data, or when a survey comes back
-   with a tool error, read the schema and point to the field, file, row, column, sheet
-   or cell named in the message.
-2. `analyze_survey`: before reconciling (or before sampling), report `dof`, which
-   measured keys are `redundant` or `non_redundant` and which unmeasured keys are
-   `unobservable`. With `dof = 0` nothing can be checked.
-3. `reconcile_survey`: report `global_test.passed`, the `flagged` measurements, the
-   key estimates with their sd and every validity issue (rule 5).
-4. `fit_cyclone_partition`: for a classifier node, pass `node` and `product` = the
-   output that takes the coarse solids (the underflow of a cyclone). Report `d50c_um`,
-   `sharpness` and `bypass_frac` with their sd, `params` (unit parameters with the
-   reconciled water recovery), the `models` entries (rule 2) and the reconciliation
-   issues. Compare `plitt` and `whiten` only by fitting both, never by hand.
+```
 
-Use `list_models` and `get_model` whenever the user asks what the library can compute,
-which model to use, or how far a result can be trusted.
+## Discovery
 
-## Install
+`catalog.models()` lists every entry (`catalog.models(family="balance")` one family);
+`catalog.get(model_id)` returns one, with `name`, `maturity`, `expected_accuracy`,
+`ranges`, `sources`, `api` and `card`. Pick the function from `api`, then read its
+docstring (`help(...)`) for arguments, units and references.
 
-1. Install the library with the MCP extra in a Python environment:
-   `pip install "metalurgia[mcp]"`.
-2. Register the server in Claude Code at user scope (every project, like the skill),
-   with the full path of the command in that environment (`Scripts` on Windows, `bin`
-   on Linux and macOS):
-   `claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp`.
-   If it was registered before (with an earlier version or at the default local scope,
-   one project only),
-   remove it first with `claude mcp remove metalurgia` (add `--scope local` or
-   `--scope user` to pick one) and add it again, so the new tools are listed.
-3. Copy this folder (`skills/metalurgia`, with this `SKILL.md`) to the user's skills
-   folder, `~/.claude/skills/metalurgia/` (on Windows
-   `%USERPROFILE%\.claude\skills\metalurgia\`), or to `.claude/skills/metalurgia/` of a
-   project. Skills reload live (or with `/reload-skills`); only the MCP server needs a
-   new Claude Code session to load.
+```pycon
+>>> sorted({entry.family for entry in catalog.models()})
+['balance', 'classification', 'comminution', 'conversions', 'core']
+>>> "metalurgia.balance.reconcile" in catalog.get("balance.reconcile.wls").api
+True
+
+```
+
+## Recipes
+
+Each recipe names its models; report them with `report` (rule 2). The numbers are
+examples: use the user's data and sd.
+
+**Pulp properties and P80** (`core.pulp`, `core.psd.interpolation`; P80 interpolates
+between sieves, never extrapolates):
+
+```pycon
+>>> from metalurgia.core import passing_size_um, pulp_density_tm3
+>>> round(pulp_density_tm3(solids_pct=65, solids_density_tm3=2.8), 3)
+1.718
+>>> round(passing_size_um(sizes_um=[1000, 500, 250, 125], passing_pct=[95, 70, 40, 20],
+...                       percent_passing=80), 1)
+677.0
+
+```
+
+**Two-product balance** (`balance.two_product`): split and recovery from one component
+assayed in feed, concentrate and tail.
+
+```pycon
+>>> from metalurgia.balance import two_product_recovery, two_product_split
+>>> assays = dict(feed=3.93, concentrate=52.07, tail=0.49,
+...               sd_feed=0.05, sd_concentrate=0.5, sd_tail=0.02)
+>>> split, recovery = two_product_split(**assays), two_product_recovery(**assays)
+>>> print(f"{split.value:.4f} +- {split.sd:.4f}, {recovery.value:.3f} +- {recovery.sd:.3f}")
+0.0667 +- 0.0012, 0.884 +- 0.005
+
+```
+
+**N-product balance** (`balance.n_product`; exactly N - 1 components; read its card, rule
+5). With more components, several nodes or to detect bad data, reconcile a survey instead.
+
+```pycon
+>>> from metalurgia.balance import n_product_balance
+>>> b = n_product_balance(
+...     feed={"Cu": 0.867, "Zn": 2.896},
+...     concentrates={"Cu conc": {"Cu": 25.0, "Zn": 4.0}, "Zn conc": {"Cu": 0.5, "Zn": 50.0}},
+...     tail={"Cu": 0.1, "Zn": 0.3},
+...     sd_feed={"Cu": 0.02, "Zn": 0.05},
+...     sd_concentrates={"Cu conc": {"Cu": 0.5, "Zn": 0.2}, "Zn conc": {"Cu": 0.05, "Zn": 0.8}},
+...     sd_tail={"Cu": 0.01, "Zn": 0.02},
+... )
+>>> {name: round(v.value, 3) for name, v in b.splits.items()}
+{'Cu conc': 0.03, 'Zn conc': 0.05, 'tail': 0.92}
+
+```
+
+**Survey reconciliation: "can I trust my survey?"** (`balance.reconcile.wls`, plus
+`balance.error_model.napier1996_sizing` if the survey uses it). Read the survey with
+`read_survey_xlsx` (the Excel template), `read_survey_csv` (a folder of CSV files) or
+`Survey.from_dict` (JSON; layout in the docstring of `metalurgia.balance.survey`). Before
+sampling, `analyze_survey` gives the degrees of freedom and what is redundant or
+unobservable.
+
+```pycon
+>>> from metalurgia.balance import read_survey_xlsx, reconcile
+>>> result = reconcile(read_survey_xlsx("examples/surveys/cyclone_survey.xlsx"))
+>>> test = result.global_test
+>>> print(test.passed, round(test.statistic, 1), round(test.critical, 1), test.dof)
+False 45.0 25.0 15
+>>> [m.key for m in result.measurements if m.flagged]
+['cf.retained_pct[7]', 'cu.retained_pct[7]']
+>>> sorted({issue.kind for issue in result.validity.issues}), result.unobservable
+(['clipped', 'gross_error', 'inconsistent'], ())
+
+```
+
+Read every validity issue: `inconsistent` (the chi-square test fails: the data do not
+close within their sd), `gross_error` (a suspect measurement; name it as a suspect, not as
+proven wrong, and leave it out only on independent evidence), `poorly_determined` (an sd
+larger than its value), `unobservable` (do not report a value) and `clipped` (held at a
+physical bound).
+
+**Circulating load** (U/O as a ratio; times 100 for a percentage). On a reconciled survey,
+`circulating_load` (`balance.reconcile.wls`); from one component on three streams,
+`two_product_circulating_load` (`balance.two_product`).
+
+```pycon
+>>> from metalurgia.balance import circulating_load, two_product_circulating_load
+>>> load = circulating_load(result, recycle="cu", product="co")
+>>> print(f"{load.value:.2f} +- {load.sd:.2f}")
+2.22 +- 0.19
+>>> load = two_product_circulating_load(feed=33, underflow=65, overflow=15, sd_feed=1,
+...                                     sd_underflow=1, sd_overflow=1,
+...                                     quantity="percent_solids")
+>>> print(f"{load.value:.2f} +- {load.sd:.2f}")
+2.44 +- 0.37
+
+```
+
+**Partition curve of a cyclone** from a reconciled survey: chain `balance.reconcile.wls`,
+`balance.compare`, then `classification.partition.plitt` (`model="plitt"`) or
+`classification.partition.whiten` (`model="whiten"`). `product` is the output with the
+coarse solids (the underflow). The reconciliation issues carry over to the curve; report
+`at_bound` (a bypass held at 0 means the curve does not describe the fines).
+
+```pycon
+>>> from metalurgia.balance import fit_node_partition
+>>> fit = fit_node_partition(result, node="cyclone", product="cu", model="plitt").fit
+>>> print(f"d50c {fit.d50c_um:.0f} +- {fit.std_errors['d50c_um']:.0f} um, "
+...       f"sharpness {fit.sharpness:.2f}, bypass {fit.bypass_frac:.3f}, {fit.at_bound}")
+d50c 108 +- 4 um, sharpness 2.26, bypass 0.334, ()
+
+```
+
+**Bond energy, power and operating work index** (`metalurgia.calc`; each result carries
+its `model_id`, `sd` and `validity`):
+
+```pycon
+>>> from metalurgia.calc import bond_power_kw, bond_specific_energy, operating_work_index
+>>> energy = bond_specific_energy(work_index_kwht=12.0, f80_um=2500, p80_um=150,
+...                               sd_work_index_kwht=0.5)
+>>> power = bond_power_kw(work_index_kwht=12.0, f80_um=2500, p80_um=150,
+...                       throughput_tph=400, sd_work_index_kwht=0.5, sd_throughput_tph=8)
+>>> wio = operating_work_index(power_kw=3800, throughput_tph=400, f80_um=2500, p80_um=150,
+...                            sd_power_kw=40, sd_throughput_tph=8)
+>>> for r in (energy, power, wio):
+...     print(f"{r.model_id} {r.quantity} {r.value:.1f} +- {r.sd:.1f} {r.validity.ok}")
+comminution.bond specific_energy_kwht 7.4 +- 0.3 True
+comminution.bond power_kw 2959.2 +- 136.8 True
+comminution.bond operating_work_index_kwht 15.4 +- 0.3 True
+>>> fine = bond_specific_energy(work_index_kwht=12.0, f80_um=2500, p80_um=40, warn=False)
+>>> [(issue.kind, issue.variable) for issue in fine.validity.issues]
+[('range', 'p80_um')]
+
+```
+
+## MCP server (optional)
+
+For MCP clients, the library also ships an MCP server, frozen at six read-only tools
+(`survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`,
+`list_models`, `get_model`); the Python API above covers more models. Install the extra
+and register the command of that environment (`Scripts` on Windows, `bin` elsewhere):
+
+```bash
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+claude mcp add --scope user metalurgia -- <path-to-venv>/Scripts/metalurgia-mcp
+```
+
+The same rules apply to the tools; their outputs name the field `verification_level`.
