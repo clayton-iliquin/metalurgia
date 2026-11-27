@@ -38,6 +38,19 @@ from the tag `v0.2.0a2` on GitHub. No change to the library code. Version `0.2.0
 - The NAPIER1996 cyclone survey test of `balance.reconcile.wls` uses the -38 um class of
   Table 5.4 as printed (59.6 overflow, 21.9 underflow) instead of the experiment column
   of Table 5.5 (59.7, 22.0); its assertions are unchanged.
+- L3-fix (after the review of L3): the demos open with the finding (this survey cannot
+  tell whether the circulating load is 42 % or 179 % of the new feed) and show, next to
+  the U/F in the reconciliation, the scenario table and the chart, the circulating load
+  if the underflow returns to the mill, U/O = (U/F)/(1 − U/F) in % of the new feed, with
+  its first-order sd (`metalurgia.balance.circulating_load`, part of
+  `balance.reconcile.wls`). The two scenarios that pass the test are described as
+  different but not conclusive (0.427 ± 0.035 against 0.297 ± 0.071, about 1.6 combined
+  sd). The trust note prints the weakest link of the chain
+  (`balance.error_model.napier1996_sizing`, N1). The scenarios are a list; the citation of
+  Narasimhan and Jordache and the Table 5.5 reprint remark moved into the helper cell;
+  the Spanish demo says that the labels of tables and charts are in English. The READMEs
+  give the circulating-load range; `docs/references.md` cites NAPIER1996 Tables 5.4 to 5.6
+  and NARASIMHAN2000 Algorithm 1 (p. 238); decision record 025 notes the new demo.
 
 ## [0.2.0a1] - 2026-11-27
 
