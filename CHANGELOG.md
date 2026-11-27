@@ -8,6 +8,8 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.2.0a1] - 2026-11-27
+
 Milestones H0 (foundations), H1 (stream core) and H2 (classification) of the v2
 rewrite, all completed. H1 was completed on 2026-10-28 and H2 on 2026-10-31, each after
 an approved review and the owner's review (ROADMAP 7.3). H2 has the scope of decision
@@ -20,11 +22,23 @@ MCP-2 (catalog and fit tools on the MCP server and a Claude Code skill, decision
 022) was completed on 2026-11-20 after an approved review and the owner's review.
 The P1 family (promotion of the v0.1 balances of 2 to 4 products and the circulating
 load, iterations P1a and P1b) was completed on 2026-11-27 after the owner's review.
-L1 prepares the public alpha 0.2.0a1 (decision record 025).
-Version `0.2.0.dev0`.
+L1 and L2 prepare this first public alpha (decision record 025), installed from the tag
+`v0.2.0a1` on GitHub; metalurgia is not on PyPI yet.
+Version `0.2.0a1`.
 
 ### Added
 
+- L2: demo notebooks `examples/demo_en.ipynb` and `examples/demo_es.ipynb` (same code,
+  text in English and in Spanish), runnable on Colab from the Open in Colab badges of the
+  READMEs: from the Excel survey template to a reconciled balance (chi-square test, the
+  planted gross error, reconciled against measured values with their sd) and a fitted
+  Plitt partition curve of the cyclone (d50c, sharpness and bypass with their standard
+  errors). They print the chain of catalog models with each verification level and
+  expected accuracy ("none reported" when no source reports one) and its weakest link
+  (`balance.compare`, N0), and end with how to use your own survey and how to report. The
+  first cell installs the alpha from its tag and downloads the example survey only on
+  Colab; the docs test layer runs both notebooks without the network or matplotlib. The
+  READMEs show the hook of the demo as a doctest on the local example file.
 - L1 (decision record 025): an alpha notice at the top of both READMEs: what can be
   tried today with catalog models, what comes next, the Excel to partition path as a
   chain of catalog models whose result is worth its weakest link (`balance.compare`, N0;
@@ -250,6 +264,12 @@ Version `0.2.0.dev0`.
 
 ### Changed
 
+- L2: version `0.2.0a1`. The install hints of the optional extras (the `ImportError`
+  messages of pandas, openpyxl and the MCP SDK, the survey templates README and the
+  example notebooks) name `pip install "metalurgia[<extra>] @
+  git+https://github.com/clayton-iliquin/metalurgia"` instead of the PyPI form, which
+  failed; without a tag, so that a hint never names an old release. The alpha notice
+  announces Bond energy and power next (P2); mill power from the mill geometry is H3.
 - L1: the READMEs and the getting-started guides install the alpha from its GitHub tag
   (`pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"`,
   extras in the same form), since metalurgia is not on PyPI yet; the Spanish guide no
