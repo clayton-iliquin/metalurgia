@@ -24,6 +24,8 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
+| L | Lanzamiento de la alfa pública `0.2.0a1` (registro 025) | L1, L2 | En curso |
+| A | Agente: skill para la API Python (registro 025) | A | Pendiente |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 y P3 pendientes |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
@@ -60,12 +62,13 @@ La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
 `plant`, registro 020).
 
-Orden actualizado por el responsable (2026-11-20,
-[registro 023](docs/decisions/023-contrato-api-y-v01.md)), que reemplaza el orden aprobado
-el 2026-11-18 tras una revisión externa del proyecto (cuyos pasos CAT-1 a CAT-3 y MCP-2 ya
-se cumplieron): P1, P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea
-la API pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor
-MCP y la skill quedan como en MCP-2 hasta completar P1 a P3.
+Orden actualizado por el responsable el 2026-11-27
+([registro 025](docs/decisions/025-lanzamiento-alfa.md)), que reemplaza el del 2026-11-20
+([registro 023](docs/decisions/023-contrato-api-y-v01.md), cuyo paso P1 ya se cumplió):
+L1 y L2 (alfa pública); publicación del repositorio y etiqueta `v0.2.0a1`; A (skill para la
+API Python); P2 y P3 (promoción de la v0.1); una iteración de renombres que alinea la API
+pública con `GLOSSARY.md`; la etiqueta 0.2.0, que es la V0; MCP-3; H3. El servidor MCP queda
+como en MCP-2 hasta MCP-3; la skill se reescribe en A.
 
 **V0** (versión 0.2.0): un ingeniero resuelve con modelos del catálogo en N1 o más esta
 lista cerrada de siete tareas:
@@ -470,6 +473,10 @@ publicada con sus constantes.
 | Casos JKSimMet de la curva de Whiten (JK 210/211) | JKSM6 | JKSimMet |
 | Hidrociclón CIMM (`classification.hydrocyclone.cimm`), sin código hasta desbloquearlo. Hace falta, a decidir en H2b: el libro del CIMM, otra fuente F1 con forma y constantes, o una comprobación de caja negra contra entradas y salidas de `CycloSim_Single` (solo valores, nunca fórmulas de celda) | Sepúlveda y Gutiérrez (1986), no consultado; Garrido (2004), Ecs. 3.35–3.40, solo la forma | MC `CycloSim_Single` |
 
+Camino a N1 ([registro 025](docs/decisions/025-lanzamiento-alfa.md)): el ciclón de
+Nageswararao entra primero en N1 con los ejemplos resueltos de Napier-Munn et al. (1996), y
+llega a N2 con los casos de JKSimMet después.
+
 **Salida:** ciclón de Nageswararao y curva de Whiten en N2; CIMM en N2 si se desbloquea.
 
 ### CAT — Catálogo de modelos (iteraciones CAT-1 a CAT-3)
@@ -491,6 +498,24 @@ publicada con sus constantes.
 ### MCP-3 — Herramientas de comparación y de dos productos
 
 Comparación de un equipo con un muestreo (`compare_unit`) y balance de dos productos como herramientas (registros 018 y 022, consecuencias).
+
+### L — Lanzamiento alfa
+
+Alfa pública `0.2.0a1` para que metalurgistas que no conocen el proyecto la prueben
+([registro 025](docs/decisions/025-lanzamiento-alfa.md)). L1, documentación y limpieza: el
+registro 025, la instalación desde la etiqueta, un aviso de alfa en los README (qué probar,
+la cadena de modelos del camino Excel → partición con su eslabón más débil, cómo informar),
+una plantilla de GitHub Issues, la eliminación de los subpaquetes vacíos y una advertencia
+de NumPy en la curva de partición. L2: cuadernos de demostración del camino Excel →
+partición que imprimen la cadena de modelos desde el catálogo, y la versión `0.2.0a1`.
+Después, el responsable publica el repositorio y la etiqueta `v0.2.0a1`.
+
+### A — Agente
+
+La skill se reescribe para la API Python: el agente descubre los modelos en
+`metalurgia.catalog`, informa el nivel de verificación de cada resultado y no usa
+funciones de `LEGACY_UNCATALOGUED` ni de `DEPRECATED` (registros 023 y 025). El servidor
+MCP queda opcional y como en MCP-2. Después de A, la demostración del agente (video).
 
 ### P — Promoción de la v0.1 por familia
 

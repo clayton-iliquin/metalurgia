@@ -47,6 +47,9 @@ section 8 describes each milestone.
   documentation passes (not in the status table).
 - **P1, P2, P3**: promotion of the v0.1 code by family, one iteration each, with a
   provenance audit; a letter marks a step (P1a, P1b).
+- **L1, L2**: the launch of the public alpha `0.2.0a1` (decision record 025): L1
+  documentation and cleanup, L2 demo notebooks and the version number. **A**: the agent,
+  with the skill rewritten for the Python API.
 - A **-fix** suffix (P1b-fix) is a short follow-up iteration that fixes the findings of a
   review; a second one is -fix2 (P1b-fix2).
 
@@ -98,7 +101,10 @@ out of date.
 
 ## Commits
 
-- Active branch `v2`; `main` and the tag `v0.1.0` are the frozen previous version.
+- Work happens on branch `v2`. `main` is the published, stable branch: it only moves by
+  fast-forward from `v2` when an iteration closes with green CI (decision record 025);
+  until then it holds v0.1 (tag `v0.1.0`). Alpha tags `v0.2.0aN` mark checkpoints;
+  `v0.2.0` is V0.
 - Small commits, one logical change each: a summary line in the imperative and a body
   that says what changed and why. No trailers.
 - Agents never push or add remotes, and never rewrite history unless the owner asks.
