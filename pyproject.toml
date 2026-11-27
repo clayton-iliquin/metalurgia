@@ -91,8 +91,9 @@ metalurgia = ["py.typed"]
 
 [tool.pytest.ini_options]
 minversion = "7.0"
-# docs/ and the READMEs are collected for their examples (`docs` layer, --doctest-glob).
-testpaths = ["tests", "metalurgia", "docs", "README.md", "README.es.md"]
+# docs/, skills/ (the agent skill's recipes) and the READMEs are collected for their
+# examples (`docs` layer, --doctest-glob).
+testpaths = ["tests", "metalurgia", "docs", "skills", "README.md", "README.es.md"]
 addopts = [
     "--strict-markers",
     "--doctest-modules",
