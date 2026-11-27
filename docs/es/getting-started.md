@@ -183,7 +183,7 @@ el muestreo); el único modelo predefinido es el de granulometría de Napier-Mun
 
 ### Uso con un agente
 
-Un agente de IA que ejecuta Python, como Claude Code, usa la librería a través de su API
+Un agente de programación que pueda ejecutar Python usa la librería a través de su API
 Python, guiado por la skill de `skills/metalurgia/SKILL.md` (registro de decisión 025). La
 skill le indica calcular solo con las funciones del `api` de una entrada del catálogo,
 informar el id de modelo, el nivel de verificación y la exactitud esperada de cada
@@ -192,11 +192,14 @@ pedir las desviaciones estándar que falten en vez de inventarlas, avisar cuando
 está fuera de un rango de validez y no llamar nunca a las funciones v0.1 de
 `catalog.LEGACY_UNCATALOGUED` ni de `catalog.DEPRECATED`. Sus recetas (pulpa y P80,
 balances de 2 y de N productos, reconciliación de un muestreo, carga circulante, ajuste de
-partición, Bond) las ejecuta la suite de pruebas.
+partición, Bond) las ejecuta la suite de pruebas. La skill son instrucciones en Markdown,
+así que la puede usar cualquier agente que ejecute Python y lea una skill o un archivo de
+instrucciones.
 
 Instale la librería en el entorno que usa el agente y copie la carpeta `skills/metalurgia`
-a `~/.claude/skills/` (todos los proyectos) o a `<proyecto>/.claude/skills/` (un
-proyecto):
+a la carpeta donde el agente carga sus skills, o indíquele al agente su `SKILL.md`. Por
+ejemplo, en Claude Code: `~/.claude/skills/` (todos los proyectos) o
+`<proyecto>/.claude/skills/` (un proyecto):
 
 ```bash
 pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
@@ -206,19 +209,18 @@ mkdir -p ~/.claude/skills && cp -r metalurgia/skills/metalurgia ~/.claude/skills
 
 En Windows (PowerShell) la última línea es
 `Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"`, después de
-`New-Item -ItemType Directory -Force "$HOME\.claude\skills"`. Para comprobarlo, abra
-Claude Code en una carpeta con `examples/surveys/cyclone_survey.xlsx` y pregunte "¿Es
+`New-Item -ItemType Directory -Force "$HOME\.claude\skills"`. Para comprobarlo, abra el
+agente en una carpeta con `examples/surveys/cyclone_survey.xlsx` y pregunte "¿Es
 confiable mi muestreo de cyclone_survey.xlsx?": el agente lo reconcilia, informa la prueba
 chi-cuadrado y las mediciones marcadas, y nombra `balance.reconcile.wls` con su nivel de
-verificación. La skill son instrucciones en Markdown, así que sirve para cualquier agente
-que pueda ejecutar Python.
+verificación.
 
 ### Usar desde un agente por MCP (opcional)
 
-Un cliente MCP (Claude Code, Claude Desktop u otro) también puede balancear muestreos,
-ajustar curvas de partición de ciclones y leer el catálogo de modelos con el servidor MCP
-de la librería, un extra opcional que queda como está (seis herramientas; registros de
-decisión 018, 022 y 025):
+Un agente con un cliente MCP también puede balancear muestreos, ajustar curvas de
+partición de ciclones y leer el catálogo de modelos con el servidor MCP de la librería, un
+extra opcional que queda como está (seis herramientas; registros de decisión 018, 022 y
+025):
 
 ```bash
 pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
@@ -247,15 +249,15 @@ directorio de CSV o un archivo `.json` (mejor una ruta absoluta). Un muestreo in
 vuelve como error de la herramienta con el mensaje de la librería, que nombra el campo, o
 la hoja y la celda.
 
-Para registrarlo en Claude Code, en el ámbito de usuario (disponible en todos los
-proyectos), se usa la ruta completa del comando en el entorno donde está instalado el
-extra (`Scripts` en Windows, `bin` en Linux y macOS):
+Se registra en el cliente MCP del agente con la ruta completa del comando en el entorno
+donde está instalado el extra (`Scripts` en Windows, `bin` en Linux y macOS). Por
+ejemplo, en Claude Code, en el ámbito de usuario (disponible en todos los proyectos):
 
 ```bash
 claude mcp add --scope user metalurgia -- <ruta-al-venv>/Scripts/metalurgia-mcp
 ```
 
-Para Claude Desktop, se agrega en `claude_desktop_config.json`:
+O, en Claude Desktop, se agrega en `claude_desktop_config.json`:
 
 ```json
 {
@@ -267,11 +269,12 @@ Para Claude Desktop, se agrega en `claude_desktop_config.json`:
 }
 ```
 
-La skill de arriba aplica las mismas reglas a las herramientas; una sesión nueva de Claude
-Code carga el servidor. Si el servidor ya estaba registrado, con una versión anterior o en
-el ámbito local por defecto (un solo proyecto), se quita (`claude mcp remove metalurgia`,
-con `--scope local` o `--scope user` para elegir uno) y se agrega de nuevo con el comando
-de arriba, para que las herramientas aparezcan en todos los proyectos.
+La skill de arriba aplica las mismas reglas a las herramientas; una sesión nueva del
+agente carga el servidor. En Claude Code, si el servidor ya estaba registrado, con una
+versión anterior o en el ámbito local por defecto (un solo proyecto), se quita
+(`claude mcp remove metalurgia`, con `--scope local` o `--scope user` para elegir uno) y se
+agrega de nuevo con el comando de arriba, para que las herramientas aparezcan en todos los
+proyectos.
 
 Luego se pide, por ejemplo: "Reconcilia el muestreo de `<ruta>/cyclone_survey.xlsx`, dime
 qué mediciones son sospechosas y ajusta una curva de Plitt al ciclón".

@@ -149,12 +149,14 @@ pip install -e ".[dev]"
 
 ## Uso con un agente
 
-Un agente de IA que ejecuta Python, como Claude Code, puede hacer estos cálculos por usted
+Un agente de programación que pueda ejecutar Python puede hacer estos cálculos por usted
 con la skill de [`skills/metalurgia/`](skills/metalurgia/SKILL.md). La skill le indica
 calcular solo con modelos del catálogo, informar cada resultado con su id de modelo, su
 nivel de verificación y su exactitud esperada leídos del catálogo (y el eslabón más débil
 de una cadena), pedir las desviaciones estándar que falten en vez de inventarlas y
-rechazar las funciones v0.1 que están fuera del catálogo.
+rechazar las funciones v0.1 que están fuera del catálogo. La skill son instrucciones en
+Markdown, así que la puede usar cualquier agente que ejecute Python y lea una skill o un
+archivo de instrucciones.
 
 1. Instale la librería en el entorno de Python que usa el agente (`excel` lee la plantilla
    de muestreo):
@@ -163,8 +165,9 @@ rechazar las funciones v0.1 que están fuera del catálogo.
    pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
    ```
 
-2. Copie la carpeta `skills/metalurgia` a su carpeta personal de skills,
-   `~/.claude/skills/` (todos los proyectos), o a `<proyecto>/.claude/skills/` (un
+2. Copie la carpeta `skills/metalurgia` a la carpeta donde su agente carga sus skills, o
+   indíquele al agente su `SKILL.md`. Por ejemplo, en Claude Code: la carpeta personal de
+   skills `~/.claude/skills/` (todos los proyectos) o `<proyecto>/.claude/skills/` (un
    proyecto). En macOS y Linux:
 
    ```bash
@@ -181,15 +184,14 @@ rechazar las funciones v0.1 que están fuera del catálogo.
    Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"
    ```
 
-3. Compruébelo: abra Claude Code en una carpeta con el muestreo de ejemplo
+3. Compruébelo: abra el agente en una carpeta con el muestreo de ejemplo
    [`examples/surveys/cyclone_survey.xlsx`](examples/surveys/README.md) y pregunte
    "¿Es confiable mi muestreo de cyclone_survey.xlsx?". El agente debería reconciliarlo con
    `metalurgia.balance.reconcile`, informar que la prueba chi-cuadrado falla y qué
    mediciones quedan marcadas, y nombrar el modelo `balance.reconcile.wls` con su nivel de
    verificación.
 
-La skill son instrucciones en Markdown, así que sirve para cualquier agente que pueda
-ejecutar Python. El servidor MCP (extra `mcp`) sigue disponible como opción; ver la
+El servidor MCP (extra `mcp`) sigue disponible como opción; ver la
 [guía de inicio](docs/es/getting-started.md).
 
 ## Inicio rápido

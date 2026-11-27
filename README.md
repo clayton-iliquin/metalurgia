@@ -143,12 +143,13 @@ pip install -e ".[dev]"
 
 ## Use with an agent
 
-An AI agent that runs Python, such as Claude Code, can do these calculations for you with
-the skill in [`skills/metalurgia/`](skills/metalurgia/SKILL.md). The skill tells it to
-compute only with catalogued models, to report each result with its model id, verification
-level and expected accuracy read from the catalog (and the weakest link of a chain), to
-ask for missing standard deviations instead of inventing them, and to refuse the v0.1
-functions outside the catalog.
+A coding agent that can run Python can do these calculations for you with the skill in
+[`skills/metalurgia/`](skills/metalurgia/SKILL.md). The skill tells it to compute only with
+catalogued models, to report each result with its model id, verification level and
+expected accuracy read from the catalog (and the weakest link of a chain), to ask for
+missing standard deviations instead of inventing them, and to refuse the v0.1 functions
+outside the catalog. The skill is plain Markdown instructions, so any agent that can run
+Python and read a skill or an instructions file can use it.
 
 1. Install the library in the Python environment the agent uses (`excel` reads the survey
    template):
@@ -157,8 +158,10 @@ functions outside the catalog.
    pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
    ```
 
-2. Copy the folder `skills/metalurgia` to your personal skills folder, `~/.claude/skills/`
-   (every project), or to `<project>/.claude/skills/` (one project). On macOS and Linux:
+2. Copy the folder `skills/metalurgia` to the folder where your agent loads its skills, or
+   point the agent to its `SKILL.md`. For example, in Claude Code: the personal skills
+   folder `~/.claude/skills/` (every project) or `<project>/.claude/skills/` (one
+   project). On macOS and Linux:
 
    ```bash
    git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
@@ -174,13 +177,12 @@ functions outside the catalog.
    Copy-Item -Recurse metalurgia\skills\metalurgia "$HOME\.claude\skills\"
    ```
 
-3. Check it: start Claude Code in a folder with the example survey
+3. Check it: start the agent in a folder with the example survey
    [`examples/surveys/cyclone_survey.xlsx`](examples/surveys/README.md) and ask "Can I
    trust my survey in cyclone_survey.xlsx?". The agent should reconcile it with
    `metalurgia.balance.reconcile`, report the failed chi-square test and the flagged
    measurements, and name the model `balance.reconcile.wls` with its verification level.
 
-The skill is plain Markdown instructions, so it works with any agent that can run Python.
 The MCP server (extra `mcp`) stays available as an option; see the
 [getting-started guide](docs/en/getting-started.md).
 
