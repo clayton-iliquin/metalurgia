@@ -44,6 +44,27 @@ Informe lo que falle, o lo que le sorprenda, en
 [GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), con la versión
 (`metalurgia.__version__`) y el id del modelo en el catálogo.
 
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a1/examples/demo_es.ipynb)
+
+El cuaderno de demostración se ejecuta en el navegador en Colab, sin instalar nada. En
+pocas líneas lleva el muestreo de ejemplo de Excel a una curva de partición ajustada al
+ciclón (aquí desde la raíz del repositorio, con el extra `excel`):
+
+```pycon
+>>> from metalurgia.balance import fit_node_partition, read_survey_xlsx, reconcile
+>>> result = reconcile(read_survey_xlsx("examples/surveys/cyclone_survey.xlsx"))
+>>> print(result.global_test.passed, [m.key for m in result.measurements if m.flagged])
+False ['cf.retained_pct[7]', 'cu.retained_pct[7]']
+>>> fit = fit_node_partition(result, node="cyclone", product="cu").fit
+>>> print(f"d50c {fit.d50c_um:.0f} um, sharpness {fit.sharpness:.2f}")
+d50c 108 um, sharpness 2.26
+
+```
+
+La prueba chi cuadrado falla y señala la clase de 104 um: el ejemplo trae un error grueso
+puesto a propósito, que la demostración trata antes del ajuste; también imprime la cadena
+de modelos de arriba.
+
 ## Qué esperar
 
 Cada modelo v2 es **fiel a su fuente publicada y verificado**: sus ecuaciones se citan

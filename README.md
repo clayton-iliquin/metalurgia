@@ -45,6 +45,26 @@ Please report what fails, or what surprises you, in
 [GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), with the version
 (`metalurgia.__version__`) and the model id from the catalog.
 
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a1/examples/demo_en.ipynb)
+
+The demo notebook runs in the browser on Colab, with nothing to install. In a few lines it
+takes the example survey from Excel to a fitted partition curve of the cyclone (here from
+the repository root, with the `excel` extra):
+
+```pycon
+>>> from metalurgia.balance import fit_node_partition, read_survey_xlsx, reconcile
+>>> result = reconcile(read_survey_xlsx("examples/surveys/cyclone_survey.xlsx"))
+>>> print(result.global_test.passed, [m.key for m in result.measurements if m.flagged])
+False ['cf.retained_pct[7]', 'cu.retained_pct[7]']
+>>> fit = fit_node_partition(result, node="cyclone", product="cu").fit
+>>> print(f"d50c {fit.d50c_um:.0f} um, sharpness {fit.sharpness:.2f}")
+d50c 108 um, sharpness 2.26
+
+```
+
+The chi-square test fails and flags the 104 um class: the example carries a planted gross
+error, which the demo treats before the fit, and it prints the chain of models above.
+
 ## What to expect
 
 Each v2 model is **faithful to its published source and verified**: its equations are
