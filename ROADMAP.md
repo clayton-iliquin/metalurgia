@@ -1,6 +1,6 @@
 # Hoja de ruta — metalurgia v2
 
-> Estado: **vigente**, actualizada el 2026-11-26
+> Estado: **vigente**, actualizada el 2026-11-27
 >
 > Este documento es la guía de desarrollo de la librería. Toda iteración parte de aquí y
 > termina actualizándolo (tabla de estado, decisiones). Si algo de lo que se implementa
@@ -24,7 +24,7 @@
 | CAT | Catálogo de modelos (registros 019 a 021) | CAT-1, CAT-2, CAT-3 | Completado: CAT-1 a CAT-3 aprobados |
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
-| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1a, P1b y P1b-fix aprobados (falta la revisión de la familia P1 por el responsable); P1b-fix2 construido (en revisión) |
+| P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 y P3 pendientes |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
 | H7 | Simulación dinámica | 7+ | Pendiente |
@@ -50,11 +50,11 @@ Hitos e iteraciones cerrados, en una entrada cada uno; el detalle está en el
   [021](docs/decisions/021-referencia-api-generada.md).
 - MCP-2, completado el 2026-11-20: herramientas de catálogo y de ajuste, skill;
   [registro 022](docs/decisions/022-mcp2-catalogo-ajuste-skill.md).
-- P1a, 2026-11-20 (aprobado): carga circulante de dos productos y primeras funciones
-  v0.1 obsoletas; [registro 024](docs/decisions/024-carga-circulante-y-p1a.md).
-- P1b, 2026-11-26 (aprobado, con P1b-fix): balance de N productos
-  (`balance.n_product`), que deja obsoletas `balance_1/2/3_concentrate(s)`. Falta la
-  revisión de la familia P1 por el responsable; después sigue P2 (Bond).
+- P1, completado el 2026-11-27 (familia aprobada por el responsable): P1a (2026-11-20),
+  carga circulante de dos productos y primeras funciones v0.1 obsoletas
+  ([registro 024](docs/decisions/024-carga-circulante-y-p1a.md)); P1b (2026-11-26, con
+  P1b-fix y P1b-fix2), balance de N productos (`balance.n_product`), que deja obsoletas
+  `balance_1/2/3_concentrate(s)`.
 
 La promesa de la librería es ser **fiel a la fuente publicada y verificada** (N1, N2): no
 hay modelos validados con datos de planta (ninguna declaración de exactitud de tipo
