@@ -15,7 +15,7 @@ oracles: []
 The cumulative recovery of a floatable mineral against flotation time in a batch
 laboratory test, and the rate constant and maximum recovery that describe it. The rate
 constant measures floatability: it compares reagent schemes or ores, and it is the input
-of the recovery of a cell or a bank (a planned entry `flotation.bank`). The same
+of the recovery of a cell or a bank (entry `flotation.bank`). The same
 equation gives the recovery of a cell in plug flow, with the residence time as the time.
 Implementation: `metalurgia.calc.first_order_recovery_pct` evaluates the model and
 returns a `CalcResult` (value, first-order sd, derivatives, variance terms and validity
@@ -155,7 +155,8 @@ round trip.
   Replaced by `fit_first_order`, which gives the same values and reports the bound.
 
 `fit_klimpel` (WILLS2016 Eq. 12.53) and `bank_recovery` (WILLS2016 Eq. 12.46) are not
-deprecated by this entry: they follow with their own entries.
+deprecated by this entry: `bank_recovery` is deprecated by `flotation.bank`, and
+`fit_klimpel` follows with its own entry.
 
 ## Expected accuracy
 

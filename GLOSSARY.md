@@ -121,6 +121,10 @@ A cell is one flotation tank with its mechanism; a bank is a series of cells in 
 tail of each cell feeds the next one.
 _Avoid_: machine or tank for a cell; row or line for a bank
 
+**Gas holdup** (Spanish: retención de gas):
+The volume of air in the aerated pulp of a flotation cell, in % of that volume.
+_Avoid_: air content, pulp expansion (the factor it gives)
+
 ## Trust
 
 **Verification level**:

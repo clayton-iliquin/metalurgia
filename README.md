@@ -247,18 +247,18 @@ W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 ### Flotation kinetics
 
 ```pycon
->>> from metalurgia import bank_recovery
->>> from metalurgia.calc import fit_first_order
+>>> from metalurgia.calc import bank_recovery_pct, fit_first_order
 >>> times = [0.5, 1, 2, 4, 8, 12]            # min
 >>> recoveries = [28, 45, 65, 80, 86, 87.5]  # cumulative %
 >>> fit = fit_first_order(time_min=times, recovery_pct=recoveries)
 >>> k, sd_k = fit.rate_constant_per_min, fit.std_errors["rate_constant_per_min"]
 >>> print(f"Rinf = {fit.max_recovery_pct:.1f} %, k = {k:.2f} ± {sd_k:.2f} 1/min")
 Rinf = 86.2 %, k = 0.73 ± 0.03 1/min
->>> # Recovery of a bank of 6 cells in series, 10 min total residence time
->>> plant = bank_recovery(k, residence_time=10, n_cells=6)
->>> print(f"Bank recovery = {plant:.1f} %")
-Bank recovery = 99.1 %
+>>> # A bank of 6 cells in series with 10 min of plant residence time; the lab k is
+>>> # scaled down by 2.5, the common scale-up factor of WILLS2016 (p. 306)
+>>> plant = bank_recovery_pct(rate_constant_per_min=k / 2.5, residence_time_min=10, n_cells=6)
+>>> print(f"Bank recovery = {plant.value:.1f} %")
+Bank recovery = 90.7 %
 
 ```
 
@@ -275,7 +275,7 @@ The v2 modules, built around process streams and the model catalog:
 | `units` | The common equipment interface: a unit takes a `Stream` and returns the products, the partition and a validity report | `Unit`, `UnitResult`, `ValidityReport`, `ModelInfo`, `unit_from_dict` |
 | `units.classification` | Partition curves and hydrocyclones: Whiten and Plitt classifiers, the Plitt hydrocyclone, measured partition and curve fits | `WhitenClassifier`, `PlittClassifier`, `PlittHydrocyclone`, `partition_from_streams`, `fit_whiten`, `fit_plitt` |
 | `balance` | Mass balance of plant surveys: survey model and templates, weighted least-squares reconciliation, circulating load, partition fits and model comparison on balanced nodes, two-product and N-product formulas | `Survey`, `read_survey_xlsx`, `analyze_survey`, `reconcile`, `circulating_load`, `fit_node_partition`, `compare_unit`, `two_product_recovery`, `n_product_balance` |
-| `calc` | Scalar calculation models, each result with its first-order sd and validity report: Bond energy, power and operating work index, the work index of the laboratory ball mill test, the critical speed of a mill, and first-order flotation kinetics and its fit | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `bond_ball_mill_work_index`, `critical_speed_rpm`, `first_order_recovery_pct`, `fit_first_order`, `CalcResult` |
+| `calc` | Scalar calculation models, each result with its first-order sd and validity report: Bond energy, power and operating work index, the work index of the laboratory ball mill test, the critical speed of a mill, first-order flotation kinetics and its fit, and the recovery and volume of a flotation bank | `bond_specific_energy`, `bond_power_kw`, `operating_work_index`, `work_index_efficiency_ratio`, `bond_ball_mill_work_index`, `critical_speed_rpm`, `first_order_recovery_pct`, `fit_first_order`, `bank_recovery_pct`, `bank_volume_m3`, `CalcResult` |
 | `mcp` | MCP server with survey, catalog and partition-fit tools, JSON in and out (extra `metalurgia[mcp]`, command `metalurgia-mcp`) | `survey_format`, `analyze_survey`, `reconcile_survey`, `fit_cyclone_partition`, `list_models`, `get_model` |
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp); it also holds the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `errors` | Warnings and exceptions shared by the whole library: a model evaluated outside its validity range still returns a result and warns; an iterative solver or fit that does not converge (for example `reconcile` or `fit_rosin_rammler`) raises | `ModelRangeWarning`, `ConvergenceError` |
@@ -290,7 +290,7 @@ The v0.1 modules, which keep working until each family is promoted to the catalo
 | `comminution` | Bond rod mill work index test and mill power per tonne of media; its Bond energy functions, its ball mill test and its critical speed are deprecated (use `calc`) | `bond_rod_mill_work_index`, `ball_mill_power_per_tonne_balls`, `rod_mill_power_per_tonne_rods` |
 | `concentration` | Concentrate mass balance for single and multi-product circuits (deprecated: use `balance.n_product_balance`) | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Grinding circuit mass balances | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
-| `flotation` | Batch flotation kinetics and bank recovery; its first-order fit is deprecated (use `calc.fit_first_order`) | `fit_klimpel`, `bank_recovery` |
+| `flotation` | Batch flotation kinetics and bank recovery; its first-order fit and its bank recovery are deprecated (use `calc.fit_first_order` and `calc.bank_recovery_pct`) | `fit_klimpel` |
 | `granulometry` | Granulometric curve (P80, D50) and Rosin-Rammler and Gaudin-Schuhmann fits | `GranulometricCurve`, `fit_rosin_rammler`, `fit_gaudin_schumann` |
 
 ## Documentation

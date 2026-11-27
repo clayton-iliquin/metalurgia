@@ -78,6 +78,23 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   Flotation section (rate constant, maximum recovery, residence time, cell and bank)
   and ROADMAP 3.1 the suffixes `_min`, `_per_min` and `_m3`. The `list_models` tool of
   the MCP server lists the new family.
+- P3b: catalog entry and card `flotation.bank` at N1, the recovery of a bank of `N`
+  perfectly mixed cells in series with a total residence time `T`,
+  `R = 1 − (N / (N + k T))^N` (WILLS2016 Eqs 12.45–12.46, p. 308, from Eq. 12.28,
+  p. 298): `metalurgia.calc.bank_recovery_pct(rate_constant_per_min,
+  residence_time_min, n_cells=1)`, keyword-only, with optional
+  `sd_rate_constant_per_min` and `sd_residence_time_min`, returning a `CalcResult` with
+  `quantity` `recovery_pct`. Reference test: WILLS2016 Table 12.6 (p. 307), fully mixed
+  at 9 min (0.90, 0.47, separation efficiency 0.43). And the new catalog entry and card
+  `flotation.cell_volume` at N1, the effective volume of a bank `N Veff = F T E P / 60`
+  (WILLS2016 Eq. 12.54, p. 324): `metalurgia.calc.bank_volume_m3(throughput_tph,
+  residence_time_min, gas_holdup_pct, solids_pct, solids_density_tm3)`, keyword-only,
+  with an optional `sd_` for each argument, returning a `CalcResult` with `quantity`
+  `bank_volume_m3`. Reference test: WILLS2016 Example 12.2 (p. 324), 537 m³ and 77 m³
+  per cell with seven cells. No source gives a range for either: the reports are always
+  empty. No oracle. Neither function applies a laboratory-to-plant scale-up factor; the
+  cards and docstrings state the factor 2.5 that WILLS2016 uses on the flotation time
+  (p. 306, Example 12.2 on p. 324). GLOSSARY gains gas holdup.
 
 ### Deprecated
 
@@ -109,6 +126,15 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   card `flotation.first_order` records its provenance audit. `fit_klimpel` and
   `bank_recovery` are not deprecated yet. The READMEs and the guides use the
   replacement.
+- P3b: `metalurgia.bank_recovery` emits a `DeprecationWarning` that names
+  `metalurgia.calc.bank_recovery_pct` and leaves `LEGACY_UNCATALOGUED` for
+  `catalog.DEPRECATED`; it gives the same recovery (tested with hypothesis), but returns a
+  bare float, rejects a residence time of 0 and accepts an integral float for `n_cells`,
+  where the replacement returns 0 % and requires an integer. The card `flotation.bank`
+  records its provenance audit. `fit_klimpel` is not deprecated yet. The READMEs and the
+  guides use the replacement; the README flotation example now scales the laboratory rate
+  constant to the plant (divided by 2.5) before the bank recovery, so its result changes
+  from 99.1 % to 90.7 %.
 
 ## [0.2.0a2] - 2026-11-27
 

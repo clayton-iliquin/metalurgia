@@ -134,7 +134,7 @@ Los dos parámetros ajustados son los que el metalurgista compara entre esquemas
 
 ### Del laboratorio a la planta
 
-La flotación industrial ocurre en un **banco**: una fila de celdas conectadas en serie, donde los relaves de una celda alimentan a la siguiente. Cada celda se comporta aproximadamente como un reactor perfectamente mezclado, así que para el mismo tiempo de residencia total, más celdas en serie recuperan más (modelo tanks-in-series, que se aproxima al flujo pistón cuando N crece). Por eso las plantas usan muchas celdas pequeñas en lugar de una sola grande — ver `bank_recovery()`.
+La flotación industrial ocurre en un **banco**: una fila de celdas conectadas en serie, donde los relaves de una celda alimentan a la siguiente. Cada celda se comporta aproximadamente como un reactor perfectamente mezclado, así que para el mismo tiempo de residencia total, más celdas en serie recuperan más (modelo tanks-in-series, que se aproxima al flujo pistón cuando N crece). Por eso las plantas usan muchas celdas pequeñas en lugar de una sola grande — ver `metalurgia.calc.bank_recovery_pct()`.
 
 ---
 

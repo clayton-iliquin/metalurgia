@@ -129,7 +129,7 @@ The two fitted parameters are what metallurgists compare between reagent schemes
 
 ### From the lab to the plant
 
-Industrial flotation happens in a **bank**: a row of cells connected in series, where the tails of one cell feed the next. Each cell behaves approximately as a perfectly mixed reactor, so for the same total residence time, more cells in series recover more (the tanks-in-series model, approaching plug flow as N grows). This is why plants use many small cells instead of one big one — see `bank_recovery()`.
+Industrial flotation happens in a **bank**: a row of cells connected in series, where the tails of one cell feed the next. Each cell behaves approximately as a perfectly mixed reactor, so for the same total residence time, more cells in series recover more (the tanks-in-series model, approaching plug flow as N grows). This is why plants use many small cells instead of one big one — see `metalurgia.calc.bank_recovery_pct()`.
 
 ---
 

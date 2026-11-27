@@ -487,12 +487,16 @@ Tiempos en minutos, recuperaciones en %, constantes cinéticas en 1/min. El mode
 primer orden del catálogo (`flotation.first_order`, en `metalurgia.calc`) ajusta la
 recuperación máxima y la constante cinética con sus errores estándar; una recuperación
 máxima que termina en su límite de 100 % aparece en `at_bound`. `fit_garcia_zuniga` de la
-v0.1 es obsoleta en su favor. `fit_klimpel` limita Rmax a 100 %. `bank_recovery` trata un
-banco de celdas perfectamente mezcladas en serie; el tiempo de residencia es el del banco
-completo.
+v0.1 es obsoleta en su favor. `fit_klimpel` limita Rmax a 100 %. `bank_recovery_pct`
+(`flotation.bank`) da la recuperación de un banco de celdas perfectamente mezcladas en
+serie a partir del tiempo de residencia del banco completo, y `bank_volume_m3`
+(`flotation.cell_volume`) el volumen efectivo de las celdas que lo contienen; ambas
+reciben valores de planta, sin aplicar un factor de escalamiento de laboratorio.
+`bank_recovery` de la v0.1 es obsoleta en favor de `bank_recovery_pct`.
 
 ```pycon
->>> from metalurgia import bank_recovery, fit_klimpel
+>>> from metalurgia import fit_klimpel
+>>> from metalurgia.calc import bank_recovery_pct, bank_volume_m3
 >>> from metalurgia.calc import first_order_recovery_pct, fit_first_order
 >>> tiempos, recuperaciones = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
 >>> ajuste = fit_first_order(time_min=tiempos, recovery_pct=recuperaciones)
@@ -506,9 +510,14 @@ R(3 min) = 76.6 ± 0.9 %
 >>> klimpel = fit_klimpel(tiempos, recuperaciones)
 >>> print(f"{klimpel.model}: Rmax={klimpel.r_max:.1f}%, k={klimpel.k:.2f} 1/min")
 Klimpel: Rmax=93.7%, k=1.53 1/min
->>> print(round(bank_recovery(k=1.0, residence_time=4.0), 2),
-...       round(bank_recovery(k=1.0, residence_time=4.0, n_cells=4), 2))
+>>> una = bank_recovery_pct(rate_constant_per_min=1.0, residence_time_min=4.0)
+>>> cuatro = bank_recovery_pct(rate_constant_per_min=1.0, residence_time_min=4.0, n_cells=4)
+>>> print(round(una.value, 2), round(cuatro.value, 2))
 80.0 93.75
+>>> v = bank_volume_m3(throughput_tph=1000, residence_time_min=12.5, gas_holdup_pct=15,
+...                    solids_pct=35, solids_density_tm3=3)
+>>> print(f"volumen del banco = {v.value:.0f} m3, {v.value / 7:.0f} m3 por celda con 7 celdas")
+volumen del banco = 537 m3, 77 m3 por celda con 7 celdas
 
 ```
 
