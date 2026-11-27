@@ -51,6 +51,12 @@ Python actual.
    "none reported" (ninguna informada), nunca como error cero. `balance.n_product` se
    muestra como N1, sin advertencia adicional en el aviso; su ficha conserva el alcance de
    la verificación. Subir `balance.compare` a N1 es un candidato para después de la alfa.
+
+   Nota (2026-11-27): desde L3 la demostración es el muestreo de ciclón de NAPIER1996
+   (tablas 5.4 a 5.6), elegido por el responsable el 2026-11-27, y no el camino Excel →
+   partición; imprime su propia cadena desde el catálogo: `balance.reconcile.wls` N2 y
+   `balance.error_model.napier1996_sizing` N1, el eslabón más débil. La cadena de arriba
+   sigue en el aviso de alfa de los README.
 7. **Orden de trabajo:** L1 (documentación y limpieza), L2 (cuadernos de demostración y
    versión `0.2.0a1`), publicación del repositorio y etiqueta `v0.2.0a1`, A (skill para la
    API Python), P2, P3, renombres, 0.2.0, MCP-3, H3.

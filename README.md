@@ -10,8 +10,9 @@ Metallurgical engineering and mineral processing calculations library for Python
 Napier-Munn et al. (1996, Table 5.4). It reconciles the survey to the same balance that the
 book computed with JKMBal, finds that the data fail the chi-square test and which
 measurements are suspect, and shows how far the solids split of the cyclone moves, from
-0.30 to 0.64, depending on which data you distrust. It runs in the browser on Colab, with
-nothing to install:
+0.30 to 0.64, depending on which data you distrust: a circulating load from 42 % to 179 %
+if the underflow returns to the mill. It runs in the browser on Colab, with nothing to
+install:
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/main/examples/demo_en.ipynb)
 

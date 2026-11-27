@@ -8,8 +8,9 @@ Librería de cálculos para ingeniería metalúrgica y procesamiento de minerale
 de un ciclón, publicado por Napier-Munn et al. (1996, tabla 5.4). Reconcilia el muestreo al
 mismo balance que el libro calculó con JKMBal, encuentra que los datos no pasan la prueba
 chi-cuadrado y cuáles mediciones son sospechosas, y muestra cuánto se mueve el reparto de
-sólidos del ciclón, de 0,30 a 0,64, según en qué datos se desconfíe. Se ejecuta en el
-navegador en Colab, sin instalar nada:
+sólidos del ciclón, de 0,30 a 0,64, según en qué datos se desconfíe: una carga circulante
+de 42 % a 179 % si el underflow vuelve al molino. Se ejecuta en el navegador en Colab, sin
+instalar nada:
 
 [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/main/examples/demo_es.ipynb)
 
