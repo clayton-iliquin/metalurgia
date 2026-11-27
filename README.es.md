@@ -4,6 +4,15 @@
 
 Librería de cálculos para ingeniería metalúrgica y procesamiento de minerales en Python.
 
+**¿Es confiable mi muestreo?** El cuaderno de demostración se lo pregunta a un muestreo real
+de un ciclón, publicado por Napier-Munn et al. (1996, tabla 5.4). Reconcilia el muestreo al
+mismo balance que el libro calculó con JKMBal, encuentra que los datos no pasan la prueba
+chi-cuadrado y cuáles mediciones son sospechosas, y muestra cuánto se mueve el reparto de
+sólidos del ciclón, de 0,30 a 0,64, según en qué datos se desconfíe. Se ejecuta en el
+navegador en Colab, sin instalar nada:
+
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/main/examples/demo_es.ipynb)
+
 ## Alfa 0.2.0a2: qué se puede probar
 
 La versión 0.2.0a2 es una versión de prueba: la API todavía puede cambiar antes de 0.2.0.
@@ -44,11 +53,10 @@ Informe lo que falle, o lo que le sorprenda, en
 [GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), con la versión
 (`metalurgia.__version__`) y el id del modelo en el catálogo.
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a2/examples/demo_es.ipynb)
-
-El cuaderno de demostración se ejecuta en el navegador en Colab, sin instalar nada. En
-pocas líneas lleva el muestreo de ejemplo de Excel a una curva de partición ajustada al
-ciclón (aquí desde la raíz del repositorio, con el extra `excel`):
+Para revisar su propio muestreo, llene la plantilla Excel
+[`examples/surveys/cyclone_survey.xlsx`](examples/surveys/README.md) (un ejemplo con números
+sintéticos) y reconcílielo; luego se puede ajustar una curva de partición al ciclón (aquí
+desde la raíz del repositorio, con el extra `excel`):
 
 ```pycon
 >>> from metalurgia.balance import fit_node_partition, read_survey_xlsx, reconcile
@@ -61,10 +69,10 @@ d50c 108 um, sharpness 2.26
 
 ```
 
-La prueba chi-cuadrado falla y señala la clase de 104 um: el ejemplo trae un error grueso
-puesto a propósito. El ajuste de arriba todavía lo incluye, por eso su d50c difiere del de
-la demostración, que trata el error antes del ajuste y también imprime la cadena de modelos
-de arriba.
+La prueba chi-cuadrado falla y señala la clase de 104 um: la plantilla trae un error grueso
+puesto a propósito, que el ajuste de arriba todavía incluye. Deje fuera un valor señalado
+(una celda en blanco) solo con evidencia independiente, como una nueva muestra o un nuevo
+análisis, y reconcilie de nuevo.
 
 ## Qué esperar
 
@@ -301,7 +309,7 @@ las fichas de modelo están en [`docs/models/`](docs/models/).
 
 Seis notebooks de Jupyter en [`examples/`](examples/):
 
-- [`demo_es.ipynb`](examples/demo_es.ipynb) — la demostración de tres minutos, ejecutable en Colab: de la plantilla de muestreo en Excel a un balance reconciliado y una curva de partición de Plitt ajustada al ciclón, con la cadena de modelos del catálogo detrás del resultado y cómo probar un muestreo propio ([`demo_en.ipynb`](examples/demo_en.ipynb) en inglés). Los dos se ejecutan en la capa `docs` de los tests.
+- [`demo_es.ipynb`](examples/demo_es.ipynb) — la demostración de tres minutos, ejecutable en Colab: ¿es confiable mi muestreo? Un muestreo real de un ciclón (Napier-Munn et al. 1996, tabla 5.4) reconciliado y comparado con el balance JKMBal del libro, su prueba chi-cuadrado y sus mediciones sospechosas, cuánto se mueve el reparto de sólidos según los datos en que se desconfíe, los modelos del catálogo detrás del resultado y cómo probar un muestreo propio ([`demo_en.ipynb`](examples/demo_en.ipynb) en inglés). Los dos se ejecutan en la capa `docs` de los tests.
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — el balance de masa de un muestreo de ciclón desde la plantilla de [`examples/surveys/`](examples/surveys/) (datos sintéticos): análisis del muestreo, reconciliación por mínimos cuadrados ponderados y sus diagnósticos (chi-cuadrado, mediciones sospechosas), corrientes balanceadas y carga circulante con su desviación estándar, ajuste de Plitt del ciclón balanceado y comparación del modelo con el balance. Se ejecuta en la capa `docs` de los tests.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (nivel de verificación N0, sin validación con planta) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: análisis granulométrico → F80/P80 → ajuste de modelos de distribución → energía de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.

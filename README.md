@@ -6,6 +6,15 @@
 
 Metallurgical engineering and mineral processing calculations library for Python.
 
+**Can I trust my survey?** The demo notebook asks it of a real cyclone survey, published by
+Napier-Munn et al. (1996, Table 5.4). It reconciles the survey to the same balance that the
+book computed with JKMBal, finds that the data fail the chi-square test and which
+measurements are suspect, and shows how far the solids split of the cyclone moves, from
+0.30 to 0.64, depending on which data you distrust. It runs in the browser on Colab, with
+nothing to install:
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/main/examples/demo_en.ipynb)
+
 ## Alpha 0.2.0a2: what you can try
 
 Version 0.2.0a2 is a test release: the API may still change before 0.2.0. With models of
@@ -45,11 +54,10 @@ Please report what fails, or what surprises you, in
 [GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), with the version
 (`metalurgia.__version__`) and the model id from the catalog.
 
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a2/examples/demo_en.ipynb)
-
-The demo notebook runs in the browser on Colab, with nothing to install. In a few lines it
-takes the example survey from Excel to a fitted partition curve of the cyclone (here from
-the repository root, with the `excel` extra):
+To check your own survey, fill in the Excel template
+[`examples/surveys/cyclone_survey.xlsx`](examples/surveys/README.md) (an example with
+synthetic numbers) and reconcile it; a partition curve can then be fitted to the cyclone
+(here from the repository root, with the `excel` extra):
 
 ```pycon
 >>> from metalurgia.balance import fit_node_partition, read_survey_xlsx, reconcile
@@ -62,9 +70,9 @@ d50c 108 um, sharpness 2.26
 
 ```
 
-The chi-square test fails and flags the 104 um class: the example carries a planted gross
-error. The fit above still includes it, hence a d50c different from the demo, which treats
-the error before the fit and prints the chain of models above.
+The chi-square test fails and flags the 104 um class: the template carries a planted gross
+error, which the fit above still includes. Leave a flagged value out (a blank cell) only on
+independent evidence, such as a resample or a re-assay, and reconcile again.
 
 ## What to expect
 
@@ -283,7 +291,7 @@ public function and class with its model catalog entry; the model cards are in
 
 Six Jupyter notebooks in [`examples/`](examples/):
 
-- [`demo_en.ipynb`](examples/demo_en.ipynb) — the three-minute demo, runnable on Colab: from the Excel survey template to a reconciled balance and a fitted Plitt partition curve of the cyclone, with the chain of catalog models behind the result and how to try your own survey ([`demo_es.ipynb`](examples/demo_es.ipynb) in Spanish). Both run as part of the `docs` test layer.
+- [`demo_en.ipynb`](examples/demo_en.ipynb) — the three-minute demo, runnable on Colab: can I trust my survey? A real cyclone survey (Napier-Munn et al. 1996, Table 5.4) reconciled and compared with the book's JKMBal balance, its chi-square test and suspect measurements, how far the solids split moves with the data you distrust, the catalog models behind the result and how to try your own survey ([`demo_es.ipynb`](examples/demo_es.ipynb) in Spanish). Both run as part of the `docs` test layer.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — the v2 API on a hydrocyclone survey from published data: streams (percent solids, P80, fits, mixing, splitting, water, assays), the measured partition and the Whiten and Plitt fits compared with the books, the classifier units with their validity report, the Plitt cyclone (verification level N0, no plant validation) and JSON serialization. It runs as part of the `docs` test layer.
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — the mass balance of a cyclone survey from the template in [`examples/surveys/`](examples/surveys/) (synthetic data): survey analysis, weighted least-squares reconciliation and its diagnostics (chi-square, suspect measurements), balanced streams and circulating load with their standard deviations, a Plitt fit of the balanced cyclone and the comparison of the model with the balance. It runs as part of the `docs` test layer.
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.
