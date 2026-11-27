@@ -260,8 +260,9 @@ public function and class with its model catalog entry; the model cards are in
 
 ## Examples
 
-Four Jupyter notebooks in [`examples/`](examples/):
+Six Jupyter notebooks in [`examples/`](examples/):
 
+- [`demo_en.ipynb`](examples/demo_en.ipynb) — the three-minute demo, runnable on Colab: from the Excel survey template to a reconciled balance and a fitted Plitt partition curve of the cyclone, with the chain of catalog models behind the result and how to try your own survey ([`demo_es.ipynb`](examples/demo_es.ipynb) in Spanish). Both run as part of the `docs` test layer.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — the v2 API on a hydrocyclone survey from published data: streams (percent solids, P80, fits, mixing, splitting, water, assays), the measured partition and the Whiten and Plitt fits compared with the books, the classifier units with their validity report, the Plitt cyclone (verification level N0, no plant validation) and JSON serialization. It runs as part of the `docs` test layer.
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — the mass balance of a cyclone survey from the template in [`examples/surveys/`](examples/surveys/) (synthetic data): survey analysis, weighted least-squares reconciliation and its diagnostics (chi-square, suspect measurements), balanced streams and circulating load with their standard deviations, a Plitt fit of the balanced cyclone and the comparison of the model with the balance. It runs as part of the `docs` test layer.
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — a complete engineering workflow: sieve analysis → F80/P80 → distribution model fits → Bond energy → mill power and throughput → GMG efficiency benchmark.

@@ -277,8 +277,9 @@ las fichas de modelo están en [`docs/models/`](docs/models/).
 
 ## Ejemplos
 
-Cuatro notebooks de Jupyter en [`examples/`](examples/):
+Seis notebooks de Jupyter en [`examples/`](examples/):
 
+- [`demo_es.ipynb`](examples/demo_es.ipynb) — la demostración de tres minutos, ejecutable en Colab: de la plantilla de muestreo en Excel a un balance reconciliado y una curva de partición de Plitt ajustada al ciclón, con la cadena de modelos del catálogo detrás del resultado y cómo probar un muestreo propio ([`demo_en.ipynb`](examples/demo_en.ipynb) en inglés). Los dos se ejecutan en la capa `docs` de los tests.
 - [`mass_balance.ipynb`](examples/mass_balance.ipynb) — el balance de masa de un muestreo de ciclón desde la plantilla de [`examples/surveys/`](examples/surveys/) (datos sintéticos): análisis del muestreo, reconciliación por mínimos cuadrados ponderados y sus diagnósticos (chi-cuadrado, mediciones sospechosas), corrientes balanceadas y carga circulante con su desviación estándar, ajuste de Plitt del ciclón balanceado y comparación del modelo con el balance. Se ejecuta en la capa `docs` de los tests.
 - [`streams_and_classification.ipynb`](examples/streams_and_classification.ipynb) — la API v2 sobre un muestreo de hidrociclón con datos publicados: corrientes (% sólidos, P80, ajustes, mezcla, división, agua, leyes), la partición medida y los ajustes de Whiten y de Plitt comparados con los libros, los equipos clasificadores con su informe de validez, el ciclón de Plitt (nivel de verificación N0, sin validación con planta) y la serialización a JSON. Se ejecuta en la capa `docs` de los tests (en inglés, como los demás notebooks).
 - [`comminution_workflow.ipynb`](examples/comminution_workflow.ipynb) — un flujo de trabajo completo: análisis granulométrico → F80/P80 → ajuste de modelos de distribución → energía de Bond → potencia del molino y tonelaje → benchmark de eficiencia GMG.
