@@ -664,7 +664,12 @@ class TestValidity:
         """The partition of a cyclone overflow (the fine output given as the product)
         falls with size, so the fit drives the sharpness toward 0, where Eq. 12.11 is 0/0
         in floating point. The optimiser rejects those trial steps (their residuals are
-        nan) and NumPy does not warn about them."""
+        nan) and NumPy does not warn about them.
+
+        The fit is ill-posed, so where it ends is platform-dependent floating point (a
+        sharpness near 0 on one platform, a huge d50c and sharpness on another). Only
+        platform-robust facts are checked: the fit returns, its sse is finite and no worse
+        than at the starting point (trf accepts only steps that reduce the cost)."""
         from metalurgia.units.classification import partition as module
 
         sizes = [1403.3, 992.0, 701.5, 496.0, 350.7, 248.3, 175.3, 123.6, 87.7, 62.0, 43.9, 18.5]
@@ -674,11 +679,14 @@ class TestValidity:
 
         def spy(fun: Any, x0: Any, **kwargs: Any) -> Any:
             captured["residuals"] = fun
+            captured["x0"] = np.array(x0, dtype=float)
             return real(fun, x0, **kwargs)
 
         monkeypatch.setattr(module, "least_squares", spy)
         fit = fit_whiten(size_um=sizes, partition_frac=p)
-        assert fit.sharpness < 1e-3
+        start_sse = float(np.sum(captured["residuals"](captured["x0"]) ** 2))
+        assert math.isfinite(fit.sse)
+        assert fit.sse <= start_sse
         # Sharpness e^-41 (about 1.6e-18): every residual is nan, without a warning.
         residuals = captured["residuals"](np.array([math.log(100.0), -41.0, 0.2]))
         assert np.all(np.isnan(residuals))
