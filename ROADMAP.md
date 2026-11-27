@@ -25,7 +25,7 @@
 | MCP-2 | Skill y herramientas de catálogo y de ajuste (adelanto de H6, registro 022) | MCP-2 | Completado (2026-11-20) |
 | MCP-3 | Herramientas de comparación con modelos y de balance de dos productos | MCP-3 | Pendiente |
 | L | Lanzamiento de la alfa pública `0.2.0a1` y su demostración `0.2.0a2` (registro 025) | L1, L2, L3 | Completado (2026-11-27; L1, L2, L2-fix, L2-fix2, L3 y L3-fix aprobados; alfas `0.2.0a1` y `0.2.0a2` publicadas) |
-| A | Agente: skill para la API Python (registro 025) | A | En curso: A aprobado; A-fix en curso |
+| A | Agente: skill para la API Python (registro 025) | A | En curso: A aprobado; A-fix construido (en revisión) |
 | P | Promoción de la v0.1 por familia, con auditoría de procedencia | P1, P2, P3 | En curso: P1 completado (2026-11-27; P1a, P1b, P1b-fix y P1b-fix2 aprobados, revisión del responsable); P2 completado (2026-11-27; P2a, P2b y P2c aprobados, revisión del responsable); P3 pendiente, el siguiente de la línea P |
 | H5 | Ampliación de equipos | 5a … 5f | Pendiente |
 | H6 | Capa agéntica v1 → **release 1.0** | 6 | Pendiente |
