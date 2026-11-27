@@ -146,7 +146,7 @@ class Solver:
     def initialize(self, fixed: dict[int, float]) -> FloatArray:
         """Deterministic starting point (decision 015, section 2)."""
         net = self.net
-        z = np.zeros(net.n)
+        z: FloatArray = np.zeros(net.n)
         for i in net.measured:
             z[i] = self.y[i]
         for i, value in fixed.items():
@@ -229,10 +229,10 @@ class Solver:
         # A column that is negligible against the others (e.g. the assay of a stream whose
         # flow is numerically zero) carries no information: it is not rescaled to unit
         # norm, so the variable comes out unobservable instead of a ratio of round-off.
-        if p and col.max() > 0:
+        if p and np.max(col) > 0:
             # Dimensionless: a column norm has the unit 1/(unit of its variable).
             weight = col * typ[ui]
-            negligible = weight <= RANK_TOLERANCE * weight.max()
+            negligible = weight <= RANK_TOLERANCE * np.max(weight)
             b = b.copy()
             b[:, negligible] = 0.0
             col = np.where(negligible, 0.0, col)
@@ -317,7 +317,7 @@ class Solver:
     def _converge(
         self, z: FloatArray, fixed: dict[int, float], history: list[float]
     ) -> tuple[FloatArray, Linearization, int, float]:
-        unobs = np.zeros(0, dtype=np.int64)
+        unobs: NDArray[np.int64] = np.zeros(0, dtype=np.int64)
         quiet = 0
         for iteration in range(1, self.max_iterations + 1):
             lin, scaled_f = self.linearize(z, fixed)

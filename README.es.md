@@ -4,9 +4,9 @@
 
 Librería de cálculos para ingeniería metalúrgica y procesamiento de minerales en Python.
 
-## Alfa 0.2.0a1: qué se puede probar
+## Alfa 0.2.0a2: qué se puede probar
 
-La versión 0.2.0a1 es una versión de prueba: la API todavía puede cambiar antes de 0.2.0.
+La versión 0.2.0a2 es una versión de prueba: la API todavía puede cambiar antes de 0.2.0.
 Con modelos del catálogo ya se puede calcular:
 
 - propiedades de pulpa y P80 (`core.pulp`, `core.psd.interpolation`);
@@ -44,7 +44,7 @@ Informe lo que falle, o lo que le sorprenda, en
 [GitHub Issues](https://github.com/clayton-iliquin/metalurgia/issues), con la versión
 (`metalurgia.__version__`) y el id del modelo en el catálogo.
 
-[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a1/examples/demo_es.ipynb)
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/clayton-iliquin/metalurgia/blob/v0.2.0a2/examples/demo_es.ipynb)
 
 El cuaderno de demostración se ejecuta en el navegador en Colab, sin instalar nada. En
 pocas líneas lleva el muestreo de ejemplo de Excel a una curva de partición ajustada al
@@ -61,9 +61,10 @@ d50c 108 um, sharpness 2.26
 
 ```
 
-La prueba chi cuadrado falla y señala la clase de 104 um: el ejemplo trae un error grueso
-puesto a propósito, que la demostración trata antes del ajuste; también imprime la cadena
-de modelos de arriba.
+La prueba chi-cuadrado falla y señala la clase de 104 um: el ejemplo trae un error grueso
+puesto a propósito. El ajuste de arriba todavía lo incluye, por eso su d50c difiere del de
+la demostración, que trata el error antes del ajuste y también imprime la cadena de modelos
+de arriba.
 
 ## Qué esperar
 
@@ -107,7 +108,7 @@ metalurgia todavía no está en PyPI; se publicará allí más adelante. Instale
 su etiqueta en GitHub (Python 3.10 o posterior):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 Los extras opcionales usan la misma forma:
@@ -118,8 +119,8 @@ Los extras opcionales usan la misma forma:
 - `mcp`: el servidor MCP para agentes de IA (comando `metalurgia-mcp`).
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 Para contribuir, clone el repositorio e instálelo en modo editable con las herramientas de

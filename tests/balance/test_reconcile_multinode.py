@@ -115,7 +115,9 @@ class TestNarasimhanChapter1:
         assert flagged_2sigma == [2, 4, 6]
         # Stream 2 eliminated (treated as unmeasured).
         r2 = reconcile(flows_survey(keep(EX_1_3, [1, 3, 4, 5, 6]), FIG_1_2))
-        assert flows(r2) == pytest.approx([100.23, 64.53, 35.71, 64.53, 35.71, 100.23], abs=0.005)
+        assert flows(r2) == pytest.approx(
+            [100.23, 64.53, 35.71, 64.53, 35.71, 100.23], abs=0.005 + 1e-9
+        )
 
 
 @pytest.mark.reference

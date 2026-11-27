@@ -8,7 +8,7 @@ metalurgia todavía no está en PyPI; se publicará allí más adelante. Instale
 su etiqueta en GitHub (Python 3.10 o posterior):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 Los extras opcionales usan la misma forma: `pandas` exporta resultados a pandas
@@ -16,8 +16,8 @@ Los extras opcionales usan la misma forma: `pandas` exporta resultados a pandas
 `mcp` instala el servidor MCP para agentes de IA:
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 ### Instalación en modo desarrollo
@@ -188,7 +188,7 @@ muestreos, ajustar curvas de partición de ciclones y leer el catálogo de model
 servidor MCP de la librería, un extra opcional (registros de decisión 018 y 022):
 
 ```bash
-pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
 ```
 
 Funciona por stdio con el comando `metalurgia-mcp` (o `python -m metalurgia.mcp`) y tiene

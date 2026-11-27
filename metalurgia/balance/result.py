@@ -515,7 +515,7 @@ class ReconciliationResult(_JsonEq):
         n = survey.n_classes
         water = 0.0 if bal.water_m3h is None or bal.water_m3h.value is None else bal.water_m3h.value
         if s.kind == "water":
-            solids = np.zeros(n)
+            solids: FloatArray = np.zeros(n)
             assays: dict[str, Assay] = {}
         else:
             if bal.retained_pct is None:
