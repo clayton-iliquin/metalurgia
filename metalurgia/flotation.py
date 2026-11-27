@@ -17,9 +17,10 @@ Times are in minutes, recoveries in percent, rate constants in 1/min.
 
 Deprecated (decision record 023): ``fit_garcia_zuniga`` is replaced by
 :func:`metalurgia.calc.fit_first_order` (catalog entry ``flotation.first_order``) and
-emits a ``DeprecationWarning`` that names the replacement; ``bank_recovery`` is replaced
-by :func:`metalurgia.calc.bank_recovery_pct` (catalog entry ``flotation.bank``) the same
-way.
+emits a ``DeprecationWarning`` that names the replacement; ``fit_klimpel`` is replaced
+by :func:`metalurgia.calc.fit_klimpel` (catalog entry ``flotation.klimpel``) and
+``bank_recovery`` by :func:`metalurgia.calc.bank_recovery_pct` (catalog entry
+``flotation.bank``) the same way. Every function of this module is deprecated.
 """
 
 from __future__ import annotations
@@ -163,6 +164,11 @@ def fit_garcia_zuniga(times, recoveries) -> FlotationKineticsResult:
 def fit_klimpel(times, recoveries) -> FlotationKineticsResult:
     """Fit the Klimpel flotation model (rectangular distribution of k).
 
+    Deprecated: use :func:`metalurgia.calc.fit_klimpel` (catalog entry
+    ``flotation.klimpel``), which reports a maximum recovery on its 100 % bound in
+    ``at_bound`` and gives the standard errors of both parameters. This function emits a
+    ``DeprecationWarning``.
+
     R(t) = Rmax * (1 - (1 - exp(-k*t)) / (k*t))
 
     Args:
@@ -177,6 +183,14 @@ def fit_klimpel(times, recoveries) -> FlotationKineticsResult:
         ValueError: If fewer than 3 points, non-positive or non-increasing
             times, or recoveries outside [0, 100].
     """
+    warnings.warn(
+        "metalurgia.fit_klimpel is deprecated; use "
+        "metalurgia.calc.fit_klimpel(time_min=..., recovery_pct=...), which returns a "
+        "FlotationKineticsFit (max_recovery_pct, rate_constant_per_min, their standard "
+        "errors and at_bound)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     return _fit_single_rate_model(times, recoveries, _klimpel_shape, "Klimpel")
 
 

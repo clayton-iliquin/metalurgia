@@ -21,10 +21,12 @@ import pytest
 from metalurgia.flotation import bank_recovery, fit_garcia_zuniga, fit_klimpel
 
 # Deprecated in P3a (replacement metalurgia.calc.fit_first_order, catalog entry
-# flotation.first_order) and P3b (bank_recovery, replacement
-# metalurgia.calc.bank_recovery_pct, catalog entry flotation.bank).
+# flotation.first_order), P3b (bank_recovery, replacement
+# metalurgia.calc.bank_recovery_pct, catalog entry flotation.bank) and P3c (fit_klimpel,
+# replacement metalurgia.calc.fit_klimpel, catalog entry flotation.klimpel).
 pytestmark = pytest.mark.filterwarnings(
     r"ignore:metalurgia\.fit_garcia_zuniga is deprecated:DeprecationWarning",
+    r"ignore:metalurgia\.fit_klimpel is deprecated:DeprecationWarning",
     r"ignore:metalurgia\.bank_recovery is deprecated:DeprecationWarning",
 )
 

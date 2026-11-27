@@ -52,6 +52,7 @@ verification and the sources.
 | [`flotation.bank`](models/flotation.bank.md) | Recovery of a bank of perfectly mixed flotation cells | flotation | N1 | none reported |
 | [`flotation.cell_volume`](models/flotation.cell_volume.md) | Effective volume of a flotation bank | flotation | N1 | none reported |
 | [`flotation.first_order`](models/flotation.first_order.md) | First-order batch flotation kinetics | flotation | N1 | none reported |
+| [`flotation.klimpel`](models/flotation.klimpel.md) | Klimpel batch flotation kinetics | flotation | N0 | none reported |
 
 ## `metalurgia.core`: Streams and their basic operations
 
@@ -2838,6 +2839,10 @@ Iteration P3b: the recovery of a bank of perfectly mixed flotation cells in seri
 `bank_recovery_pct` (catalog entry `flotation.bank`), and the effective volume
 of a bank, `bank_volume_m3` (catalog entry `flotation.cell_volume`).
 
+Iteration P3c: Klimpel's batch flotation kinetics (catalog entry `flotation.klimpel`),
+the recovery `klimpel_recovery_pct` and the fit `fit_klimpel`, which returns
+a `FlotationKineticsFit` with `model="klimpel"`.
+
 Calculations return a `CalcResult`; fits return their Fit class. The pattern
 every calculation of this package follows:
 
@@ -2934,18 +2939,18 @@ FlotationKineticsFit(
 )
 ```
 
-Result of `fit_first_order`.
+Result of `fit_first_order` and `fit_klimpel`.
 
 | Attribute | Description |
 |---|---|
-| `model` | `"first_order"`: `R = R∞ (1 − exp(−k t))`. |
+| `model` | `"first_order"`, `R = R∞ (1 − exp(−k t))`, or `"klimpel"`, `R = R∞ (1 − (1 − exp(−K t)) / (K t))`. |
 | `max_recovery_pct` | Fitted maximum recovery `R∞` (%, in [0, 100]). |
-| `rate_constant_per_min` | Fitted rate constant `k` (1/min). |
+| `rate_constant_per_min` | Fitted rate constant (1/min): `k` of the first-order model, the maximum `K` of the distribution of Klimpel's model. |
 | `sse` | Sum of squared residuals of the recovery (%²). |
 | `residual_std` | `sqrt(sse / (n_points − 2))` (%). |
 | `std_errors` | Standard errors by parameter name (`max_recovery_pct`, `rate_constant_per_min`), linearised estimate `s² (JᵀJ)⁻¹` with `s² = sse / (n_points − 2)` (NAPIER2014 Ex. 6.10, p. 274, and Excel Hint 6.4, p. 275). A parameter at a bound has no standard error (it is left out, and the other is computed with it fixed); if `JᵀJ` is singular the mapping is empty. |
 | `n_points` | Points used in the fit. |
-| `at_bound` | Fitted parameters that ended on a bound of their domain (only `"max_recovery_pct"` has bounds, [0, 100] %). `R∞` at 100 % means that the data ask for a maximum recovery above 100 %: the fit is then the simple first-order model with `R∞ = 100 %`. |
+| `at_bound` | Fitted parameters that ended on a bound of their domain (only `"max_recovery_pct"` has bounds, [0, 100] %). `R∞` at 100 % means that the data ask for a maximum recovery above 100 %: the fit is then the model with `R∞ = 100 %`. |
 
 **Methods:**
 
@@ -3328,7 +3333,7 @@ error is then left out.
 | `time_min` | Cumulative flotation time of each point (min, >= 0); any order, repeated times allowed (replicates). |
 | `recovery_pct` | Cumulative recovery at each time (%, in [0, 100]). |
 
-**Returns:** A `FlotationKineticsFit`.
+**Returns:** A `FlotationKineticsFit` with `model` `"first_order"`.
 
 **Raises:**
 - `ValueError`: If the inputs are not finite, have different lengths, have fewer than 3 points or fewer than 2 different positive times, a time is negative, a recovery is outside [0, 100] or every recovery is 0.
@@ -3338,6 +3343,91 @@ error is then left out.
 
 WILLS2016 Eq. 12.51 (p. 323) and Appendix VI (pp. 487–488); NAPIER2014 Eq. 6.14
 (p. 267), Ex. 6.10 (p. 274) and Excel Hint 6.4 (p. 275).
+
+### `fit_klimpel`
+
+*function* `metalurgia.calc.flotation.fit_klimpel`
+
+Model: [`flotation.klimpel`](models/flotation.klimpel.md), verification level N0, expected accuracy: none reported
+
+```python
+fit_klimpel(*, time_min: ArrayLike, recovery_pct: ArrayLike) -> FlotationKineticsFit
+```
+
+Fit `R = R∞ (1 − (1 − exp(−K t)) / (K t))` to the recoveries of a batch test.
+
+Klimpel's model (`klimpel_recovery_pct`), fitted as `fit_first_order`
+fits the first-order model: unweighted least squares on the recovery in %, `R∞`
+bounded to [0, 100] % and `K > 0` (trust-region reflective, from the best point
+of a log grid of `K`), standard errors `s² (JᵀJ)⁻¹` and a maximum recovery on
+a bound listed in `at_bound` with no standard error. `K` is the maximum rate
+constant of the distribution, not comparable with a first-order `k`.
+
+| Argument | Description |
+|---|---|
+| `time_min` | Cumulative flotation time of each point (min, >= 0); any order, repeated times allowed (replicates). |
+| `recovery_pct` | Cumulative recovery at each time (%, in [0, 100]). |
+
+**Returns:** A `FlotationKineticsFit` with `model` `"klimpel"`.
+
+**Raises:**
+- `ValueError`: If the inputs are not finite, have different lengths, have fewer than 3 points or fewer than 2 different positive times, a time is negative, a recovery is outside [0, 100] or every recovery is 0.
+- `ConvergenceError`: If the optimiser fails.
+
+**References:**
+
+WILLS2016 Eq. 12.53 (p. 323); NAPIER2014 Ex. 6.10 (p. 274) and Excel Hint 6.4
+(p. 275) for the standard errors.
+
+### `klimpel_recovery_pct`
+
+*function* `metalurgia.calc.flotation.klimpel_recovery_pct`
+
+Model: [`flotation.klimpel`](models/flotation.klimpel.md), verification level N0, expected accuracy: none reported
+
+```python
+klimpel_recovery_pct(
+    *,
+    time_min: float,
+    rate_constant_per_min: float,
+    max_recovery_pct: float = 100.0,
+    sd_time_min: float = 0.0,
+    sd_rate_constant_per_min: float = 0.0,
+    sd_max_recovery_pct: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Cumulative recovery of Klimpel's model, `R = R∞ (1 − (1 − exp(−K t)) / (K t))`.
+
+Klimpel's model takes the first-order rate constants of the floatable mineral
+spread evenly from 0 to a maximum `K` (a rectangular distribution): `R` is the
+first-order recovery averaged over that distribution, so it lies below the
+first-order recovery at `K / 2` and approaches `R∞` more slowly (as
+`R∞ (1 − 1 / (K t))`). At `t = 0` it is 0. `rate_constant_per_min` is the
+maximum `K`, not a mean, and a fitted `K` (`fit_klimpel`) is not
+comparable with a first-order `k`.
+
+The model declares no range: `validity` is always empty and `warn` never emits
+a warning (it is accepted like in every function of `metalurgia.calc`).
+
+| Argument | Description |
+|---|---|
+| `time_min` | Flotation time `t` (min, >= 0). |
+| `rate_constant_per_min` | Maximum rate constant of the distribution `K` (1/min, > 0). |
+| `max_recovery_pct` | Maximum recovery `R∞`, the recovery after an infinite flotation time (%, in [0, 100]; default 100). |
+| `sd_time_min`, `sd_rate_constant_per_min`, `sd_max_recovery_pct` | Their standard deviations (>= 0, default 0). The errors are taken as independent; the parameters of one fit are not (their covariance is not used). |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `model_id` `"flotation.klimpel"`
+and `quantity` `"recovery_pct"` (%).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `time_min` is negative, `rate_constant_per_min` is not positive, `max_recovery_pct` is outside [0, 100], an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 Eq. 12.53 (p. 323); NAPIER2014 Eq. 3.31 (p. 95) for the sd.
 
 ### `operating_work_index`
 
@@ -3478,7 +3568,8 @@ WILLS2016 p. 119 and Ex. 5.2 (p. 119).
 | `CELL_VOLUME_INFO` | ModelInfo | Metadata of `flotation.cell_volume` (model card `docs/models/flotation.cell_volume.md`). No registered source gives a validity range, so none is declared. |
 | `CRITICAL_SPEED_INFO` | ModelInfo | Metadata of `comminution.critical_speed` (model card `docs/models/comminution.critical_speed.md`). No registered source gives a validity range, so none is declared. |
 | `FIRST_ORDER_INFO` | ModelInfo | Metadata of `flotation.first_order` (model card `docs/models/flotation.first_order.md`). No registered source gives a validity range, so none is declared. |
-| `MODELS` | dict of 6 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
+| `KLIMPEL_INFO` | ModelInfo | Metadata of `flotation.klimpel` (model card `docs/models/flotation.klimpel.md`). No registered source gives a validity range, so none is declared. N0: the books publish the equation but no worked example. Its fit returns the `FlotationKineticsFit` of `flotation.first_order`, which owns that class. |
+| `MODELS` | dict of 7 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
 
 ## `metalurgia.conversions`: Unit conversions
 
@@ -3914,9 +4005,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mapping of 14 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `DEPRECATED` | mapping of 15 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 16 (str) | Public classes and functions that are not models: the stream container, the unit interface, the result of the scalar models, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 14 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 13 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -4792,9 +4883,10 @@ Times are in minutes, recoveries in percent, rate constants in 1/min.
 
 Deprecated (decision record 023): `fit_garcia_zuniga` is replaced by
 `metalurgia.calc.fit_first_order` (catalog entry `flotation.first_order`) and
-emits a `DeprecationWarning` that names the replacement; `bank_recovery` is replaced
-by `metalurgia.calc.bank_recovery_pct` (catalog entry `flotation.bank`) the same
-way.
+emits a `DeprecationWarning` that names the replacement; `fit_klimpel` is replaced
+by `metalurgia.calc.fit_klimpel` (catalog entry `flotation.klimpel`) and
+`bank_recovery` by `metalurgia.calc.bank_recovery_pct` (catalog entry
+`flotation.bank`) the same way. Every function of this module is deprecated.
 
 #### `fit_garcia_zuniga`
 
@@ -4829,13 +4921,18 @@ and R^2. Rmax is clamped to the physical limit of 100 %.
 
 *function* `metalurgia.flotation.fit_klimpel`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.fit_klimpel`
 
 ```python
 fit_klimpel(times, recoveries) -> FlotationKineticsResult
 ```
 
 Fit the Klimpel flotation model (rectangular distribution of k).
+
+Deprecated: use `metalurgia.calc.fit_klimpel` (catalog entry
+`flotation.klimpel`), which reports a maximum recovery on its 100 % bound in
+`at_bound` and gives the standard errors of both parameters. This function emits a
+`DeprecationWarning`.
 
 R(t) = Rmax * (1 - (1 - exp(-k*t)) / (k*t))
 

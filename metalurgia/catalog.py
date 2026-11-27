@@ -255,8 +255,6 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
     "metalurgia.ball_mill_power_per_tonne_balls",
     "metalurgia.bond_rod_mill_work_index",
     "metalurgia.rod_mill_power_per_tonne_rods",
-    # Flotation kinetics.
-    "metalurgia.fit_klimpel",
     # Size distributions (replaced by metalurgia.core.psd).
     "metalurgia.GranulometricCurve",
     "metalurgia.fit_gaudin_schumann",
@@ -281,6 +279,7 @@ DEPRECATED: Mapping[str, str] = MappingProxyType(
         "metalurgia.bond_specific_energy": "metalurgia.calc.bond_specific_energy",
         "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
         "metalurgia.fit_garcia_zuniga": "metalurgia.calc.fit_first_order",
+        "metalurgia.fit_klimpel": "metalurgia.calc.fit_klimpel",
         "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
         "metalurgia.mill_critical_speed": "metalurgia.calc.critical_speed_rpm",
         "metalurgia.operating_work_index": "metalurgia.calc.operating_work_index",

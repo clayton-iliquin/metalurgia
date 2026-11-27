@@ -24,6 +24,10 @@ Iteration P3b: the recovery of a bank of perfectly mixed flotation cells in seri
 :func:`bank_recovery_pct` (catalog entry ``flotation.bank``), and the effective volume
 of a bank, :func:`bank_volume_m3` (catalog entry ``flotation.cell_volume``).
 
+Iteration P3c: Klimpel's batch flotation kinetics (catalog entry ``flotation.klimpel``),
+the recovery :func:`klimpel_recovery_pct` and the fit :func:`fit_klimpel`, which returns
+a :class:`FlotationKineticsFit` with ``model="klimpel"``.
+
 Calculations return a :class:`CalcResult`; fits return their Fit class. The pattern
 every calculation of this package follows:
 
@@ -79,11 +83,14 @@ from metalurgia.calc.flotation import (
     BANK_INFO,
     CELL_VOLUME_INFO,
     FIRST_ORDER_INFO,
+    KLIMPEL_INFO,
     FlotationKineticsFit,
     bank_recovery_pct,
     bank_volume_m3,
     first_order_recovery_pct,
     fit_first_order,
+    fit_klimpel,
+    klimpel_recovery_pct,
 )
 
 #: Metadata of the scalar calculation models, by ``model_id`` (each has a card in
@@ -95,6 +102,7 @@ MODELS = {
         BOND_TEST_INFO,
         CRITICAL_SPEED_INFO,
         FIRST_ORDER_INFO,
+        KLIMPEL_INFO,
         BANK_INFO,
         CELL_VOLUME_INFO,
     )
@@ -107,6 +115,7 @@ __all__ = [
     "CELL_VOLUME_INFO",
     "CRITICAL_SPEED_INFO",
     "FIRST_ORDER_INFO",
+    "KLIMPEL_INFO",
     "MODELS",
     "CalcResult",
     "FlotationKineticsFit",
@@ -118,6 +127,8 @@ __all__ = [
     "critical_speed_rpm",
     "first_order_recovery_pct",
     "fit_first_order",
+    "fit_klimpel",
+    "klimpel_recovery_pct",
     "operating_work_index",
     "specific_energy_kwht",
     "work_index_efficiency_ratio",

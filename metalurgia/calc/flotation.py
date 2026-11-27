@@ -1,8 +1,9 @@
-"""First-order flotation kinetics: batch test, bank of cells and bank volume.
+"""Flotation kinetics: batch test, Klimpel model, bank of cells and bank volume.
 
 Catalog entries ``flotation.first_order`` (batch kinetics and its fit),
-``flotation.bank`` (recovery of a bank of perfectly mixed cells in series) and
-``flotation.cell_volume`` (effective volume of a bank).
+``flotation.klimpel`` (Klimpel's model and its fit), ``flotation.bank`` (recovery of a
+bank of perfectly mixed cells in series) and ``flotation.cell_volume`` (effective
+volume of a bank).
 
 The cumulative recovery of a floatable mineral after a flotation time ``t`` in a batch
 cell (or after a residence time ``t`` in plug flow) with a first-order rate constant
@@ -20,6 +21,15 @@ p. 267; KING2001 Eqs 9.111–9.112, p. 338).
   test by unweighted least squares, with ``R∞`` bounded to [0, 100] %, and returns a
   :class:`FlotationKineticsFit` with the standard errors of both parameters.
 
+Klimpel's model takes the rate constants of the floatable mineral spread evenly
+(a rectangular distribution) from 0 to a maximum ``K``:
+
+``R = R∞ (1 − (1 − exp(−K t)) / (K t))``
+
+(WILLS2016 Eq. 12.53, p. 323). :func:`klimpel_recovery_pct` evaluates it and
+:func:`fit_klimpel` fits ``R∞`` and ``K`` the same way as :func:`fit_first_order`
+(a :class:`FlotationKineticsFit` with ``model="klimpel"``).
+
 A bank of ``N`` perfectly mixed cells in series, with a total residence time ``T``,
 recovers ``R = 1 − (N / (N + k T))^N`` (WILLS2016 Eq. 12.46, p. 308, from Eqs 12.28,
 p. 298, and 12.45, p. 308): :func:`bank_recovery_pct`. The effective volume of a bank
@@ -32,8 +42,9 @@ functions apply no scale-up factor: they take plant values.
 No registered source gives a validity range for these models, so none is declared: the
 reports of these calculations are always empty.
 
-Model cards: ``docs/models/flotation.first_order.md``, ``docs/models/flotation.bank.md``
-and ``docs/models/flotation.cell_volume.md``.
+Model cards: ``docs/models/flotation.first_order.md``,
+``docs/models/flotation.klimpel.md``, ``docs/models/flotation.bank.md`` and
+``docs/models/flotation.cell_volume.md``.
 """
 
 from __future__ import annotations
@@ -64,17 +75,21 @@ __all__ = [
     "BANK_INFO",
     "CELL_VOLUME_INFO",
     "FIRST_ORDER_INFO",
+    "KLIMPEL_INFO",
     "FlotationKineticsFit",
     "bank_recovery_pct",
     "bank_volume_m3",
     "first_order_recovery_pct",
     "fit_first_order",
+    "fit_klimpel",
+    "klimpel_recovery_pct",
 ]
 
 _MODEL_ID = "flotation.first_order"
+_KLIMPEL_MODEL_ID = "flotation.klimpel"
 _BANK_MODEL_ID = "flotation.bank"
 _CELL_VOLUME_MODEL_ID = "flotation.cell_volume"
-_MODELS = ("first_order",)
+_MODELS = ("first_order", "klimpel")
 _PARAMETERS = ("max_recovery_pct", "rate_constant_per_min")
 # Rate constants of the starting grid of the fit (1/min), log-spaced.
 _K_GRID = np.logspace(-3.0, 2.0, 241)
@@ -94,6 +109,21 @@ FIRST_ORDER_INFO = ModelInfo(
         "metalurgia.calc.fit_first_order",
         "metalurgia.calc.FlotationKineticsFit",
     ),
+)
+
+#: Metadata of ``flotation.klimpel`` (model card ``docs/models/flotation.klimpel.md``).
+#: No registered source gives a validity range, so none is declared. N0: the books
+#: publish the equation but no worked example. Its fit returns the
+#: :class:`FlotationKineticsFit` of ``flotation.first_order``, which owns that class.
+KLIMPEL_INFO = ModelInfo(
+    model_id=_KLIMPEL_MODEL_ID,
+    name="Klimpel batch flotation kinetics",
+    family="flotation",
+    maturity="N0",
+    sources=("WILLS2016", "NAPIER2014"),
+    products=(),
+    ranges=(),
+    api=("metalurgia.calc.klimpel_recovery_pct", "metalurgia.calc.fit_klimpel"),
 )
 
 #: Metadata of ``flotation.bank`` (model card ``docs/models/flotation.bank.md``).
@@ -123,8 +153,54 @@ CELL_VOLUME_INFO = ModelInfo(
 )
 
 
-def _recovery(time_min: Any, r_inf: float, k: float) -> Any:
-    return r_inf * -np.expm1(-k * np.asarray(time_min, dtype=float))
+# Below x = K t of _SERIES_BELOW the Klimpel shape and its slope are summed as series
+# (the closed forms lose digits to cancellation near 0); the first term left out is
+# below 1e-19 there.
+_SERIES_BELOW = 0.1
+_SERIES_TERMS = 11
+# K t is capped here, so that an overflow to infinity gives the limits, not NaN.
+_LARGEST = float(np.finfo(float).max)
+
+
+def _klimpel_shape(x: Any) -> NDArray[np.float64]:
+    """``f(x) = 1 − (1 − exp(−x)) / x`` for ``x = K t >= 0``, with ``f(0) = 0``."""
+    x = np.asarray(x, dtype=float)
+    small = x < _SERIES_BELOW
+    safe, tiny = np.where(small, 1.0, np.minimum(x, _LARGEST)), np.where(small, x, 0.0)
+    closed = 1.0 + np.expm1(-safe) / safe
+    # f(x) = Σ (−1)^(n+1) x^n / (n + 1)!, n >= 1.
+    series = sum(
+        (-1.0) ** (n + 1) * tiny**n / math.factorial(n + 1) for n in range(1, _SERIES_TERMS + 1)
+    )
+    return np.asarray(np.where(small, series, closed), dtype=float)
+
+
+def _klimpel_slope(x: Any) -> NDArray[np.float64]:
+    """``f'(x) = (1 − (1 + x) exp(−x)) / x²``, with ``f'(0) = 1/2``."""
+    x = np.asarray(x, dtype=float)
+    small = x < _SERIES_BELOW
+    safe, tiny = np.where(small, 1.0, np.minimum(x, _LARGEST)), np.where(small, x, 0.0)
+    closed = (-np.expm1(-safe) - safe * np.exp(-safe)) / safe / safe
+    # f'(x) = Σ (−1)^(n+1) n x^(n−1) / (n + 1)!, n >= 1.
+    series = sum(
+        (-1.0) ** (n + 1) * n * tiny ** (n - 1) / math.factorial(n + 1)
+        for n in range(1, _SERIES_TERMS + 1)
+    )
+    return np.asarray(np.where(small, series, closed), dtype=float)
+
+
+def _model_shape(model: str, x: Any) -> NDArray[np.float64]:
+    """``R / R∞`` of a kinetic model at ``x = k t``."""
+    if model == "klimpel":
+        return _klimpel_shape(x)
+    return np.asarray(-np.expm1(-np.asarray(x, dtype=float)), dtype=float)
+
+
+def _model_slope(model: str, x: Any) -> NDArray[np.float64]:
+    """Derivative of :func:`_model_shape` with respect to ``x = k t``."""
+    if model == "klimpel":
+        return _klimpel_slope(x)
+    return np.asarray(np.exp(-np.asarray(x, dtype=float)), dtype=float)
 
 
 def first_order_recovery_pct(
@@ -196,6 +272,85 @@ def first_order_recovery_pct(
         model_id=_MODEL_ID,
         quantity="recovery_pct",
         value=r_inf * derivatives["max_recovery_pct"],
+        derivatives=derivatives,
+        sds=sds,
+        validity=ValidityReport(),
+    )
+
+
+def klimpel_recovery_pct(
+    *,
+    time_min: float,
+    rate_constant_per_min: float,
+    max_recovery_pct: float = 100.0,
+    sd_time_min: float = 0.0,
+    sd_rate_constant_per_min: float = 0.0,
+    sd_max_recovery_pct: float = 0.0,
+    warn: bool = True,
+) -> CalcResult:
+    """Cumulative recovery of Klimpel's model, ``R = R∞ (1 − (1 − exp(−K t)) / (K t))``.
+
+    Klimpel's model takes the first-order rate constants of the floatable mineral
+    spread evenly from 0 to a maximum ``K`` (a rectangular distribution): ``R`` is the
+    first-order recovery averaged over that distribution, so it lies below the
+    first-order recovery at ``K / 2`` and approaches ``R∞`` more slowly (as
+    ``R∞ (1 − 1 / (K t))``). At ``t = 0`` it is 0. ``rate_constant_per_min`` is the
+    maximum ``K``, not a mean, and a fitted ``K`` (:func:`fit_klimpel`) is not
+    comparable with a first-order ``k``.
+
+    The model declares no range: ``validity`` is always empty and ``warn`` never emits
+    a warning (it is accepted like in every function of :mod:`metalurgia.calc`).
+
+    Args:
+        time_min: Flotation time ``t`` (min, >= 0).
+        rate_constant_per_min: Maximum rate constant of the distribution ``K``
+            (1/min, > 0).
+        max_recovery_pct: Maximum recovery ``R∞``, the recovery after an infinite
+            flotation time (%, in [0, 100]; default 100).
+        sd_time_min, sd_rate_constant_per_min, sd_max_recovery_pct: Their standard
+            deviations (>= 0, default 0). The errors are taken as independent; the
+            parameters of one fit are not (their covariance is not used).
+        warn: Accepted for a uniform signature; no range applies.
+
+    Returns:
+        A :class:`~metalurgia.calc.CalcResult` with ``model_id`` ``"flotation.klimpel"``
+        and ``quantity`` ``"recovery_pct"`` (%).
+
+    Raises:
+        ValueError: If a value is not finite, ``time_min`` is negative,
+            ``rate_constant_per_min`` is not positive, ``max_recovery_pct`` is outside
+            [0, 100], an sd is negative or ``warn`` is not a bool.
+
+    References:
+        WILLS2016 Eq. 12.53 (p. 323); NAPIER2014 Eq. 3.31 (p. 95) for the sd.
+
+    Examples:
+        >>> r = klimpel_recovery_pct(time_min=2, rate_constant_per_min=2,
+        ...                          max_recovery_pct=90)
+        >>> r.model_id, round(r.value, 1), r.validity.ok
+        ('flotation.klimpel', 67.9, True)
+    """
+    _check_warn(warn)
+    t = non_negative(time_min, "time_min")
+    k = positive(rate_constant_per_min, "rate_constant_per_min")
+    r_inf = in_closed_range(max_recovery_pct, "max_recovery_pct", 0.0, 100.0)
+    sds = _sds(
+        sd_time_min=sd_time_min,
+        sd_rate_constant_per_min=sd_rate_constant_per_min,
+        sd_max_recovery_pct=sd_max_recovery_pct,
+    )
+    shape = float(_klimpel_shape(k * t))
+    slope = float(_klimpel_slope(k * t))
+    # dR/dt = R∞ K f'(K t), dR/dK = R∞ t f'(K t), dR/dR∞ = f(K t).
+    derivatives = {
+        "time_min": r_inf * k * slope,
+        "rate_constant_per_min": r_inf * t * slope,
+        "max_recovery_pct": shape,
+    }
+    return _calc_result(
+        model_id=_KLIMPEL_MODEL_ID,
+        quantity="recovery_pct",
+        value=r_inf * shape,
         derivatives=derivatives,
         sds=sds,
         validity=ValidityReport(),
@@ -401,12 +556,14 @@ def bank_volume_m3(
 
 @dataclass(frozen=True, kw_only=True)
 class FlotationKineticsFit:
-    """Result of :func:`fit_first_order`.
+    """Result of :func:`fit_first_order` and :func:`fit_klimpel`.
 
     Attributes:
-        model: ``"first_order"``: ``R = R∞ (1 − exp(−k t))``.
+        model: ``"first_order"``, ``R = R∞ (1 − exp(−k t))``, or ``"klimpel"``,
+            ``R = R∞ (1 − (1 − exp(−K t)) / (K t))``.
         max_recovery_pct: Fitted maximum recovery ``R∞`` (%, in [0, 100]).
-        rate_constant_per_min: Fitted rate constant ``k`` (1/min).
+        rate_constant_per_min: Fitted rate constant (1/min): ``k`` of the first-order
+            model, the maximum ``K`` of the distribution of Klimpel's model.
         sse: Sum of squared residuals of the recovery (%²).
         residual_std: ``sqrt(sse / (n_points − 2))`` (%).
         std_errors: Standard errors by parameter name (``max_recovery_pct``,
@@ -419,7 +576,7 @@ class FlotationKineticsFit:
         at_bound: Fitted parameters that ended on a bound of their domain (only
             ``"max_recovery_pct"`` has bounds, [0, 100] %). ``R∞`` at 100 % means
             that the data ask for a maximum recovery above 100 %: the fit is then
-            the simple first-order model with ``R∞ = 100 %``.
+            the model with ``R∞ = 100 %``.
     """
 
     model: str
@@ -434,14 +591,15 @@ class FlotationKineticsFit:
     def recovery_pct(self, *, time_min: float) -> float:
         """Recovery of the fitted model at ``time_min`` (%), without an sd.
 
-        For an sd, pass the fitted values to :func:`first_order_recovery_pct`
-        (which treats them as independent).
+        For an sd, pass the fitted values to :func:`first_order_recovery_pct` or
+        :func:`klimpel_recovery_pct`, after ``model`` (which treat them as independent).
 
         Raises:
             ValueError: If ``time_min`` is not finite or is negative.
         """
         t = non_negative(time_min, "time_min")
-        return float(_recovery(t, self.max_recovery_pct, self.rate_constant_per_min))
+        x = self.rate_constant_per_min * t
+        return float(self.max_recovery_pct * _model_shape(self.model, x))
 
     def to_dict(self) -> dict[str, Any]:
         """JSON-ready representation."""
@@ -517,17 +675,76 @@ def _fit_points(
     return t, r
 
 
-def _start(t: NDArray[np.float64], r: NDArray[np.float64]) -> tuple[float, float]:
+def _start(model: str, t: NDArray[np.float64], r: NDArray[np.float64]) -> tuple[float, float]:
     """Starting point: the best ``k`` of a log grid, each with its least-squares ``R∞``
     (the model is linear in ``R∞``), clipped to [0, 100]."""
     best = (math.inf, 1.0, 100.0)
     for k in _K_GRID:
-        shape = -np.expm1(-k * t)
+        shape = _model_shape(model, k * t)
         r_inf = float(np.clip(np.dot(r, shape) / np.dot(shape, shape), 0.0, 100.0))
         sse = float(np.sum((r - r_inf * shape) ** 2))
         if sse < best[0]:
             best = (sse, float(k), r_inf)
     return best[1], best[2]
+
+
+def _fit(
+    model: str, function: str, time_min: ArrayLike, recovery_pct: ArrayLike
+) -> FlotationKineticsFit:
+    """Least-squares fit of ``R = R∞ f(k t)`` shared by :func:`fit_first_order` and
+    :func:`fit_klimpel` (``model`` picks ``f``, ``function`` names the public function)."""
+    t, r = _fit_points(time_min, recovery_pct)
+    k0, r0 = _start(model, t, r)
+
+    def residuals(q: NDArray[np.float64]) -> NDArray[np.float64]:
+        return np.asarray(float(q[1]) * _model_shape(model, math.exp(q[0]) * t) - r, dtype=float)
+
+    # k is fitted as a logarithm, so it stays > 0; R∞ is bounded to [0, 100].
+    solution = least_squares(
+        residuals,
+        np.array([math.log(k0), r0]),
+        method="trf",
+        bounds=([-np.inf, 0.0], [np.inf, 100.0]),
+        xtol=1e-15,
+        ftol=1e-15,
+        gtol=1e-15,
+    )
+    if not solution.success:  # pragma: no cover - trf converges on a 2-parameter fit
+        raise ConvergenceError(
+            iterations=int(solution.nfev),
+            residual=float(np.sum(solution.fun**2)),
+            message=f"{function} did not converge ({solution.message})",
+        )
+    k = math.exp(float(solution.x[0]))
+    r_inf = float(solution.x[1])
+    at_bound: tuple[str, ...] = ()
+    if solution.active_mask[1] != 0:
+        at_bound = ("max_recovery_pct",)
+        r_inf = 0.0 if solution.active_mask[1] < 0 else 100.0
+    fun = residuals(np.array([math.log(k), r_inf]))
+    sse = float(np.sum(fun**2))
+    s2 = sse / (t.size - 2)
+    # Jacobian of the recovery with respect to the natural parameters (R∞, k).
+    jac = np.column_stack([_model_shape(model, k * t), r_inf * t * _model_slope(model, k * t)])
+    free = [i for i, name in enumerate(_PARAMETERS) if name not in at_bound]
+    std_errors: dict[str, float] = {}
+    try:
+        cov = np.linalg.inv(jac[:, free].T @ jac[:, free]) * s2
+        errors = np.sqrt(np.clip(np.diag(cov), 0.0, None))
+        if np.all(np.isfinite(errors)):
+            std_errors = {_PARAMETERS[i]: float(e) for i, e in zip(free, errors, strict=True)}
+    except np.linalg.LinAlgError:
+        pass
+    return FlotationKineticsFit(
+        model=model,
+        max_recovery_pct=r_inf,
+        rate_constant_per_min=k,
+        sse=sse,
+        residual_std=math.sqrt(s2),
+        std_errors=std_errors,
+        n_points=int(t.size),
+        at_bound=at_bound,
+    )
 
 
 def fit_first_order(*, time_min: ArrayLike, recovery_pct: ArrayLike) -> FlotationKineticsFit:
@@ -545,7 +762,7 @@ def fit_first_order(*, time_min: ArrayLike, recovery_pct: ArrayLike) -> Flotatio
         recovery_pct: Cumulative recovery at each time (%, in [0, 100]).
 
     Returns:
-        A :class:`FlotationKineticsFit`.
+        A :class:`FlotationKineticsFit` with ``model`` ``"first_order"``.
 
     Raises:
         ValueError: If the inputs are not finite, have different lengths, have fewer
@@ -564,56 +781,41 @@ def fit_first_order(*, time_min: ArrayLike, recovery_pct: ArrayLike) -> Flotatio
         >>> round(fit.max_recovery_pct, 1), round(fit.rate_constant_per_min, 2), fit.at_bound
         (97.7, 0.95, ())
     """
-    t, r = _fit_points(time_min, recovery_pct)
-    k0, r0 = _start(t, r)
+    return _fit("first_order", "fit_first_order", time_min, recovery_pct)
 
-    def residuals(q: NDArray[np.float64]) -> NDArray[np.float64]:
-        return np.asarray(_recovery(t, float(q[1]), math.exp(q[0])) - r, dtype=float)
 
-    # k is fitted as a logarithm, so it stays > 0; R∞ is bounded to [0, 100].
-    solution = least_squares(
-        residuals,
-        np.array([math.log(k0), r0]),
-        method="trf",
-        bounds=([-np.inf, 0.0], [np.inf, 100.0]),
-        xtol=1e-15,
-        ftol=1e-15,
-        gtol=1e-15,
-    )
-    if not solution.success:  # pragma: no cover - trf converges on a 2-parameter fit
-        raise ConvergenceError(
-            iterations=int(solution.nfev),
-            residual=float(np.sum(solution.fun**2)),
-            message=f"fit_first_order did not converge ({solution.message})",
-        )
-    k = math.exp(float(solution.x[0]))
-    r_inf = float(solution.x[1])
-    at_bound: tuple[str, ...] = ()
-    if solution.active_mask[1] != 0:
-        at_bound = ("max_recovery_pct",)
-        r_inf = 0.0 if solution.active_mask[1] < 0 else 100.0
-    fun = residuals(np.array([math.log(k), r_inf]))
-    sse = float(np.sum(fun**2))
-    s2 = sse / (t.size - 2)
-    # Jacobian of the recovery with respect to the natural parameters (R∞, k).
-    remaining = np.exp(-k * t)
-    jac = np.column_stack([-np.expm1(-k * t), r_inf * t * remaining])
-    free = [i for i, name in enumerate(_PARAMETERS) if name not in at_bound]
-    std_errors: dict[str, float] = {}
-    try:
-        cov = np.linalg.inv(jac[:, free].T @ jac[:, free]) * s2
-        errors = np.sqrt(np.clip(np.diag(cov), 0.0, None))
-        if np.all(np.isfinite(errors)):
-            std_errors = {_PARAMETERS[i]: float(e) for i, e in zip(free, errors, strict=True)}
-    except np.linalg.LinAlgError:
-        pass
-    return FlotationKineticsFit(
-        model="first_order",
-        max_recovery_pct=r_inf,
-        rate_constant_per_min=k,
-        sse=sse,
-        residual_std=math.sqrt(s2),
-        std_errors=std_errors,
-        n_points=int(t.size),
-        at_bound=at_bound,
-    )
+def fit_klimpel(*, time_min: ArrayLike, recovery_pct: ArrayLike) -> FlotationKineticsFit:
+    """Fit ``R = R∞ (1 − (1 − exp(−K t)) / (K t))`` to the recoveries of a batch test.
+
+    Klimpel's model (:func:`klimpel_recovery_pct`), fitted as :func:`fit_first_order`
+    fits the first-order model: unweighted least squares on the recovery in %, ``R∞``
+    bounded to [0, 100] % and ``K > 0`` (trust-region reflective, from the best point
+    of a log grid of ``K``), standard errors ``s² (JᵀJ)⁻¹`` and a maximum recovery on
+    a bound listed in ``at_bound`` with no standard error. ``K`` is the maximum rate
+    constant of the distribution, not comparable with a first-order ``k``.
+
+    Args:
+        time_min: Cumulative flotation time of each point (min, >= 0); any order,
+            repeated times allowed (replicates).
+        recovery_pct: Cumulative recovery at each time (%, in [0, 100]).
+
+    Returns:
+        A :class:`FlotationKineticsFit` with ``model`` ``"klimpel"``.
+
+    Raises:
+        ValueError: If the inputs are not finite, have different lengths, have fewer
+            than 3 points or fewer than 2 different positive times, a time is negative,
+            a recovery is outside [0, 100] or every recovery is 0.
+        ConvergenceError: If the optimiser fails.
+
+    References:
+        WILLS2016 Eq. 12.53 (p. 323); NAPIER2014 Ex. 6.10 (p. 274) and Excel Hint 6.4
+        (p. 275) for the standard errors.
+
+    Examples:
+        >>> times, recoveries = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
+        >>> fit = fit_klimpel(time_min=times, recovery_pct=recoveries)
+        >>> fit.model, round(fit.max_recovery_pct, 1), round(fit.rate_constant_per_min, 2)
+        ('klimpel', 93.7, 1.53)
+    """
+    return _fit("klimpel", "fit_klimpel", time_min, recovery_pct)

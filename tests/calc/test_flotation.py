@@ -304,7 +304,7 @@ class TestValidity:
     @pytest.mark.parametrize(
         ("change", "message"),
         [
-            ({"model": "klimpel"}, "model must be one of"),
+            ({"model": "second_order"}, "model must be one of"),
             ({"std_errors": [1.0]}, "std_errors must be a mapping"),
             ({"at_bound": "max_recovery_pct"}, "at_bound must be a list"),
             ({"n_points": 9.0}, "n_points must be an integer"),
