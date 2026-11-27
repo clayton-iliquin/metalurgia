@@ -1,0 +1,78 @@
+name: Reporte de prueba / Test report
+description: >-
+  Cuéntenos qué probó con metalurgia y qué obtuvo. / Tell us what you tried with metalurgia
+  and what you got.
+title: "[Prueba / Test] "
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Gracias por probar la alfa. Puede escribir en español o en inglés. No comparta datos
+        confidenciales: anonimice los datos de planta antes de pegarlos. /
+        Thank you for trying the alpha. You can write in Spanish or English. Do not share
+        confidential data: anonymize plant data before pasting it.
+  - type: input
+    id: version
+    attributes:
+      label: Versión de metalurgia / metalurgia version
+      description: >-
+        La salida de / The output of `python -c "import metalurgia; print(metalurgia.__version__)"`
+      placeholder: 0.2.0a1
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Versión de Python y sistema operativo / Python version and OS
+      placeholder: Python 3.12, Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: Qué probó (código) / What you tried (code)
+      description: >-
+        El código más corto que reproduce lo que vio. / The shortest code that reproduces
+        what you saw.
+      render: python
+    validations:
+      required: true
+  - type: input
+    id: models
+    attributes:
+      label: Ids de modelo / Model ids
+      description: >-
+        Los ids del catálogo involucrados (`metalurgia.catalog.models()`), por ejemplo
+        `balance.reconcile.wls`. Si usó una función v0.1 fuera del catálogo, su nombre. /
+        The catalog ids involved (`metalurgia.catalog.models()`), for example
+        `balance.reconcile.wls`. If you used a v0.1 function outside the catalog, its name.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Qué esperaba / What you expected
+      description: >-
+        Y de dónde viene: un libro, una planilla, un software, datos medidos. / And where it
+        comes from: a book, a spreadsheet, a software tool, measured data.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: Qué obtuvo / What you got
+      description: >-
+        El resultado, el mensaje de error o la advertencia completos. / The full result,
+        error message or warning.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Datos que puede compartir (anonimizados) / Data you can share (anonymized)
+      description: >-
+        Opcional. Puede adjuntar un archivo de muestreo (JSON, CSV o la plantilla Excel). /
+        Optional. You can attach a survey file (JSON, CSV or the Excel template).
+    validations:
+      required: false
