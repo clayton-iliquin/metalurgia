@@ -38,6 +38,7 @@ verification and the sources.
 | [`classification.partition.plitt`](models/classification.partition.plitt.md) | Plitt (Rosin-Rammler) partition curve with bypass | classification | N2 | none reported |
 | [`classification.partition.whiten`](models/classification.partition.whiten.md) | Whiten efficiency curve with bypass (JK 210/211) | classification | N1 | none reported |
 | [`comminution.bond`](models/comminution.bond.md) | Bond energy, power and operating work index | comminution | N2 | none reported |
+| [`comminution.bond_test`](models/comminution.bond_test.md) | Bond laboratory work index test (ball mill) | comminution | N1 | none reported |
 | [`conversions.units`](models/conversions.units.md) | Explicit unit conversions | conversions | N2 | none reported |
 | [`core.psd.gaudin_schuhmann`](models/core.psd.gaudin_schuhmann.md) | Gates-Gaudin-Schuhmann size distribution and fit | core | N2 | none reported |
 | [`core.psd.interpolation`](models/core.psd.interpolation.md) | Passing-size interpolation between sieves (P80, P50, Pxx) | core | N2 | none reported |
@@ -2818,6 +2819,9 @@ Iteration P2a: Bond energy, power and operating work index
   `work_index_efficiency_ratio`: the specific energy, operating work index and
   efficiency ratio of an operating circuit.
 
+Iteration P2b: the laboratory ball mill work index of Bond's grindability test,
+`bond_ball_mill_work_index` (catalog entry `comminution.bond_test`).
+
 The pattern every function of this package follows:
 
 - Keyword-only arguments with unit suffixes (`f80_um`, `throughput_tph`,
@@ -2887,6 +2891,60 @@ that accepts an sd, also when its sd is 0.
 
 - `to_dict() -> dict[str, Any]`: JSON-ready representation.
 - classmethod `from_dict(data: Mapping[str, Any]) -> CalcResult`: Inverse of `to_dict`.
+
+### `bond_ball_mill_work_index`
+
+*function* `metalurgia.calc.comminution.bond_ball_mill_work_index`
+
+Model: [`comminution.bond_test`](models/comminution.bond_test.md), verification level N1, expected accuracy: none reported
+
+```python
+bond_ball_mill_work_index(
+    *,
+    closing_screen_um: float,
+    grams_per_revolution: float,
+    f80_um: float,
+    p80_um: float,
+    sd_grams_per_revolution: float = 0.0,
+    sd_f80_um: float = 0.0,
+    sd_p80_um: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Ball mill work index of Bond's laboratory grindability test.
+
+`Wi = 49.1 / (P1^0.23 Gbp^0.82 (10/√P80 − 10/√F80))` in kWh per metric tonne
+(NAPIER1996 Eq. 4.6). `Gbp` is the ball mill grindability: the mean of the net
+grams of undersize produced per mill revolution over the last three grinding periods
+of the locked-cycle test, once they have reached equilibrium. The work index in kWh
+per short ton is `Wi / 1.1023`.
+
+The ranges are the conditions of the standard test: a closing screen from 45 µm
+(WILLS2016) to 600 µm (NAPIER1996) and a feed that passes 3.35 mm, so `F80` up to
+3350 µm (NAPIER1996). Outside them the value is still computed, with an issue in
+`validity` and one `ModelRangeWarning`.
+
+| Argument | Description |
+|---|---|
+| `closing_screen_um` | Aperture of the closing screen of the test `P1` (µm, > 0). It is the nominal aperture, not a measurement: it takes no sd. |
+| `grams_per_revolution` | Ball mill grindability `Gbp` (g per revolution, > 0). |
+| `f80_um` | 80 % passing size of the test feed (µm, > 0). |
+| `p80_um` | 80 % passing size of the test product (µm, smaller than `f80_um` and than `closing_screen_um`: the product passes the closing screen). |
+| `sd_grams_per_revolution`, `sd_f80_um`, `sd_p80_um` | Their standard deviations (>= 0, default 0). |
+| `warn` | Emit a `ModelRangeWarning` when the test conditions are outside the ranges of the model (default `True`); the report is in `validity` either way. |
+
+**Returns:** A `CalcResult` with `model_id`
+`"comminution.bond_test"` and `quantity` `"work_index_kwht"` (kWh per
+metric tonne).
+
+**Raises:**
+- `ValueError`: If a value is not finite, the aperture, `Gbp` or a size is not positive, `p80_um >= f80_um`, `p80_um >= closing_screen_um`, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+NAPIER1996 Eq. 4.6 (p. 61) and Table 4.1 (p. 62); test conditions NAPIER1996
+p. 60 and WILLS2016 p. 113.
 
 ### `bond_power_kw`
 
@@ -3105,7 +3163,8 @@ WILLS2016 p. 119 and Ex. 5.2 (p. 119).
 | Name | Value | Description |
 |---|---|---|
 | `BOND_INFO` | ModelInfo | Metadata of `comminution.bond` (model card `docs/models/comminution.bond.md`). |
-| `MODELS` | dict of 1 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
+| `BOND_TEST_INFO` | ModelInfo | Metadata of `comminution.bond_test` (model card `docs/models/comminution.bond_test.md`). |
+| `MODELS` | dict of 2 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
 
 ## `metalurgia.conversions`: Unit conversions
 
@@ -3541,9 +3600,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mapping of 10 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `DEPRECATED` | mapping of 11 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 16 (str) | Public classes and functions that are not models: the stream container, the unit interface, the result of the scalar models, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 18 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 17 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -4107,7 +4166,8 @@ throughput in metric t/h, and mill dimensions in meters.
 Deprecated (decision record 023): `bond_specific_energy`, `bond_mill_power`,
 `specific_energy_from_power`, `operating_work_index` and `wi_efficiency_ratio`
 are replaced by the functions of `metalurgia.calc` (catalog entry
-`comminution.bond`) and emit a `DeprecationWarning` that names the replacement.
+`comminution.bond`) and emit a `DeprecationWarning` that names the replacement;
+likewise `bond_ball_mill_work_index` (catalog entry `comminution.bond_test`).
 
 #### `bond_specific_energy`
 
@@ -4252,13 +4312,17 @@ tonne as the Bond standard circuit; below 1.0 it consumes more
 
 *function* `metalurgia.comminution.bond_ball_mill_work_index`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.bond_ball_mill_work_index`
 
 ```python
 bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float
 ```
 
 Bond ball mill work index from the standard grindability test (GMG eq. 13).
+
+Deprecated: use `metalurgia.calc.bond_ball_mill_work_index` (decision record
+023), whose constant 49.1 (NAPIER1996 Eq. 4.6) is 0.1 % above the 1.1023 * 44.5 of
+this function. This function emits a `DeprecationWarning`.
 
 WiBM = 1.1023 * 44.5 / (P100^0.23 * gpr^0.82 * (10/sqrt(P80) - 10/sqrt(F80)))
 

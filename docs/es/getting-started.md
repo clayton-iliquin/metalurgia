@@ -449,13 +449,16 @@ función devuelve un `CalcResult` con el valor, su desviación estándar de prim
 partir de los argumentos opcionales `sd_*`) y un informe de validez, y emite un aviso
 fuera de los rangos del modelo. `bond_specific_energy`, `bond_mill_power`,
 `specific_energy_from_power`, `operating_work_index` y `wi_efficiency_ratio` de la v0.1
-son obsoletas. Los ensayos de índice de trabajo y la velocidad crítica siguen siendo
-funciones de la v0.1; siguen la guía GMG *Determining the Bond Efficiency of Industrial
-Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
+son obsoletas. El índice de trabajo de molino de bolas del ensayo de laboratorio de Bond
+es la entrada `comminution.bond_test` (`bond_ball_mill_work_index` de `metalurgia.calc`);
+la función de la v0.1 con el mismo nombre es obsoleta. El ensayo de molino de barras y la
+velocidad crítica siguen siendo funciones de la v0.1; siguen la guía GMG *Determining the
+Bond Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
 
 ```pycon
->>> from metalurgia import bond_ball_mill_work_index, mill_critical_speed
->>> from metalurgia.calc import bond_specific_energy, operating_work_index
+>>> from metalurgia import mill_critical_speed
+>>> from metalurgia.calc import (bond_ball_mill_work_index, bond_specific_energy,
+...                              operating_work_index)
 >>> # Energía de F80 a P80 (tercera teoría de Bond), con la desviación estándar de Wi
 >>> w = bond_specific_energy(work_index_kwht=16.1, f80_um=1000, p80_um=212,
 ...                          sd_work_index_kwht=0.5)
@@ -466,8 +469,10 @@ Grinding Circuits* (2021), Bond (1961) y Rowland y Kjos.
 >>> print(f"{wio.value:.1f} kWh/t")
 14.4 kWh/t
 >>> # Índice de trabajo de molino de bolas del ensayo estándar (toneladas métricas)
->>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")
-11.0 kWh/t
+>>> wi = bond_ball_mill_work_index(closing_screen_um=75, grams_per_revolution=1.22,
+...                                f80_um=2540, p80_um=57)
+>>> print(f"{wi.value:.1f} kWh/t")
+13.7 kWh/t
 >>> # Velocidad crítica de un molino de 0.5 m con bolas de 40 mm
 >>> print(f"{mill_critical_speed(diameter=0.5, media_diameter=0.04):.1f} rpm")
 62.4 rpm

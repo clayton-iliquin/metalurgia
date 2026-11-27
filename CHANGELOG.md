@@ -20,10 +20,11 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
   an optional `sd_<argument>` for every measured argument (default 0) and `warn=True`,
   and returns a new frozen `CalcResult` (`model_id`, `quantity` named with its unit
   suffix, `value`, first-order `sd`, `derivatives` and `variance_terms` keyed by argument
-  name, `validity`; `to_dict`/`from_dict`), the pattern of every function of
-  `metalurgia.calc` (in `INFRASTRUCTURE`). The ranges are declared on derived variables:
-  `p80_um` at least 75 µm (NAPIER1996 p. 61), `reduction_ratio` `F80/P80` at least 3
-  (KING2001 Eq. 5.173) and `f80_to_optimum_ratio` `F80/F0` at most 1, with the optimum
+  name, `validity`; `to_dict`/`from_dict`; the variance terms must add up to `sd²`),
+  the pattern of every function of `metalurgia.calc` (in `INFRASTRUCTURE`). The ranges
+  are declared on derived variables: `p80_um` at least 75 µm (NAPIER1996 p. 61),
+  `reduction_ratio` `F80/P80` at least 3 (KING2001 Eq. 5.173) and
+  `f80_to_optimum_ratio` `F80/F0` at most 1, with the optimum
   ball-mill feed `F0 = 4000 √(14.3/Wi)` µm (KING2001 Eq. 5.171; at the computed `Wio`
   for the operating work index). Outside them the value is computed, the report lists
   the issues and one `ModelRangeWarning` gathers them; impossible inputs raise
@@ -31,8 +32,18 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
   Reference tests: WILLS2016 Ex. 7.2 (p. 163) and Ex. 5.2 (p. 119, which warns: its
   165 mm feed is far above `F0`). Oracle: six Moly-Cop `Bond_s Law` cases
   (`Bond_Op. Work Index`, `Bond_Mill Sizing`, `Bond_Mill Throughput`; three at or near
-  the edges of the range, from edited copies). The family `comminution` also appears in
-  the `list_models` tool of the MCP server.
+  the edges of the range, from edited copies). The description of the `list_models` tool
+  of the MCP server lists the families of the catalog, `comminution` among them.
+- P2b: catalog entry and card `comminution.bond_test` at N1, the laboratory ball mill work
+  index of Bond's grindability test: `metalurgia.calc.bond_ball_mill_work_index(
+  closing_screen_um, grams_per_revolution, f80_um, p80_um)`, keyword-only, with optional
+  `sd_grams_per_revolution`, `sd_f80_um` and `sd_p80_um`, returning a `CalcResult` with
+  `quantity` `work_index_kwht` in kWh per metric tonne (NAPIER1996 Eq. 4.6, constant 49.1).
+  The ranges are the conditions of the standard test: a closing screen from 45 µm
+  (WILLS2016 p. 113) to 600 µm and an `F80` up to 3350 µm (NAPIER1996 p. 60); a `P80`
+  at or above `F80` or the closing screen raises `ValueError`. Reference test:
+  NAPIER1996 Table 4.1 (p. 62), 13.7 kWh/t and 12.4 kWh per short ton. No oracle (the
+  Moly-Cop tools have no Bond test sheet).
 
 ### Deprecated
 
@@ -42,9 +53,15 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
   (`bond_specific_energy`, `bond_power_kw`, `specific_energy_kwht`,
   `operating_work_index`, `work_index_efficiency_ratio`); they give the same values
   (tested with hypothesis) and leave `LEGACY_UNCATALOGUED` for `catalog.DEPRECATED`. The
-  card records their provenance audit. The work index tests, the critical speed and the
+  card records their provenance audit. The rod mill test, the critical speed and the
   mill power per tonne of media stay in `metalurgia` and are not deprecated. The READMEs
   and the guides use the replacements.
+- P2b: `metalurgia.bond_ball_mill_work_index` emits a `DeprecationWarning` that names
+  `metalurgia.calc.bond_ball_mill_work_index` and leaves `LEGACY_UNCATALOGUED` for
+  `catalog.DEPRECATED`. It keeps its constant `1.1023 × 44.5`, 0.1 % below the 49.1 of
+  the replacement (tested with hypothesis); the card `comminution.bond_test` records its
+  provenance audit. `bond_rod_mill_work_index` is not deprecated: no registered source
+  has a worked example of the rod mill test.
 
 ## [0.2.0a1] - 2026-11-27
 

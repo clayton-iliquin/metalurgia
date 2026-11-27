@@ -12,7 +12,8 @@ throughput in metric t/h, and mill dimensions in meters.
 Deprecated (decision record 023): ``bond_specific_energy``, ``bond_mill_power``,
 ``specific_energy_from_power``, ``operating_work_index`` and ``wi_efficiency_ratio``
 are replaced by the functions of :mod:`metalurgia.calc` (catalog entry
-``comminution.bond``) and emit a ``DeprecationWarning`` that names the replacement.
+``comminution.bond``) and emit a ``DeprecationWarning`` that names the replacement;
+likewise ``bond_ball_mill_work_index`` (catalog entry ``comminution.bond_test``).
 """
 
 import math
@@ -179,6 +180,10 @@ def wi_efficiency_ratio(wi_standard: float, wi_operating: float) -> float:
 def bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -> float:
     """Bond ball mill work index from the standard grindability test (GMG eq. 13).
 
+    Deprecated: use :func:`metalurgia.calc.bond_ball_mill_work_index` (decision record
+    023), whose constant 49.1 (NAPIER1996 Eq. 4.6) is 0.1 % above the 1.1023 * 44.5 of
+    this function. This function emits a ``DeprecationWarning``.
+
     WiBM = 1.1023 * 44.5 / (P100^0.23 * gpr^0.82 * (10/sqrt(P80) - 10/sqrt(F80)))
 
     Args:
@@ -190,6 +195,11 @@ def bond_ball_mill_work_index(p100: float, gpr: float, f80: float, p80: float) -
     Returns:
         Ball mill work index WiBM (kWh/t, metric basis).
     """
+    _warn(
+        "bond_ball_mill_work_index",
+        "bond_ball_mill_work_index(closing_screen_um=..., grams_per_revolution=..., "
+        "f80_um=..., p80_um=...)",
+    )
     if p100 <= 0:
         raise ValueError(f"p100 must be > 0, got {p100}")
     if gpr <= 0:

@@ -1,4 +1,4 @@
-"""Bond energy, power and operating work index (``comminution.bond``).
+"""Bond energy, power and work index (``comminution.bond`` and ``comminution.bond_test``).
 
 Bond's third theory of comminution: the specific energy to grind from a feed 80 %
 passing size ``F80`` to a product size ``P80`` is
@@ -25,7 +25,15 @@ with an issue in ``validity`` and one :class:`~metalurgia.errors.ModelRangeWarni
 The efficiency factors that correct Bond's equation outside those conditions are not
 applied.
 
-Model card: ``docs/models/comminution.bond.md``.
+The laboratory ball mill work index of Bond's grindability test (catalog entry
+``comminution.bond_test``) comes from the closing screen aperture ``P1``, the net grams
+of undersize produced per mill revolution at equilibrium ``Gbp`` and the ``F80`` and
+``P80`` of the test (NAPIER1996 Eq. 4.6, p. 61, in kWh per metric tonne):
+
+``Wi = 49.1 / (P1^0.23 Gbp^0.82 (10/√P80 − 10/√F80))``
+
+Model cards: ``docs/models/comminution.bond.md`` and
+``docs/models/comminution.bond_test.md``.
 """
 
 from __future__ import annotations
@@ -41,6 +49,8 @@ from metalurgia.units.base import ModelInfo, ValidityRange, ValidityReport, chec
 
 __all__ = [
     "BOND_INFO",
+    "BOND_TEST_INFO",
+    "bond_ball_mill_work_index",
     "bond_power_kw",
     "bond_specific_energy",
     "operating_work_index",
@@ -49,6 +59,10 @@ __all__ = [
 ]
 
 _MODEL_ID = "comminution.bond"
+_TEST_MODEL_ID = "comminution.bond_test"
+# Constant of the ball mill test in kWh per metric tonne (NAPIER1996 Eq. 4.6, p. 61;
+# p. 59: the kWh/t of the monograph are per metric tonne).
+_BALL_TEST_CONSTANT = 49.1
 
 #: Metadata of ``comminution.bond`` (model card ``docs/models/comminution.bond.md``).
 BOND_INFO = ModelInfo(
@@ -75,6 +89,26 @@ BOND_INFO = ModelInfo(
             "work_index_efficiency_ratio",
         )
     ),
+)
+
+#: Metadata of ``comminution.bond_test`` (model card ``docs/models/comminution.bond_test.md``).
+BOND_TEST_INFO = ModelInfo(
+    model_id=_TEST_MODEL_ID,
+    name="Bond laboratory work index test (ball mill)",
+    family="comminution",
+    maturity="N1",
+    sources=("NAPIER1996", "WILLS2016", "NAPIER2014"),
+    products=(),
+    ranges=(
+        ValidityRange(
+            variable="closing_screen_um", low=45.0, high=None, unit="µm", source="WILLS2016"
+        ),
+        ValidityRange(
+            variable="closing_screen_um", low=None, high=600.0, unit="µm", source="NAPIER1996"
+        ),
+        ValidityRange(variable="f80_um", low=None, high=3350.0, unit="µm", source="NAPIER1996"),
+    ),
+    api=("metalurgia.calc.bond_ball_mill_work_index",),
 )
 
 
@@ -120,9 +154,10 @@ def _finish(
     sds: dict[str, float],
     validity: ValidityReport,
     warn: bool,
+    model_id: str = _MODEL_ID,
 ) -> CalcResult:
     result = _calc_result(
-        model_id=_MODEL_ID,
+        model_id=model_id,
         quantity=quantity,
         value=value,
         derivatives=derivatives,
@@ -132,7 +167,7 @@ def _finish(
     if warn and not validity.ok:
         detail = "; ".join(issue.message for issue in validity.issues)
         # stacklevel 3: the caller of the public function.
-        warnings.warn(f"{_MODEL_ID}: {detail}", ModelRangeWarning, stacklevel=3)
+        warnings.warn(f"{model_id}: {detail}", ModelRangeWarning, stacklevel=3)
     return result
 
 
@@ -445,4 +480,94 @@ def work_index_efficiency_ratio(
         sds=sds,
         validity=ValidityReport(),
         warn=warn,
+    )
+
+
+def bond_ball_mill_work_index(
+    *,
+    closing_screen_um: float,
+    grams_per_revolution: float,
+    f80_um: float,
+    p80_um: float,
+    sd_grams_per_revolution: float = 0.0,
+    sd_f80_um: float = 0.0,
+    sd_p80_um: float = 0.0,
+    warn: bool = True,
+) -> CalcResult:
+    """Ball mill work index of Bond's laboratory grindability test.
+
+    ``Wi = 49.1 / (P1^0.23 Gbp^0.82 (10/√P80 − 10/√F80))`` in kWh per metric tonne
+    (NAPIER1996 Eq. 4.6). ``Gbp`` is the ball mill grindability: the mean of the net
+    grams of undersize produced per mill revolution over the last three grinding periods
+    of the locked-cycle test, once they have reached equilibrium. The work index in kWh
+    per short ton is ``Wi / 1.1023``.
+
+    The ranges are the conditions of the standard test: a closing screen from 45 µm
+    (WILLS2016) to 600 µm (NAPIER1996) and a feed that passes 3.35 mm, so ``F80`` up to
+    3350 µm (NAPIER1996). Outside them the value is still computed, with an issue in
+    ``validity`` and one :class:`~metalurgia.errors.ModelRangeWarning`.
+
+    Args:
+        closing_screen_um: Aperture of the closing screen of the test ``P1`` (µm, > 0).
+            It is the nominal aperture, not a measurement: it takes no sd.
+        grams_per_revolution: Ball mill grindability ``Gbp`` (g per revolution, > 0).
+        f80_um: 80 % passing size of the test feed (µm, > 0).
+        p80_um: 80 % passing size of the test product (µm, smaller than ``f80_um``
+            and than ``closing_screen_um``: the product passes the closing screen).
+        sd_grams_per_revolution, sd_f80_um, sd_p80_um: Their standard deviations
+            (>= 0, default 0).
+        warn: Emit a :class:`~metalurgia.errors.ModelRangeWarning` when the test
+            conditions are outside the ranges of the model (default ``True``); the
+            report is in ``validity`` either way.
+
+    Returns:
+        A :class:`~metalurgia.calc.CalcResult` with ``model_id``
+        ``"comminution.bond_test"`` and ``quantity`` ``"work_index_kwht"`` (kWh per
+        metric tonne).
+
+    Raises:
+        ValueError: If a value is not finite, the aperture, ``Gbp`` or a size is not
+            positive, ``p80_um >= f80_um``, ``p80_um >= closing_screen_um``, an sd is
+            negative or ``warn`` is not a bool.
+
+    References:
+        NAPIER1996 Eq. 4.6 (p. 61) and Table 4.1 (p. 62); test conditions NAPIER1996
+        p. 60 and WILLS2016 p. 113.
+
+    Examples:
+        >>> wi = bond_ball_mill_work_index(closing_screen_um=75, grams_per_revolution=1.22,
+        ...                                f80_um=2540, p80_um=57)
+        >>> wi.quantity, round(wi.value, 1), round(wi.value / 1.1023, 1), wi.validity.ok
+        ('work_index_kwht', 13.7, 12.4, True)
+    """
+    _check_warn(warn)
+    p1 = positive(closing_screen_um, "closing_screen_um")
+    gbp = positive(grams_per_revolution, "grams_per_revolution")
+    f80, p80 = _sizes(f80_um, p80_um)
+    if p80 >= p1:
+        raise ValueError(
+            f"p80_um must be smaller than closing_screen_um ({p1:g}), got {p80:g}: the "
+            "product of the test passes the closing screen"
+        )
+    sds = _sds(
+        sd_grams_per_revolution=sd_grams_per_revolution, sd_f80_um=sd_f80_um, sd_p80_um=sd_p80_um
+    )
+    span = 10.0 * (1.0 / math.sqrt(p80) - 1.0 / math.sqrt(f80))
+    wi = _BALL_TEST_CONSTANT / (p1**0.23 * gbp**0.82 * span)
+    # d(span)/d(F80) = 5 F80^-1.5 and d(span)/d(P80) = -5 P80^-1.5.
+    derivatives = {
+        "grams_per_revolution": -0.82 * wi / gbp,
+        "f80_um": -wi / span * 5.0 * f80**-1.5,
+        "p80_um": wi / span * 5.0 * p80**-1.5,
+    }
+    values = {"closing_screen_um": p1, "f80_um": f80}
+    validity = ValidityReport(issues=tuple(check_ranges(BOND_TEST_INFO.ranges, values)))
+    return _finish(
+        quantity="work_index_kwht",
+        value=wi,
+        derivatives=derivatives,
+        sds=sds,
+        validity=validity,
+        warn=warn,
+        model_id=_TEST_MODEL_ID,
     )

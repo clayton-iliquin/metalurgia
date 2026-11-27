@@ -168,9 +168,11 @@ worked examples. The equations are confirmed by registered sources:
 - `metalurgia.wi_efficiency_ratio(wi_standard, wi_operating)`: Eq. (5) (GMG eq. 4;
   WILLS2016 p. 119). Replaced by `work_index_efficiency_ratio`.
 
-They give the same values, with no sd and no validity report. The other v0.1 functions
-of the module (`bond_ball_mill_work_index`, `bond_rod_mill_work_index`,
-`mill_critical_speed` and the mill power per tonne of media) are not deprecated.
+They give the same values, with no sd and no validity report. The v0.1
+`bond_ball_mill_work_index` is replaced by the entry `comminution.bond_test`, whose card
+audits it with `bond_rod_mill_work_index`. The other v0.1 functions of the module
+(`bond_rod_mill_work_index`, `mill_critical_speed` and the mill power per tonne of
+media) are not deprecated.
 
 ## Expected accuracy
 

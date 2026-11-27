@@ -421,14 +421,17 @@ dimensions in m. The Bond energy, power and operating work index are the catalog
 value, its first-order standard deviation (from the optional `sd_*` arguments) and a
 validity report, and warns outside the ranges of the model. The v0.1
 `bond_specific_energy`, `bond_mill_power`, `specific_energy_from_power`,
-`operating_work_index` and `wi_efficiency_ratio` are deprecated. The work index tests and
-the critical speed are still v0.1 functions; they follow the GMG guideline *Determining
-the Bond Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) and Rowland and
-Kjos.
+`operating_work_index` and `wi_efficiency_ratio` are deprecated. The ball mill work index
+of Bond's laboratory test is the entry `comminution.bond_test` (`bond_ball_mill_work_index`
+of `metalurgia.calc`); the v0.1 function of the same name is deprecated. The rod mill
+test and the critical speed are still v0.1 functions; they follow the GMG guideline
+*Determining the Bond Efficiency of Industrial Grinding Circuits* (2021), Bond (1961) and
+Rowland and Kjos.
 
 ```pycon
->>> from metalurgia import bond_ball_mill_work_index, mill_critical_speed
->>> from metalurgia.calc import bond_specific_energy, operating_work_index
+>>> from metalurgia import mill_critical_speed
+>>> from metalurgia.calc import (bond_ball_mill_work_index, bond_specific_energy,
+...                              operating_work_index)
 >>> # Energy from F80 to P80 (Bond's third theory), with the sd from that of Wi
 >>> w = bond_specific_energy(work_index_kwht=16.1, f80_um=1000, p80_um=212,
 ...                          sd_work_index_kwht=0.5)
@@ -439,8 +442,10 @@ Kjos.
 >>> print(f"{wio.value:.1f} kWh/t")
 14.4 kWh/t
 >>> # Ball mill work index from the standard grindability test (metric tonnes)
->>> print(f"{bond_ball_mill_work_index(p100=106, gpr=1.825, f80=2946, p80=80):.1f} kWh/t")
-11.0 kWh/t
+>>> wi = bond_ball_mill_work_index(closing_screen_um=75, grams_per_revolution=1.22,
+...                                f80_um=2540, p80_um=57)
+>>> print(f"{wi.value:.1f} kWh/t")
+13.7 kWh/t
 >>> # Critical speed of a 0.5 m mill with 40 mm balls
 >>> print(f"{mill_critical_speed(diameter=0.5, media_diameter=0.04):.1f} rpm")
 62.4 rpm

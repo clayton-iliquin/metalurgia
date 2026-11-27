@@ -26,10 +26,12 @@ from metalurgia.comminution import (
     wi_efficiency_ratio,
 )
 
-# Deprecated in P2a (replacements in metalurgia.calc, catalog entry comminution.bond).
+# Deprecated in P2a (replacements in metalurgia.calc, catalog entry comminution.bond) and
+# in P2b (bond_ball_mill_work_index, catalog entry comminution.bond_test).
 pytestmark = pytest.mark.filterwarnings(
     r"ignore:metalurgia\.(bond_specific_energy|bond_mill_power|specific_energy_from_power"
-    r"|operating_work_index|wi_efficiency_ratio) is deprecated:DeprecationWarning"
+    r"|operating_work_index|wi_efficiency_ratio|bond_ball_mill_work_index) is deprecated"
+    r":DeprecationWarning"
 )
 
 

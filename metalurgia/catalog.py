@@ -253,7 +253,6 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
     "metalurgia.sag_circuit_balance",
     # Bond work index tests, critical speed and mill power.
     "metalurgia.ball_mill_power_per_tonne_balls",
-    "metalurgia.bond_ball_mill_work_index",
     "metalurgia.bond_rod_mill_work_index",
     "metalurgia.mill_critical_speed",
     "metalurgia.rod_mill_power_per_tonne_rods",
@@ -279,6 +278,7 @@ DEPRECATED: Mapping[str, str] = MappingProxyType(
         "metalurgia.balance_1_concentrate": "metalurgia.balance.n_product_balance",
         "metalurgia.balance_2_concentrates": "metalurgia.balance.n_product_balance",
         "metalurgia.balance_3_concentrates": "metalurgia.balance.n_product_balance",
+        "metalurgia.bond_ball_mill_work_index": "metalurgia.calc.bond_ball_mill_work_index",
         "metalurgia.bond_mill_power": "metalurgia.calc.bond_power_kw",
         "metalurgia.bond_specific_energy": "metalurgia.calc.bond_specific_energy",
         "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
