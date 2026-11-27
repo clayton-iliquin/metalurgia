@@ -47,9 +47,10 @@ section 8 describes each milestone.
   documentation passes (not in the status table).
 - **P1, P2, P3**: promotion of the v0.1 code by family, one iteration each, with a
   provenance audit; a letter marks a step (P1a, P1b).
-- **L1, L2, L3**: the launch of the public alpha (decision record 025): L1 documentation
-  and cleanup, L2 demo notebooks and the version number `0.2.0a1`; L3 a new demo on a
-  published plant survey ("Can I trust my survey?") and the version `0.2.0a2`. **A**: the
+- **L1, L2, L3, L4**: the launch of the public alpha (decision record 025): L1
+  documentation and cleanup, L2 demo notebooks and the version number `0.2.0a1`; L3 a new
+  demo on a published plant survey ("Can I trust my survey?") and the version `0.2.0a2`;
+  L4 the example notebooks moved to the catalog functions and stored executed. **A**: the
   agent, with the skill rewritten for the Python API.
 - A **-fix** suffix (P1b-fix) is a short follow-up iteration that fixes the findings of a
   review; a second one is -fix2 (P1b-fix2).
