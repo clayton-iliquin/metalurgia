@@ -273,9 +273,9 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
 DEPRECATED: Mapping[str, str] = MappingProxyType(
     {
         "metalurgia.balance_1_concentrate": "metalurgia.balance.n_product_balance",
-        "metalurgia.bank_recovery": "metalurgia.calc.bank_recovery_pct",
         "metalurgia.balance_2_concentrates": "metalurgia.balance.n_product_balance",
         "metalurgia.balance_3_concentrates": "metalurgia.balance.n_product_balance",
+        "metalurgia.bank_recovery": "metalurgia.calc.bank_recovery_pct",
         "metalurgia.bond_ball_mill_work_index": "metalurgia.calc.bond_ball_mill_work_index",
         "metalurgia.bond_mill_power": "metalurgia.calc.bond_power_kw",
         "metalurgia.bond_specific_energy": "metalurgia.calc.bond_specific_energy",

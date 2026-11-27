@@ -255,10 +255,11 @@ W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 >>> print(f"Rinf = {fit.max_recovery_pct:.1f} %, k = {k:.2f} ± {sd_k:.2f} 1/min")
 Rinf = 86.2 %, k = 0.73 ± 0.03 1/min
 >>> # A bank of 6 cells in series with 10 min of plant residence time; the lab k is
->>> # scaled down by 2.5, the common scale-up factor of WILLS2016 (p. 306)
+>>> # scaled down by 2.5, the common scale-up factor of WILLS2016 (p. 306). The bank
+>>> # model takes Rinf = 100 %: its recovery is that of the floatable fraction
 >>> plant = bank_recovery_pct(rate_constant_per_min=k / 2.5, residence_time_min=10, n_cells=6)
->>> print(f"Bank recovery = {plant.value:.1f} %")
-Bank recovery = 90.7 %
+>>> print(f"Bank recovery of the floatable fraction = {plant.value:.1f} %")
+Bank recovery of the floatable fraction = 90.7 %
 
 ```
 

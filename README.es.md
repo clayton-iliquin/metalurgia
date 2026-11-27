@@ -265,10 +265,11 @@ W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 >>> print(f"Rinf = {ajuste.max_recovery_pct:.1f} %, k = {k:.2f} ± {sd_k:.2f} 1/min")
 Rinf = 86.2 %, k = 0.73 ± 0.03 1/min
 >>> # Banco de 6 celdas en serie con 10 min de residencia en planta; la k de
->>> # laboratorio se divide por 2.5, el factor de escalamiento habitual de WILLS2016 (p. 306)
+>>> # laboratorio se divide por 2.5, el factor de escalamiento habitual de WILLS2016 (p. 306).
+>>> # El modelo del banco toma Rinf = 100 %: su recuperación es la de la fracción flotable
 >>> planta = bank_recovery_pct(rate_constant_per_min=k / 2.5, residence_time_min=10, n_cells=6)
->>> print(f"Recuperación del banco = {planta.value:.1f} %")
-Recuperación del banco = 90.7 %
+>>> print(f"Recuperación de la fracción flotable = {planta.value:.1f} %")
+Recuperación de la fracción flotable = 90.7 %
 
 ```
 
