@@ -71,7 +71,8 @@ has no standard error (the standard error of `k` is then computed with `R∞` fi
 100 %, the data ask for a maximum recovery above 100 % and the fit is the simple model
 (WILLS2016 Eq. 12.26). The points may be in any order and may repeat a time
 (replicates); at least 3 points and 2 different positive times are required.
-`FlotationKineticsFit.recovery_pct(time_min=)` evaluates the fitted curve, without an sd.
+`FlotationKineticsFit.recovery_pct(time_min=)` evaluates the fitted curve, without an sd
+(after its `model`: the same class holds the fits of `flotation.klimpel`).
 Weights, confidence intervals and the comparison with other kinetic models are not part
 of this entry.
 
@@ -90,7 +91,9 @@ empty and `warn` never emits a warning (it is accepted like in every calculation
 A value outside these limits raises `ValueError`. The model assumes a single rate
 constant; WILLS2016 (p. 323) shows that a single `k` does not describe every point of
 its test, which is why `R∞` is fitted, and gives models with a distribution of rate
-constants (Eqs 12.52–12.53) that are not part of this entry.
+constants: Klimpel's model (Eq. 12.53) is the entry `flotation.klimpel`, whose fit
+returns this `FlotationKineticsFit` with `model="klimpel"`; the two-component model
+(Eq. 12.52) is not in the library.
 
 ## Differences from reference software
 
@@ -156,7 +159,7 @@ round trip.
 
 `fit_klimpel` (WILLS2016 Eq. 12.53) and `bank_recovery` (WILLS2016 Eq. 12.46) are not
 deprecated by this entry: `bank_recovery` is deprecated by `flotation.bank`, and
-`fit_klimpel` follows with its own entry.
+`fit_klimpel` by `flotation.klimpel`.
 
 ## Expected accuracy
 

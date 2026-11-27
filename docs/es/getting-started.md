@@ -487,17 +487,19 @@ Tiempos en minutos, recuperaciones en %, constantes cinéticas en 1/min. El mode
 primer orden del catálogo (`flotation.first_order`, en `metalurgia.calc`) ajusta la
 recuperación máxima y la constante cinética con sus errores estándar; una recuperación
 máxima que termina en su límite de 100 % aparece en `at_bound`. `fit_garcia_zuniga` de la
-v0.1 es obsoleta en su favor. `fit_klimpel` limita Rmax a 100 %. `bank_recovery_pct`
-(`flotation.bank`) da la recuperación de un banco de celdas perfectamente mezcladas en
-serie a partir del tiempo de residencia del banco completo, y `bank_volume_m3`
-(`flotation.cell_volume`) el volumen efectivo de las celdas que lo contienen; ambas
-reciben valores de planta, sin aplicar un factor de escalamiento de laboratorio.
-`bank_recovery` de la v0.1 es obsoleta en favor de `bank_recovery_pct`.
+v0.1 es obsoleta en su favor. El modelo de Klimpel (`flotation.klimpel`, N0: las fuentes
+publican su ecuación sin un ejemplo resuelto) reparte las constantes cinéticas por igual
+entre 0 y un máximo `K`; `fit_klimpel` lo ajusta del mismo modo y devuelve el mismo
+`FlotationKineticsFit` con `model="klimpel"`, y `fit_klimpel` de la v0.1 es obsoleta en su
+favor. `bank_recovery_pct` (`flotation.bank`) da la recuperación de un banco de celdas
+perfectamente mezcladas en serie a partir del tiempo de residencia del banco completo, y
+`bank_volume_m3` (`flotation.cell_volume`) el volumen efectivo de las celdas que lo
+contienen; ambas reciben valores de planta, sin aplicar un factor de escalamiento de
+laboratorio. `bank_recovery` de la v0.1 es obsoleta en favor de `bank_recovery_pct`.
 
 ```pycon
->>> from metalurgia import fit_klimpel
 >>> from metalurgia.calc import bank_recovery_pct, bank_volume_m3
->>> from metalurgia.calc import first_order_recovery_pct, fit_first_order
+>>> from metalurgia.calc import first_order_recovery_pct, fit_first_order, fit_klimpel
 >>> tiempos, recuperaciones = [0.5, 1, 2, 4, 8, 12], [28, 45, 65, 80, 86, 87.5]
 >>> ajuste = fit_first_order(time_min=tiempos, recovery_pct=recuperaciones)
 >>> print(f"primer orden: Rinf={ajuste.max_recovery_pct:.1f}%, "
@@ -507,9 +509,10 @@ primer orden: Rinf=86.2%, k=0.73 1/min, at_bound=()
 ...                              max_recovery_pct=86.2, sd_rate_constant_per_min=0.03)
 >>> print(f"R(3 min) = {r.value:.1f} ± {r.sd:.1f} %")
 R(3 min) = 76.6 ± 0.9 %
->>> klimpel = fit_klimpel(tiempos, recuperaciones)
->>> print(f"{klimpel.model}: Rmax={klimpel.r_max:.1f}%, k={klimpel.k:.2f} 1/min")
-Klimpel: Rmax=93.7%, k=1.53 1/min
+>>> klimpel = fit_klimpel(time_min=tiempos, recovery_pct=recuperaciones)
+>>> print(f"{klimpel.model}: Rinf={klimpel.max_recovery_pct:.1f}%, "
+...       f"K={klimpel.rate_constant_per_min:.2f} 1/min")
+klimpel: Rinf=93.7%, K=1.53 1/min
 >>> una = bank_recovery_pct(rate_constant_per_min=1.0, residence_time_min=4.0)
 >>> cuatro = bank_recovery_pct(rate_constant_per_min=1.0, residence_time_min=4.0, n_cells=4)
 >>> print(round(una.value, 2), round(cuatro.value, 2))

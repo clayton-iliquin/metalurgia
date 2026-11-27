@@ -104,11 +104,14 @@ _Avoid_: Wio without definition, field work index
 
 **Rate constant** (Spanish: constante cinética):
 The constant k of first-order flotation kinetics, in 1/min: the rate at which the
-floatable mass leaves the pulp divided by that mass.
+floatable mass leaves the pulp divided by that mass. In Klimpel's model the argument of the
+same name is the maximum rate constant K of a rectangular distribution of rate constants
+(from 0 to K), not comparable with a first-order k.
 _Avoid_: flotation rate, kinetic constant, k in 1/s or 1/h
 
 **Maximum recovery** (Spanish: recuperación máxima):
-The recovery R∞ that a first-order flotation test approaches after an infinite time, in %.
+The recovery R∞ that a flotation test approaches after an infinite time, in %
+(first-order or Klimpel model).
 _Avoid_: Rmax, ultimate recovery, equilibrium recovery
 
 **Residence time** (Spanish: tiempo de residencia):

@@ -128,7 +128,7 @@ La **flotación por espumas** es el principal proceso de concentración para min
 La recuperación no es instantánea — crece con el tiempo, rápido al inicio y luego se estabiliza. Los ensayos batch de laboratorio miden la recuperación acumulada a tiempos crecientes de flotación, y a esos datos se ajustan **modelos cinéticos**:
 
 - **García-Zúñiga (1935), primer orden clásico:** R(t) = Rmax×(1 − e^(−kt)). El modelo más antiguo y simple, propuesto en Chile.
-- **Klimpel (1984), distribución rectangular:** R(t) = Rmax×[1 − (1 − e^(−kt))/(kt)]. Asume que las partículas tienen un rango de flotabilidades en lugar de una sola constante; suele ajustar mejor los datos reales.
+- **Klimpel (1980), distribución rectangular:** R(t) = Rmax×[1 − (1 − e^(−Kt))/(Kt)]. Asume que las partículas tienen un rango de flotabilidades en lugar de una sola constante: constantes cinéticas repartidas por igual entre 0 y un máximo K (WILLS2016 Ec. 12.53, p. 323) — ver `metalurgia.calc.fit_klimpel()`.
 
 Los dos parámetros ajustados son los que el metalurgista compara entre esquemas de reactivos, granulometrías y tipos de mineral: **Rmax** (recuperación máxima, %) dice *cuánto* se puede recuperar, y **k** (constante de velocidad, 1/min) dice *qué tan rápido*.
 

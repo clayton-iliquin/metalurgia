@@ -95,6 +95,25 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   empty. No oracle. Neither function applies a laboratory-to-plant scale-up factor; the
   cards and docstrings state the factor 2.5 that WILLS2016 uses on the flotation time
   (p. 306, Example 12.2 on p. 324). GLOSSARY gains gas holdup.
+- P3c: catalog entry and card `flotation.klimpel` at N0, Klimpel's batch flotation
+  kinetics `R = R∞ (1 − (1 − exp(−K t)) / (K t))`, with the rate constants spread evenly
+  from 0 to a maximum `K` (WILLS2016 Eq. 12.53, p. 323):
+  `metalurgia.calc.klimpel_recovery_pct(time_min, rate_constant_per_min,
+  max_recovery_pct=100.0)`, keyword-only, with the same optional sds as
+  `first_order_recovery_pct`, returning a `CalcResult` with `quantity` `recovery_pct`
+  (series below `K t` = 0.1, where the closed form loses digits); and
+  `metalurgia.calc.fit_klimpel(time_min, recovery_pct)`, the fit of `fit_first_order`
+  with this model, returning a `FlotationKineticsFit` with `model="klimpel"` (the class
+  now accepts both models and evaluates each one in `recovery_pct`). N0 because the
+  registered books publish the equation with no worked example; the card lists what the
+  entry is checked against instead: its limits at `t → 0` and `t → ∞`, its equality with
+  the first-order recovery averaged over the distribution, the fit recovering known
+  parameters from synthetic data, standard errors equal to scipy's `curve_fit`, and the
+  v0.1 function. No source gives a range: the report is always empty. No oracle.
+  GLOSSARY: the rate constant of Klimpel's model is the maximum `K` of the distribution.
+  The domain concepts pages cite Klimpel (1980) as WILLS2016 does (they said 1984) and
+  drop the unsourced remark that the model often fits real data better, as decision
+  record 021 did for the API pages.
 
 ### Deprecated
 
@@ -134,7 +153,15 @@ the owner's review. The READMEs list its catalog entries in the alpha notice.
   records its provenance audit. `fit_klimpel` is not deprecated yet. The READMEs and the
   guides use the replacement; the README flotation example now scales the laboratory rate
   constant to the plant (divided by 2.5) before the bank recovery, so its result changes
-  from 99.1 % to 90.7 %.
+  from 99.1 % to 90.7 %, the recovery of the floatable fraction (the bank model takes
+  `R∞` = 100 %).
+- P3c: `metalurgia.fit_klimpel` emits a `DeprecationWarning` that names
+  `metalurgia.calc.fit_klimpel` and leaves `LEGACY_UNCATALOGUED` for
+  `catalog.DEPRECATED`; it gives the same `Rmax` and `K` (tested with hypothesis, also
+  when `Rmax` is clamped), but clamps `Rmax` at 100 % silently where the replacement
+  reports it in `at_bound`, and returns `R²` and the fitted values instead of standard
+  errors. The card `flotation.klimpel` records its provenance audit. No v0.1 flotation
+  function is left outside the catalog. The READMEs and the guides use the replacement.
 
 ## [0.2.0a2] - 2026-11-27
 
