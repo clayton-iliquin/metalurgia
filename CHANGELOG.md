@@ -8,6 +8,10 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased]
 
+The P2 family (promotion of the v0.1 Bond functions and the critical speed to the new
+package `metalurgia.calc`, iterations P2a, P2b and P2c) was completed on 2026-11-27 after
+the owner's review. The READMEs list its catalog entries in the alpha notice.
+
 ### Added
 
 - P2a: the new package `metalurgia.calc` of scalar calculation models, and its first
@@ -64,9 +68,9 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
   (`bond_specific_energy`, `bond_power_kw`, `specific_energy_kwht`,
   `operating_work_index`, `work_index_efficiency_ratio`); they give the same values
   (tested with hypothesis) and leave `LEGACY_UNCATALOGUED` for `catalog.DEPRECATED`. The
-  card records their provenance audit. The rod mill test, the critical speed and the
-  mill power per tonne of media stay in `metalurgia` and are not deprecated. The READMEs
-  and the guides use the replacements.
+  card records their provenance audit. The rod mill test and the mill power per tonne of
+  media stay in `metalurgia` and are not deprecated (the critical speed follows in P2c).
+  The READMEs and the guides use the replacements.
 - P2b: `metalurgia.bond_ball_mill_work_index` emits a `DeprecationWarning` that names
   `metalurgia.calc.bond_ball_mill_work_index` and leaves `LEGACY_UNCATALOGUED` for
   `catalog.DEPRECATED`. It keeps its constant `1.1023 × 44.5`, 0.1 % below the 49.1 of
