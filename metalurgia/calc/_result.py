@@ -155,3 +155,13 @@ def _calc_result(
         variance_terms=terms,
         validity=validity,
     )
+
+
+def _check_warn(warn: Any) -> None:
+    if not isinstance(warn, bool):
+        raise ValueError(f"warn must be True or False, got {warn!r}")
+
+
+def _sds(**sds: Any) -> dict[str, float]:
+    """The standard deviations, keyed by argument name (``sd_x`` becomes ``x``)."""
+    return {name.removeprefix("sd_"): non_negative(value, name) for name, value in sds.items()}

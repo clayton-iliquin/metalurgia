@@ -53,7 +53,7 @@ import math
 import warnings
 from typing import Any
 
-from metalurgia.calc._result import CalcResult, _calc_result
+from metalurgia.calc._result import CalcResult, _calc_result, _check_warn, _sds
 from metalurgia.core._validation import non_negative, positive
 from metalurgia.errors import ModelRangeWarning
 from metalurgia.units.base import ModelInfo, ValidityRange, ValidityReport, check_ranges
@@ -143,11 +143,6 @@ CRITICAL_SPEED_INFO = ModelInfo(
 )
 
 
-def _check_warn(warn: Any) -> None:
-    if not isinstance(warn, bool):
-        raise ValueError(f"warn must be True or False, got {warn!r}")
-
-
 def _sizes(f80_um: Any, p80_um: Any) -> tuple[float, float]:
     f80 = positive(f80_um, "f80_um")
     p80 = positive(p80_um, "p80_um")
@@ -156,11 +151,6 @@ def _sizes(f80_um: Any, p80_um: Any) -> tuple[float, float]:
             f"p80_um must be smaller than f80_um ({f80:g}), got {p80:g}: grinding reduces the size"
         )
     return f80, p80
-
-
-def _sds(**sds: Any) -> dict[str, float]:
-    """The standard deviations, keyed by argument name (``sd_x`` becomes ``x``)."""
-    return {name.removeprefix("sd_"): non_negative(value, name) for name, value in sds.items()}
 
 
 def _optimum_feed_size_um(work_index_kwht: float) -> float:

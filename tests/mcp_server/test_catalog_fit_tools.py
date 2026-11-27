@@ -34,6 +34,7 @@ class TestListModels:
             "comminution",
             "conversions",
             "core",
+            "flotation",
         ]
         assert [m["model_id"] for m in out["models"]] == [m.model_id for m in catalog.models()]
         rows = {m["model_id"]: m for m in out["models"]}

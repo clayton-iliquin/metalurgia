@@ -14,9 +14,15 @@ et al., 1985). Recovery of a bank of perfectly mixed cells in series
 follows the standard tanks-in-series model.
 
 Times are in minutes, recoveries in percent, rate constants in 1/min.
+
+Deprecated (decision record 023): ``fit_garcia_zuniga`` is replaced by
+:func:`metalurgia.calc.fit_first_order` (catalog entry ``flotation.first_order``) and
+emits a ``DeprecationWarning`` that names the replacement.
 """
 
 from __future__ import annotations
+
+import warnings
 
 import numpy as np
 
@@ -121,6 +127,10 @@ def _fit_single_rate_model(times, recoveries, shape, model_name: str) -> Flotati
 def fit_garcia_zuniga(times, recoveries) -> FlotationKineticsResult:
     """Fit the Garcia-Zuniga classical first-order flotation model.
 
+    Deprecated: use :func:`metalurgia.calc.fit_first_order` (decision record 023),
+    which reports a maximum recovery on its 100 % bound in ``at_bound`` and gives the
+    standard errors of both parameters. This function emits a ``DeprecationWarning``.
+
     R(t) = Rmax * (1 - exp(-k*t))
 
     Args:
@@ -135,6 +145,14 @@ def fit_garcia_zuniga(times, recoveries) -> FlotationKineticsResult:
         ValueError: If fewer than 3 points, non-positive or non-increasing
             times, or recoveries outside [0, 100].
     """
+    warnings.warn(
+        "metalurgia.fit_garcia_zuniga is deprecated; use "
+        "metalurgia.calc.fit_first_order(time_min=..., recovery_pct=...), which returns a "
+        "FlotationKineticsFit (max_recovery_pct, rate_constant_per_min, their standard "
+        "errors and at_bound)",
+        DeprecationWarning,
+        stacklevel=2,
+    )
     return _fit_single_rate_model(
         times, recoveries, _first_order_shape, "Garcia-Zuniga (first-order)"
     )

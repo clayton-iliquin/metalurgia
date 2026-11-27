@@ -49,6 +49,7 @@ verification and the sources.
 | [`core.stream.mix`](models/core.stream.mix.md) | Mixing of process streams | core | N2 | none reported |
 | [`core.stream.split`](models/core.stream.split.md) | Splitting of a stream by fraction or partition curve | core | N2 | none reported |
 | [`core.stream.water`](models/core.stream.water.md) | Water addition and removal (dilution to a target percent solids) | core | N2 | none reported |
+| [`flotation.first_order`](models/flotation.first_order.md) | First-order batch flotation kinetics | flotation | N1 | none reported |
 
 ## `metalurgia.core`: Streams and their basic operations
 
@@ -2826,12 +2827,18 @@ Iteration P2b: the laboratory ball mill work index of Bond's grindability test,
 Iteration P2c: the critical speed of a tumbling mill, `critical_speed_rpm`
 (catalog entry `comminution.critical_speed`).
 
-The pattern every function of this package follows:
+Iteration P3a: first-order batch flotation kinetics (`metalurgia.calc.flotation`,
+catalog entry `flotation.first_order`): the recovery `first_order_recovery_pct`
+and the fit of a batch test `fit_first_order`, which returns a
+`FlotationKineticsFit`.
+
+Calculations return a `CalcResult`; fits return their Fit class. The pattern
+every calculation of this package follows:
 
 - Keyword-only arguments with unit suffixes (`f80_um`, `throughput_tph`,
-  `work_index_kwht`); an input that is physically impossible (a size or a throughput
-  that is not positive, `P80 >= F80`) raises `ValueError` with a message that
-  starts with the argument name.
+  `work_index_kwht`, `time_min`, `rate_constant_per_min`); an input that is
+  physically impossible (a size or a throughput that is not positive, `P80 >= F80`)
+  raises `ValueError` with a message that starts with the argument name.
 - Each argument `x` that is a measured number takes an optional standard deviation
   `sd_x` (default 0).
 - The result is a `CalcResult`: the `value`, its first-order `sd`, the
@@ -2844,8 +2851,13 @@ The pattern every function of this package follows:
   Outside them the value is still computed, the report lists the issues, and the
   function emits one `ModelRangeWarning` that gathers them,
   pointing at the caller; with `warn=False` nothing is emitted and the report is the
-  same (as `metalurgia.units.Unit.run`, decision record 016). Every function takes
-  `warn`, also those whose quantity has no declared range.
+  same (as `metalurgia.units.Unit.run`, decision record 016). Every calculation
+  takes `warn`, also those whose quantity has no declared range.
+
+A fit takes the measured points as keyword-only sequences and returns a frozen Fit class
+(like `PartitionFit`): the fitted parameters,
+their standard errors (linearised estimate `s² (JᵀJ)⁻¹`), the parameters that ended
+on a bound of their domain (`at_bound`), and `to_dict`/`from_dict`.
 
 `MODELS` holds the metadata (`ModelInfo`) of these models;
 each one has a model card in `docs/models/`.
@@ -2895,6 +2907,45 @@ that accepts an sd, also when its sd is 0.
 
 - `to_dict() -> dict[str, Any]`: JSON-ready representation.
 - classmethod `from_dict(data: Mapping[str, Any]) -> CalcResult`: Inverse of `to_dict`.
+
+### `FlotationKineticsFit`
+
+*class* `metalurgia.calc.flotation.FlotationKineticsFit`
+
+Model: [`flotation.first_order`](models/flotation.first_order.md), verification level N1, expected accuracy: none reported
+
+```python
+FlotationKineticsFit(
+    *,
+    model: str,
+    max_recovery_pct: float,
+    rate_constant_per_min: float,
+    sse: float,
+    residual_std: float,
+    std_errors: dict[str, float],
+    n_points: int,
+    at_bound: tuple[str, ...] = (),
+)
+```
+
+Result of `fit_first_order`.
+
+| Attribute | Description |
+|---|---|
+| `model` | `"first_order"`: `R = R∞ (1 − exp(−k t))`. |
+| `max_recovery_pct` | Fitted maximum recovery `R∞` (%, in [0, 100]). |
+| `rate_constant_per_min` | Fitted rate constant `k` (1/min). |
+| `sse` | Sum of squared residuals of the recovery (%²). |
+| `residual_std` | `sqrt(sse / (n_points − 2))` (%). |
+| `std_errors` | Standard errors by parameter name (`max_recovery_pct`, `rate_constant_per_min`), linearised estimate `s² (JᵀJ)⁻¹` with `s² = sse / (n_points − 2)` (NAPIER2014 Ex. 6.10, p. 274, and Excel Hint 6.4, p. 275). A parameter at a bound has no standard error (it is left out, and the other is computed with it fixed); if `JᵀJ` is singular the mapping is empty. |
+| `n_points` | Points used in the fit. |
+| `at_bound` | Fitted parameters that ended on a bound of their domain (only `"max_recovery_pct"` has bounds, [0, 100] %). `R∞` at 100 % means that the data ask for a maximum recovery above 100 %: the fit is then the simple first-order model with `R∞ = 100 %`. |
+
+**Methods:**
+
+- `recovery_pct(*, time_min: float) -> float`: Recovery of the fitted model at `time_min` (%), without an sd.
+- `to_dict() -> dict[str, Any]`: JSON-ready representation.
+- classmethod `from_dict(data: Mapping[str, Any]) -> FlotationKineticsFit`: Inverse of `to_dict`; validates the keys.
 
 ### `bond_ball_mill_work_index`
 
@@ -3082,6 +3133,89 @@ warning (it is accepted like in every function of `metalurgia.calc`).
 KING2001 Eq. 5.61 (p. 166) and Eq. 5.54 (p. 164); WILLS2016 Eq. 7.4 (p. 149);
 WILLS2006 Eq. 7.2 (p. 148); NAPIER1996 worked example (p. 270).
 
+### `first_order_recovery_pct`
+
+*function* `metalurgia.calc.flotation.first_order_recovery_pct`
+
+Model: [`flotation.first_order`](models/flotation.first_order.md), verification level N1, expected accuracy: none reported
+
+```python
+first_order_recovery_pct(
+    *,
+    time_min: float,
+    rate_constant_per_min: float,
+    max_recovery_pct: float = 100.0,
+    sd_time_min: float = 0.0,
+    sd_rate_constant_per_min: float = 0.0,
+    sd_max_recovery_pct: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Cumulative recovery of first-order flotation, `R = R∞ (1 − exp(−k t))`.
+
+`t` is the flotation time of a batch test, or the residence time of a cell in
+plug flow (the same equation). With the default `R∞ = 100 %` it is the simple
+first-order model; a fitted `R∞` (`fit_first_order`) describes a mineral
+that does not float completely.
+
+The model declares no range: `validity` is always empty and `warn` never emits
+a warning (it is accepted like in every function of `metalurgia.calc`).
+
+| Argument | Description |
+|---|---|
+| `time_min` | Flotation time `t` (min, >= 0). |
+| `rate_constant_per_min` | First-order rate constant `k` (1/min, > 0). |
+| `max_recovery_pct` | Maximum recovery `R∞`, the recovery after an infinite flotation time (%, in [0, 100]; default 100). |
+| `sd_time_min`, `sd_rate_constant_per_min`, `sd_max_recovery_pct` | Their standard deviations (>= 0, default 0). The errors are taken as independent; the parameters of one fit are not (their covariance is not used). |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `model_id`
+`"flotation.first_order"` and `quantity` `"recovery_pct"` (%).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `time_min` is negative, `rate_constant_per_min` is not positive, `max_recovery_pct` is outside [0, 100], an sd is negative or `warn` is not a bool.
+
+**References:**
+
+WILLS2016 Eq. 12.51 (p. 323), Eq. 12.26 (p. 297), Eq. 12.27 (p. 298) and
+Table 12.6 (p. 307); NAPIER2014 Eq. 6.14 (p. 267); KING2001 Eqs 9.111–9.112
+(p. 338).
+
+### `fit_first_order`
+
+*function* `metalurgia.calc.flotation.fit_first_order`
+
+Model: [`flotation.first_order`](models/flotation.first_order.md), verification level N1, expected accuracy: none reported
+
+```python
+fit_first_order(*, time_min: ArrayLike, recovery_pct: ArrayLike) -> FlotationKineticsFit
+```
+
+Fit `R = R∞ (1 − exp(−k t))` to the cumulative recoveries of a batch test.
+
+Unweighted least squares on the recovery in %, as in NAPIER2014 (Eq. 6.14 and its
+Solver solution, pp. 267–269), fitting `R∞` bounded to [0, 100] % and `k > 0`
+(trust-region reflective, from the best point of a log grid of `k`). A
+maximum recovery that ends on a bound is listed in `at_bound`; its standard
+error is then left out.
+
+| Argument | Description |
+|---|---|
+| `time_min` | Cumulative flotation time of each point (min, >= 0); any order, repeated times allowed (replicates). |
+| `recovery_pct` | Cumulative recovery at each time (%, in [0, 100]). |
+
+**Returns:** A `FlotationKineticsFit`.
+
+**Raises:**
+- `ValueError`: If the inputs are not finite, have different lengths, have fewer than 3 points or fewer than 2 different positive times, a time is negative, a recovery is outside [0, 100] or every recovery is 0.
+- `ConvergenceError`: If the optimiser fails.
+
+**References:**
+
+WILLS2016 Eq. 12.51 (p. 323) and Appendix VI (pp. 487–488); NAPIER2014 Eq. 6.14
+(p. 267), Ex. 6.10 (p. 274) and Excel Hint 6.4 (p. 275).
+
 ### `operating_work_index`
 
 *function* `metalurgia.calc.comminution.operating_work_index`
@@ -3218,7 +3352,8 @@ WILLS2016 p. 119 and Ex. 5.2 (p. 119).
 | `BOND_INFO` | ModelInfo | Metadata of `comminution.bond` (model card `docs/models/comminution.bond.md`). |
 | `BOND_TEST_INFO` | ModelInfo | Metadata of `comminution.bond_test` (model card `docs/models/comminution.bond_test.md`). |
 | `CRITICAL_SPEED_INFO` | ModelInfo | Metadata of `comminution.critical_speed` (model card `docs/models/comminution.critical_speed.md`). No registered source gives a validity range, so none is declared. |
-| `MODELS` | dict of 3 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
+| `FIRST_ORDER_INFO` | ModelInfo | Metadata of `flotation.first_order` (model card `docs/models/flotation.first_order.md`). No registered source gives a validity range, so none is declared. |
+| `MODELS` | dict of 4 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
 
 ## `metalurgia.conversions`: Unit conversions
 
@@ -3654,9 +3789,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mapping of 12 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `DEPRECATED` | mapping of 13 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 16 (str) | Public classes and functions that are not models: the stream container, the unit interface, the result of the scalar models, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 16 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 15 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -4530,17 +4665,25 @@ follows the standard tanks-in-series model.
 
 Times are in minutes, recoveries in percent, rate constants in 1/min.
 
+Deprecated (decision record 023): `fit_garcia_zuniga` is replaced by
+`metalurgia.calc.fit_first_order` (catalog entry `flotation.first_order`) and
+emits a `DeprecationWarning` that names the replacement.
+
 #### `fit_garcia_zuniga`
 
 *function* `metalurgia.flotation.fit_garcia_zuniga`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.fit_first_order`
 
 ```python
 fit_garcia_zuniga(times, recoveries) -> FlotationKineticsResult
 ```
 
 Fit the Garcia-Zuniga classical first-order flotation model.
+
+Deprecated: use `metalurgia.calc.fit_first_order` (decision record 023),
+which reports a maximum recovery on its 100 % bound in `at_bound` and gives the
+standard errors of both parameters. This function emits a `DeprecationWarning`.
 
 R(t) = Rmax * (1 - exp(-k*t))
 

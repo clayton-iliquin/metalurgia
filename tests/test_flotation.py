@@ -20,6 +20,12 @@ import pytest
 
 from metalurgia.flotation import bank_recovery, fit_garcia_zuniga, fit_klimpel
 
+# Deprecated in P3a (replacement metalurgia.calc.fit_first_order, catalog entry
+# flotation.first_order).
+pytestmark = pytest.mark.filterwarnings(
+    r"ignore:metalurgia\.fit_garcia_zuniga is deprecated:DeprecationWarning"
+)
+
 # Tiempos acumulados tipicos de un ensayo batch (min)
 TIMES = [0.5, 1.0, 2.0, 4.0, 8.0, 12.0, 15.0]
 

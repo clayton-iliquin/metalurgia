@@ -15,12 +15,18 @@ Iteration P2b: the laboratory ball mill work index of Bond's grindability test,
 Iteration P2c: the critical speed of a tumbling mill, :func:`critical_speed_rpm`
 (catalog entry ``comminution.critical_speed``).
 
-The pattern every function of this package follows:
+Iteration P3a: first-order batch flotation kinetics (:mod:`metalurgia.calc.flotation`,
+catalog entry ``flotation.first_order``): the recovery :func:`first_order_recovery_pct`
+and the fit of a batch test :func:`fit_first_order`, which returns a
+:class:`FlotationKineticsFit`.
+
+Calculations return a :class:`CalcResult`; fits return their Fit class. The pattern
+every calculation of this package follows:
 
 - Keyword-only arguments with unit suffixes (``f80_um``, ``throughput_tph``,
-  ``work_index_kwht``); an input that is physically impossible (a size or a throughput
-  that is not positive, ``P80 >= F80``) raises :class:`ValueError` with a message that
-  starts with the argument name.
+  ``work_index_kwht``, ``time_min``, ``rate_constant_per_min``); an input that is
+  physically impossible (a size or a throughput that is not positive, ``P80 >= F80``)
+  raises :class:`ValueError` with a message that starts with the argument name.
 - Each argument ``x`` that is a measured number takes an optional standard deviation
   ``sd_x`` (default 0).
 - The result is a :class:`CalcResult`: the ``value``, its first-order ``sd``, the
@@ -33,8 +39,13 @@ The pattern every function of this package follows:
   Outside them the value is still computed, the report lists the issues, and the
   function emits one :class:`~metalurgia.errors.ModelRangeWarning` that gathers them,
   pointing at the caller; with ``warn=False`` nothing is emitted and the report is the
-  same (as :meth:`metalurgia.units.Unit.run`, decision record 016). Every function takes
-  ``warn``, also those whose quantity has no declared range.
+  same (as :meth:`metalurgia.units.Unit.run`, decision record 016). Every calculation
+  takes ``warn``, also those whose quantity has no declared range.
+
+A fit takes the measured points as keyword-only sequences and returns a frozen Fit class
+(like :class:`~metalurgia.units.classification.PartitionFit`): the fitted parameters,
+their standard errors (linearised estimate ``s² (JᵀJ)⁻¹``), the parameters that ended
+on a bound of their domain (``at_bound``), and ``to_dict``/``from_dict``.
 
 ``MODELS`` holds the metadata (:class:`~metalurgia.units.ModelInfo`) of these models;
 each one has a model card in ``docs/models/``.
@@ -60,21 +71,34 @@ from metalurgia.calc.comminution import (
     specific_energy_kwht,
     work_index_efficiency_ratio,
 )
+from metalurgia.calc.flotation import (
+    FIRST_ORDER_INFO,
+    FlotationKineticsFit,
+    first_order_recovery_pct,
+    fit_first_order,
+)
 
 #: Metadata of the scalar calculation models, by ``model_id`` (each has a card in
 #: docs/models).
-MODELS = {info.model_id: info for info in (BOND_INFO, BOND_TEST_INFO, CRITICAL_SPEED_INFO)}
+MODELS = {
+    info.model_id: info
+    for info in (BOND_INFO, BOND_TEST_INFO, CRITICAL_SPEED_INFO, FIRST_ORDER_INFO)
+}
 
 __all__ = [
     "BOND_INFO",
     "BOND_TEST_INFO",
     "CRITICAL_SPEED_INFO",
+    "FIRST_ORDER_INFO",
     "MODELS",
     "CalcResult",
+    "FlotationKineticsFit",
     "bond_ball_mill_work_index",
     "bond_power_kw",
     "bond_specific_energy",
     "critical_speed_rpm",
+    "first_order_recovery_pct",
+    "fit_first_order",
     "operating_work_index",
     "specific_energy_kwht",
     "work_index_efficiency_ratio",
