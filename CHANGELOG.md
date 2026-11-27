@@ -8,6 +8,11 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.2.0a3] - 2026-11-27
+
+The third public alpha, installed from the tag `v0.2.0a3` on GitHub. Version
+`0.2.0a3`.
+
 The P2 family (promotion of the v0.1 Bond functions and the critical speed to the new
 package `metalurgia.calc`, iterations P2a, P2b and P2c) was completed on 2026-11-27 after
 the owner's review. The READMEs list its catalog entries in the alpha notice.
@@ -16,8 +21,8 @@ The P3 family (promotion of the v0.1 flotation functions to `metalurgia.calc`,
 iterations P3a, P3b and P3c) was completed on 2026-11-27 after the owner's review. The
 READMEs list its catalog entries in the alpha notice.
 
-Iteration A rewrote the agent skill for the Python API (decision record 025); it is
-published with the Bond models in the next alpha, 0.2.0a3.
+Iteration A rewrote the agent skill for the Python API (decision record 025), with the
+follow-ups A-fix and A-fix2 (a flotation recipe and the preparation of this alpha).
 
 ### Added
 
@@ -161,6 +166,14 @@ published with the Bond models in the next alpha, 0.2.0a3.
 - A-fix: the Bond recipe of the skill says that `sd_f80_um` and `sd_p80_um` default to 0
   and must be asked for; the sd is reported where the result has one.
 - A: the getting-started guides present the MCP server as optional.
+- A-fix2: the skill gains a flotation kinetics recipe (a first-order fit of a batch test
+  with its standard errors, then a bank of cells with the sd of the plant rate constant
+  and residence time, the levels read from the catalog) and flotation triggers in its
+  description, in English and Spanish; `tests/test_skill.py` requires them.
+- A-fix2: the alpha notices of the READMEs list the seven engineering tasks planned for
+  0.2.0, the other models of `metalurgia.calc` and the agent skill, with the
+  verification level of each model printed from the catalog in a doctest; the install
+  lines of the READMEs, guides and skill and the issue template point at `v0.2.0a3`.
 
 ### Deprecated
 
