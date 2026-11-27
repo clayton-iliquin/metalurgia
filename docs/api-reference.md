@@ -39,6 +39,7 @@ verification and the sources.
 | [`classification.partition.whiten`](models/classification.partition.whiten.md) | Whiten efficiency curve with bypass (JK 210/211) | classification | N1 | none reported |
 | [`comminution.bond`](models/comminution.bond.md) | Bond energy, power and operating work index | comminution | N2 | none reported |
 | [`comminution.bond_test`](models/comminution.bond_test.md) | Bond laboratory work index test (ball mill) | comminution | N1 | none reported |
+| [`comminution.critical_speed`](models/comminution.critical_speed.md) | Critical speed of a tumbling mill | comminution | N2 | none reported |
 | [`conversions.units`](models/conversions.units.md) | Explicit unit conversions | conversions | N2 | none reported |
 | [`core.psd.gaudin_schuhmann`](models/core.psd.gaudin_schuhmann.md) | Gates-Gaudin-Schuhmann size distribution and fit | core | N2 | none reported |
 | [`core.psd.interpolation`](models/core.psd.interpolation.md) | Passing-size interpolation between sieves (P80, P50, Pxx) | core | N2 | none reported |
@@ -2822,6 +2823,9 @@ Iteration P2a: Bond energy, power and operating work index
 Iteration P2b: the laboratory ball mill work index of Bond's grindability test,
 `bond_ball_mill_work_index` (catalog entry `comminution.bond_test`).
 
+Iteration P2c: the critical speed of a tumbling mill, `critical_speed_rpm`
+(catalog entry `comminution.critical_speed`).
+
 The pattern every function of this package follows:
 
 - Keyword-only arguments with unit suffixes (`f80_um`, `throughput_tph`,
@@ -3029,6 +3033,55 @@ Specific energy to grind from `F80` to `P80`, `W = 10 Wi (1/√P80 − 1/√F80)
 
 WILLS2016 Eq. 5.4 (p. 112) and Ex. 7.2 (p. 163); KING2001 Eq. 5.167 (p. 202).
 
+### `critical_speed_rpm`
+
+*function* `metalurgia.calc.comminution.critical_speed_rpm`
+
+Model: [`comminution.critical_speed`](models/comminution.critical_speed.md), verification level N2, expected accuracy: none reported
+
+```python
+critical_speed_rpm(
+    *,
+    diameter_m: float,
+    media_diameter_m: float = 0.0,
+    sd_diameter_m: float = 0.0,
+    sd_media_diameter_m: float = 0.0,
+    warn: bool = True,
+) -> CalcResult
+```
+
+Critical speed of a tumbling mill, `Nc = 42.3 / √(D − d)` rpm.
+
+The speed at which a ball (or rod) of diameter `d` carried by the shell of a mill
+of diameter `D` stays against the shell for a full turn: above it the medium
+centrifuges (KING2001 Eq. 5.61; WILLS2016 Eq. 7.4). `D` is the diameter inside the
+liners (KING2001 p. 164; NAPIER1996 p. 270). With `d = 0` (the default) it is the
+critical speed of a particle at the liner, the form of KING2001 and of the
+Moly-Cop tools. The operating speed of a mill is a fraction of `Nc`: multiply
+`value` by it. The equation assumes that the medium does not slip on the liner
+(WILLS2016 p. 149).
+
+The model declares no range: `validity` is always empty and `warn` never emits a
+warning (it is accepted like in every function of `metalurgia.calc`).
+
+| Argument | Description |
+|---|---|
+| `diameter_m` | Mill diameter inside the liners `D` (m, > 0). |
+| `media_diameter_m` | Diameter of the largest ball or rod `d` (m, >= 0 and smaller than `diameter_m`; default 0). |
+| `sd_diameter_m`, `sd_media_diameter_m` | Their standard deviations (>= 0, default 0). |
+| `warn` | Accepted for a uniform signature; no range applies. |
+
+**Returns:** A `CalcResult` with `model_id`
+`"comminution.critical_speed"` and `quantity` `"critical_speed_rpm"` (rpm).
+
+**Raises:**
+- `ValueError`: If a value is not finite, `diameter_m` is not positive, `media_diameter_m` is negative or not smaller than `diameter_m`, an sd is negative or `warn` is not a bool.
+
+**References:**
+
+KING2001 Eq. 5.61 (p. 166) and Eq. 5.54 (p. 164); WILLS2016 Eq. 7.4 (p. 149);
+WILLS2006 Eq. 7.2 (p. 148); NAPIER1996 worked example (p. 270).
+
 ### `operating_work_index`
 
 *function* `metalurgia.calc.comminution.operating_work_index`
@@ -3164,7 +3217,8 @@ WILLS2016 p. 119 and Ex. 5.2 (p. 119).
 |---|---|---|
 | `BOND_INFO` | ModelInfo | Metadata of `comminution.bond` (model card `docs/models/comminution.bond.md`). |
 | `BOND_TEST_INFO` | ModelInfo | Metadata of `comminution.bond_test` (model card `docs/models/comminution.bond_test.md`). |
-| `MODELS` | dict of 2 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
+| `CRITICAL_SPEED_INFO` | ModelInfo | Metadata of `comminution.critical_speed` (model card `docs/models/comminution.critical_speed.md`). No registered source gives a validity range, so none is declared. |
+| `MODELS` | dict of 3 (str) | Metadata of the scalar calculation models, by `model_id` (each has a card in docs/models). |
 
 ## `metalurgia.conversions`: Unit conversions
 
@@ -3600,9 +3654,9 @@ functions (the last with their replacements).
 | Name | Value | Description |
 |---|---|---|
 | `CORE_MODELS` | tuple of 9 (ModelInfo) | Entries of the stream core and the unit conversions (their cards: `core.*` and `conversions.units` in `docs/models`). |
-| `DEPRECATED` | mapping of 11 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
+| `DEPRECATED` | mapping of 12 (str) | The v0.1 functions replaced by a catalog entry (record 023), each with its replacement. They stay in `import metalurgia` and emit a `DeprecationWarning` naming the replacement; when they are removed is not decided. |
 | `INFRASTRUCTURE` | tuple of 16 (str) | Public classes and functions that are not models: the stream container, the unit interface, the result of the scalar models, the model metadata and the errors. They are not catalogued. |
-| `LEGACY_UNCATALOGUED` | tuple of 17 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
+| `LEGACY_UNCATALOGUED` | tuple of 16 (str) | The v0.1 public functions and classes not yet promoted to a catalog entry (record 019). They keep working, but have no model card, verification level or provenance audit yet. The list only shrinks: each family promoted to the catalog leaves it. |
 | `SCHEMA_VERSION` | `2` | Version of the JSON layout of `to_dict` (2: `expected_accuracy` in every entry and `maturity` limited to N0-N2, record 020). New keys are additive; renamed or removed keys bump it. |
 | `STREAM_CONTAINER_METHODS` | tuple of 9 (str) | Public methods of `Stream` that belong to the stream container itself (construction, assays, metal flows, scaling, comparison and JSON), not to a model. Every other public method is in the `api` of a catalog entry; a test enforces it. |
 
@@ -4167,7 +4221,8 @@ Deprecated (decision record 023): `bond_specific_energy`, `bond_mill_power`,
 `specific_energy_from_power`, `operating_work_index` and `wi_efficiency_ratio`
 are replaced by the functions of `metalurgia.calc` (catalog entry
 `comminution.bond`) and emit a `DeprecationWarning` that names the replacement;
-likewise `bond_ball_mill_work_index` (catalog entry `comminution.bond_test`).
+likewise `bond_ball_mill_work_index` (catalog entry `comminution.bond_test`) and
+`mill_critical_speed` (catalog entry `comminution.critical_speed`).
 
 #### `bond_specific_energy`
 
@@ -4362,13 +4417,16 @@ WiRM = 1.1023 * 62 / (P100^0.23 * gpr^0.625 * (10/sqrt(P80) - 10/sqrt(F80)))
 
 *function* `metalurgia.comminution.mill_critical_speed`
 
-Catalog: v0.1, not yet in the catalog
+Catalog: v0.1, deprecated; use `metalurgia.calc.critical_speed_rpm`
 
 ```python
 mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float
 ```
 
 Critical rotational speed of a tumbling mill.
+
+Deprecated: use `metalurgia.calc.critical_speed_rpm` (decision record 023),
+which gives the same value. This function emits a `DeprecationWarning`.
 
 Nc = 42.3 / sqrt(D - d)
 

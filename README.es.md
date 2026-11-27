@@ -224,17 +224,17 @@ D50 = 711 um
 
 ### Energía Bond y potencia de molino
 
-Las funciones de Bond del catálogo (`comminution.bond`, en `metalurgia.calc`) devuelven el
-valor con su desviación estándar y su informe de validez:
+Las funciones de Bond y la velocidad crítica del catálogo (`comminution.bond` y
+`comminution.critical_speed`, en `metalurgia.calc`) devuelven el valor con su desviación
+estándar y su informe de validez:
 
 ```pycon
->>> from metalurgia import mill_critical_speed
->>> from metalurgia.calc import bond_power_kw, bond_specific_energy
+>>> from metalurgia.calc import bond_power_kw, bond_specific_energy, critical_speed_rpm
 >>> # Energía para moler de F80 = 2500 um a P80 = 212 um con Wi = 14.4 kWh/t
 >>> energia = bond_specific_energy(work_index_kwht=14.4, f80_um=2500, p80_um=212)
 >>> potencia = bond_power_kw(work_index_kwht=14.4, f80_um=2500, p80_um=212, throughput_tph=450)
->>> nc = mill_critical_speed(diameter=4.5)  # rpm
->>> print(f"W = {energia.value:.1f} kWh/t, P = {potencia.value:.0f} kW, Nc = {nc:.1f} rpm")
+>>> nc = critical_speed_rpm(diameter_m=4.5)  # diámetro interior de los revestimientos
+>>> print(f"W = {energia.value:.1f} kWh/t, P = {potencia.value:.0f} kW, Nc = {nc.value:.1f} rpm")
 W = 7.0 kWh/t, P = 3154 kW, Nc = 19.9 rpm
 
 ```
@@ -278,7 +278,7 @@ Los módulos de la v0.1, que siguen funcionando hasta que cada familia se promue
 |---|---|---|
 | `recovery` | Recuperación metalúrgica (obsoleta: usar `balance.two_product_recovery`) | `metal_recovery` |
 | `hydrocyclone` | Balance de hidrociclones; su `circulating_load` es obsoleta (usar `balance.two_product_circulating_load`) | `hydrocyclone_balance` |
-| `comminution` | Ensayos de índice de trabajo de Bond, velocidad crítica y potencia por tonelada de medios; sus funciones de energía de Bond y su ensayo de molino de bolas son obsoletos (usar `calc`) | `bond_rod_mill_work_index`, `mill_critical_speed`, `ball_mill_power_per_tonne_balls` |
+| `comminution` | Ensayo de índice de trabajo de Bond en molino de barras y potencia por tonelada de medios; sus funciones de energía de Bond, su ensayo de molino de bolas y su velocidad crítica son obsoletos (usar `calc`) | `bond_rod_mill_work_index`, `ball_mill_power_per_tonne_balls`, `rod_mill_power_per_tonne_rods` |
 | `concentration` | Balances de concentración (obsoletos: usar `balance.n_product_balance`) | `balance_1_concentrate`, `balance_2_concentrates`, `balance_3_concentrates` |
 | `grinding` | Circuitos de molienda | `direct_circuit_balance`, `reverse_circuit_balance`, `sag_circuit_balance` |
 | `flotation` | Cinética de flotación batch y recuperación de bancos | `fit_garcia_zuniga`, `fit_klimpel`, `bank_recovery` |

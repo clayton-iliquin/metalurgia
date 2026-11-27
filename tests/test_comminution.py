@@ -27,10 +27,12 @@ from metalurgia.comminution import (
 )
 
 # Deprecated in P2a (replacements in metalurgia.calc, catalog entry comminution.bond) and
-# in P2b (bond_ball_mill_work_index, catalog entry comminution.bond_test).
+# in P2b (bond_ball_mill_work_index, catalog entry comminution.bond_test) and in P2c
+# (mill_critical_speed, catalog entry comminution.critical_speed).
 pytestmark = pytest.mark.filterwarnings(
     r"ignore:metalurgia\.(bond_specific_energy|bond_mill_power|specific_energy_from_power"
-    r"|operating_work_index|wi_efficiency_ratio|bond_ball_mill_work_index) is deprecated"
+    r"|operating_work_index|wi_efficiency_ratio|bond_ball_mill_work_index|mill_critical_speed)"
+    r" is deprecated"
     r":DeprecationWarning"
 )
 

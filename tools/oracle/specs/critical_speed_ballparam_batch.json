@@ -1,0 +1,26 @@
+{
+  "id": "MC3-CriticalSpeed-004",
+  "source_file": "Ball Mills/BallParam_Batch.xlsx",
+  "model_id": "comminution.critical_speed",
+  "description": "BallParam_Batch base case, a laboratory batch mill (1.5 ft): mill speed in rpm from the effective mill diameter in ft and the speed in % of critical",
+  "inputs": {
+    "diameter_ft": {
+      "sheet": "Data_File",
+      "cell": "C13"
+    },
+    "speed_pct_critical": {
+      "sheet": "Data_File",
+      "cell": "E13"
+    }
+  },
+  "expected": {
+    "mill_speed_rpm": {
+      "sheet": "Data_File",
+      "cell": "E14"
+    }
+  },
+  "tolerances": {
+    "rel": 0.0003
+  },
+  "notes": "The workbook constant 76.6 rpm ft^0.5 is 42.3 rpm m^0.5 rounded (42.3 / sqrt(0.3048) = 76.618): the library is 0.024 % above. No ball diameter (d = 0)."
+}

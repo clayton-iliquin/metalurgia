@@ -133,6 +133,8 @@ vienen de copias editadas (las celdas cambiadas están en las notas de cada caso
 | `MC3-Bond-OpWI-001` … `-003` | `Bond_s Law/Bond_Op. Work Index.xlsx` | Data_File | `comminution.bond` | `tests/calc/test_comminution.py` |
 | `MC3-Bond-Sizing-001`, `-002` | `Bond_s Law/Bond_Mill Sizing.xlsx` | Data_File | `comminution.bond` | `tests/calc/test_comminution.py` |
 | `MC3-Bond-Throughput-001` | `Bond_s Law/Bond_Mill Throughput.xlsx` | Data_File | `comminution.bond` | `tests/calc/test_comminution.py` |
+| `MC3-CriticalSpeed-001`, `-002` | `Bond_s Law/Bond_Mill Sizing.xlsx`, `Bond_Op. Work Index.xlsx` | Data_File | `comminution.critical_speed` | `tests/calc/test_critical_speed.py` |
+| `MC3-CriticalSpeed-003`, `-004` | `Ball Mills/Mill Power_Ball Mills.xlsx`, `BallParam_Batch.xlsx` | Data, Data_File | `comminution.critical_speed` | `tests/calc/test_critical_speed.py` |
 
 ## JKSimMet 6.2
 

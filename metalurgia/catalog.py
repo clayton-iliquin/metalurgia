@@ -251,10 +251,9 @@ LEGACY_UNCATALOGUED: tuple[str, ...] = (
     "metalurgia.direct_circuit_balance",
     "metalurgia.reverse_circuit_balance",
     "metalurgia.sag_circuit_balance",
-    # Bond work index tests, critical speed and mill power.
+    # Bond rod mill test and mill power.
     "metalurgia.ball_mill_power_per_tonne_balls",
     "metalurgia.bond_rod_mill_work_index",
-    "metalurgia.mill_critical_speed",
     "metalurgia.rod_mill_power_per_tonne_rods",
     # Flotation kinetics.
     "metalurgia.bank_recovery",
@@ -283,6 +282,7 @@ DEPRECATED: Mapping[str, str] = MappingProxyType(
         "metalurgia.bond_specific_energy": "metalurgia.calc.bond_specific_energy",
         "metalurgia.circulating_load": "metalurgia.balance.two_product_circulating_load",
         "metalurgia.metal_recovery": "metalurgia.balance.two_product_recovery",
+        "metalurgia.mill_critical_speed": "metalurgia.calc.critical_speed_rpm",
         "metalurgia.operating_work_index": "metalurgia.calc.operating_work_index",
         "metalurgia.specific_energy_from_power": "metalurgia.calc.specific_energy_kwht",
         "metalurgia.wi_efficiency_ratio": "metalurgia.calc.work_index_efficiency_ratio",

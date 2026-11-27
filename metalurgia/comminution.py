@@ -13,7 +13,8 @@ Deprecated (decision record 023): ``bond_specific_energy``, ``bond_mill_power``,
 ``specific_energy_from_power``, ``operating_work_index`` and ``wi_efficiency_ratio``
 are replaced by the functions of :mod:`metalurgia.calc` (catalog entry
 ``comminution.bond``) and emit a ``DeprecationWarning`` that names the replacement;
-likewise ``bond_ball_mill_work_index`` (catalog entry ``comminution.bond_test``).
+likewise ``bond_ball_mill_work_index`` (catalog entry ``comminution.bond_test``) and
+``mill_critical_speed`` (catalog entry ``comminution.critical_speed``).
 """
 
 import math
@@ -237,6 +238,9 @@ def bond_rod_mill_work_index(p100: float, gpr: float, f80: float, p80: float) ->
 def mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float:
     """Critical rotational speed of a tumbling mill.
 
+    Deprecated: use :func:`metalurgia.calc.critical_speed_rpm` (decision record 023),
+    which gives the same value. This function emits a ``DeprecationWarning``.
+
     Nc = 42.3 / sqrt(D - d)
 
     The speed at which centrifugal force equals gravity and the grinding
@@ -251,6 +255,7 @@ def mill_critical_speed(diameter: float, media_diameter: float = 0.0) -> float:
     Returns:
         Critical speed Nc (rpm).
     """
+    _warn("mill_critical_speed", "critical_speed_rpm(diameter_m=..., media_diameter_m=...)")
     if diameter <= 0:
         raise ValueError(f"diameter must be > 0, got {diameter}")
     if media_diameter < 0:

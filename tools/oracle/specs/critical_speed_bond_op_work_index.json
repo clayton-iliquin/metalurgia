@@ -1,0 +1,26 @@
+{
+  "id": "MC3-CriticalSpeed-002",
+  "source_file": "Bond_s Law/Bond_Op. Work Index.xlsx",
+  "model_id": "comminution.critical_speed",
+  "description": "Bond_Op. Work Index base case: mill speed in rpm from the effective mill diameter in ft and the speed in % of critical",
+  "inputs": {
+    "diameter_ft": {
+      "sheet": "Data_File",
+      "cell": "C20"
+    },
+    "speed_pct_critical": {
+      "sheet": "Data_File",
+      "cell": "E20"
+    }
+  },
+  "expected": {
+    "mill_speed_rpm": {
+      "sheet": "Data_File",
+      "cell": "E22"
+    }
+  },
+  "tolerances": {
+    "rel": 0.0003
+  },
+  "notes": "The workbook constant 76.6 rpm ft^0.5 is 42.3 rpm m^0.5 rounded (42.3 / sqrt(0.3048) = 76.618): the library is 0.024 % above. No ball diameter (d = 0)."
+}

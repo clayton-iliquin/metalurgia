@@ -44,6 +44,17 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
   at or above `F80` or the closing screen raises `ValueError`. Reference test:
   NAPIER1996 Table 4.1 (p. 62), 13.7 kWh/t and 12.4 kWh per short ton. No oracle (the
   Moly-Cop tools have no Bond test sheet).
+- P2c: catalog entry and card `comminution.critical_speed` at N2, the critical speed of a
+  tumbling mill: `metalurgia.calc.critical_speed_rpm(diameter_m, media_diameter_m=0.0)`,
+  keyword-only, with optional `sd_diameter_m` and `sd_media_diameter_m`, returning a
+  `CalcResult` with `quantity` `critical_speed_rpm`: `Nc = 42.3 / √(D − d)` with `D`
+  inside the liners (KING2001 Eq. 5.61, p. 166; WILLS2016 Eq. 7.4, p. 149; WILLS2006
+  Eq. 7.2, p. 148). No source gives a range: the report is always empty. A media
+  diameter at or above the mill diameter raises `ValueError`. Reference test: the
+  NAPIER1996 worked example (p. 270, 8 m at 0.72 of critical, 10.77 rpm). Oracle: four
+  Moly-Cop cases (`Bond_Mill Sizing`, `Bond_Op. Work Index`, `Mill Power_Ball Mills`,
+  `BallParam_Batch`; 0.46 to 7.9 m), 0.024 % apart from the library because the sheets
+  round the constant to 76.6 rpm ft^0.5.
 
 ### Deprecated
 
@@ -62,6 +73,12 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
   the replacement (tested with hypothesis); the card `comminution.bond_test` records its
   provenance audit. `bond_rod_mill_work_index` is not deprecated: no registered source
   has a worked example of the rod mill test.
+- P2c: `metalurgia.mill_critical_speed` emits a `DeprecationWarning` that names
+  `metalurgia.calc.critical_speed_rpm` and leaves `LEGACY_UNCATALOGUED` for
+  `catalog.DEPRECATED`; it gives the same values (tested with hypothesis) and the card
+  `comminution.critical_speed` records its provenance audit. The mill power per tonne of
+  media and `mill_charge_level` stay v0.1 functions until H3. The READMEs and the guides
+  use the replacement.
 
 ## [0.2.0a1] - 2026-11-27
 

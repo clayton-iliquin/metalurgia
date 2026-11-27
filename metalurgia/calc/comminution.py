@@ -1,4 +1,7 @@
-"""Bond energy, power and work index (``comminution.bond`` and ``comminution.bond_test``).
+"""Bond energy, power and work index, and the critical speed of a tumbling mill.
+
+Catalog entries ``comminution.bond``, ``comminution.bond_test`` and
+``comminution.critical_speed``.
 
 Bond's third theory of comminution: the specific energy to grind from a feed 80 %
 passing size ``F80`` to a product size ``P80`` is
@@ -32,8 +35,16 @@ of undersize produced per mill revolution at equilibrium ``Gbp`` and the ``F80``
 
 ``Wi = 49.1 / (P1^0.23 Gbp^0.82 (10/√P80 − 10/√F80))``
 
-Model cards: ``docs/models/comminution.bond.md`` and
-``docs/models/comminution.bond_test.md``.
+The critical speed of a tumbling mill (catalog entry ``comminution.critical_speed``) is
+the speed at which a ball of diameter ``d`` against the shell of a mill of diameter ``D``
+stays on the shell for a full turn (KING2001 Eq. 5.61, p. 166; WILLS2016 Eq. 7.4,
+p. 149), in rpm with the diameters in m:
+
+``Nc = 42.3 / √(D − d)``
+
+Model cards: ``docs/models/comminution.bond.md``,
+``docs/models/comminution.bond_test.md`` and
+``docs/models/comminution.critical_speed.md``.
 """
 
 from __future__ import annotations
@@ -50,9 +61,11 @@ from metalurgia.units.base import ModelInfo, ValidityRange, ValidityReport, chec
 __all__ = [
     "BOND_INFO",
     "BOND_TEST_INFO",
+    "CRITICAL_SPEED_INFO",
     "bond_ball_mill_work_index",
     "bond_power_kw",
     "bond_specific_energy",
+    "critical_speed_rpm",
     "operating_work_index",
     "specific_energy_kwht",
     "work_index_efficiency_ratio",
@@ -60,9 +73,13 @@ __all__ = [
 
 _MODEL_ID = "comminution.bond"
 _TEST_MODEL_ID = "comminution.bond_test"
+_CRITICAL_SPEED_MODEL_ID = "comminution.critical_speed"
 # Constant of the ball mill test in kWh per metric tonne (NAPIER1996 Eq. 4.6, p. 61;
 # p. 59: the kWh/t of the monograph are per metric tonne).
 _BALL_TEST_CONSTANT = 49.1
+# Critical speed constant in rpm m^0.5, as printed (KING2001 Eq. 5.61, p. 166; WILLS2016
+# Eq. 7.4, p. 149; WILLS2006 Eq. 7.2, p. 148).
+_CRITICAL_SPEED_CONSTANT = 42.3
 
 #: Metadata of ``comminution.bond`` (model card ``docs/models/comminution.bond.md``).
 BOND_INFO = ModelInfo(
@@ -109,6 +126,20 @@ BOND_TEST_INFO = ModelInfo(
         ValidityRange(variable="f80_um", low=None, high=3350.0, unit="µm", source="NAPIER1996"),
     ),
     api=("metalurgia.calc.bond_ball_mill_work_index",),
+)
+
+#: Metadata of ``comminution.critical_speed`` (model card
+#: ``docs/models/comminution.critical_speed.md``). No registered source gives a validity
+#: range, so none is declared.
+CRITICAL_SPEED_INFO = ModelInfo(
+    model_id=_CRITICAL_SPEED_MODEL_ID,
+    name="Critical speed of a tumbling mill",
+    family="comminution",
+    maturity="N2",
+    sources=("KING2001", "WILLS2016", "WILLS2006", "NAPIER1996", "NAPIER2014", "MC3"),
+    products=(),
+    ranges=(),
+    api=("metalurgia.calc.critical_speed_rpm",),
 )
 
 
@@ -570,4 +601,75 @@ def bond_ball_mill_work_index(
         validity=validity,
         warn=warn,
         model_id=_TEST_MODEL_ID,
+    )
+
+
+def critical_speed_rpm(
+    *,
+    diameter_m: float,
+    media_diameter_m: float = 0.0,
+    sd_diameter_m: float = 0.0,
+    sd_media_diameter_m: float = 0.0,
+    warn: bool = True,
+) -> CalcResult:
+    """Critical speed of a tumbling mill, ``Nc = 42.3 / √(D − d)`` rpm.
+
+    The speed at which a ball (or rod) of diameter ``d`` carried by the shell of a mill
+    of diameter ``D`` stays against the shell for a full turn: above it the medium
+    centrifuges (KING2001 Eq. 5.61; WILLS2016 Eq. 7.4). ``D`` is the diameter inside the
+    liners (KING2001 p. 164; NAPIER1996 p. 270). With ``d = 0`` (the default) it is the
+    critical speed of a particle at the liner, the form of KING2001 and of the
+    Moly-Cop tools. The operating speed of a mill is a fraction of ``Nc``: multiply
+    ``value`` by it. The equation assumes that the medium does not slip on the liner
+    (WILLS2016 p. 149).
+
+    The model declares no range: ``validity`` is always empty and ``warn`` never emits a
+    warning (it is accepted like in every function of :mod:`metalurgia.calc`).
+
+    Args:
+        diameter_m: Mill diameter inside the liners ``D`` (m, > 0).
+        media_diameter_m: Diameter of the largest ball or rod ``d`` (m, >= 0 and smaller
+            than ``diameter_m``; default 0).
+        sd_diameter_m, sd_media_diameter_m: Their standard deviations (>= 0, default 0).
+        warn: Accepted for a uniform signature; no range applies.
+
+    Returns:
+        A :class:`~metalurgia.calc.CalcResult` with ``model_id``
+        ``"comminution.critical_speed"`` and ``quantity`` ``"critical_speed_rpm"`` (rpm).
+
+    Raises:
+        ValueError: If a value is not finite, ``diameter_m`` is not positive,
+            ``media_diameter_m`` is negative or not smaller than ``diameter_m``, an sd is
+            negative or ``warn`` is not a bool.
+
+    References:
+        KING2001 Eq. 5.61 (p. 166) and Eq. 5.54 (p. 164); WILLS2016 Eq. 7.4 (p. 149);
+        WILLS2006 Eq. 7.2 (p. 148); NAPIER1996 worked example (p. 270).
+
+    Examples:
+        >>> nc = critical_speed_rpm(diameter_m=8.0)
+        >>> nc.quantity, round(nc.value, 2), round(0.72 * nc.value, 2)
+        ('critical_speed_rpm', 14.96, 10.77)
+        >>> round(critical_speed_rpm(diameter_m=0.5, media_diameter_m=0.04).value, 1)
+        62.4
+    """
+    _check_warn(warn)
+    d_mill = positive(diameter_m, "diameter_m")
+    d_media = non_negative(media_diameter_m, "media_diameter_m")
+    if d_media >= d_mill:
+        raise ValueError(
+            f"media_diameter_m must be smaller than diameter_m ({d_mill:g}), got {d_media:g}"
+        )
+    sds = _sds(sd_diameter_m=sd_diameter_m, sd_media_diameter_m=sd_media_diameter_m)
+    span = d_mill - d_media
+    nc = _CRITICAL_SPEED_CONSTANT / math.sqrt(span)
+    # dNc/dD = -Nc / (2 (D - d)) and dNc/dd = Nc / (2 (D - d)).
+    return _finish(
+        quantity="critical_speed_rpm",
+        value=nc,
+        derivatives={"diameter_m": -0.5 * nc / span, "media_diameter_m": 0.5 * nc / span},
+        sds=sds,
+        validity=ValidityReport(),
+        warn=warn,
+        model_id=_CRITICAL_SPEED_MODEL_ID,
     )

@@ -12,6 +12,9 @@ Iteration P2a: Bond energy, power and operating work index
 Iteration P2b: the laboratory ball mill work index of Bond's grindability test,
 :func:`bond_ball_mill_work_index` (catalog entry ``comminution.bond_test``).
 
+Iteration P2c: the critical speed of a tumbling mill, :func:`critical_speed_rpm`
+(catalog entry ``comminution.critical_speed``).
+
 The pattern every function of this package follows:
 
 - Keyword-only arguments with unit suffixes (``f80_um``, ``throughput_tph``,
@@ -48,9 +51,11 @@ from metalurgia.calc._result import CalcResult
 from metalurgia.calc.comminution import (
     BOND_INFO,
     BOND_TEST_INFO,
+    CRITICAL_SPEED_INFO,
     bond_ball_mill_work_index,
     bond_power_kw,
     bond_specific_energy,
+    critical_speed_rpm,
     operating_work_index,
     specific_energy_kwht,
     work_index_efficiency_ratio,
@@ -58,16 +63,18 @@ from metalurgia.calc.comminution import (
 
 #: Metadata of the scalar calculation models, by ``model_id`` (each has a card in
 #: docs/models).
-MODELS = {info.model_id: info for info in (BOND_INFO, BOND_TEST_INFO)}
+MODELS = {info.model_id: info for info in (BOND_INFO, BOND_TEST_INFO, CRITICAL_SPEED_INFO)}
 
 __all__ = [
     "BOND_INFO",
     "BOND_TEST_INFO",
+    "CRITICAL_SPEED_INFO",
     "MODELS",
     "CalcResult",
     "bond_ball_mill_work_index",
     "bond_power_kw",
     "bond_specific_energy",
+    "critical_speed_rpm",
     "operating_work_index",
     "specific_energy_kwht",
     "work_index_efficiency_ratio",
