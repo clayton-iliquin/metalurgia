@@ -18,10 +18,22 @@ completed on 2026-11-17 after an approved review and the owner's review (ROADMAP
 it goes ahead of H3 with its own minimal survey topology.
 MCP-2 (catalog and fit tools on the MCP server and a Claude Code skill, decision record
 022) was completed on 2026-11-20 after an approved review and the owner's review.
+The P1 family (promotion of the v0.1 balances of 2 to 4 products and the circulating
+load, iterations P1a and P1b) was completed on 2026-11-27 after the owner's review.
+L1 prepares the public alpha 0.2.0a1 (decision record 025).
 Version `0.2.0.dev0`.
 
 ### Added
 
+- L1 (decision record 025): an alpha notice at the top of both READMEs: what can be
+  tried today with catalog models, what comes next, the Excel to partition path as a
+  chain of catalog models whose result is worth its weakest link (`balance.compare`, N0;
+  a doctest keeps the levels in step with the catalog), the v0.1 functions outside the
+  catalog not being a source of truth, and how to report in GitHub Issues. A bilingual
+  (Spanish and English) test-report issue form, and the project URLs in `pyproject.toml`.
+  Decision record 025 records the launch decisions; it closes the pre-publication review
+  of record 004 (the Moly-Cop oracle cases are published as they are) and frees the
+  skill from the freeze of record 023 (the MCP server stays as in MCP-2).
 - P1b: `balance.n_product_balance(feed, concentrates, tail, sd_feed=None,
   sd_concentrates=None, sd_tail=None)`, the balance of one node with `N` products
   (`N - 1` concentrates and a tail) from exactly `N - 1` components: mass splits and
@@ -238,6 +250,11 @@ Version `0.2.0.dev0`.
 
 ### Changed
 
+- L1: the READMEs and the getting-started guides install the alpha from its GitHub tag
+  (`pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a1"`,
+  extras in the same form), since metalurgia is not on PyPI yet; the Spanish guide no
+  longer has a placeholder repository URL. `AGENTS.md` defines the iteration codes L1, L2
+  and A, and `main` becomes the published branch, fast-forwarded from `v2`.
 - Documentation: the Spanish README and guides use full Spanish orthography; the README
   module tables list the v2 modules (`units`, `units.classification`, `balance`, `mcp`
   added) apart from the v0.1 ones; the ROADMAP status section keeps one entry per closed
@@ -315,6 +332,9 @@ Version `0.2.0.dev0`.
 
 ### Removed
 
+- L1: the empty subpackages `metalurgia.calc`, `metalurgia.fitting` and
+  `metalurgia.flowsheet` (a docstring only, since H0). Their work stays planned in the
+  ROADMAP.
 - P1a: the implicit re-export `metalurgia.grinding.common.circulating_load` (an import
   of the v0.1 `circulating_load` into that module). The circuit balances use a private
   copy; `metalurgia.circulating_load` itself stays, deprecated.
@@ -326,6 +346,9 @@ Version `0.2.0.dev0`.
 
 ### Fixed
 
+- L1: fitting a Whiten curve to a partition that falls with size (for example a cyclone
+  overflow given as the product) no longer emits NumPy's "invalid value encountered in
+  divide". The nan of a rejected trial step is expected; fit results are unchanged.
 - H4a review: `reconcile` converges on surveys with unobservable parts (e.g. two nodes in
   series whose second outputs are not sampled): unobservable variables are held during
   the iterations, the convergence test ignores them, unmeasured flows start off zero and
