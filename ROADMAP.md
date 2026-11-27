@@ -521,6 +521,12 @@ MCP queda opcional y como en MCP-2. Después de A, la demostración del agente (
 
 Una iteración por familia, cada una con ficha, fuentes verificadas (auditoría de procedencia, regla 4.2) y pruebas de referencia: P1 balances de 2 a 4 productos y carga circulante; P2 Bond y potencia; P3 cinética de flotación. Cada familia promovida sale de `LEGACY_UNCATALOGUED` (registro 019). P1 se divide en P1a (carga circulante y recuperación de dos productos sobre `balance.two_product`; registro 024) y P1b (balance de N productos que reemplaza a `balance_1/2/3_concentrate(s)`).
 
+P2 porta a `calc.comminution` las funciones escalares de Bond de `comminution`: energía
+específica, potencia requerida y Wi operativo (P2a, `comminution.bond`), Wi de laboratorio
+de bolas y de barras (P2b) y velocidad crítica (P2c), con oráculo MC `Bond_*`. La potencia
+de un molino desde su geometría (`ball_mill_power_per_tonne_balls`,
+`rod_mill_power_per_tonne_rods`, `mill_charge_level`) no es parte de P2: queda en H3 3a.
+
 ### H3 — Molienda y circuitos (iteraciones 3a y 3b)
 
 Antes de 3a: un núcleo de topología común (equipos, corrientes y conexiones) que usan el `Flowsheet` y el muestreo de H4a, y una enmienda del registro 012 para equipos que no conservan cada clase de tamaño (los molinos rompen partículas: se conserva la masa total, no la de cada clase).
@@ -532,7 +538,7 @@ Antes de 3a: un núcleo de topología común (equipos, corrientes y conexiones) 
 | Molino de bolas, balance poblacional con energía específica (función de selección y de fractura) | Austin et al. (1984); Herbst & Fuerstenau (1980) | MC `BallSim_Open` |
 | Molino de bolas de mezcla perfecta (JK 420) | Napier-Munn et al. (1996); JKSM6 | JKSimMet |
 | Potencia: Hogg & Fuerstenau | Hogg & Fuerstenau (1972) | MC `Mill Power_Ball Mills` |
-| Bond, velocidad crítica (portados a `calc.comminution`) | Bond (1961) | MC `Bond_*` |
+| Potencia por tonelada de medios de Rowland y nivel de carga (portados desde `comminution` y `conversions`) | Rowland y Kjos (1980) | — |
 
 **3b — Circuitos**
 
@@ -628,7 +634,8 @@ RAG de papers para troubleshooting e interfaz de usuario. Se construyen sobre la
 | `granulometry.curve`, `granulometry.models` | `core.psd` y `Stream` (granulometría); `GranulometricCurve` y los ajustes v0.1 siguen como envoltorios (registro 007) | H1 |
 | `GranulometryPlot` | Se elimina | H0 |
 | `hydrocyclone_balance`, `circulating_load` | `balance` sobre `Stream` | H4 |
-| `comminution` (Bond, potencia, velocidad crítica) | `calc.comminution` | H3 |
+| `comminution`: Bond (energía, potencia requerida, Wi operativo y de laboratorio), velocidad crítica | `calc.comminution` | P2 |
+| `comminution`: potencia por tonelada de bolas o de barras | Modelos de potencia de molino | H3 |
 | `concentration`, `recovery` | `balance` | H4 |
 | `grinding` (balances directo, inverso, SAG) | Reemplazados por `Flowsheet` + reconciliación | H3/H4 |
 | `flotation` | `units.flotation` | H5 |

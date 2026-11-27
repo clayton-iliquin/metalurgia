@@ -71,6 +71,35 @@ _Avoid_: basis for any other meaning (such as the form of a size distribution)
 The probability of flagging a correct measurement or model as wrong in a statistical test.
 _Avoid_: alpha
 
+## Comminution
+
+**F80** / **P80**:
+The size, in µm, that 80 % of the feed / of the product passes. For a closed grinding
+circuit, the circuit feed (the new feed) and the circuit product (the classifier overflow).
+_Avoid_: d80 for a feed or a product, F and P without the 80
+
+**Throughput**:
+The dry solids flow treated by a mill or a circuit (its new feed), in metric t/h.
+_Avoid_: tonnage, capacity, feed rate
+
+**Specific energy**:
+The energy used per tonne of dry solids, in kWh per metric tonne: the power at the mill
+pinion divided by the throughput.
+_Avoid_: specific power, energy consumption (without "per tonne")
+
+**Work index**:
+The ore hardness parameter of Bond's equation, in kWh per metric tonne: the specific
+energy that takes the ore from a very large size to a P80 of 100 µm. Unqualified, the
+laboratory value (Bond ball mill, rod mill or crushing test).
+_Avoid_: Bond index, grindability (the grams per revolution of the laboratory test), kWh
+per short ton without saying so
+
+**Operating work index**:
+The work index back-calculated from the specific energy, F80 and P80 measured on an
+operating mill or circuit. The laboratory work index divided by it is the work index
+efficiency ratio (below 1, the circuit uses more energy than the Bond standard).
+_Avoid_: Wio without definition, field work index
+
 ## Trust
 
 **Verification level**:
