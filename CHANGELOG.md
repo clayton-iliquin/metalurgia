@@ -83,9 +83,9 @@ published with the Bond models in the next alpha, 0.2.0a3.
   touches a model's limits (such as `balance.n_product` with three or more products;
   A-fix: if the card is not found at the tag, as in an editable install, it uses
   `blob/main/` and says so). The skill writes no verification level or accuracy figure,
-  so it never disagrees with the catalog. Its recipes (pulp properties and P80, 2- and N-product balances, survey
-  reconciliation, circulating load, partition fit, Bond energy, power and operating work
-  index) are doctests: `skills` joins the pytest `testpaths`. Its install lines use the
+  so it never disagrees with the catalog. Its recipes (pulp properties and P80, 2- and
+  N-product balances, survey reconciliation, circulating load, partition fit, Bond
+  energy, power and operating work index) are doctests: `skills` joins the pytest `testpaths`. Its install lines use the
   GitHub form; the PyPI form `pip install "metalurgia[mcp]"` of the old skill failed.
 - A: `tests/test_skill.py` replaces `tests/mcp_server/test_skill.py` and needs no extra.
   It fails when the skill names a model id outside the catalog, a function outside every
