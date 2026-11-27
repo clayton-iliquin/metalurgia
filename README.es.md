@@ -245,9 +245,6 @@ Los módulos v2, construidos alrededor de las corrientes de proceso y del catál
 | `conversions` | Conversiones explícitas de unidades (pulgadas, pies, mallas Tyler, psi, gpm, toneladas cortas, hp); también contiene las funciones de pulpa de la v0.1 | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `errors` | Avisos y excepciones comunes a toda la librería: un modelo evaluado fuera de su rango de validez igual devuelve un resultado y emite un aviso; un solver o ajuste iterativo que no converge (por ejemplo `reconcile` o `fit_rosin_rammler`) lanza una excepción | `ModelRangeWarning`, `ConvergenceError` |
 
-Los subpaquetes `calc`, `fitting` y `flowsheet` están reservados para hitos posteriores y aún
-están vacíos.
-
 Los módulos de la v0.1, que siguen funcionando hasta que cada familia se promueva al catálogo
 ([`ROADMAP.md`](ROADMAP.md)):
 

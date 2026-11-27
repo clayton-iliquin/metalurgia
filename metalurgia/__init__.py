@@ -3,7 +3,7 @@
 Version 2 is being built around process streams: see ``metalurgia.core`` (``Stream``,
 ``SizeSeries``, ``mix``) and ROADMAP.md. The v0.1 scalar
 functions exported below keep working until they are ported to the new subpackages
-(``core``, ``units``, ``flowsheet``, ``balance``, ``fitting``, ``calc``).
+(``core``, ``units``, ``balance``).
 """
 
 from metalurgia.comminution import (

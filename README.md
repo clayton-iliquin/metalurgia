@@ -238,9 +238,6 @@ The v2 modules, built around process streams and the model catalog:
 | `conversions` | Explicit unit conversions (inches, feet, Tyler mesh, psi, US gpm, short tons, hp); it also holds the v0.1 slurry functions | `inches_to_um`, `tyler_mesh_to_um`, `psi_to_kpa`, `solids_to_density`, `density_to_solids`, `mill_charge_level` |
 | `errors` | Warnings and exceptions shared by the whole library: a model evaluated outside its validity range still returns a result and warns; an iterative solver or fit that does not converge (for example `reconcile` or `fit_rosin_rammler`) raises | `ModelRangeWarning`, `ConvergenceError` |
 
-The subpackages `calc`, `fitting` and `flowsheet` are placeholders for later milestones and are
-still empty.
-
 The v0.1 modules, which keep working until each family is promoted to the catalog
 ([`ROADMAP.md`](ROADMAP.md)):
 
