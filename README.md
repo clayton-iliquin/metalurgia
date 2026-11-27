@@ -24,10 +24,12 @@ the catalog you can already compute:
 - the balance of 2 to 4 products (`balance.two_product`, `balance.n_product`);
 - the reconciliation of a plant survey (`balance.reconcile.wls`);
 - the circulating load (`balance.two_product`, `balance.reconcile.wls`);
-- the partition curve of a cyclone from a survey (see the chain below);
-- Bond energy, power and operating work index, the work index of Bond's laboratory ball
-  mill test and the critical speed of a mill (`comminution.bond`, `comminution.bond_test`,
-  `comminution.critical_speed`, in `metalurgia.calc`).
+- the partition curve of a cyclone from a survey (see the chain below).
+
+Bond energy, power and operating work index, the work index of Bond's laboratory ball mill
+test and the critical speed of a mill (`comminution.bond`, `comminution.bond_test`,
+`comminution.critical_speed`, in `metalurgia.calc`) are on the main branch and arrive in the
+next alpha, 0.2.0a3.
 
 Next come flotation kinetics and a skill so that an AI agent uses the library through its
 Python API.

@@ -22,11 +22,12 @@ Con modelos del catálogo ya se puede calcular:
 - el balance de 2 a 4 productos (`balance.two_product`, `balance.n_product`);
 - la reconciliación de un muestreo de planta (`balance.reconcile.wls`);
 - la carga circulante (`balance.two_product`, `balance.reconcile.wls`);
-- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo);
-- la energía, la potencia y el índice de trabajo operacional de Bond, el índice de trabajo
-  del ensayo de laboratorio de molino de bolas de Bond y la velocidad crítica de un molino
-  (`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`, en
-  `metalurgia.calc`).
+- la curva de partición de un ciclón a partir de un muestreo (ver la cadena más abajo).
+
+La energía, la potencia y el índice de trabajo operacional de Bond, el índice de trabajo del
+ensayo de laboratorio de molino de bolas de Bond y la velocidad crítica de un molino
+(`comminution.bond`, `comminution.bond_test`, `comminution.critical_speed`, en
+`metalurgia.calc`) están en la rama principal y llegan en la próxima alfa, 0.2.0a3.
 
 Después vienen la cinética de flotación y una skill para que un agente de IA use la
 librería a través de su API Python.
