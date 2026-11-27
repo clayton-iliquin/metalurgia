@@ -98,7 +98,7 @@ def _text(value: Any) -> str:
 
 
 @pytest.mark.docs
-@pytest.mark.parametrize("name", DEMO_NOTEBOOKS)
+@pytest.mark.parametrize("name", NOTEBOOKS)
 def test_notebook_is_stored_with_clean_outputs(name: str) -> None:
     notebook = _notebook(name)
     cells = _code_cells(name)
