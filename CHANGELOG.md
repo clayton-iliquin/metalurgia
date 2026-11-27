@@ -23,6 +23,8 @@ READMEs list its catalog entries in the alpha notice.
 
 Iteration A rewrote the agent skill for the Python API (decision record 025), with the
 follow-ups A-fix and A-fix2 (a flotation recipe and the preparation of this alpha).
+Iteration L4 moved the example notebooks to the catalog functions and stored them
+executed.
 
 ### Added
 
@@ -174,6 +176,24 @@ follow-ups A-fix and A-fix2 (a flotation recipe and the preparation of this alph
   0.2.0, the other models of `metalurgia.calc` and the agent skill, with the
   verification level of each model printed from the catalog in a doctest; the install
   lines of the READMEs, guides and skill and the issue template point at `v0.2.0a3`.
+- L4: the example notebooks call only catalogued functions. `comminution_workflow.ipynb`
+  and `published_case_studies.ipynb` move from the v0.1 functions to `metalurgia.core`
+  (interpolation and size-distribution fits) and `metalurgia.calc` (Bond, critical speed,
+  flotation kinetics and bank), show the standard deviations and validity reports these
+  return (the comminution workflow with assumed sd on the work index and the plant
+  measurements) and print each model with its verification level from the catalog; every
+  number the case studies compare with the GMG guideline, the electrum paper, the
+  tanks-in-series comparison and the Gaudin-Schuhmann example still matches. What has
+  no catalog replacement is removed until it enters the catalog: the mill power draw
+  from the ball charge and the rod mill test of GMG Annex B.
+  `streams_and_classification.ipynb` reads its verification levels from the catalog
+  instead of a hand-written table.
+- L4: all six notebooks are stored with their outputs, executed in a clean environment
+  (a wheel built from the repository, a fresh kernel; no paths, warnings or errors in the
+  outputs), and the demos print the version `0.2.0a3`. `tests/test_examples.py` runs all
+  six (the demos need pandas) with the library's deprecation warnings as errors, and
+  fails when a notebook reaches a function of `LEGACY_UNCATALOGUED` or `DEPRECATED`, by
+  any path, or names one in its text.
 
 ### Deprecated
 
