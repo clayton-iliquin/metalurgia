@@ -265,7 +265,9 @@ lista queda vacía: la librería no estima exactitudes.
 Los niveles de verificación son acumulativos: un modelo está en N2 solo si también cumple N1 (y N0).
 Para un modelo de definición (conversiones, series de mallas), reproducir una tabla
 publicada verificada cuenta como el ejemplo resuelto de N1
-([registro 009](docs/decisions/009-tablas-como-referencia.md)).
+([registro 009](docs/decisions/009-tablas-como-referencia.md)). También cuenta un ejemplo
+resuelto publicado cuya tabla de datos y resultados liga los valores solo a través de la
+ecuación del modelo (decisión del responsable 2026-11-27, ficha `comminution.critical_speed`).
 
 Regla de publicación: un modelo entra a `main` con **N1 como mínimo**. La capa agéntica (H6)
 expone por defecto modelos N1+ e informa el nivel en cada respuesta.

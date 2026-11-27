@@ -102,6 +102,10 @@ above them for the same diameter. They omit the ball diameter (`d = 0`).
 The reference case is the only published worked example found in the registered
 sources: the input data of the NAPIER1996 power-model example give the mill speed both as
 a fraction of critical (0.72) and in rpm (10.77) for an 8 m mill, and (1) links the two.
+The owner accepted this data pair as the N1 reference on 2026-11-27: a published worked
+example whose table of inputs and results ties the values only through the model equation
+counts as a reference, as a verified published table does for a definition model
+(decision record 009).
 
 ## Provenance audit of the v0.1 functions
 
