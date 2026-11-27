@@ -8,6 +8,37 @@ roadmap and its milestones are in [ROADMAP.md](ROADMAP.md).
 
 ## [Unreleased]
 
+## [0.2.0a2] - 2026-11-27
+
+L3: the second public alpha, released with a new demo (decision record 025), installed
+from the tag `v0.2.0a2` on GitHub. No change to the library code. Version `0.2.0a2`.
+
+### Changed
+
+- L3: the demo notebooks `examples/demo_en.ipynb` and `examples/demo_es.ipynb` (same file
+  names, same code, text in English and in Spanish) now answer "Can I trust my survey?"
+  on a real, published survey instead of the synthetic one: the raw cyclone survey of
+  NAPIER1996 Table 5.4 (p. 125), with the sizing errors of Table 5.6, the feed solids flow
+  of Table 5.5 (340 t/h) taken as exact and an sd of 1 % (absolute) assumed for the
+  % solids, which the book does not print (the notebook says so and shows the effect of
+  2 %). They reconcile the survey to the balance that the book computed with JKMBal
+  (Table 5.5) within 0.2 points of % retained and 0.7 of % solids, U/F 0.575 ± 0.023
+  against 198/340; show that it fails the chi-square test (72.1 against 16.9, 9 degrees of
+  freedom) and which measurements are flagged; and how far the U/F moves, from 0.30 to
+  0.64, depending on the data left out, one scenario being a serial elimination written
+  as a small helper in the notebook (a candidate feature for the library). The trust
+  note lists the two catalog models used (`balance.reconcile.wls` N2,
+  `balance.error_model.napier1996_sizing` N1). Tables are pandas DataFrames, so the docs
+  tests skip the demos without pandas; the chart needs matplotlib. The outputs are stored,
+  executed in a clean environment from the wheel.
+- L3: the Colab badges of the READMEs and the install cell of the demos point to `main`
+  (which only moves with green CI); the install lines of the READMEs and guides point to
+  the tag `v0.2.0a2`. The READMEs open with the question of the demo; the Excel survey
+  template (synthetic numbers) stays as the way to check one's own survey.
+- The NAPIER1996 cyclone survey test of `balance.reconcile.wls` uses the -38 um class of
+  Table 5.4 as printed (59.6 overflow, 21.9 underflow) instead of the experiment column
+  of Table 5.5 (59.7, 22.0); its assertions are unchanged.
+
 ## [0.2.0a1] - 2026-11-27
 
 Milestones H0 (foundations), H1 (stream core) and H2 (classification) of the v2
