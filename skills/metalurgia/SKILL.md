@@ -15,7 +15,7 @@ Run `import metalurgia; print(metalurgia.__version__)`. If the import fails, ask
 to install it from GitHub (it is not on PyPI; the `excel` extra reads the survey template):
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 If a family you need is missing from `catalog.models()`, the installed version is older:
@@ -260,7 +260,7 @@ then register the command `metalurgia-mcp` of that environment (`Scripts` on Win
 `bin` elsewhere) with the agent's MCP client:
 
 ```bash
-pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 For example, in Claude Code:

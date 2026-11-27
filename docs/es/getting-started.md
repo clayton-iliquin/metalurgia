@@ -8,7 +8,7 @@ metalurgia todavía no está en PyPI; se publicará allí más adelante. Instale
 su etiqueta en GitHub (Python 3.10 o posterior):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 Los extras opcionales usan la misma forma: `pandas` exporta resultados a pandas
@@ -16,8 +16,8 @@ Los extras opcionales usan la misma forma: `pandas` exporta resultados a pandas
 `mcp` instala el servidor MCP para agentes de IA:
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 ### Instalación en modo desarrollo
@@ -202,8 +202,8 @@ ejemplo, en Claude Code: `~/.claude/skills/` (todos los proyectos) o
 `<proyecto>/.claude/skills/` (un proyecto):
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
-git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
+git clone --depth 1 --branch v0.2.0a3 https://github.com/clayton-iliquin/metalurgia.git
 mkdir -p ~/.claude/skills && cp -r metalurgia/skills/metalurgia ~/.claude/skills/
 ```
 
@@ -223,7 +223,7 @@ extra opcional que queda como está (seis herramientas; registros de decisión 0
 025):
 
 ```bash
-pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 Funciona por stdio con el comando `metalurgia-mcp` (o `python -m metalurgia.mcp`) y tiene

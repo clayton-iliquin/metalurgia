@@ -8,7 +8,7 @@ metalurgia is not on PyPI yet; it will be published there later. Install the alp
 from its tag on GitHub (Python 3.10 or newer):
 
 ```bash
-pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 The optional extras use the same form: `pandas` exports results to pandas
@@ -16,8 +16,8 @@ The optional extras use the same form: `pandas` exports results to pandas
 `mcp` installs the MCP server for AI agents:
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
-pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
+pip install "metalurgia[pandas,excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 To contribute, clone the repository and install it in editable mode with the testing and
@@ -191,8 +191,8 @@ its `SKILL.md`. For example, in Claude Code: `~/.claude/skills/` (every project)
 `<project>/.claude/skills/` (one project):
 
 ```bash
-pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
-git clone --depth 1 --branch v0.2.0a2 https://github.com/clayton-iliquin/metalurgia.git
+pip install "metalurgia[excel] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
+git clone --depth 1 --branch v0.2.0a3 https://github.com/clayton-iliquin/metalurgia.git
 mkdir -p ~/.claude/skills && cp -r metalurgia/skills/metalurgia ~/.claude/skills/
 ```
 
@@ -210,7 +210,7 @@ read the model catalog through the MCP server of the library, an optional extra 
 as it is (six tools; decision records 018, 022 and 025):
 
 ```bash
-pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a2"
+pip install "metalurgia[mcp] @ git+https://github.com/clayton-iliquin/metalurgia@v0.2.0a3"
 ```
 
 It runs over stdio with the command `metalurgia-mcp` (or `python -m metalurgia.mcp`) and
